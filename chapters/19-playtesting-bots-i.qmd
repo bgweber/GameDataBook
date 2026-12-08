@@ -1,0 +1,44 @@
+# Playtesting Bots I {#sec-playtesting-bots-i}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** Can a bot tell you how hard a level is before any player sees it?
+
+## What This Chapter Covers
+
+- The perfect-player problem: a bot that always wins is a poor playtester.
+- Random and greedy bots, rule-based and behavior-tree bots, and Monte Carlo tree search.
+- Scoring a bot by how well it predicts human difficulty, not by how often it wins.
+- Ablation studies: add one capability at a time and measure what it buys.
+
+## Hands-On
+
+Build three bots, use each to estimate every level's difficulty, and compare them with the true difficulty.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [EISBot, a StarCraft bot built with reactive planning](https://github.com/bgweber/eisbot)
+- ["AI Arborist: Proper Cultivation and Care for Your Behavior Trees," GDC 2017](https://gamedeveloper.com/design/video-cultivating-and-caring-for-great-ai-behavior-trees)
+- [Extending Behavior Trees](https://gamedeveloper.com/business/extending-behavior-trees)
+- [Applying Reactive Planning Idioms to Behavior Trees (slides)](https://www.slideshare.net/slideshow/applying-reactive-planning-idioms-to-behavior-trees/59136218)
+- [Dissertation defense: Integrating Learning in a Multi-Scale Agent (slides)](https://www.slideshare.net/slideshow/dissertation-defense-59136447/59136447)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Alexander Andelkovic (King), "Using Artificial Intelligence to Test the Candy Crush Saga Game"](https://www.infoq.com/presentations/candy-crush-ai-test). MCTS and NEAT bots for difficulty. Free video.
+- [John Hopson, *The Secret Science of Games*, "The Perfect Player"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [Yannakakis and Togelius, *Artificial Intelligence and Games*](https://link.springer.com/book/9783031833465). Companion site: gameaibook.org.
+
+## Portfolio Project
+
+Write an ablation study for your best bot and report which capability matters most.

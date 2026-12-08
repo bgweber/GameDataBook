@@ -1,0 +1,170 @@
+project:
+  type: book
+  output-dir: _book
+  # Turns the EPUB into a native ebook: part pages, contents, copyright page.
+  post-render:
+    - scripts/polish_epub.py
+
+# Code cells are executed once locally and the results are committed in
+# _freeze/. CI reuses those results instead of running the code again.
+execute:
+  freeze: auto
+
+book:
+  # Working title. To rename the book, also update styles/preamble.tex,
+  # scripts/polish_epub.py and CITATION.cff.
+  title: "Playable Data"
+  subtitle: "Data Science for Games, from Simulated Players to Live Ops"
+  author: "Ben G Weber"
+  date: last-modified
+  output-file: "game-data-book"
+  site-url: https://bgweber.github.io/GameDataBook/
+  repo-url: https://github.com/bgweber/GameDataBook
+  search: true
+  description: >-
+    A free, open-source book on data science for games: build a match-3
+    game, simulate the devices that play it, and use the telemetry to cover
+    analytics pipelines, metrics, difficulty tuning, playtesting bots, level
+    generation, economy design, experiments, LTV, live ops and red alerts.
+  chapters:
+    - index.qmd
+    - preface.qmd
+    - part: parts/part-1-game-and-players.qmd
+      chapters:
+        - chapters/01-data-science-for-games.qmd
+        - chapters/02-a-match-3-game-from-scratch.qmd
+        - chapters/03-determinism-headless-play-and-replays.qmd
+        - chapters/04-simulating-players.qmd
+    - part: parts/part-2-analytics-pipeline.qmd
+      chapters:
+        - chapters/05-telemetry-design.qmd
+        - chapters/06-identity.qmd
+        - chapters/07-the-game-server.qmd
+        - chapters/08-the-lake.qmd
+        - chapters/09-core-metrics-and-the-dashboard.qmd
+        - chapters/10-governance-lineage-quality-and-privacy.qmd
+        - chapters/11-the-pipeline-at-scale.qmd
+    - part: parts/part-3-understanding-players.qmd
+      chapters:
+        - chapters/12-funnels-and-the-first-time-user-experience.qmd
+        - chapters/13-mixed-methods.qmd
+        - chapters/14-retention-and-churn.qmd
+        - chapters/15-segmentation-and-anomaly-detection.qmd
+        - chapters/16-player-features-at-portfolio-scale.qmd
+    - part: parts/part-4-designing-with-data.qmd
+      chapters:
+        - chapters/17-measuring-difficulty.qmd
+        - chapters/18-tuning-difficulty.qmd
+        - chapters/19-playtesting-bots-i.qmd
+        - chapters/20-playtesting-bots-ii.qmd
+        - chapters/21-generating-levels.qmd
+        - chapters/22-calibrating-the-simulator.qmd
+        - chapters/23-economy-design.qmd
+    - part: parts/part-5-monetization-and-growth.qmd
+      chapters:
+        - chapters/24-experiments.qmd
+        - chapters/25-propensity-and-uplift.qmd
+        - chapters/26-recommendations-and-personalized-offers.qmd
+        - chapters/27-predicting-ltv.qmd
+        - chapters/28-user-acquisition-and-attribution.qmd
+    - part: parts/part-6-running-a-live-game.qmd
+      chapters:
+        - chapters/29-live-ops.qmd
+        - chapters/30-red-alerts.qmd
+        - chapters/31-running-the-analytics-function.qmd
+        - chapters/32-conclusion.qmd
+  appendices:
+    - appendices/a-glossary.qmd
+    - appendices/b-further-reading.qmd
+  page-footer:
+    center: |
+      Free online edition · [Source on GitHub](https://github.com/bgweber/GameDataBook)<br>
+      Text and figures [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · Code [MIT](https://github.com/bgweber/GameDataBook/blob/main/LICENSE-CODE)
+
+lang: en
+
+# Wraps standalone display equations in a shaded box (gray in print,
+# tinted in the web edition), and lets long inline code break in print.
+filters:
+  - filters/formula-box.lua
+  - filters/code-breaks.lua
+
+format:
+  # --- Free web edition (GitHub Pages) ---------------------------------
+  html:
+    theme: cosmo
+    highlight-style: github
+    css: styles/web.css
+    code-copy: true
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    number-depth: 1
+
+  # --- 7" x 10" black-and-white print interior (Amazon KDP) ------------
+  pdf:
+    documentclass: scrbook
+    classoption:
+      - twoside
+      - open=right              # parts and chapters start on a right-hand (odd) page
+      - cleardoublepage=empty
+      - chapterprefix=true
+      - headings=normal
+    pdf-engine: xelatex
+    geometry:
+      - paperwidth=7in
+      - paperheight=10in
+      - inner=1in               # wide gutter for a ~500 page book
+      - outer=0.625in
+      - top=0.75in
+      - bottom=0.65in
+      - bindingoffset=0in
+      - headheight=14pt
+      - headsep=0.25in
+      - footskip=0.4in
+    # Crimson Text (SIL Open Font License), shipped in fonts/ so any
+    # machine, CI included, builds the same book without installing it
+    mainfont: "CrimsonText"
+    mainfontoptions:
+      - Path=fonts/crimson-text/
+      - Extension=.ttf
+      - UprightFont=*-Regular
+      - ItalicFont=*-Italic
+      - BoldFont=*-Bold
+      - BoldItalicFont=*-BoldItalic
+    sansfont: "TeX Gyre Heros"
+    monofont: "DejaVu Sans Mono"
+    monofontoptions: [Scale=0.8]
+    fontsize: 10pt
+    linestretch: 1.06
+    highlight-style: monochrome
+    code-block-bg: "#E0E0E0"    # 12% gray, matching the formula boxes
+    code-block-border-left: "#808080"
+    callout-icon: false
+    colorlinks: false
+    links-as-notes: true        # print readers see URLs as footnotes
+    toc: true
+    toc-depth: 1
+    toc-title: "Table of Contents"
+    number-sections: true
+    number-depth: 1
+    fig-pos: "htb"
+    fig-dpi: 300
+    fig-width: 5.375
+    keep-tex: true
+    include-in-header: styles/preamble.tex
+
+  # --- Free ebook (reflowable EPUB 3) -----------------------------------
+  epub:
+    toc: true
+    css: styles/epub.css
+    description: >-
+      Build a match-3 game, simulate the devices that play it, and use the
+      telemetry to learn data science for games: analytics pipelines,
+      metrics, difficulty tuning, playtesting bots, level generation,
+      economy design, experiments, LTV, live ops and red alerts. The game,
+      server and simulator are at github.com/bgweber/GameDataBook.
+    subject: "Data science; Game analytics; Video game design"
+    publisher: Independently published
+    highlight-style: monochrome
+    html-math-method: mathml

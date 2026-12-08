@@ -1,0 +1,51 @@
+# Determinism, Headless Play and Replays {#sec-determinism-headless-play-and-replays}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you make sure the game in the browser and the game in the simulator behave exactly the same?
+
+## What This Chapter Covers
+
+- Real-time, turbo and headless simulation, and why data work needs headless.
+- Determinism: seeded and versioned random numbers, integer state, a fixed order of resolution.
+- Replays as seeds plus inputs, and golden replay tests that fail the build when two implementations drift.
+- Drift in practice: a simulator that matches early mechanics and diverges on later ones.
+- Doom demos and StarCraft replays: what happens when a patch changes the rules under recorded games.
+
+## Hands-On
+
+Record a replay in the web game, replay it headlessly, then add a mechanic to only one implementation and find the drift with golden replays.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Scaling Game Simulations with Dataflow](https://medium.com/p/172926612d50)
+- [JNIBWAPI, a Java bridge to the Brood War API](https://github.com/bgweber/JNIBWAPI)
+- [Reproducible Research: StarCraft Mining](https://medium.com/p/ea140d6789b9)
+- Crazy Cake Swap: Java simulator versus the Unity game, and where parity broke (author's notes) <!-- Author's notes or a source to link. -->
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [DoomWiki, "Demo"](https://doomwiki.org/wiki/Demo). Doom demos store only inputs, and desync when the engine changes.
+- [Temporal, "DOOM, durably: running DOOM as a Temporal Workflow"](https://temporal.io/blog/running-doom-as-a-temporal-workflow). Fixed-point math and a 256-entry random table make Doom deterministic.
+- [sc2reader, "What is in a Replay?"](https://sc2reader.readthedocs.io/en/latest/articles/whatsinareplay.html). StarCraft II as a deterministic state machine, and input versus output events.
+- [Blizzard, "Replay Feature Update with Patch 2.0.10"](https://news.blizzard.com/en-us/article/10495761/update-der-replay-funktion-in-2-0-10). Old replays no longer play after a patch.
+- ["Synchronous RTS Engines and a Tale of Desyncs", Game Developer](https://www.gamedeveloper.com/design/opinion-synchronous-rts-engines-and-a-tale-of-desyncs). Lockstep engines and why replays are small.
+- [Riot Games, "Determinism in League of Legends: Implementation"](https://technology.riotgames.com/node/68). How divergence compounds in a frame loop.
+- [Brian Provinciano, "Automated Testing and Instant Replays in Retro City Rampage," GDC 2015](https://gdcvault.com/play/1021826/Automated-Testing-and-Instant-Replays). Input recording and playback as automated tests.
+- [Frontier Developments, "Cross-Platform Determinism in Warhammer Age of Sigmar: Realms of Ruin," GDC 2024 (slides)](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Pollard_Bradley_CrossPlatformDeterminism+2024-03-26+09.34.19.pdf). Building a deterministic simulation framework across platforms.
+- [Jennifer Henry (Ubisoft), "Back to the Future! Working with Deterministic Simulation in For Honor"](https://gdcvault.com/play/1026077/Back-to-the-Future-Working).
+- [John Romero and Tom Hall, "Classic Game Postmortem: DOOM," GDC 2011](https://www.gamedeveloper.com/business/video-hall-and-romero-s-i-doom-i-postmortem). Free video.
+
+## Portfolio Project
+
+Write a parity harness for a small game you know, and document the first drift it finds.

@@ -1,0 +1,47 @@
+# Playtesting Bots II {#sec-playtesting-bots-ii}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you make bots that play like people?
+
+## What This Chapter Covers
+
+- Imitation learning from move logs, including your own web play.
+- Reinforcement learning through a Gymnasium environment.
+- Measuring how human a bot plays.
+- LLM agents as playtesters, and their limits.
+
+## Hands-On
+
+Train an imitation-learning bot on recorded human moves and compare its difficulty estimates with an MCTS bot.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [A Data Mining Approach to Strategy Prediction (Weber and Mateas, CIG 2009)](https://expressiveintelligence.github.io/papers/cig_2009.pdf)
+- [What follows AlphaStar for Academic AI Researchers?](https://medium.com/p/befe0fc66d39)
+- [A History of RTS AI Research](https://medium.com/p/72339bcaa3ee)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Gudmundsson et al. (King), "Human-Like Playtesting with Deep Learning," CIG 2018](https://www.gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf). A CNN trained on Candy Crush moves predicts level difficulty.
+- [Jeffrey Shih (Unity), "Successfully Use Deep Reinforcement Learning in Testing and NPC Development," GDC 2020](https://gamedeveloper.com/programming/video-using-deep-reinforcement-learning-for-npcs-and-playtesting). Free video.
+- [EA SEED, "Augmenting Automated Game Testing with Deep Reinforcement Learning"](https://www.ea.com/seed/news/automated-game-testing-deep-reinforcement-learning).
+- ["Testing match-3 video games with Deep Reinforcement Learning"](https://arxiv.org/abs/2007.01137).
+- [LLM-based automated playtesting for match-3 games](https://arxiv.org/html/2507.09490v1).
+- [DeepMind, "AlphaStar: Mastering the real-time strategy game StarCraft II"](https://deepmind.google/discover/blog/alphastar-mastering-the-real-time-strategy-game-starcraft-ii/). Supervised learning from human replays, then RL.
+- [Vinyals et al., "StarCraft II: A New Challenge for Reinforcement Learning"](https://arxiv.org/abs/1708.04782).
+- ["Towards Automated Video Game Testing: Still a Long Way to Go"](https://arxiv.org/abs/2202.12777). A survey of automated testing.
+
+## Portfolio Project
+
+Train a bot on your own play and measure how closely it matches your win rate on each level.

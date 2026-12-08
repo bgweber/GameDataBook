@@ -1,0 +1,53 @@
+# Glossary {#sec-glossary}
+
+This glossary defines the terms used throughout the book. It will grow as the chapters are written.
+
+**A/B test.** A randomized comparison of two or more versions of a game feature, measured on the same metrics.
+
+**ARPDAU.** Average revenue per daily active user: a day's revenue divided by that day's DAU.
+
+**ARPPU.** Average revenue per paying user.
+
+**Booster.** An item that helps a player clear a level, earned in play or bought.
+
+**Bronze, silver, gold.** The layers of a medallion architecture: raw events, validated typed tables, and business-level aggregates and features.
+
+**Cascade.** In a match-3 game, new matches formed when tiles fall after a match is cleared.
+
+**Churn.** A player stopping play, usually defined as no sessions for a set number of days.
+
+**DAU / MAU.** Daily and monthly active users.
+
+**Determinism.** The property that the same starting state and the same inputs always produce the same result.
+
+**Event envelope.** The fields every telemetry event carries, such as IDs, timestamps and versions, around its event-specific payload.
+
+**FTUE.** First-time user experience: a new player's first minutes in the game.
+
+**Golden replay.** A recorded game that every implementation of the rules must reproduce exactly, used as a test.
+
+**Ground truth.** The true values the simulator knows, such as each level's difficulty and each player's LTV, which the game never sees.
+
+**Headless simulation.** Running game logic without rendering, as fast as the computer allows.
+
+**Identity map.** A table linking a player's install, device and account IDs over time.
+
+**Lineage.** A record of which tables and jobs produced a dataset, used for impact analysis and deletion.
+
+**Live ops.** Running a game after launch through events, sales, content updates and configuration changes.
+
+**LTV.** Lifetime value: the revenue a player generates over a set period after install.
+
+**MMP.** Mobile measurement partner: a third party that attributes installs to ads and sends postbacks.
+
+**PCG.** Procedural content generation: creating game content, such as levels, with algorithms.
+
+**Postback.** A message from an MMP reporting an attributed install or in-app event.
+
+**Remote config.** Game parameters served by the backend, so they can change without a new release.
+
+**ROAS.** Return on ad spend: revenue from acquired players divided by what was spent to acquire them.
+
+**Uplift.** The change in a player's behavior caused by a treatment, such as an offer, compared with no treatment.
+
+**User walk.** A breakdown of the change in DAU into new, returning, reactivated and newly inactive players.

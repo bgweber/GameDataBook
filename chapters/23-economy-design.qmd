@@ -1,0 +1,39 @@
+# Economy Design {#sec-economy-design}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do coins, lives and boosters flow through the game, and what breaks when they don't balance?
+
+## What This Chapter Covers
+
+- Sources and sinks, cost curves and reward pacing.
+- From spreadsheet design to simulation.
+- Inflation, hoarding and booster dependency by cohort.
+- Why flash sales can hurt in the long run.
+
+## Hands-On
+
+Model the economy in a spreadsheet, simulate it, and find where players hoard or run dry.
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Schreiber and Romero, *Game Balance*, CRC Press, 2021](https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422). Economic systems, cost curves and probability, with spreadsheets.
+- [Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012](https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/). Internal economies and the Machinations framework.
+- [Vili Lehdonvirta, "Economic Balancing and Improved Monetization Through Clever Sink Design," GDC 2014](https://gdcvault.com/play/1020524/Economic-Balancing-and-Improved-Monetization). Six currency sinks and eleven item sinks. Free.
+- [Evan Losi (Scopely), system design for mobile free-to-play games, GDC 2018](https://gamedeveloper.com/design/video-system-design-advice-for-mobile-free-to-play-games). Free video.
+- [Ethan Levy (N3TWORK), "Building a 10 Year Game Economy," GDC 2021](https://gdcvault.com/play/1027014/Free-to-Play-Summit-Building).
+- ["Diagnosing, Fixing and Preventing Issues in Free-to-Play Economies," F2P Summit](https://gdcvault.com/play/1027263/Free-to-Play-Summit-Diagnosing).
+- [Alex Wiserax, game economy handbook, Game Developer](https://gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook).
+- [John Hopson, *The Secret Science of Games*, "Shaping Behavior" and "Balancing Destiny"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+
+## Portfolio Project
+
+Design a new booster, price it with a cost curve, and show its effect on the economy in simulation.

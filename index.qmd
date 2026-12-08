@@ -1,0 +1,29 @@
+# Welcome {.unnumbered}
+
+::: {.content-visible when-format="html:js"}
+This is the free online edition of *Playable Data*, a hands-on guide to data
+science for games. It is a working draft: the chapters are outlines for now.
+:::
+
+::: {.content-visible unless-format="html:js"}
+*Playable Data* is a hands-on guide to data science for games. A free online
+edition is available at:
+
+<https://bgweber.github.io/GameDataBook/>
+:::
+
+## What You'll Build
+
+You'll build a match-3 game that you can play in a browser, a server that
+collects its telemetry, and a simulator of devices that install, play, pay
+and churn. Then you'll do the work of a game data team on the data they
+produce: pipelines and dashboards, difficulty tuning and playtesting bots,
+level generation, economy design, experiments, LTV, live ops and red
+alerts. The simulator knows the truth behind every player and every level,
+so you can check every answer.
+
+## Requirements
+
+The game server, the simulator and the analysis code use Python, and the web
+client uses TypeScript. The quickest way to run them is Docker: `docker
+compose up` starts everything. Every exercise runs on a laptop.

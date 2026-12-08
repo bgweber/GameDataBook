@@ -1,0 +1,42 @@
+# A Match-3 Game from Scratch {#sec-a-match-3-game-from-scratch}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** What is the smallest match-3 game that still produces realistic data and interesting design problems?
+
+## What This Chapter Covers
+
+- Board, tiles, swaps, matches, cascades and refills, and the order in which they resolve.
+- Levels, goals, move limits, blockers and special pieces: choosing a small set of mechanics on purpose.
+- Lives, coins, boosters and in-app purchases: the minimal economy the later chapters need.
+- Separating rules from rendering: a pure `step(state, move)` function behind the web client.
+- The web client: a small TypeScript front end that anyone can play in a browser.
+
+## Hands-On
+
+Play the first ten levels, then edit a level file and see the change in the browser.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- Crazy Cake Swap level generation work at Zynga: reimplementing a subset of a Unity match-3 game's rules as a simulator (author's notes) <!-- Author's notes or a source to link. -->
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Jeremy Kang (King), level design for casual games, GDC Europe 2016](https://gamedeveloper.com/design/video-king-s-guide-to-level-design-for-casual-games). How King designs levels: theory, thought, tools and testing. Free video.
+- [Tommy Palm (King), "Candy Crush Saga Postmortem: Luck in the Right Places," GDC 2013](https://gdcvault.com/play/1018053/Candy-Crush-Saga-Postmortem-Luck). Free on the GDC Vault.
+- [PocketGamer.biz, "Crafting Candy Crush's difficulty: blockers, level design, AI and the complexity staircase"](https://www.pocketgamer.biz/crafting-candy-crushs-difficulty-blockers-level-design-ai-and-the-complexity-staircase). How blockers are layered into levels.
+- [80.lv, "Divide and Conquer: Deterministic and Scripted Match-3 Engine"](https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/). Separating simulation from presentation in a production match-3 engine.
+
+## Portfolio Project
+
+Add one new mechanic to the game, document its rules precisely, and write the tests that pin down how it interacts with cascades.

@@ -1,0 +1,45 @@
+# Telemetry Design {#sec-telemetry-design}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** Which events should a game send, and how should they be structured so they are still useful years later?
+
+## What This Chapter Covers
+
+- The event envelope: IDs, timestamps, sequence numbers, app, rules and config versions, experiment assignments.
+- Typed events versus a generic count call with a five-level taxonomy, and why Zynga used both.
+- Streamed events versus session summaries.
+- Contracts and schema registries: versioning, adding fields, deprecating events.
+- Two streams: inputs for replay, and analytics events for analysis.
+
+## Hands-On
+
+Write YAML contracts for the game's events, validate the client against them, and generate the event dictionary for the repo docs.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Data Science for Startups: Tracking Data](https://medium.com/p/4087b66952a1)
+- [GameAnalytics: a lightweight GCP game analytics architecture](https://github.com/bgweber/GameAnalytics)
+- Weber et al., "Modeling Player Retention in Madden NFL 11" (streamed versus session telemetry) <!-- Author's notes or a source to link. -->
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Kendall Willets, "The Zynga Analytics System, Part 2: ZTrack and Semi-Structured Data"](https://medium.com/@kendallwillets/the-zynga-analytics-system-part-2-ztrack-and-semi-structured-data-d2a0f81445cc). Structured calls plus a generic count with a Kingdom-to-Genus taxonomy.
+- [Yaroslav Tkachenko, "Building Scalable and Extendable Data Pipelines for Call of Duty Games" (slides)](https://events19.linuxfoundation.org/wp-content/uploads/2017/11/Building-Scalable-and-Extendable-Data-Pipelines-For-Call-Of-Duty-Games-Lessons-Learned-Yaroslav-Tkachenko.pdf). Topic naming and a mandatory schema registry.
+- [Riot Games, "How Riot Games processes 20 TB of analytics data daily on AWS," re:Invent 2022 (slides)](https://d1.awsstatic.com/events/Summits/reinvent2022/ANT341_How-Riot-Games-processes-20-TB-of-analytics-data-daily-on-AWS.pdf). JSON Schema for telemetry payloads and regional collection.
+- [Georg Zoeller (BioWare), "Development Telemetry in Video Games Projects," GDC 2010 (slides)](https://sites.google.com/a/gulbsoft.org/gdcgdc/2010-gdc-talk).
+- [Tom Mathews (343 Industries), identifying useful data for Halo, GDC 2016](https://gamedeveloper.com/programming/video-identifying-useful-data-for-i-halo-i-). Free video.
+
+## Portfolio Project
+
+Design the event contracts for a feature you'd add to the game, including how you would version them.

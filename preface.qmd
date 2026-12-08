@@ -1,0 +1,98 @@
+# Preface {.unnumbered}
+
+::: {.callout-note}
+## Draft outline
+
+The preface is a stub. The sections below are placeholders, except the
+reading guide, which is close to final.
+:::
+
+## Why This Book
+
+<!-- Draft: the gap this book fills. Most books on game analytics are
+academic surveys or edited collections, and none gives readers a game to
+instrument and a ground truth to check against. -->
+
+Most books on game analytics are academic surveys or edited collections,
+because real game data is private. This book takes a different approach.
+You build a small match-3 game, simulate the devices that play it, and do
+the work of a game data team on the data it produces. Because the simulator
+knows each level's true difficulty, each player's true skill and each
+install's true lifetime value, every dashboard, model and experiment in the
+book can be checked against the truth, which no real game can offer.
+
+## Who This Book Is For
+
+<!-- Draft: analysts, data scientists, data engineers, designers and product
+managers in games; students; people working on consumer apps outside games. -->
+
+This book is for analysts, data scientists, data engineers and ML engineers
+who work in games or want to, and for the designers, product managers and
+user researchers who work alongside them.
+
+## How This Book Is Organized
+
+Part I builds the game and the simulated players. It covers what game data teams do, the rules of a small match-3 game, how to keep the browser game and the simulator in lockstep, and how simulated devices install, play, pay and churn. It ends with your first model.
+
+Part II instruments the game and builds the analytics pipeline: event design, identity, the game server, the bronze, silver and gold layers of the lake, core metrics and the dashboard, governance and privacy, and how the same design runs at scale.
+
+Part III is about understanding players, with numbers and without them: funnels, mixed methods, retention and churn, segmentation and anomaly detection, and player features that work across games.
+
+Part IV uses data to design the game: measuring and tuning difficulty, building playtesting bots, generating levels, calibrating the simulator against human play, and designing the economy.
+
+Part V covers monetization and growth: experiments, propensity and uplift, recommendations and offers, LTV and user acquisition.
+
+Part VI runs the game live: events and sales, red alerts when metrics drop, and how analytics teams turn findings into changes.
+
+## Choose Your Own Adventure
+
+This book is long, and not every reader needs all of it. Every part can be
+read on its own, because the repository ships prebuilt gold tables
+(`data/gold/v1/`): a seeded snapshot of the same tables the pipeline
+chapters build. Pick the path that fits what you want to learn.
+
+**You want to build all of it**, from the game through the pipeline to the
+models. Read in order. By the end of Part II you'll have a game, a pipeline
+and a dashboard. By the end of the book, a live-ops analytics stack.
+
+**You're a data scientist or ML engineer and want to get to the models.**
+Read @sec-data-science-for-games, @sec-simulating-players: you'll train your first model at the end of
+@sec-simulating-players. Skim @sec-telemetry-design, @sec-core-metrics-and-the-dashboard for the event and metric definitions, load the
+prebuilt gold tables, and turn to Part III. Continue through Parts IV and V.
+
+**You're an analyst or data engineer and want the pipeline.** Read Parts I
+and II in order, then @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn, @sec-experiments, and finish with Part VI on live
+ops and red alerts.
+
+**You're a designer or product manager and want to know what data can, and
+can't, tell you.** Read @sec-data-science-for-games, @sec-a-match-3-game-from-scratch, then @sec-funnels-and-the-first-time-user-experience, @sec-mixed-methods on funnels and
+mixed methods, @sec-measuring-difficulty, @sec-tuning-difficulty on difficulty, @sec-economy-design on the economy,
+@sec-live-ops on live ops and @sec-running-the-analytics-function. Skip the code blocks: every chapter
+opens with the question it answers and closes with what was learned.
+
+**You want to build bots that play and levels that generate themselves.**
+Read @sec-a-match-3-game-from-scratch, @sec-determinism-headless-play-and-replays, @sec-simulating-players for the game and the simulator, @sec-measuring-difficulty on how
+difficulty is measured, then @sec-playtesting-bots-i, @sec-playtesting-bots-ii, @sec-generating-levels, @sec-calibrating-the-simulator.
+
+**You're trying to get into games.** Read @sec-data-science-for-games, @sec-simulating-players, @sec-core-metrics-and-the-dashboard, @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn, @sec-experiments, @sec-predicting-ltv, do
+the portfolio project at the end of each, and finish with @sec-running-the-analytics-function.
+
+**You're not sure.** Play the game first. Start the stack, clear five
+levels, then read @sec-data-science-for-games.
+
+## The Repository
+
+The game, the game server, the player simulator and the code for every
+chapter are in the book's [GitHub repository](https://github.com/bgweber/GameDataBook).
+One `docker compose up` starts the game, the server, the simulator and the
+dashboard. The event dictionary and the simulator reference live in the
+repository's documentation, where they stay in step with the code.
+
+## Acknowledgments
+
+<!-- Draft. -->
+
+```{=latex}
+% Arabic page numbers start at Part I (see styles/preamble.tex).
+\realmainmatter
+```

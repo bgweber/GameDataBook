@@ -1,0 +1,5 @@
+# Packages needed to render the book in CI (CPU only).
+jupyter
+numpy
+pandas
+matplotlib

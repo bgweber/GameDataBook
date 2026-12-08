@@ -1,0 +1,40 @@
+# Red Alerts {#sec-red-alerts}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** DAU just dropped. Is it real, where is it, and what caused it?
+
+## What This Chapter Covers
+
+- Forecast bands by hour, day of week and geo.
+- Automatic drilldown by platform, geo, app version and event taxonomy.
+- Real drops versus tracking bugs: data quality signals.
+- Community and support signals.
+- Scoring detectors on precision, recall and time to detect against injected incidents.
+
+## Hands-On
+
+Run the incident scenarios, build a detector, and score it against the ground-truth incident log.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Machine Learning Incidents in AdTech](https://medium.com/p/e3f48d858054)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). DAU alarms, and drops during soccer matches.
+- [John Hopson, *The Secret Science of Games*, "Extracting Truth from the Internet"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+
+## Portfolio Project
+
+Write a runbook for a DAU alert, then test it on an incident scenario you haven't seen.

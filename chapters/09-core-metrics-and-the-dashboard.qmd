@@ -1,0 +1,42 @@
+# Core Metrics and the Dashboard {#sec-core-metrics-and-the-dashboard}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you define a game's core metrics once, so every report, notebook and alert agrees?
+
+## What This Chapter Covers
+
+- DAU, MAU, retention, ARPDAU, ARPPU and payer conversion.
+- Breakdowns by platform and geo.
+- The user walk: new, returning, reactivated and newly inactive players.
+- Metric definitions as code, a small semantic layer.
+- Building a read-only dashboard on the gold tables.
+
+## Hands-On
+
+Build the dashboard for DAU and ARPDAU by iOS and Android and by major geos.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Holding Effective Data Meetings (Daybreak KPI reports)](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348)
+- [Data Science for Startups: Business Intelligence](https://medium.com/p/f4a2ba728e75)
+- [Data Science in Production: Dash app](https://github.com/bgweber/DS_Production)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). The user walk, FTUE monitoring and DAU alarms.
+- [Google, "Insights for evaluating lifetime value for game developers" (PDF)](https://services.google.com/fh/files/blogs/insights_for_evaluating_lifetime_value_for_game_developers.pdf).
+
+## Portfolio Project
+
+Add a metric to the semantic layer and the dashboard, with a written definition a designer can read.

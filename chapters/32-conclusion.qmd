@@ -1,0 +1,15 @@
+# Conclusion {#sec-conclusion}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+- What you have built: a game, a simulator with ground truth, an analytics
+  pipeline, a dashboard, playtesting bots, a level generator and the models
+  that run a live game.
+- What the simulator can't teach, and how to keep learning from real players.
+- Where the live version of the game goes next: a public fork of this
+  repository that real people can play, with a read-only metrics dashboard.

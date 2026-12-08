@@ -1,0 +1,43 @@
+# Generating Levels {#sec-generating-levels}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** Can you generate levels that hit a target difficulty curve, and check them without human playtesters?
+
+## What This Chapter Covers
+
+- The generate-and-test loop: a generator proposes, bots playtest, a difficulty model scores, and only levels on the target curve are kept.
+- Constructive and search-based generation as the baseline.
+- Procedural content generation via machine learning: Markov models, autoencoders and GANs.
+- Playability, novelty and fidelity, and why solvability can flip with a single tile.
+- LLM-based generation, briefly.
+
+## Hands-On
+
+Generate 1,000 levels with an evolutionary search, keep those that fit a target difficulty curve, and measure the effect on true retention.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- Procedural level generation for Crazy Cake Swap with Luke Dicken's team at Zynga (author's notes) <!-- Author's notes or a source to link. -->
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Emergent Mind, "Procedural Content Generation via Machine Learning (PCGML)"](https://www.emergentmind.com/topics/procedural-content-generation-via-machine-learning-pcgml). Overview of methods, including MRFs for match-3 boards (Volz et al., 2020).
+- Summerville et al., "Procedural Content Generation via Machine Learning (PCGML)," IEEE Transactions on Games, 2018. <!-- TODO: verify the source and add a link. -->
+- [GamesIndustry.biz, Luke Dicken on generative AI in games](https://www.gamesindustry.biz/my-worry-is-that-generative-ai-is-poisoning-the-well-take-twos-former-head-of-ai-shares-his-concerns-on-the-current-hype-cycle).
+- [King: Sahar Asadi and Anna Hernandelius, "Leveling Up," GDC 2024](https://schedule.gdconf.com/session/leveling-up-how-ais-transformative-role-in-level-automation-production-adds-business-value-in-candy-crush-saga/900208). AI level testing in production.
+- [Mobilegamer.biz, "How King balances human and AI-powered design in Candy Crush Saga"](https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/).
+
+## Portfolio Project
+
+Build a level generator for a new mechanic and show the difficulty distribution of what it produces.

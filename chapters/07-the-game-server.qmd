@@ -1,0 +1,40 @@
+# The Game Server {#sec-the-game-server}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** What does a game backend need to provide for analytics, experiments and live ops?
+
+## What This Chapter Covers
+
+- An event collector that validates against contracts and stamps server time.
+- Remote config, so game parameters change without a release.
+- Hash-based experiment assignment shared by the web game and the simulator.
+- Purchase validation for the two app stores, including refunds.
+- MMP postback endpoints.
+
+## Hands-On
+
+Run the FastAPI game server, send events from the web game and the simulator, and change a level's move limit through remote config.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Data Science in Production: models as web endpoints](https://github.com/bgweber/DS_Production)
+- Models as Web Endpoints <!-- Author's notes or a source to link. -->
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [AWS, "Guidance for Game Analytics Pipeline on AWS"](https://aws.amazon.com/solutions/guidance/game-analytics-pipeline-on-aws/index.html). A reference design for ingesting game telemetry.
+
+## Portfolio Project
+
+Add an endpoint to the game server, with tests, and explain what it would take to run it in production.

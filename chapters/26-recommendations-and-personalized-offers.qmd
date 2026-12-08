@@ -1,0 +1,41 @@
+# Recommendations and Personalized Offers {#sec-recommendations-and-personalized-offers}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** Which offer should each player see in the store?
+
+## What This Chapter Covers
+
+- Content-based and collaborative filtering.
+- Holdout evaluation: remove a purchase and see if the recommender puts it back.
+- Exposing parameters and fallback logic to the game team.
+- Real-time personalization and its trade-offs.
+
+## Hands-On
+
+Build a store recommender, evaluate it with holdouts, and A/B test it against a top-sellers list.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- ["Building a Recommendation System for EverQuest Landmark's Marketplace," GDC 2015](https://www.gdcvault.com/play/1021850/Building-a-Recommendation-System-for)
+- [Prototyping a Recommendation System](https://medium.com/p/8e4dd4a50675)
+- [Twitch repo: recommendation code in R, Java, Scala and SQL](https://github.com/bgweber/Twitch)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Databricks, Second Dinner customer story](https://www.databricks.com/customers/second-dinner). From heuristics to one-to-one recommendations in Marvel Snap's shop.
+- ["Powering Real-Time Gameplay with Databricks at Second Dinner"](https://www.databricks.com/dataaisummit/session/powering-real-time-gameplay-databricks-second-dinner).
+
+## Portfolio Project
+
+Build a recommender for boosters and write up the A/B test.

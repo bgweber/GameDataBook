@@ -1,0 +1,42 @@
+# The Lake {#sec-the-lake}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do raw events become tables that analysts and models can trust?
+
+## What This Chapter Covers
+
+- Bronze, silver and gold: raw events, validated typed tables, and business-level aggregates and features.
+- Where a Zynga-style single events table belongs, and where the warehouse begins.
+- Deduplication, late-arriving events and sessionization.
+- Parquet as the source of truth, written atomically by date and hour, and queried in place with DuckDB.
+
+## Hands-On
+
+Build the bronze, silver and gold layers for a day of simulated play with plain SQL, and check the results against ground truth.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [The Platform Evolution of Game Analytics](https://medium.com/p/4b9efcb4a093)
+- [Data Science for Startups: Data Pipelines](https://medium.com/p/786f6746a59a)
+- [Democratizing PySpark for Mobile Game Publishing](https://medium.com/p/cf8ec074b2d9)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Databricks, "What is the medallion lakehouse architecture?"](https://docs.databricks.com/aws/en/lakehouse/medallion). Bronze, silver and gold layers.
+- [King and Google Cloud case study](https://cloud.google.com/customers/king). Moving from on-premises Hadoop to BigQuery, and nested fields.
+- [Silicon Republic, "Games giant King partners with Google Cloud to harness power of data"](https://siliconrepublic.com/enterprise/king-candy-crush-google-cloud).
+
+## Portfolio Project
+
+Add a new silver table to the lake, with deduplication and late-event handling, and a test that proves both.

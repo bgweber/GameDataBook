@@ -1,0 +1,42 @@
+# Predicting LTV {#sec-predicting-ltv}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How much is a new player worth, and how early can you tell?
+
+## What This Chapter Covers
+
+- LTV definitions and payback windows.
+- BG/NBD and Gamma-Gamma baselines.
+- Gradient boosting on early behavior, and zero-inflated lognormal losses for the mass of non-payers.
+- Grading every model against true LTV.
+
+## Hands-On
+
+Predict D180 LTV from the first seven days with three approaches and compare them with true LTV by cohort.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Machine Learning in Mobile AdTech: value prediction](https://bgweber.github.io/AdtechBook/)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Burelli, "Predicting Customer Lifetime Value in Free-to-Play Games"](https://arxiv.org/abs/2209.12619).
+- [Tamara Levy (Kongregate), "Lifetime Value: The Long Tail of Mid-Core Mobile Games," GDC 2017](https://blog.kongregate.com/gdc-talk-lifetime-value-and-the-long-tail-of-mid-core-games).
+- ["Lifetime Value in the Time of Covid" (Magic: The Gathering Arena)](https://www.gdcvault.com/play/1027112). Four versions of an LTV model in a year.
+- [Pocket Gems, "How We Strengthened Our Approach to Predicting Lifetime Value"](https://medium.com/pocket-gems/how-we-strengthened-our-approach-to-predicting-lifetime-value-960a8e35c158).
+- Wang et al., "A Deep Probabilistic Model for Customer Lifetime Value Prediction" (ZILN), 2019. <!-- TODO: verify the source and add a link. -->
+
+## Portfolio Project
+
+Build an LTV model and a short report that a UA manager could use to set bids.

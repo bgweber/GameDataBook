@@ -1,0 +1,38 @@
+# Propensity and Uplift {#sec-propensity-and-uplift}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** Should you target the players most likely to buy, or the players most likely to be persuaded?
+
+## What This Chapter Covers
+
+- Propensity models and lift charts.
+- Uplift modeling: sure things, persuadables and lost causes.
+- Measuring incremental revenue with holdouts.
+
+## Hands-On
+
+Target an offer with a propensity model and with an uplift model, and compare incremental revenue using each player's true uplift.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [DC Universe Online membership conversion and uplift (Game Analytics & ML deck)](https://www.slideshare.net/BenWeber1/game-analytics-machine-learning)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Steve Palley (Pixelberry), "Getting the Message: Machine Learning + In-Game Messaging FTW!," GDC 2017](https://gdcvault.com/play/1023995). An accurate model that didn't move the metric.
+- [Steven Collins (Swrve), "Predicting Player Propensities in Online Games," GDC 2013](https://gdcvault.com/play/1017785/Predicting-Player-Propensities-in-Online).
+
+## Portfolio Project
+
+Build an uplift model for a re-engagement message and report incremental installs per thousand messages.

@@ -1,0 +1,40 @@
+# Live Ops {#sec-live-ops}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you run events, sales and content updates, and know what they did?
+
+## What This Chapter Covers
+
+- Event and sale calendars, and how to evaluate them.
+- The flash-sale trap: short-term revenue, long-term harm.
+- CausalImpact and synthetic controls for changes that can't be randomized.
+- Remote config as the live ops control panel.
+
+## Hands-On
+
+Run a weekly flash sale in the simulator for two months, and measure the short- and long-term effects.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Twitch repo: CausalImpact analysis](https://github.com/bgweber/Twitch)
+- [Holding Effective Data Meetings: evaluating promotions](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). Flash sales that trained players to wait.
+- Brodersen et al., "Inferring causal impact using Bayesian structural time-series models," 2015. <!-- TODO: verify the source and add a link. -->
+
+## Portfolio Project
+
+Plan a month of live ops events and the analysis for each.

@@ -1,0 +1,36 @@
+# Player Features at Portfolio Scale {#sec-player-features-at-portfolio-scale}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you build models for many games without hand-engineering features for each one?
+
+## What This Chapter Covers
+
+- From thousands of events per player to one row per player.
+- Defining features on a sample and applying them everywhere.
+- A feature store: versioned definitions, point-in-time correctness.
+- Champion versus challenger training against baselines, and publishing scores to the game server.
+- Why the event taxonomy decides whether features can be automated.
+
+## Hands-On
+
+Generate features for two configurations of the game with the same pipeline, train propensity models for both, and publish the scores.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Portfolio-Scale Machine Learning at Zynga](https://www.gamedeveloper.com/programming/portfolio-scale-machine-learning-at-zynga)
+- [Automated Feature Engineering at Zynga, AI Expo 2019 (slides)](https://www.slideshare.net/slideshow/ai-expo-2019/192418618)
+- [Automated Feature Engineering for Predictive Modeling](https://medium.com/p/d8c9fa4e478b)
+- [Scalable Python Code with Pandas UDFs](https://medium.com/p/dd515a628896)
+
+## Portfolio Project
+
+Add a second game configuration and show the feature pipeline works for both without changes.

@@ -1,0 +1,38 @@
+# Tuning Difficulty {#sec-tuning-difficulty}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** What win rate keeps players playing, and how do you find out without fooling yourself?
+
+## What This Chapter Covers
+
+- The observational sweet spot: Madden's optimal win ratios by game mode.
+- Why skill confounds that curve, and the randomized experiment that removes it.
+- Dynamic difficulty adjustment and its effects on retention and revenue.
+
+## Hands-On
+
+Estimate the retention-maximizing win rate observationally, then with a randomized difficulty experiment, and explain the gap.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Madden NFL 11 win-rate analysis](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Xue et al. (EA), "Dynamic Difficulty Adjustment for Maximized Engagement in Digital Games," WWW 2017](https://archives.iw3c2.org/www2017/proceedings/companion/p465.pdf).
+- [Columbia Business School, "Easier Games, More Revenue"](https://business.columbia.edu/research-brief/digital-future/easier-games-more-revenue). A 300,000-player field experiment in a puzzle game.
+
+## Portfolio Project
+
+Design a difficulty experiment for a live game, including the metric, the guardrails and how long it must run.

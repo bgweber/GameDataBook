@@ -1,0 +1,32 @@
+# Calibrating the Simulator {#sec-calibrating-the-simulator}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you fit a player model to real behavior, and how do you know when it's good enough?
+
+## What This Chapter Covers
+
+- Treating simulator parameters as a model to be fit.
+- Fitting player traits to recorded human play from the web game.
+- Error functions from replays, and parameter search.
+- Knowing what the simulator gets wrong.
+
+## Hands-On
+
+Record your own play, fit a player profile to it, and compare simulated sessions with your real ones.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [A particle model for state estimation tuned against replays (dissertation, AIIDE 2011)](https://www.slideshare.net/slideshow/dissertation-defense-59136447/59136447)
+
+## Portfolio Project
+
+Calibrate a player profile to a friend's play and report the fit.

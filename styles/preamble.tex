@@ -1,0 +1,174 @@
+% =====================================================================
+% KDP 7" x 10" black-and-white print styling (included in the PDF header)
+% Keep these values in sync with _quarto.yml. Layout follows O'Reilly
+% conventions: "Chapter N." labels, unnumbered sections, roman-numbered
+% front matter, parts and chapters starting on a right-hand page
+% (open=right: a blank left page before them where needed).
+% =====================================================================
+\newcommand{\BookTitle}{Playable Data}
+\newcommand{\BookAuthor}{Ben G Weber}
+\newcommand{\BookYear}{2026}
+
+% ---------------------------------------------------------------------
+% KDP margin safety. KDP rejects any text outside the margins, so:
+% - fvextra lets code blocks wrap (Quarto loads only fancyvrb).
+% - The TOC page-number column is wide enough for roman numerals
+%   like "xxvii" in the front matter.
+% Check every PDF against KDP's margin rules before uploading.
+% ---------------------------------------------------------------------
+\usepackage{fvextra}
+\makeatletter
+\renewcommand*{\@pnumwidth}{2.4em}
+\makeatother
+
+% ---------------------------------------------------------------------
+% Gray shading for code blocks and formulas. KDP recommends at least a
+% 10% grayscale fill in black-ink books; 12% gray (0.88) is used here.
+% Formulas are boxed by filters/formula-box.lua.
+% ---------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\definecolor{formulabg}{gray}{0.88}
+\definecolor{formularule}{gray}{0.5}
+\newtcolorbox{formulabox}{enhanced, breakable=false, colback=formulabg,
+  colframe=formularule, boxrule=0pt, leftrule=2pt, arc=0pt,
+  left=6pt, right=6pt, top=1pt, bottom=1pt,
+  before skip=8pt, after skip=8pt,
+  before upper={\setlength{\abovedisplayskip}{3pt}%
+    \setlength{\belowdisplayskip}{3pt}}}
+
+% ---------------------------------------------------------------------
+% Chapter and part labels: "Chapter 1." above the title. Sections are
+% not numbered.
+% ---------------------------------------------------------------------
+\renewcommand*{\chapterformat}{\chapapp~\thechapter.\enskip}
+\renewcommand*{\partformat}{\partname~\thepart.}
+% Caption labels: "Figure 9.2: ...", not KOMA's default "Figure 9.2.: ...".
+\renewcommand*{\figureformat}{\figurename~\thefigure}
+\renewcommand*{\tableformat}{\tablename~\thetable}
+\setcounter{secnumdepth}{0}
+% Let pages end a line or two short instead of stretching the space around
+% headings to fill every page to the same depth.
+\raggedbottom
+\usepackage{needspace}% keep headings with what follows (see \AtBeginDocument)
+\usepackage{etoolbox}
+% Keep cross-reference words whole (e.g. "Chapter 2" not "Chap-ter 2").
+\hyphenation{Chapter Chapters Appendix Figure Table}
+% Let a tall figure take up to 85% of a page, so figures stay near the
+% paragraphs that introduce them instead of drifting to later pages.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+% Restart footnote numbers in every chapter, including unnumbered ones
+% such as the Welcome page and the Preface.
+\AddToHook{cmd/chapter/before}{\setcounter{footnote}{0}}
+
+% Compact spacing, closer to a typical technical book: small gaps above
+% headings, almost none between a heading and its text, and a small gap
+% between paragraphs. (Negative beforeskip suppresses the paragraph indent.)
+\RedeclareSectionCommand[
+  beforeskip=-0.8\baselineskip plus -0.1\baselineskip minus -0.1\baselineskip,
+  afterskip=0.15\baselineskip]{section}
+\RedeclareSectionCommand[
+  beforeskip=-0.6\baselineskip plus -0.1\baselineskip,
+  afterskip=0.1\baselineskip]{subsection}
+\RedeclareSectionCommand[
+  beforeskip=-0.5\baselineskip plus -0.1\baselineskip,
+  afterskip=0.1\baselineskip]{subsubsection}
+% Space around floats (figures) and captions.
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+% ---------------------------------------------------------------------
+% Running heads (KOMA-Script): chapter title on left pages, section title
+% on right pages, page number on the outside edge. Chapter openers show
+% only a centered page number in the footer.
+% ---------------------------------------------------------------------
+\usepackage{scrlayer-scrpage}
+\clearpairofpagestyles
+\automark[section]{chapter}
+\ohead{\pagemark}
+\ihead{\headmark}
+\cfoot[\pagemark]{}
+\renewcommand*{\chaptermarkformat}{\chapapp~\thechapter.\enskip}
+\renewcommand*{\sectionmarkformat}{}
+\setkomafont{pageheadfoot}{\normalfont\small\itshape}
+\setkomafont{pagenumber}{\normalfont\small}
+
+% ---------------------------------------------------------------------
+% Table of contents: room for two-digit chapter numbers ("10.")
+% ---------------------------------------------------------------------
+\RedeclareSectionCommand[tocnumwidth=2.2em,
+  beforeskip=0pt,                % no extra space above "Chapter N."
+  innerskip=0.4\baselineskip,    % small gap between "Chapter N." and the title
+  afterskip=1.2\baselineskip]{chapter} % small gap before the first paragraph
+
+% ---------------------------------------------------------------------
+% Front matter: keep the Welcome page and Preface roman-numbered. Quarto
+% calls \mainmatter before the first page, so it is deferred; preface.qmd
+% ends with \realmainmatter, which starts arabic numbering at Part I.
+% ---------------------------------------------------------------------
+\let\realmainmatter\mainmatter
+\renewcommand*{\mainmatter}{}
+
+% ---------------------------------------------------------------------
+% Applied at \begin{document} so it overrides Quarto's own definitions.
+% ---------------------------------------------------------------------
+\makeatletter
+\AtBeginDocument{%
+  \date{}% no build date on the print title page
+  \pagestyle{scrheadings}%
+  \hypersetup{hidelinks}%
+  \definecolor{shadecolor}{gray}{0.88}%
+  \setlength{\parskip}{0pt plus 0.5pt}% no gap between paragraphs; first-line indent instead
+  \setlength{\parindent}{1em}%
+  \setlength{\emergencystretch}{3em}\tolerance=1000 % let tight lines loosen instead of overflowing
+  % No single lines stranded at the top or bottom of a page (widows and
+  % orphans), and no heading left at the bottom of a page: a section or
+  % subsection starts on the next page unless about five lines fit after it.
+  \widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+  \pretocmd{\section}{\Needspace{6\baselineskip}}{}{}%
+  \pretocmd{\subsection}{\Needspace{5\baselineskip}}{}{}%
+  % Long code lines wrap instead of running into the margin (KDP rejects
+  % text outside the margins). fvextra is loaded near the top of this file.
+  % Highlighted code can only break at spaces between tokens, so keep
+  % single tokens (URLs, long paths) under about 70 characters.
+  \fvset{breaklines=true,breakanywhere=true}%
+  % Callout boxes in black and gray instead of color.
+  \definecolor{quarto-callout-color}{HTML}{000000}%
+  \definecolor{quarto-callout-note-color}{HTML}{000000}%
+  \definecolor{quarto-callout-tip-color}{HTML}{000000}%
+  \definecolor{quarto-callout-important-color}{HTML}{000000}%
+  \definecolor{quarto-callout-warning-color}{HTML}{000000}%
+  \definecolor{quarto-callout-caution-color}{HTML}{000000}%
+  \definecolor{quarto-callout-color-frame}{HTML}{000000}%
+  \definecolor{quarto-callout-note-color-frame}{HTML}{000000}%
+  \definecolor{quarto-callout-tip-color-frame}{HTML}{000000}%
+  \definecolor{quarto-callout-important-color-frame}{HTML}{000000}%
+  \definecolor{quarto-callout-warning-color-frame}{HTML}{000000}%
+  \definecolor{quarto-callout-caution-color-frame}{HTML}{000000}%
+}
+\makeatother
+
+% ---------------------------------------------------------------------
+% Copyright page: printed on the back of the title page (KOMA titleback).
+% ---------------------------------------------------------------------
+\lowertitleback{%
+  \footnotesize
+  \textbf{\BookTitle}\\
+  by \BookAuthor\\[0.5em]
+  Copyright \textcopyright{} \BookYear{} \BookAuthor.\\[0.5em]
+  The text and figures of this book are licensed under the Creative
+  Commons Attribution-NonCommercial-ShareAlike 4.0 International License
+  (CC BY-NC-SA 4.0), except the cover and the author photo. The code,
+  including the code samples in this book, is licensed under the MIT
+  License. The code, the game, and the player simulator are available at
+  \texttt{https://github.com/bgweber/GameDataBook}.\\[0.5em]
+  While every precaution has been taken in preparing this book, the author
+  assumes no responsibility for errors or omissions, or for damages
+  resulting from the use of the information it contains.\\[0.5em]
+  Working draft, \BookYear.\\
+  A free online edition is available at
+  \texttt{https://bgweber.github.io/GameDataBook/}.
+}

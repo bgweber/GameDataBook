@@ -1,0 +1,135 @@
+# Further Reading {#sec-further-reading}
+
+Books, talks, papers and articles, by part. Each chapter's own list has more.
+
+## Books
+
+- [Seif El-Nasr, Drachen and Canossa (eds.), *Game Analytics: Maximizing the Value of Player Data*, Springer, 2013](https://www.springer.com/in/book/9781447147688).
+- [Seif El-Nasr, Nguyen, Canossa and Drachen, *Game Data Science*, Oxford University Press, 2021](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_data_science).
+- [Wallner (ed.), *Data Analytics Applications in Gaming and Entertainment*, CRC Press, 2019](https://www.routledge.com/Data-Analytics-Applications-in-Gaming-and-Entertainment/Wallner/p/book/9781138104433).
+- [Russell Ovans, *Game Analytics: Retention and Monetization in Free-to-Play Mobile Games*, 2023](https://www.singular.net/blog/game-analytics/).
+- [Schreiber and Romero, *Game Balance*, CRC Press, 2021](https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422).
+- [Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012](https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/).
+- [Yannakakis and Togelius, *Artificial Intelligence and Games*](https://link.springer.com/book/9783031833465).
+- [Drachen, Mirza-Babaei and Nacke (eds.), *Games User Research*, Oxford University Press, 2018](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research).
+- [John Hopson, *The Secret Science of Games*, 2023](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [Ben G Weber, *Data Science for Startups*](https://github.com/bgweber/StartupDataScience) and [*Data Science in Production*](https://github.com/bgweber/DS_Production).
+- [Ben G Weber, *Machine Learning in Mobile AdTech*](https://bgweber.github.io/AdtechBook/).
+
+## The Game and Its Players
+
+- [Seif El-Nasr, Drachen and Canossa (eds.), *Game Analytics: Maximizing the Value of Player Data*, Springer, 2013](https://www.springer.com/in/book/9781447147688).
+- [Seif El-Nasr, Nguyen, Canossa and Drachen, *Game Data Science*, Oxford University Press, 2021](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_data_science).
+- [Wallner (ed.), *Data Analytics Applications in Gaming and Entertainment*, CRC Press, 2019](https://www.routledge.com/Data-Analytics-Applications-in-Gaming-and-Entertainment/Wallner/p/book/9781138104433).
+- [Ovans, *Game Analytics: Retention and Monetization in Free-to-Play Mobile Games*, 2023](https://www.singular.net/blog/game-analytics/).
+- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak).
+- [Jeremy Kang (King), level design for casual games, GDC Europe 2016](https://gamedeveloper.com/design/video-king-s-guide-to-level-design-for-casual-games).
+- [Tommy Palm (King), "Candy Crush Saga Postmortem: Luck in the Right Places," GDC 2013](https://gdcvault.com/play/1018053/Candy-Crush-Saga-Postmortem-Luck).
+- [PocketGamer.biz, "Crafting Candy Crush's difficulty: blockers, level design, AI and the complexity staircase"](https://www.pocketgamer.biz/crafting-candy-crushs-difficulty-blockers-level-design-ai-and-the-complexity-staircase).
+- [80.lv, "Divide and Conquer: Deterministic and Scripted Match-3 Engine"](https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/).
+- [DoomWiki, "Demo"](https://doomwiki.org/wiki/Demo).
+- [Temporal, "DOOM, durably: running DOOM as a Temporal Workflow"](https://temporal.io/blog/running-doom-as-a-temporal-workflow).
+- [sc2reader, "What is in a Replay?"](https://sc2reader.readthedocs.io/en/latest/articles/whatsinareplay.html).
+- [Blizzard, "Replay Feature Update with Patch 2.0.10"](https://news.blizzard.com/en-us/article/10495761/update-der-replay-funktion-in-2-0-10).
+- ["Synchronous RTS Engines and a Tale of Desyncs", Game Developer](https://www.gamedeveloper.com/design/opinion-synchronous-rts-engines-and-a-tale-of-desyncs).
+- [Riot Games, "Determinism in League of Legends: Implementation"](https://technology.riotgames.com/node/68).
+- [Brian Provinciano, "Automated Testing and Instant Replays in Retro City Rampage," GDC 2015](https://gdcvault.com/play/1021826/Automated-Testing-and-Instant-Replays).
+- [Frontier Developments, "Cross-Platform Determinism in Warhammer Age of Sigmar: Realms of Ruin," GDC 2024 (slides)](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Pollard_Bradley_CrossPlatformDeterminism+2024-03-26+09.34.19.pdf).
+- [Jennifer Henry (Ubisoft), "Back to the Future! Working with Deterministic Simulation in For Honor"](https://gdcvault.com/play/1026077/Back-to-the-Future-Working).
+- [John Romero and Tom Hall, "Classic Game Postmortem: DOOM," GDC 2011](https://www.gamedeveloper.com/business/video-hall-and-romero-s-i-doom-i-postmortem).
+- [Wooga, churn prediction for Diamond Dash and Monster World, Game Developer](https://www.gamedeveloper.com/business/predictive-analytics-set-to-become-more-valuable-in-light-of-rising-cpis).
+- ["Churn Prediction and Prevention in High Value Players," Game Developer](https://gamedeveloper.com/business/churn-prediction-and-prevention-in-high-value-players).
+
+## Instrumentation and the Analytics Pipeline
+
+- [Kendall Willets, "The Zynga Analytics System, Part 2: ZTrack and Semi-Structured Data"](https://medium.com/@kendallwillets/the-zynga-analytics-system-part-2-ztrack-and-semi-structured-data-d2a0f81445cc).
+- [Yaroslav Tkachenko, "Building Scalable and Extendable Data Pipelines for Call of Duty Games" (slides)](https://events19.linuxfoundation.org/wp-content/uploads/2017/11/Building-Scalable-and-Extendable-Data-Pipelines-For-Call-Of-Duty-Games-Lessons-Learned-Yaroslav-Tkachenko.pdf).
+- [Riot Games, "How Riot Games processes 20 TB of analytics data daily on AWS," re:Invent 2022 (slides)](https://d1.awsstatic.com/events/Summits/reinvent2022/ANT341_How-Riot-Games-processes-20-TB-of-analytics-data-daily-on-AWS.pdf).
+- [Georg Zoeller (BioWare), "Development Telemetry in Video Games Projects," GDC 2010 (slides)](https://sites.google.com/a/gulbsoft.org/gdcgdc/2010-gdc-talk).
+- [Tom Mathews (343 Industries), identifying useful data for Halo, GDC 2016](https://gamedeveloper.com/programming/video-identifying-useful-data-for-i-halo-i-).
+- [Apple, "User privacy and data use"](https://developer.apple.com/app-store/user-privacy-and-data-use/).
+- [Apple, "Upcoming AppTrackingTransparency requirements"](https://developer.apple.com/news/?id=ecvrtzt2).
+- [WebKit, "Full Third-Party Cookie Blocking and More"](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/).
+- [AWS, "Guidance for Game Analytics Pipeline on AWS"](https://aws.amazon.com/solutions/guidance/game-analytics-pipeline-on-aws/index.html).
+- [Databricks, "What is the medallion lakehouse architecture?"](https://docs.databricks.com/aws/en/lakehouse/medallion).
+- [King and Google Cloud case study](https://cloud.google.com/customers/king).
+- [Silicon Republic, "Games giant King partners with Google Cloud to harness power of data"](https://siliconrepublic.com/enterprise/king-candy-crush-google-cloud).
+- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak).
+- [Google, "Insights for evaluating lifetime value for game developers" (PDF)](https://services.google.com/fh/files/blogs/insights_for_evaluating_lifetime_value_for_game_developers.pdf).
+- [OpenLineage documentation](https://openlineage.io/docs/).
+- [Marquez](https://github.com/MarquezProject/marquez).
+- [Unity Catalog (open source)](https://github.com/unitycatalog/unitycatalog).
+- [Databricks, "Open Sourcing Unity Catalog"](https://www.databricks.com/blog/open-sourcing-unity-catalog).
+- [GDPR Recital 30, online identifiers](https://gdpr-info.eu/recitals/no-30/).
+- [FTC, amended COPPA Rule, Federal Register, April 22, 2025](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule).
+- [Hogan Lovells, "CPRA countdown: The new concept of sharing"](https://www.hoganlovells.com/en/publications/cpra-countdown-the-new-concept-of-sharing).
+- [Google, "Update on Plans for Privacy Sandbox Technologies," October 2025](https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies).
+- [Databricks, Riot Games customer story](https://databricks.com/br/customers/riot-games).
+- [Coalesce 2024: How Riot Games is building player-first gaming experiences with Databricks and dbt](https://www.getdbt.com/resources/coalesce-on-demand/coalesce-2024-how-riot-games-is-building-player-first-gaming-experiences-with-databricks-and-dbt).
+- [Databricks, Supercell customer story](https://databricks.com/customers/supercell).
+- [Snowplow, Supercell case study](https://snowplow.io/customers/supercell).
+- [AWS, Supercell case study](https://aws.amazon.com/solutions/case-studies/supercell/).
+- [Census, Activision customer story](https://www.getcensus.com/customer-stories/activision).
+
+## Understanding Players, Quantitative and Qualitative
+
+- [John Hopson, *The Secret Science of Games* (2023), "Fable's Golden Path"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak).
+- ["Incremental Data Science for Mobile Game Development"](https://medium.com/data-science/incremental-data-science-for-mobile-game-development-955bb059e8a6).
+- [Drachen, Mirza-Babaei and Nacke (eds.), *Games User Research*, Oxford University Press, 2018](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research).
+- [AIPT, review of *The Secret Science of Games*](https://aiptcomics.com/2023/07/21/secret-science-of-games-video-review/).
+- [Zixiao Kang (NetEase), churn analysis in Naraka: Bladepoint, GDC 2022](https://gdcvault.com/play/1027557/All-Roads-Lead-to-Rome).
+- [Michael Lenz (InnoGames), "Beyond Spreadsheets," GDC Europe 2014](https://gdcvault.com/play/1020883/Beyond-Spreadsheets-How-to-Generate).
+- [Mathew Varghese (Activision), "Machine Learning Aimbot Detection in Call of Duty," Data + AI Summit 2025](https://databricks.com/dataaisummit/session/machine-learning-aimbot-detection-call-duty).
+
+## Designing the Game with Data
+
+- ["Statistical Modelling of Level Difficulty in Puzzle Games" (Lily's Garden, Tactile Games)](https://arxiv.org/abs/2107.03305).
+- [Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level"](https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/).
+- [Jan Wedekind and Xavier Guardiola (King), "Sugary Statistics," GDC 2024](https://schedule.gdconf.com/session/sugary-statistics-what-we-have-learned-about-candy-crush-content-after-10-years-and-over-15000-levels/900207).
+- [Lucien Chen (King), "Blockers: Analyzing Difficulty Drivers in Candy Crush Games"](https://gdcvault.com/play/1026813/Blockers-Analyzing-Difficulty-Drivers-in).
+- [John Hopson, *The Secret Science of Games*, "A Researcher's Definition of Fun" and "Why I Hate Fun"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [Xue et al. (EA), "Dynamic Difficulty Adjustment for Maximized Engagement in Digital Games," WWW 2017](https://archives.iw3c2.org/www2017/proceedings/companion/p465.pdf).
+- [Columbia Business School, "Easier Games, More Revenue"](https://business.columbia.edu/research-brief/digital-future/easier-games-more-revenue).
+- [Alexander Andelkovic (King), "Using Artificial Intelligence to Test the Candy Crush Saga Game"](https://www.infoq.com/presentations/candy-crush-ai-test).
+- [Yannakakis and Togelius, *Artificial Intelligence and Games*](https://link.springer.com/book/9783031833465).
+- [Gudmundsson et al. (King), "Human-Like Playtesting with Deep Learning," CIG 2018](https://www.gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf).
+- [Jeffrey Shih (Unity), "Successfully Use Deep Reinforcement Learning in Testing and NPC Development," GDC 2020](https://gamedeveloper.com/programming/video-using-deep-reinforcement-learning-for-npcs-and-playtesting).
+- [EA SEED, "Augmenting Automated Game Testing with Deep Reinforcement Learning"](https://www.ea.com/seed/news/automated-game-testing-deep-reinforcement-learning).
+- ["Testing match-3 video games with Deep Reinforcement Learning"](https://arxiv.org/abs/2007.01137).
+- [LLM-based automated playtesting for match-3 games](https://arxiv.org/html/2507.09490v1).
+- [DeepMind, "AlphaStar: Mastering the real-time strategy game StarCraft II"](https://deepmind.google/discover/blog/alphastar-mastering-the-real-time-strategy-game-starcraft-ii/).
+- [Vinyals et al., "StarCraft II: A New Challenge for Reinforcement Learning"](https://arxiv.org/abs/1708.04782).
+- ["Towards Automated Video Game Testing: Still a Long Way to Go"](https://arxiv.org/abs/2202.12777).
+- [Emergent Mind, "Procedural Content Generation via Machine Learning (PCGML)"](https://www.emergentmind.com/topics/procedural-content-generation-via-machine-learning-pcgml).
+- [GamesIndustry.biz, Luke Dicken on generative AI in games](https://www.gamesindustry.biz/my-worry-is-that-generative-ai-is-poisoning-the-well-take-twos-former-head-of-ai-shares-his-concerns-on-the-current-hype-cycle).
+- [King: Sahar Asadi and Anna Hernandelius, "Leveling Up," GDC 2024](https://schedule.gdconf.com/session/leveling-up-how-ais-transformative-role-in-level-automation-production-adds-business-value-in-candy-crush-saga/900208).
+- [Mobilegamer.biz, "How King balances human and AI-powered design in Candy Crush Saga"](https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/).
+- [Schreiber and Romero, *Game Balance*, CRC Press, 2021](https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422).
+- [Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012](https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/).
+- [Vili Lehdonvirta, "Economic Balancing and Improved Monetization Through Clever Sink Design," GDC 2014](https://gdcvault.com/play/1020524/Economic-Balancing-and-Improved-Monetization).
+- [Evan Losi (Scopely), system design for mobile free-to-play games, GDC 2018](https://gamedeveloper.com/design/video-system-design-advice-for-mobile-free-to-play-games).
+- [Ethan Levy (N3TWORK), "Building a 10 Year Game Economy," GDC 2021](https://gdcvault.com/play/1027014/Free-to-Play-Summit-Building).
+- ["Diagnosing, Fixing and Preventing Issues in Free-to-Play Economies," F2P Summit](https://gdcvault.com/play/1027263/Free-to-Play-Summit-Diagnosing).
+- [Alex Wiserax, game economy handbook, Game Developer](https://gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook).
+
+## Monetization and Growth
+
+- [Anshul Dhawan (Zynga), "Evaluating Game Experiments: A More Robust Approach for Freemium Games," GDC 2016](https://gdcvault.com/play/1022978/Evaluating-Game-Experiments-A-More).
+- [Emily Greer (Kongregate), "Effective Testing for Free-to-Play Games," GDC 2016](https://www.gdcvault.com/play/1023234/Effective-Testing-for-Free-to).
+- [Erik Andersen, "Optimization of Online Games through Telemetry and Large-Scale Experimentation," GDC 2012](https://gdcvault.com/play/1015462/Optimization-of-Online-Games-through).
+- ["Experimentation in Gaming: an Adoption Guide"](https://arxiv.org/abs/2504.13840).
+- [Steve Palley (Pixelberry), "Getting the Message: Machine Learning + In-Game Messaging FTW!," GDC 2017](https://gdcvault.com/play/1023995).
+- [Steven Collins (Swrve), "Predicting Player Propensities in Online Games," GDC 2013](https://gdcvault.com/play/1017785/Predicting-Player-Propensities-in-Online).
+- [Databricks, Second Dinner customer story](https://www.databricks.com/customers/second-dinner).
+- ["Powering Real-Time Gameplay with Databricks at Second Dinner"](https://www.databricks.com/dataaisummit/session/powering-real-time-gameplay-databricks-second-dinner).
+- [Burelli, "Predicting Customer Lifetime Value in Free-to-Play Games"](https://arxiv.org/abs/2209.12619).
+- [Tamara Levy (Kongregate), "Lifetime Value: The Long Tail of Mid-Core Mobile Games," GDC 2017](https://blog.kongregate.com/gdc-talk-lifetime-value-and-the-long-tail-of-mid-core-games).
+- ["Lifetime Value in the Time of Covid" (Magic: The Gathering Arena)](https://www.gdcvault.com/play/1027112).
+- [Pocket Gems, "How We Strengthened Our Approach to Predicting Lifetime Value"](https://medium.com/pocket-gems/how-we-strengthened-our-approach-to-predicting-lifetime-value-960a8e35c158).
+
+## Running a Live Game
+
+- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak).
+- [John Hopson, *The Secret Science of Games*, "Extracting Truth from the Internet"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [VentureBeat, "Lessons from Zynga: data is essential, but it shouldn't rule your world"](https://venturebeat.com/business/lessons-from-zynga-data-is-essential-but-it-shouldnt-rule-your-world).

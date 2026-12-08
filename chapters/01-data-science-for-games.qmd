@@ -1,0 +1,46 @@
+# Data Science for Games {#sec-data-science-for-games}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** What do data teams in games actually do, and how does the free-to-play business shape that work?
+
+## What This Chapter Covers
+
+- The jobs of a game data team: analysts, data scientists, data engineers, ML engineers and user researchers, central and embedded.
+- The free-to-play business: installs, retention, monetization through purchases and ads, and the LTV versus CPI equation behind user acquisition.
+- The analytics-for-design loop: formulate a question, record the data you need, analyze it against expectations, refine the game.
+- Why this book uses a simulated game: every metric, model and experiment can be checked against ground truth that real games never have.
+- A short history of game analytics platforms, from log files on game servers to data lakes and serverless warehouses.
+
+## Hands-On
+
+Start the stack with `docker compose up`, play a few levels of the web game, and look at the events your session produced.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Game Analytics & Machine Learning (guest lecture deck)](https://www.slideshare.net/BenWeber1/game-analytics-machine-learning)
+- [A History of Game Analytics Platforms](https://www.gamedeveloper.com/game-platforms/a-history-of-game-analytics-platforms)
+- [7 Recommendations for Data Science Leaders (in the Game Industry)](https://medium.com/p/3d82d45746d2)
+- [Functions of Data Science](https://medium.com/p/4afd5341a659)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Seif El-Nasr, Drachen and Canossa (eds.), *Game Analytics: Maximizing the Value of Player Data*, Springer, 2013](https://www.springer.com/in/book/9781447147688). The first book on the field: 35 chapters of edited case studies and methods.
+- [Seif El-Nasr, Nguyen, Canossa and Drachen, *Game Data Science*, Oxford University Press, 2021](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_data_science). The academic textbook, organized by method.
+- [Wallner (ed.), *Data Analytics Applications in Gaming and Entertainment*, CRC Press, 2019](https://www.routledge.com/Data-Analytics-Applications-in-Gaming-and-Entertainment/Wallner/p/book/9781138104433). Edited volume with chapters on matchmaking, LTV and player behavior.
+- [Ovans, *Game Analytics: Retention and Monetization in Free-to-Play Mobile Games*, 2023](https://www.singular.net/blog/game-analytics/). The closest practitioner book: SQL, KPIs and Tableau for F2P games.
+- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). Pre-launch models, the 3 R's, the user walk and DAU alarms.
+
+## Portfolio Project
+
+Write a one-page analytics plan for a game you play: the five questions you would ask first, and the events you would need to answer them.

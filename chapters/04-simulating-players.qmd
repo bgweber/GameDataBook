@@ -1,0 +1,42 @@
+# Simulating Players {#sec-simulating-players}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you simulate a population of devices that install, play, pay and churn like real players, and what do you get from knowing the truth?
+
+## What This Chapter Covers
+
+- Player traits: skill, patience, boredom tolerance, session habits, willingness to spend and price sensitivity.
+- Sessions and attempts, at two speeds: move-level bots for design work and attempt-level outcomes for millions of players.
+- A churn hazard driven by frustration and boredom, so a sweet spot in difficulty emerges without being scripted.
+- Installs, MMP postbacks, platforms and geos, and injected incidents with known start times.
+- The ground-truth tables, which the game never reads and which every chapter grades against.
+- Your first model: predict D7 churn from day-1 behavior and grade it against true churn.
+
+## Hands-On
+
+Simulate 100,000 installs, train a D7 churn model on day-1 features, and compare its predictions with each player's true churn.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Machine Learning in Mobile AdTech: the bid simulator and its ground truth](https://bgweber.github.io/AdtechBook/)
+- [Data Science for Startups: Predictive Modeling](https://medium.com/p/ec88ba8350e9)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Wooga, churn prediction for Diamond Dash and Monster World, Game Developer](https://www.gamedeveloper.com/business/predictive-analytics-set-to-become-more-valuable-in-light-of-rising-cpis). Early churn modeling at a mobile studio.
+- ["Churn Prediction and Prevention in High Value Players," Game Developer](https://gamedeveloper.com/business/churn-prediction-and-prevention-in-high-value-players).
+
+## Portfolio Project
+
+Add a new player trait to the simulator, and show which metric it changes and by how much.

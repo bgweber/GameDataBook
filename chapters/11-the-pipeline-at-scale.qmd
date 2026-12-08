@@ -1,0 +1,46 @@
+# The Same Pipeline at Scale {#sec-the-pipeline-at-scale}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** What changes when the same pipeline has to handle billions of events a day?
+
+## What This Chapter Covers
+
+- A GCP reference architecture: Pub/Sub, Dataflow, Cloud Storage, BigQuery and orchestration.
+- Streaming versus batch, schema evolution, late and duplicate events, and the cost of real-time metrics.
+- Transformation layers such as dbt, and how the book's plain SQL maps onto them.
+- How studios describe their platforms: Riot, Supercell, Second Dinner and Activision on Databricks.
+- A mapping table of GCP, AWS, open source and Databricks equivalents.
+
+## Hands-On
+
+Optional: run the collector against a Kafka-compatible broker and watch the same events flow through it.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [GameAnalytics repo (Pub/Sub, Dataflow and BigQuery)](https://github.com/bgweber/GameAnalytics)
+- [Approaches for Building Real-Time ML Systems](https://medium.com/p/79ea0e340269)
+- [OnPrem vs Public Cloud for AdTech ML](https://medium.com/p/3fb4568bd589)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Databricks, Riot Games customer story](https://databricks.com/br/customers/riot-games).
+- [Coalesce 2024: How Riot Games is building player-first gaming experiences with Databricks and dbt](https://www.getdbt.com/resources/coalesce-on-demand/coalesce-2024-how-riot-games-is-building-player-first-gaming-experiences-with-databricks-and-dbt).
+- [Databricks, Supercell customer story](https://databricks.com/customers/supercell).
+- [Snowplow, Supercell case study](https://snowplow.io/customers/supercell). Event naming and governance problems at scale.
+- [AWS, Supercell case study](https://aws.amazon.com/solutions/case-studies/supercell/).
+- [Census, Activision customer story](https://www.getcensus.com/customer-stories/activision). Defining audiences once in the warehouse.
+
+## Portfolio Project
+
+Write an architecture document for running this book's pipeline on a cloud provider of your choice.

@@ -1,0 +1,32 @@
+# User Acquisition and Attribution {#sec-user-acquisition-and-attribution}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** Which channels bring players worth more than they cost?
+
+## What This Chapter Covers
+
+- MMP attribution and postbacks.
+- ROAS by channel and cohort.
+- Loss of attribution signal, modeled as adjustable settings.
+
+## Hands-On
+
+Compute ROAS by channel from MMP postbacks, then lower attribution coverage and see how the conclusions change.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Machine Learning in Mobile AdTech](https://bgweber.github.io/AdtechBook/)
+- [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41)
+
+## Portfolio Project
+
+Build a ROAS report by channel and recommend a budget shift.

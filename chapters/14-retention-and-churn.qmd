@@ -1,0 +1,41 @@
+# Retention and Churn {#sec-retention-and-churn}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** Why do players leave, and which parts of the game keep them?
+
+## What This Chapter Covers
+
+- Retention curves and survival analysis.
+- Churn models and how to evaluate them.
+- Finding retention drivers: the Madden unique-effect method, then partial dependence and SHAP.
+- Correlation versus causation: why the observational answer can be wrong.
+
+## Hands-On
+
+Reproduce a Madden-style retention driver analysis on simulated data, then compare it with the true causal effects.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- Weber, John, Mateas and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011 <!-- Author's notes or a source to link. -->
+- [Mining the Madden Experience (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412)
+- [Productizing ML Models with Dataflow](https://medium.com/p/99a224ce9f19)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Zixiao Kang (NetEase), churn analysis in Naraka: Bladepoint, GDC 2022](https://gdcvault.com/play/1027557/All-Roads-Lead-to-Rome). Propensity matching, difference in differences and survival analysis.
+- [Michael Lenz (InnoGames), "Beyond Spreadsheets," GDC Europe 2014](https://gdcvault.com/play/1020883/Beyond-Spreadsheets-How-to-Generate). Churn prediction and anti-churn messages.
+
+## Portfolio Project
+
+Build a churn model and a driver analysis, and write a memo that separates what is causal from what isn't.

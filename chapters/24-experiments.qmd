@@ -1,0 +1,42 @@
+# Experiments {#sec-experiments}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you run A/B tests on a game when revenue is driven by a handful of players?
+
+## What This Chapter Covers
+
+- Assignment, exposure and sample size.
+- Heavy-tailed revenue metrics, CUPED and bootstrapped confidence intervals.
+- Sequential testing and peeking.
+- Checking every estimate against the true lift.
+
+## Hands-On
+
+Run an offer price test in the simulator and compare naive, CUPED and bootstrap estimates with the true lift.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [A/B Testing using Google's Staged Rollouts](https://medium.com/p/ea860727f8b2)
+- [Twitch repo: bootstrapped difference in differences](https://github.com/bgweber/Twitch)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Anshul Dhawan (Zynga), "Evaluating Game Experiments: A More Robust Approach for Freemium Games," GDC 2016](https://gdcvault.com/play/1022978/Evaluating-Game-Experiments-A-More). Free.
+- [Emily Greer (Kongregate), "Effective Testing for Free-to-Play Games," GDC 2016](https://www.gdcvault.com/play/1023234/Effective-Testing-for-Free-to). Free.
+- [Erik Andersen, "Optimization of Online Games through Telemetry and Large-Scale Experimentation," GDC 2012](https://gdcvault.com/play/1015462/Optimization-of-Online-Games-through). Free.
+- ["Experimentation in Gaming: an Adoption Guide"](https://arxiv.org/abs/2504.13840).
+
+## Portfolio Project
+
+Write an experiment plan and analysis for a change of your choice, including a power calculation.

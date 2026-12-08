@@ -1,0 +1,39 @@
+# Segmentation and Anomaly Detection {#sec-segmentation-and-anomaly-detection}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** Who are your players, and which of them aren't playing fair?
+
+## What This Chapter Covers
+
+- Clustering players into archetypes, and naming them with qualitative review.
+- Anomaly detection with autoencoders: bots, fraud and cheaters.
+- Evaluating both against the simulator's labeled ground truth.
+
+## Hands-On
+
+Cluster simulated players, then find the injected bot devices with an autoencoder and measure precision and recall.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Impact AI 2020: Portfolio-Scale Data Science at Zynga (slides)](https://www.slideshare.net/slideshow/impact-ai-2020-portfolioscale-data-science-at-zynga/226747649)
+- [Clustering the Top 1%: Asset Analysis in R](https://medium.com/p/6c529b382b42)
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [John Hopson, *The Secret Science of Games*, "Cheating the Trials of Osiris"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [Mathew Varghese (Activision), "Machine Learning Aimbot Detection in Call of Duty," Data + AI Summit 2025](https://databricks.com/dataaisummit/session/machine-learning-aimbot-detection-call-duty).
+
+## Portfolio Project
+
+Write a segmentation report a designer could use, with one page per archetype.

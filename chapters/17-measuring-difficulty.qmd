@@ -1,0 +1,36 @@
+# Measuring Difficulty {#sec-measuring-difficulty}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How hard is each level, for which players, and how do you tell difficulty from fun?
+
+## What This Chapter Covers
+
+- Win rates, attempts per clear and their distributions.
+- Difficulty and skill on one scale with item response theory.
+- Separating difficulty from fun.
+- Candy Crush's level 65, and what an A/B test showed about hard levels.
+
+## Hands-On
+
+Fit an IRT model to simulated attempts and compare each level's estimated difficulty with its true difficulty.
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- ["Statistical Modelling of Level Difficulty in Puzzle Games" (Lily's Garden, Tactile Games)](https://arxiv.org/abs/2107.03305). Attempts per clear with a negative binomial model.
+- [Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level"](https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/). Level 65, and disentangling difficulty from fun.
+- [Jan Wedekind and Xavier Guardiola (King), "Sugary Statistics," GDC 2024](https://schedule.gdconf.com/session/sugary-statistics-what-we-have-learned-about-candy-crush-content-after-10-years-and-over-15000-levels/900207).
+- [Lucien Chen (King), "Blockers: Analyzing Difficulty Drivers in Candy Crush Games"](https://gdcvault.com/play/1026813/Blockers-Analyzing-Difficulty-Drivers-in).
+- [John Hopson, *The Secret Science of Games*, "A Researcher's Definition of Fun" and "Why I Hate Fun"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+
+## Portfolio Project
+
+Estimate difficulty for every level and propose a reordering, with the evidence for each change.
