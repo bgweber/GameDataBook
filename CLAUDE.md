@@ -4,6 +4,11 @@ Context for an AI agent picking up work on this book. This file is for the
 author and agents writing the book, not for readers. (A reader-facing
 AGENTS.md, like the adtech book's, comes later, once there is code to run.)
 
+> **Before the v1.0 publish:** clean up this file. Merge the dated session
+> notes at the end into the sections above, drop items that are done or
+> stale, and decide whether any of it should become the reader-facing
+> AGENTS.md.
+
 ## The project
 
 A free, open-source book on data science for games by Ben G Weber, built with
@@ -15,9 +20,10 @@ print PDF and an EPUB.
   Players to Live Ops*. Not final; Ben will decide later. To rename, edit
   `_quarto.yml`, `styles/preamble.tex`, `scripts/polish_epub.py` and
   `CITATION.cff`.
-- **Status (December 2026):** outline only. 31 chapter stubs in six parts,
-  a conclusion, a glossary and further reading. No game, server or simulator
-  code yet. The web edition is published from `main` so readers can give
+- **Status (December 2026):** outline only. 32 chapter stubs in six parts,
+  a conclusion, a glossary and further reading. The game (Rust engine, web
+  client, Docker) is playable; no game server, simulator or pipeline code
+  yet. The web edition is published from `main` so readers can give
   feedback as chapters are written.
 - **The pitch:** readers build a small match-3 game they can play in a
   browser, simulate the devices that play it, and do the work of a game data
@@ -43,11 +49,26 @@ print PDF and an EPUB.
 - **Prebuilt gold tables** (`data/gold/v1/`, seeded) are committed so every
   part can be read on its own. This is what makes the preface's
   choose-your-own-adventure guide work.
-- **Game core and simulator:** leaning toward two implementations (TypeScript
-  web game, Python simulator) kept in parity by golden replays, because that's
-  the real-world problem and it makes chapter 3 worth reading. The
-  alternative is one shared core (Rust to WASM plus Python bindings). Not
-  final. Add mechanics one at a time, each with its own parity tests.
+- **The game is Gem Garden** (the same name as the match-3 example in the
+  adtech book). Check the app stores before the live version ships.
+- **Game core: one shared Rust engine** in `engine/` (`core` crate), compiled
+  to WASM for the web game and to a Python package (`match3`, via PyO3 and
+  maturin) for the simulator and bots. `engine/RULES.md` is the spec readers
+  read; they never need Rust. Docker builds the WASM, and readers run
+  `docker compose up` and open the game on a local port (planned:
+  `localhost:8080`). Once the Rust engine is code complete, add a pure-Python
+  reference implementation for readers, kept in parity with the golden
+  replays (that parity work is chapter 3's real-world story).
+- **Starting rules:** 9x9 board, 4 colors with shapes (red circle, blue star,
+  green square, yellow diamond), jelly, a hammer booster. Specials (rules
+  v2): 4 in a row makes a line, a T or L makes a bomb (clears 3x3,
+  `BOMB_RADIUS`), 5 in a row makes a rainbow (clears a color), and a 2x2
+  square makes a propeller (rules v3): it clears a plus shape, then flies to
+  a target chosen by goal priority (jelly, then colors still to collect, then
+  any tile; ties drawn from the game's RNG, so replays stay deterministic).
+  The targeting rule is a difficulty lever worth a sidebar in the design
+  chapters. Add mechanics one at a time, each with tests and a
+  `RULES_VERSION` bump if replays change.
 - **Two simulation speeds:** move-level bots for design chapters, and
   attempt-level outcomes (calibrated from move level) for large populations.
 - **Event design:** a shared envelope, typed events plus a ZTrack-style
@@ -66,6 +87,19 @@ print PDF and an EPUB.
   examples and sidebars, not as the book's storyline.
 
 ## Writing rules
+
+- **Point readers to frontier methods.** A goal of the book is that readers
+  know the state of the art, even where the book doesn't build it. Chapters
+  that touch modeling have a "Frontier Methods" section: short pointers with
+  sources (for example, transformer player embeddings, two-tower retrieval,
+  foundation models for recommendation, contextual bandits). Build a small
+  version only where it fits the simulator; always say what a method is good
+  for, when a simpler baseline is enough, and grade it against the
+  simulator's truth when it is built.
+- **Pricing:** personalize offers (which bundle, when), not the price of the
+  same item. Population price tests are fine. Model-driven personal prices
+  are treated as a regulatory and ethical risk, in dated sidebars.
+
 
 - Write plainly, in short sentences. Explain terms on first use.
 - **Don't invent facts.** Every external claim needs a source that has been
@@ -93,6 +127,15 @@ print PDF and an EPUB.
   that change the repo; hand over files or patches.
 - He'll provide more detail from his own experience as chapters are written.
   Ask for it rather than filling gaps.
+- Ben's view, to carry into the book where it fits: roughly 2014 to 2018 was
+  a fun and collaborative period in game analytics. Studios shared openly at
+  the Gaming Analytics Summit (Innovation Enterprise, San Francisco; Ben
+  presented there in 2015), the #gamesUR summits and GDC, with leaders like
+  Riot Games setting the pace. That community didn't live on, and GDC didn't
+  fill the gap. Chapter 1 has a sidebar stub for this in his voice; the book
+  itself is partly an attempt to restore that shared knowledge. Get the
+  specifics (people, talks, what Riot did) from Ben rather than inventing
+  them.
 
 ## Source material
 
@@ -141,7 +184,7 @@ Path" → ch 12 (FTUE); "Cheating the Trials of Osiris" → ch 15 (anomalies);
 "A Researcher's Definition of Fun" and "Why I Hate Fun" → ch 17; "Just Ask
 Them", "Science-ish", "Realism in Research" → ch 13; "Shaping Behavior" and
 "Balancing Destiny" → ch 23; "Extracting Truth from the Internet" → ch 30;
-Part Three (Communication), "Designers are Weird", "Who's the Boss?" → ch 31.
+Part Three (Communication), "Designers are Weird", "Who's the Boss?" → ch 32.
 
 ## Build notes
 
@@ -156,19 +199,125 @@ Part Three (Communication), "Designers are Weird", "Who's the Boss?" → ch 31.
   edition on every push to `main`; PDF and EPUB on `v*` tags or manual runs.
   GitHub Pages must be set to deploy from GitHub Actions.
 
+- Engine: `cd engine && cargo test` runs the rules tests and golden replays.
+  If a rule change alters replays, bump `RULES_VERSION` in
+  `core/src/game.rs` and regenerate with `GOLDEN_UPDATE=1 cargo test golden`.
+  `cargo run --release --example random_play` prints random-bot win rates.
+  Python: `cd engine/python && maturin develop --release` in a venv. The
+  WASM crate needs the `wasm32-unknown-unknown` target and wasm-pack, which
+  the cloud sandbox can't install; build it in Docker or locally.
+
+- Web game: `web/` (TypeScript, Vite, PixiJS). It never applies rules: it
+  sends moves to the WASM engine and animates the returned events, then
+  checks its sprites against `view()` (a console warning means the
+  animation drifted). `docker compose up --build` serves it at
+  `localhost:8080` (`web/Dockerfile`: Rust to WASM, then Vite, then nginx).
+  `window.gemGarden` exposes `play`, `view`, `engine` and `identity` for tests.
+  Identity (`web/src/identity.ts`): an anonymous browser ID in local
+  storage, a session ID per page load, and an optional **dev sign-in** with
+  made-up `@example.com` accounts. It issues HS256 tokens with Google's
+  claim names, signed with a published dev key, so a server can verify them
+  later the same way it would verify Google's. Progress is kept per identity;
+  signing in links the browser to the account (carry-over, or a "which
+  progress do you keep?" conflict prompt), and the links are logged. Decided:
+  sign-in is optional (Royal Match / Zynga Facebook Connect style), readers
+  never need a Google client ID, real Google sign-in belongs to the hosted
+  version (optionally a sidebar for readers with their own client ID), and
+  everything stays local until the game server exists. URL
+  parameters `?level=&seed=` reproduce a board; "download replay" saves the
+  moves in the golden-replay shape. For local dev: `npm run wasm` then
+  `npm run dev` in `web/`. The cloud sandbox can't pull Docker Hub images,
+  so the Docker build has to be tested on Ben's Mac; the sandbox runs the
+  same steps natively (Ubuntu's `rustc-1.97` and
+  `libstd-rust-1.97-dev-wasm32` packages give a wasm32 toolchain).
+
 ## Open items
 
 - Title.
 - References marked `TODO` in the chapter sources need checked links: the
-  Madden paper, PCGML (Summerville et al.), ZILN (Wang et al.), CausalImpact
+  ZILN (Wang et al.), CausalImpact
   (Brodersen et al.), "Models as Web Endpoints". John Hopson's 2001
   "Behavioral Game Design" article (for ch 23) also needs a checked link.
 - The GamesIndustry.biz interview with Luke Dicken on generative AI (ch 21)
   couldn't be fetched; get the key points from Ben.
-- Game core decision (two implementations plus parity, or one shared core).
-- Name the match-3 game (original name, no trademark issues).
+- Pure-Python reference engine, after the Rust engine is code complete.
+- Level design: the three starter levels in `engine/levels/` are tuned only
+  roughly (random bot wins about 53%, 49%, 31% under rules v3).
 - Optional Redpanda (Kafka-compatible) compose profile for ch 11.
 - Possible outreach for forewords or blurbs: Ian Schreiber (*Game Balance*),
   Magy Seif El-Nasr (*Game Data Science*, UC Santa Cruz).
 - A good first chapter to write: ch 14 (retention) or ch 19 (bots), both
   strong on prior work and both test the simulator design early.
+
+## Buy-versus-build stories (author's experience)
+
+- SOE used Sonamine's models as the baseline for subscription upsells before
+  bringing the work in house (ch 14, 25, 31).
+- Zynga evaluated AlgoLift for LTV; Ben built the in-house LTV model in 2019,
+  and a second version is still in use (ch 27, 31).
+- Keep Nick Lim (Sonamine) and Dmitri Williams (Ninja Metrics) GDC talks
+  despite the vendor affiliations: Lim for churn models, Williams for his
+  academic (USC) and industry perspective.
+
+## Closest prior art
+
+- Roohi et al. (Aalto and Rovio), "Predicting Game Difficulty and Churn
+  Without Players," CHI PLAY 2020: AI agents plus a simulated player
+  population (skill, persistence, boredom) predicting per-level pass and
+  churn rates on a real match-3. Cite it when writing ch 4 and ch 22, and
+  position the book's simulator relative to it (ours is open, end to end, and
+  carries ground truth for every downstream model).
+
+## Where academic work happens
+
+- The most active game data research is at European universities with local
+  mobile studio partners: ITU Copenhagen (Burelli, with Tactile), Aalto
+  (Hämäläinen, with Rovio), KTH (with King), SDU (Drachen), Malta
+  (Yannakakis, Liapis), York. UCSC's GUII Lab (Seif El-Nasr, now EIC of IEEE
+  Transactions on Games) is the main US group. Noted in the appendix's
+  Academic Papers intro.
+
+## Session notes, 2026-12-08
+
+- **Excluded sources:** Navid Aghdaie's 2015 EA deck, the EA DDA patent,
+  sponsored ("Presented by") GDC vendor sessions, and Nicklaus Goh's *Data
+  Driven Game Development* (2026; too broad and expensive to be useful to
+  readers). Keep Nick Lim (Sonamine) and Dmitri Williams (Ninja Metrics) GDC
+  talks: Lim for churn models, Williams for his USC academic perspective.
+- **New chapter 31, "Building a Great Data Team,"** modeled on the adtech
+  book's ch 39 and ch 40 (structure, then culture). "Running the Analytics
+  Function" is now ch 32 and covers process only; the conclusion is ch 33.
+- **References:** about 240 chapter references, 83 Builds On entries and
+  about 180 appendix entries. Treat chapter lists as reading lists; after
+  drafting, keep 5 to 12 per chapter and move the rest to the appendix.
+  Ch 13 is heavy; ch 22, 28, 9 and 30 are thin.
+- **Appendix sections added:** "GDC Talks for Game Data Science" (a virtual
+  track in ten blocks) and "Academic Papers" (AIIDE, CIG/CoG, IEEE ToG, FDG,
+  CHI PLAY), with a note that the most active work is at European
+  universities with local mobile studio partners.
+- **Online edition is the main version.** Link rot is handled by reader PRs
+  (`CONTRIBUTING.md` has a "Broken links" section). No archive links needed
+  before publishing.
+- **Preface structure** (first full draft, modeled on the adtech book):
+  opening, What You Will Learn, Who This Book Is For, Prerequisites, How
+  This Book Is Organized, Choose Your Own Adventure, Why I Wrote This Book
+  (four reasons), My Background in Games, Recommended Reading, Code Examples
+  and Conventions, A Note on AI, Feedback, Acknowledgments (Academic and
+  Professional).
+- **Ben's background, as he describes it:** studied AI and games at UC Santa
+  Cruz (advisors Michael Mateas and Arnav Jhala); user research at Microsoft
+  Studios and Twitch; e-commerce analytics at Sony Online Entertainment and
+  Electronic Arts (EA internship supported by Michael John and Richard
+  Hilleman); publishing analytics at Zynga; mobile ad tech for games at
+  Chartboost and Aarki. His StarCraft work (case-based reasoning for build
+  orders, AIIDE 2009; the AIIDE 2010 StarCraft competition) is cited in the
+  AlphaStar Nature paper (2019).
+- **Acknowledgments named so far:** Mateas, Jhala, Michael John, Richard
+  Hilleman, Julian Togelius, Georgios Yannakakis, Alex Champandard (Paris
+  Game AI Conference; confirm the name), Blizzard and the AlphaStar team;
+  the user research groups at Microsoft Studios and Twitch; the Zynga
+  analytics community (Chartboost, Zynga Analytics, Applied AI); and the
+  mid-2010s game data community.
+- **Preface items for Ben to confirm:** the Zynga simulator lineage in "Why
+  I Wrote This Book," the examples in its third reason, the role summaries
+  in "My Background in Games," and whether to keep "A Note on AI."

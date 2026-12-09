@@ -71,8 +71,9 @@ book:
       chapters:
         - chapters/29-live-ops.qmd
         - chapters/30-red-alerts.qmd
-        - chapters/31-running-the-analytics-function.qmd
-        - chapters/32-conclusion.qmd
+        - chapters/31-building-a-great-data-team.qmd
+        - chapters/32-running-the-analytics-function.qmd
+        - chapters/33-conclusion.qmd
   appendices:
     - appendices/a-glossary.qmd
     - appendices/b-further-reading.qmd

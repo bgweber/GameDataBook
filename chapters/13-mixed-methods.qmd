@@ -16,6 +16,10 @@ hands-on exercise, and the sources it will draw on.
 - Triangulation: telemetry finds where and how big, research explains why, experiments confirm the fix.
 - Survey response bias, shown with simulated in-game surveys.
 - The web game as a small playtest: compare your notes with your own telemetry.
+- The history: Microsoft Game Studios' TRUE system paired telemetry with video and in-the-moment questions in the lab, and the #gamesUR community has since built a body of practice on combining analytics with research.
+- Context matters: the same metric can mislead without knowing the game's rules and what players were trying to do (Blizzard's Hearthstone and Overwatch examples).
+- Segmentation as a mixed-methods product: clusters from telemetry, validated and named with surveys and interviews, then made usable by designers.
+- Working relationships between user research and data science teams: who owns which questions, and how findings are shared.
 
 ## Hands-On
 
@@ -26,6 +30,7 @@ Run a simulated in-game survey, see how nonresponse biases the average, and corr
 The author's earlier work that this chapter draws on:
 
 - User research work with Microsoft Studios and Twitch (author's notes) <!-- Author's notes or a source to link. -->
+- [Weber and John (EA), "Mining the Madden Experience: Applying Machine Learning to Telemetry," #gamesUR Summit (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412). Presented to the games user research community.
 
 ## References
 
@@ -34,6 +39,34 @@ Talks, books and articles discussed in this chapter:
 - [John Hopson, *The Secret Science of Games*, 2023](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). Games research from Halo, Destiny and Age of Empires.
 - [Drachen, Mirza-Babaei and Nacke (eds.), *Games User Research*, Oxford University Press, 2018](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research).
 - [AIPT, review of *The Secret Science of Games*](https://aiptcomics.com/2023/07/21/secret-science-of-games-video-review/).
+- [Kim, Gunn, Schuh, Phillips, Pagulayan and Wixon (Microsoft Game Studios), "Tracking Real-Time User Experience (TRUE): A Comprehensive Instrumentation Solution for Complex Systems," CHI 2008](https://doi.org/10.1145/1357054.1357126). Telemetry combined with video and attitudinal questions in the playtest lab; the Halo-era foundation of mixed methods in games.
+- [Schuh et al. (Microsoft Game Studios), "TRUE Instrumentation: Tracking Real-Time User Experience in Games," in *Game Usability*, 2008](https://www.oreilly.com/library/view/game-usability/9780123744470/K16163_C015.xhtml).
+- [Zimmermann, Phillips, Nagappan and Harrison (Microsoft), "Data-Driven Games User Research," CHI Workshop on Game User Research, 2012](https://www.microsoft.com/en-us/research/?p=163538).
+- [Hullett, Nagappan, Schuh and Hopson (Microsoft), "Empirical Analysis of User Data in Game Software Development," ESEM 2012](https://www.microsoft.com/en-us/research/?p=164184). User data from Project Gotham Racing 4.
+- [Drachen, "Behavioral Telemetry in Games User Research," in *Game User Experience Evaluation*, Springer, 2015](https://link.springer.com/10.1007/978-3-319-15985-0_7).
+- Drachen, Canossa and Sørensen, "Gameplay Metrics in Game User Research: Examples from the Trenches," in *Game Analytics*, Springer, 2013. <!-- TODO: add the Springer link. -->
+- ["And then they died": Using Action Sequences for Data Driven, Context Aware Gameplay Analysis, 2020](https://arxiv.org/abs/2006.10823). Keeping context when analyzing gameplay data at scale, with a review of mixed-methods work.
+
+The Gaming Analytics Summit (later the Gaming Analytics Innovation Summit), run by Innovation Enterprise in San Francisco each spring from about 2014 to 2018 and continued under DATAx in 2019, was the main industry meeting for game analytics leads. Its site is gone; surviving material is in recaps, press releases and speakers' own slides.
+
+- [Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015"](https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2). A user researcher's view of the 2015 summit: heavy on big data and A/B testing, light on why players behave as they do, with Sony PlayStation's "Game Science" talk (analytics, user research and design together) and Rovio's reactivation case study as the exceptions. A good opening anecdote for the chapter.
+
+Talks from the Games User Research Summit (#gamesUR), held alongside GDC from 2010 to 2020, with later online events. The archive of past sessions is at [grux.org](https://grux.org/?p=64).
+
+- [John Hopson (Blizzard), "Player Segmentation: A Practical Mixed Method Approach," #gamesUR Summit 2018](https://www.youtube.com/watch?v=-292ybkimGs). Segments for Halo, Destiny and Overwatch built from machine learning, surveys and interviews, with a focus on making them usable by design teams. Free video.
+- [Aleksandar Mirkovic (Blizzard), "Context and Game Analytics: Hearthstone and Overwatch Gotchas," #gamesUR](https://www.youtube.com/watch?v=wOdtkKEIlfs). How game rules and player behavior can mislead an analysis. Free video.
+- [Anders Drachen, "Game Analytics for Game User Research," #gamesUR 2017](https://www.youtube.com/watch?v=o1z9wbKOXMs). What analytics can and can't answer for user researchers. Free video.
+- [Matthew White (Deep Silver Volition), "Methods in Telemetry and Research at Volition," #gamesUR 2016](https://www.youtube.com/watch?v=U0NKpYabm6I). The telemetry hooks Volition uses and how they inform lab research. Free video.
+- [Matthew White (Deep Silver Volition), "Playtesting and Data Analysis in Saints Row," #gamesUR 2015](https://www.youtube.com/watch?v=KNhpD7mHSzI). Playtests confounded by outside variables, and analyzing them properly. Free video.
+- ["Your Survey Sucks: Exposing Truths to Mobile Games Dev Teams Through Better Quant," #gamesUR 2018](https://www.youtube.com/watch?v=KiQlUSFngnQ). Designing quantitative surveys that teams act on. Free video. <!-- TODO: speaker's full name. -->
+- [Jordan Lynn (Volition), "Playtesting and Metrics: Getting the Most Out of Your Usability Testing," GDC](https://www.gdcvault.com/play/1015996). Integrating metrics into lab tests on Red Faction: Armageddon and Saints Row: The Third.
+- Further #gamesUR sessions to track down (titles from the archive; links and speakers to confirm): "Appreciation: Combining Qualitative and Quantitative Lenses" (Massive Entertainment); "User Research vs. Data Science"; "Challenges in the Game Analytics Pipeline"; "A Player-centered Look at Spending and Advertising in Mobile Games"; "The Evolution of Insight at Riot Games"; "Flighting & UR: Age of Empires IV" (Todd Kelley and Savannah Harrison); "Hexbin Maps as a Tool in GUR" (Guenter Wallner); "Survey Design in the Wild"; "Diary Studies To Research Long Term Behaviour"; "Biometrics at Ubisoft Montreal"; "Game Analytics: Opening the Black Box". <!-- TODO: find videos at grux.org or the GRUX YouTube channel. -->
+- [Nathan Blau (Riot Games), "Data Informed Decisions with the Champions of League of Legends," GDC](https://gdcvault.com/play/1026252). Telemetry on more than 140 champions combined with player sentiment from Riot's Mass Champion Survey to decide which champions to update.
+- [GamesBeat, "Why King is leaning into qualitative data to inform Candy Crush's live service evolution," 2026](https://gamesbeat.com/why-king-is-leaning-into-qualitative-data-to-inform-candy-crushs-live-service-evolution/). King's head of live ops on learning why players return, not just whether they do, with the 2025 "fish" launch as the case study.
+- [Mike Ambinder (Valve), "Valve's Approach to Playtesting," GDC 2009 (slides)](https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf). Designs as hypotheses and playtests as experiments, and which method (stats, design experiments, surveys, physiology) answers which question.
+- [Mike Ambinder (Valve), "Biofeedback in Gameplay: How Valve Measures Physiology to Enhance Gaming Experience," GDC 2011 (slides)](https://cdn.cloudflare.steamstatic.com/apps/valve/2011/ValveBiofeedback-Ambinder.pdf). Skin conductance and eye tracking in Left 4 Dead 2 and Portal 2 playtests.
+- [Bruce Phillips (Microsoft Game Studios), "Peering into the Black Box of Player Behavior: The Player Experience Panel at Microsoft Game Studios," GDC 2010](https://gdcvault.com/play/1012387). Achievement data from thousands of players, used as a completion funnel and paired with follow-up surveys.
+- [John Hopson (Bungie), "User Research on Destiny," GDC](https://www.gdcvault.com/play/1022354/User-Research-on). Eye tracking, dial testing, in-engine 3D visualizations and Hadoop analysis, and the data behind Destiny's "omnivore" player.
 
 ## Portfolio Project
 

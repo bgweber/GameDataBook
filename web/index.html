@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gem Garden</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><polygon points='10,1 19,10 10,19 1,10' fill='%23f5c518'/></svg>" />
+  </head>
+  <body>
+    <section id="title" hidden>
+      <div class="floaters" aria-hidden="true"></div>
+      <div class="title-card">
+        <div class="logo-gems" aria-hidden="true"></div>
+        <h1 class="logo">Gem Garden</h1>
+        <p class="tagline">Match gems. Clear the jelly. Grow your garden.</p>
+        <div class="title-start">
+          <select id="title-level" aria-label="Level"></select>
+          <button id="play" class="primary">Play</button>
+        </div>
+        <div id="title-account" class="title-account"></div>
+        <details class="how">
+          <summary>How to play</summary>
+          <ul>
+            <li>Drag a gem onto a neighbor, or click one and then the other, to swap them.</li>
+            <li>Line up 3 or more of the same gem to clear them.</li>
+            <li>4 in a row makes a line clearer, a 2x2 square makes a propeller that flies to a
+              target, a T or L shape makes a bomb, and 5 in a row makes a rainbow that clears a whole
+              color. Swap a propeller, bomb or rainbow to set it off.</li>
+            <li>Clear gems on jelly to break it. Pink jelly takes two hits.</li>
+            <li>Meet every goal before you run out of moves.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <div id="game">
+    <header>
+      <h1>Gem Garden</h1>
+      <div class="controls">
+        <button id="menu" title="Back to the title screen">☰ Menu</button>
+        <button id="account-chip" class="account-chip" title="Sign in or switch account"></button>
+        <select id="level" aria-label="Level"></select>
+        <button id="new" title="Same level, new random board">New board</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="stage"></div>
+
+      <aside>
+        <div class="stats">
+          <div><span class="label">Moves</span><span id="moves" class="big">0</span></div>
+          <div><span class="label">Score</span><span id="score" class="big">0</span></div>
+        </div>
+        <h2>Goals</h2>
+        <ul id="goals"></ul>
+        <div class="buttons">
+          <button id="hammer" title="Clear any one tile (uses a move)">🔨 Hammer</button>
+          <button id="hint">Hint</button>
+        </div>
+        <p class="help">Swap two neighboring tiles by dragging, or by clicking one and then the other. Line up 3 or more.
+          4 in a row makes a line clearer, a 2x2 square a propeller, a T or L a bomb, 5 a rainbow.</p>
+        <label class="small"><input id="fast" type="checkbox" /> Fast animations</label>
+        <details>
+          <summary id="events-summary">Last move's events</summary>
+          <pre id="events">Play a move to see the events the engine returns.</pre>
+        </details>
+        <details id="identity-panel">
+          <summary>Identity</summary>
+          <p class="small">What the game knows about who's playing. All of it stays in this browser.</p>
+          <pre id="identity"></pre>
+          <button id="clear-identity" title="Like clearing cookies: a new browser ID, signed out, guest progress gone">Clear browser ID</button>
+        </details>
+        <p class="small">Seed <code id="seed"></code> · <span id="rules"></span> ·
+          <a href="#" id="share" title="A link that replays this exact board">link to this board</a> ·
+          <a href="#" id="download" onclick="return false">download replay</a></p>
+      </aside>
+    </main>
+    </div>
+
+    <div id="overlay" hidden>
+      <div class="card">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-text"></p>
+        <button id="again">Play again</button>
+        <button id="next">Next level</button>
+        <button id="to-menu">Menu</button>
+      </div>
+    </div>
+
+    <div id="signin" class="modal" hidden>
+      <div class="card signin-card">
+        <h2>Sign in</h2>
+        <p class="small">Dev sign-in with made-up local accounts. It works like Google sign-in, with the same
+          token fields, but no real account or data is involved.</p>
+        <div id="signed-in-as"></div>
+        <div id="personas" class="personas"></div>
+        <form id="new-persona" class="new-persona">
+          <input id="new-name" placeholder="Someone new: type a name" maxlength="40" autocomplete="off" />
+          <button type="submit">Sign in</button>
+        </form>
+        <button id="signin-cancel" class="link-button">Cancel</button>
+      </div>
+    </div>
+
+    <div id="conflict" class="modal" hidden>
+      <div class="card">
+        <h2>Which progress do you want to keep?</h2>
+        <p id="conflict-text"></p>
+        <button id="keep-device">Keep this browser's</button>
+        <button id="keep-account">Keep the account's</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

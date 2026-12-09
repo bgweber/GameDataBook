@@ -32,6 +32,9 @@ Talks, books and articles discussed in this chapter:
 
 - [Xue et al. (EA), "Dynamic Difficulty Adjustment for Maximized Engagement in Digital Games," WWW 2017](https://archives.iw3c2.org/www2017/proceedings/companion/p465.pdf).
 - [Columbia Business School, "Easier Games, More Revenue"](https://business.columbia.edu/research-brief/digital-future/easier-games-more-revenue). A 300,000-player field experiment in a puzzle game.
+- [Chen, Xue, Kolen, Aghdaie, Zaman, Sun and Seif El-Nasr (EA and Northeastern), "EOMM: An Engagement Optimized Matchmaking Framework," WWW 2017](https://arxiv.org/abs/1702.06820). Matchmaking chosen to maximize engagement rather than fairness, evaluated on data from an EA game: the same idea as engagement-optimized difficulty, applied to who you play against.
+- [Zook and Riedl, "A Temporal Data-Driven Player Model for Dynamic Difficulty Adjustment," AIIDE 2012](https://ojs.aaai.org/index.php/AIIDE/article/view/12504). Tensor factorization predicts how each player's skill changes over time, so challenges can be tailored ahead of it.
+- [Seif El-Nasr and Kleinman, "Data-Driven Game Development: Ethical Considerations," 2020](https://arxiv.org/abs/2006.10808). The ethics of adapting a game to players from their data, for the discussion of hidden difficulty adjustment.
 
 ## Portfolio Project
 

@@ -25,7 +25,7 @@ Reproduce a Madden-style retention driver analysis on simulated data, then compa
 
 The author's earlier work that this chapter draws on:
 
-- Weber, John, Mateas and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011 <!-- Author's notes or a source to link. -->
+- [Weber, John, Mateas and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011](https://ojs.aaai.org/index.php/AAAI/article/view/18864).
 - [Mining the Madden Experience (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412)
 - [Productizing ML Models with Dataflow](https://medium.com/p/99a224ce9f19)
 
@@ -35,6 +35,17 @@ Talks, books and articles discussed in this chapter:
 
 - [Zixiao Kang (NetEase), churn analysis in Naraka: Bladepoint, GDC 2022](https://gdcvault.com/play/1027557/All-Roads-Lead-to-Rome). Propensity matching, difference in differences and survival analysis.
 - [Michael Lenz (InnoGames), "Beyond Spreadsheets," GDC Europe 2014](https://gdcvault.com/play/1020883/Beyond-Spreadsheets-How-to-Generate). Churn prediction and anti-churn messages.
+- [Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015"](https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2). Includes Rovio's case study on reactivating lapsing Angry Birds players with rewards and messages personalized from behavior, feedback and ratings.
+- [Bill Grosso (Scientific Revenue), "Knowing How People Are Playing Your Game Gives You the Winning Hand" (slides)](https://www.slideshare.net/slideshow/knowing-how-people-are-playing-your-game-gives-you-the-winning-hand/126734682). Predicting churn, spotting unusual behavior and fraud, and finding high spenders early.
+- [Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020](https://www.nature.com/articles/s41598-020-60742-8). Level-by-level churn in saga games, and a scaling law in how engagement builds.
+- [Sebastian Nussbaum and Adam Telfer (Wooga), "In It for the Long Haul: How Wooga Boosts Long-Term Retention," GDC](https://gdcvault.com/play/1022070). Evaluating new games for long-term retention, and episodic content.
+- [NetEase, "XAI-Enhanced Data Driven Player Churn Analysis for Actionable Decision Making," GDC](https://gdcvault.com/play/1028031/XAI-Enhanced-Data-Driven-Player). Churn prediction, explanations, then interventions with their effects measured: a frontier-methods pointer.
+- [Nick Lim (Sonamine), "Predicting Player Behaviors: Lessons from TelCo's & Finance," GDC](https://www.gdcvault.com/play/1015110). Churn and upsell prediction borrowed from telecoms and finance, from a roll-your-own method to neural networks and social-graph features. Sonamine's churn models were an early vendor baseline at Sony Online Entertainment.
+- [Hadiji, Sifa, Drachen, Thurau, Kersting and Bauckhage, "Predicting Player Churn in the Wild," CIG 2014](https://doi.org/10.1109/CIG.2014.6932876). The first cross-game churn study for free-to-play: a formal churn definition and game-agnostic features such as playtime, session length and session intervals.
+- [Runge, Gao, Garcin and Faltings (Wooga), "Churn Prediction for High-Value Players in Casual Social Games," CIG 2014](https://doi.org/10.1109/CIG.2014.6932875). Churn models for the top payers, and an A/B test of what happens when you act on the predictions.
+- [Drachen et al., "Rapid Prediction of Player Retention in Free-to-Play Mobile Games," AIIDE 2016](https://arxiv.org/abs/1607.03202). Retention prediction from the first session and day of 130,000 players of the match-3 Jelly Splash, where simple heuristics come close to ML models: baselines first.
+- [Bauckhage, Kersting, Sifa, Thurau, Drachen and Canossa, "How Players Lose Interest in Playing a Game: An Empirical Study Based on Distributions of Total Playing Times," CIG 2012](https://doi.org/10.1109/CIG.2012.6374148). Total playtime follows a Weibull distribution across five games.
+- [Periáñez et al. (Silicon Studio), "Churn Prediction in Mobile Social Games: Towards a Complete Assessment Using Survival Ensembles"](https://arxiv.org/abs/1710.02264). Churn for high-value players as a survival problem.
 
 ## Portfolio Project
 

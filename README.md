@@ -10,7 +10,77 @@ level, so every dashboard, model and experiment in the book can be checked
 against it.
 
 **Status:** early draft. The chapters are outlines with the sources each one
-will draw on. See [OUTLINE.md](OUTLINE.md) for the plan.
+will draw on. Read the draft at
+<https://bgweber.github.io/GameDataBook/>, or see [OUTLINE.md](OUTLINE.md)
+for the plan.
+
+## Play the game
+
+The book's example game, **Gem Garden**, runs locally. All you need is
+[Docker](https://docs.docker.com/get-docker/):
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:8080>. The first build compiles the game engine
+and takes a few minutes; later builds are quick. Add `?level=2&seed=123` to
+the URL to replay the same board.
+
+![Gem Garden in the browser: a 9x9 board with a jelly goal, a propeller, a bomb and two line clearers](assets/gameplay.png)
+
+Swap neighboring gems to line up three or more. Bigger matches make
+specials: 4 in a row makes a line clearer, a 2x2 square a propeller that
+flies to a target, a T or L shape a bomb, and 5 in a row a rainbow that
+clears a whole color. Levels have a move limit and goals such as clearing
+jelly or collecting gems. Signing in is optional and uses made-up local
+accounts, and the sidebar shows the events each move produces and what the
+game knows about who's playing. Nothing leaves your machine.
+
+## One engine, two paths
+
+The rules of the game live in one place: a small engine written in Rust,
+specified in plain language in [`engine/RULES.md`](engine/RULES.md). Two
+very different programs run it, and because they share the code, a move
+plays out exactly the same way in both.
+
+![One Rust engine, compiled to WebAssembly for the web game and to a Python package for the simulator](assets/engine-architecture.svg)
+
+**The gameplay path: Rust and WebAssembly.** The engine is compiled to a
+WebAssembly module (about 250 KB) that runs in the browser. The web client
+(`web/`, TypeScript and PixiJS) only handles input and drawing: it sends each
+move to the engine and animates the list of events the engine returns
+(swaps, matches, specials going off, tiles falling and refilling). It never
+decides anything about the rules. Docker compiles the engine, so you don't
+need Rust installed.
+
+**The simulation path: Python and Rust.** The same engine is compiled to a
+native Python package, `match3`, with PyO3 and maturin. Bots and the
+simulator are written in Python, the language the book's data work uses, and
+call the engine for every move:
+
+```python
+import match3
+
+game = match3.Game(match3.load_level("engine/levels/level_001.json"), seed=42)
+while not game.over:
+    events = game.step(game.legal_swaps()[0])   # the rules run in Rust
+print(game.status, game.score)
+```
+
+It plays thousands of moves a second, fast enough to simulate large player
+populations and to measure level difficulty with bots.
+
+The engine is deterministic: a seeded random number generator and no
+floating-point math mean the same level, seed and moves always give the same
+game. Recorded games (golden replays) in `engine/core/tests/golden/` check
+that, move by move, in both paths. Keeping a game and its simulator in
+agreement is a real problem studios face, and the book returns to it in the
+chapter on determinism.
+
+The game server, the simulator and the analytics pipeline are being built
+next. See [`engine/README.md`](engine/README.md) and
+[`web/README.md`](web/README.md) for working on the code.
 
 ## Building the book
 
@@ -26,59 +96,6 @@ The PDF needs XeLaTeX and two system fonts, TeX Gyre Heros and DejaVu Sans
 Mono. The body font, Crimson Text, ships in `fonts/`. The PDF and EPUB are
 built by GitHub Actions on version tags and manual runs, and attached to the
 release.
-
-## Contents
-
-### Part I: The Game and Its Players
-
-1. **Data Science for Games.** What do data teams in games actually do, and how does the free-to-play business shape that work?
-2. **A Match-3 Game from Scratch.** What is the smallest match-3 game that still produces realistic data and interesting design problems?
-3. **Determinism, Headless Play and Replays.** How do you make sure the game in the browser and the game in the simulator behave exactly the same?
-4. **Simulating Players.** How do you simulate a population of devices that install, play, pay and churn like real players, and what do you get from knowing the truth?
-
-### Part II: Instrumentation and the Analytics Pipeline
-
-5. **Telemetry Design.** Which events should a game send, and how should they be structured so they are still useful years later?
-6. **Identity.** Who is a player, when most players never log in and devices, reinstalls and browsers keep splitting them into new IDs?
-7. **The Game Server.** What does a game backend need to provide for analytics, experiments and live ops?
-8. **The Lake.** How do raw events become tables that analysts and models can trust?
-9. **Core Metrics and the Dashboard.** How do you define a game's core metrics once, so every report, notebook and alert agrees?
-10. **Governance: Lineage, Quality and Privacy.** How do you know where a number came from, whether it's right, and whether you're allowed to keep the data behind it?
-11. **The Same Pipeline at Scale.** What changes when the same pipeline has to handle billions of events a day?
-
-### Part III: Understanding Players, Quantitative and Qualitative
-
-12. **Funnels and the First-Time User Experience.** Where do new players drop off, and how do you find out?
-13. **Mixed Methods.** What can't telemetry tell you, and how do qualitative research and data work together?
-14. **Retention and Churn.** Why do players leave, and which parts of the game keep them?
-15. **Segmentation and Anomaly Detection.** Who are your players, and which of them aren't playing fair?
-16. **Player Features at Portfolio Scale.** How do you build models for many games without hand-engineering features for each one?
-
-### Part IV: Designing the Game with Data
-
-17. **Measuring Difficulty.** How hard is each level, for which players, and how do you tell difficulty from fun?
-18. **Tuning Difficulty.** What win rate keeps players playing, and how do you find out without fooling yourself?
-19. **Playtesting Bots I.** Can a bot tell you how hard a level is before any player sees it?
-20. **Playtesting Bots II.** How do you make bots that play like people?
-21. **Generating Levels.** Can you generate levels that hit a target difficulty curve, and check them without human playtesters?
-22. **Calibrating the Simulator.** How do you fit a player model to real behavior, and how do you know when it's good enough?
-23. **Economy Design.** How do coins, lives and boosters flow through the game, and what breaks when they don't balance?
-
-### Part V: Monetization and Growth
-
-24. **Experiments.** How do you run A/B tests on a game when revenue is driven by a handful of players?
-25. **Propensity and Uplift.** Should you target the players most likely to buy, or the players most likely to be persuaded?
-26. **Recommendations and Personalized Offers.** Which offer should each player see in the store?
-27. **Predicting LTV.** How much is a new player worth, and how early can you tell?
-28. **User Acquisition and Attribution.** Which channels bring players worth more than they cost?
-
-### Part VI: Running a Live Game
-
-29. **Live Ops.** How do you run events, sales and content updates, and know what they did?
-30. **Red Alerts.** DAU just dropped. Is it real, where is it, and what caused it?
-31. **Running the Analytics Function.** How do analytics teams turn findings into changes in the game?
-
-**Appendices:** Glossary, Further Reading.
 
 ## License
 

@@ -1,0 +1,15 @@
+# Keep the Docker build context small: only engine/ and web/ are used.
+**/target
+**/node_modules
+**/dist
+**/__pycache__
+**/*.so
+web/src/wasm
+_book
+_freeze
+.quarto
+.git
+lake
+out
+data
+private

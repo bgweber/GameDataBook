@@ -34,6 +34,7 @@ Talks, books and articles discussed in this chapter:
 - [FTC, amended COPPA Rule, Federal Register, April 22, 2025](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule).
 - [Hogan Lovells, "CPRA countdown: The new concept of sharing"](https://www.hoganlovells.com/en/publications/cpra-countdown-the-new-concept-of-sharing). Cross-context behavioral advertising under California law.
 - [Google, "Update on Plans for Privacy Sandbox Technologies," October 2025](https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies).
+- [Seif El-Nasr and Kleinman, "Data-Driven Game Development: Ethical Considerations," 2020](https://arxiv.org/abs/2006.10808). Bias in game data and player models, players missing from the data, and open problems in the ethics of game data science.
 
 ## Portfolio Project
 

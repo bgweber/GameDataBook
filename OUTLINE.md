@@ -74,7 +74,8 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 
 29. **Live Ops.** How do you run events, sales and content updates, and know what they did?
 30. **Red Alerts.** DAU just dropped. Is it real, where is it, and what caused it?
-31. **Running the Analytics Function.** How do analytics teams turn findings into changes in the game?
+31. **Building a Great Data Team.** How do you structure, staff and sustain the team that does the work in this book?
+32. **Running the Analytics Function.** How do analytics teams turn findings into changes in the game?
 
 **Conclusion.** What you built, what the simulator can't teach, and the live version.
 
@@ -117,7 +118,8 @@ of posts, talks, papers and repositories:
 | 28 | User Acquisition and Attribution | Strong |
 | 29 | Live Ops | Partial |
 | 30 | Red Alerts | Partial |
-| 31 | Running the Analytics Function | Strong |
+| 31 | Building a Great Data Team | Strong |
+| 32 | Running the Analytics Function | Strong |
 
 *Strong*: directly builds on published work or shipped systems.
 *Partial*: earlier work covers part of it, with new methods or updated code

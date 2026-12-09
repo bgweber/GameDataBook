@@ -1,0 +1,20 @@
+{
+  "name": "gem-garden-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Web client for Gem Garden. Draws the board and animates the engine's events; all rules run in the Rust engine (compiled to WebAssembly).",
+  "scripts": {
+    "wasm": "sh scripts/build-wasm.sh",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 8080"
+  },
+  "dependencies": {
+    "pixi.js": "^8.23.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  }
+}

@@ -17,6 +17,7 @@ hands-on exercise, and the sources it will draw on.
 - Hash-based experiment assignment shared by the web game and the simulator.
 - Purchase validation for the two app stores, including refunds.
 - MMP postback endpoints.
+- Checking a player's reported result by replaying their moves with the same engine on the server, the payoff of a deterministic shared core (as in Metaplay's server-checked shared logic).
 
 ## Hands-On
 
@@ -34,6 +35,8 @@ The author's earlier work that this chapter draws on:
 Talks, books and articles discussed in this chapter:
 
 - [AWS, "Guidance for Game Analytics Pipeline on AWS"](https://aws.amazon.com/solutions/guidance/game-analytics-pipeline-on-aws/index.html). A reference design for ingesting game telemetry.
+- [Metaplay, "For game programming"](https://www.metaplay.io/game-programming) and [FAQ](https://www.metaplay.io/faq). Shared C# game logic on client and server, with the server as the authority: the commercial version of replaying moves on the server.
+- [Henri Viitanen, "Deterministic and Synchronous Computation Between Client and Server in Mobile Games," Aalto University master's thesis, 2025](https://aaltodoc.aalto.fi/server/api/core/bitstreams/783d7d7c-8168-451b-a7e9-8de5a67db5a4/content). How server-checked, deterministic game progress works without a constant connection.
 
 ## Portfolio Project
 

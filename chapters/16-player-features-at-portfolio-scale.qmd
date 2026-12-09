@@ -22,14 +22,39 @@ hands-on exercise, and the sources it will draw on.
 
 Generate features for two configurations of the game with the same pipeline, train propensity models for both, and publish the scores.
 
+## Frontier Methods
+
+Pointers to the state of the art. The book explains these and may build a small version, but doesn't build all of them.
+
+- **Learned player representations.** Instead of hand-built features, pretrain a transformer on every player's event sequence (next-event or masked-event prediction), then reuse the embedding as features for churn, LTV, offers and segmentation. Every event is a training example, so rare outcomes like purchases benefit from all the telemetry.
+- **The game-specific work:** King's player2vec treats in-game events like words, using a long-context transformer and masked language modeling, and examines the structure of the embedding space. A companion paper studies Candy Crush Saga event sequences.
+- **Foundation models for recommendation:** Netflix replaced many task-specific models with one transformer trained on interaction histories, and Meta reports that generative recommenders improve predictably with more compute, as language models do.
+- **Serving pattern:** run the transformer in a daily batch job, store the embedding, and let a small, calibrated model use it at request time.
+- **Where this connects to the portfolio approach:** a pretrained embedding is the learned version of portfolio-scale automated features: one pipeline, many games, no hand-engineering per title.
+
 ## Builds On
 
 The author's earlier work that this chapter draws on:
 
 - [Portfolio-Scale Machine Learning at Zynga](https://www.gamedeveloper.com/programming/portfolio-scale-machine-learning-at-zynga)
+- ["Automating Predictive Modeling at Zynga with PySpark and Pandas UDFs," Spark + AI Summit 2019 (slides)](https://www.slideshare.net/databricks/automating-predictive-modeling-at-zynga-with-pyspark-and-pandas-udfs)
 - [Automated Feature Engineering at Zynga, AI Expo 2019 (slides)](https://www.slideshare.net/slideshow/ai-expo-2019/192418618)
 - [Automated Feature Engineering for Predictive Modeling](https://medium.com/p/d8c9fa4e478b)
 - [Scalable Python Code with Pandas UDFs](https://medium.com/p/dd515a628896)
+- [Automating ML Feature Engineering](https://medium.com/p/6cfff2789df9)
+- [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41). Next-event pretraining over device histories, the same idea applied to players.
+- [Using DNN Embedding Models in PySpark at AdTech Scale](https://medium.com/p/8f8fdd00fc17). Precomputing transformer embeddings in batch and serving them by lookup.
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Wang et al. (King and KTH), "player2vec: A Language Modeling Approach to Understand Player Behavior in Games," 2024](https://arxiv.org/abs/2404.04234).
+- [Wang et al. (King), "Understanding Players as if They Are Talking to the Game in a Customized Language: A Pilot Study," 2024](https://arxiv.org/abs/2410.18605). Candy Crush Saga event sequences as a language.
+- ["Behavior Structformer: Learning Players Representations with Structured Tokenization," 2024](https://arxiv.org/abs/2406.05274). Structured tokenization of in-game tracking events for a transformer.
+- [Netflix, "Foundation Model for Personalized Recommendation," 2025](https://netflixtechblog.com/foundation-model-for-personalized-recommendation-1a0bd8e02d39).
+- [Zhai et al. (Meta), "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations" (HSTU), ICML 2024](https://arxiv.org/abs/2402.17152).
+- [Ian Schweer (Riot Games), "MLOps for League of Legends: Heimerdinger Toolbelt," Data Council](https://www.datacouncil.ai/talks25/mlops-for-league-of-legends-heimerdinger-toolbelt). Training and deploying player-facing models (lane detection, feeding detection) and decision science for League.
 
 ## Portfolio Project
 

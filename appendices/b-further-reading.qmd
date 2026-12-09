@@ -13,6 +13,7 @@ Books, talks, papers and articles, by part. Each chapter's own list has more.
 - [Yannakakis and Togelius, *Artificial Intelligence and Games*](https://link.springer.com/book/9783031833465).
 - [Drachen, Mirza-Babaei and Nacke (eds.), *Games User Research*, Oxford University Press, 2018](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research).
 - [John Hopson, *The Secret Science of Games*, 2023](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [Joost van Dreunen, *One Up: Creativity, Competition, and the Global Business of Video Games*, 2020](https://www.stern.nyu.edu/experience-stern/faculty-research/one-creativity-competition-and-global-business-video-games).
 - [Ben G Weber, *Data Science for Startups*](https://github.com/bgweber/StartupDataScience) and [*Data Science in Production*](https://github.com/bgweber/DS_Production).
 - [Ben G Weber, *Machine Learning in Mobile AdTech*](https://bgweber.github.io/AdtechBook/).
 
@@ -81,6 +82,8 @@ Books, talks, papers and articles, by part. Each chapter's own list has more.
 - [Zixiao Kang (NetEase), churn analysis in Naraka: Bladepoint, GDC 2022](https://gdcvault.com/play/1027557/All-Roads-Lead-to-Rome).
 - [Michael Lenz (InnoGames), "Beyond Spreadsheets," GDC Europe 2014](https://gdcvault.com/play/1020883/Beyond-Spreadsheets-How-to-Generate).
 - [Mathew Varghese (Activision), "Machine Learning Aimbot Detection in Call of Duty," Data + AI Summit 2025](https://databricks.com/dataaisummit/session/machine-learning-aimbot-detection-call-duty).
+- [Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020](https://www.nature.com/articles/s41598-020-60742-8).
+- [GamesBeat, "Why King is leaning into qualitative data to inform Candy Crush's live service evolution," 2026](https://gamesbeat.com/why-king-is-leaning-into-qualitative-data-to-inform-candy-crushs-live-service-evolution/).
 
 ## Designing the Game with Data
 
@@ -112,6 +115,7 @@ Books, talks, papers and articles, by part. Each chapter's own list has more.
 - [Ethan Levy (N3TWORK), "Building a 10 Year Game Economy," GDC 2021](https://gdcvault.com/play/1027014/Free-to-Play-Summit-Building).
 - ["Diagnosing, Fixing and Preventing Issues in Free-to-Play Economies," F2P Summit](https://gdcvault.com/play/1027263/Free-to-Play-Summit-Diagnosing).
 - [Alex Wiserax, game economy handbook, Game Developer](https://gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook).
+- [Lorenzo, Asadi, Karnsund, Cao, Wang and Payberah (King and KTH), "Use All Your Skills, Not Only the Most Popular Ones," IEEE, 2020](https://dcatkth.github.io/papers/gameplay.pdf).
 
 ## Monetization and Growth
 
@@ -127,9 +131,138 @@ Books, talks, papers and articles, by part. Each chapter's own list has more.
 - [Tamara Levy (Kongregate), "Lifetime Value: The Long Tail of Mid-Core Mobile Games," GDC 2017](https://blog.kongregate.com/gdc-talk-lifetime-value-and-the-long-tail-of-mid-core-games).
 - ["Lifetime Value in the Time of Covid" (Magic: The Gathering Arena)](https://www.gdcvault.com/play/1027112).
 - [Pocket Gems, "How We Strengthened Our Approach to Predicting Lifetime Value"](https://medium.com/pocket-gems/how-we-strengthened-our-approach-to-predicting-lifetime-value-960a8e35c158).
+- [Varelas, Bonan, Anderson, Englesson, Åhrling and Chmielewski-Anders (King), "Development of an End-to-end Machine Learning System with Application to In-app Purchases," 2023](https://arxiv.org/abs/2412.12390).
+- [Katsarou et al. (King), "On a Scale-Invariant Approach to Bundle Recommendations in Candy Crush Saga," 2024](https://arxiv.org/abs/2408.06799).
 
 ## Running a Live Game
 
 - [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak).
 - [John Hopson, *The Secret Science of Games*, "Extracting Truth from the Internet"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
 - [VentureBeat, "Lessons from Zynga: data is essential, but it shouldn't rule your world"](https://venturebeat.com/business/lessons-from-zynga-data-is-essential-but-it-shouldnt-rule-your-world).
+
+## GDC Talks for Game Data Science
+
+GDC has never had a game analytics or data science track. These are the talks that would fill one, gathered from the Design, Business, Free-to-Play, Programming and AI tracks. Sponsored vendor sessions are left out. Talks marked *(in chapter)* are listed with links in the chapter references.
+
+**Telemetry and what to collect**
+
+- [Ian Thomas (Epic Games), "Gameplay Data Analysis: Asking the Right Questions," GDC](https://gdcvault.com/play/1015482/Gameplay-Data-Analysis-Asking-the).
+- [Maurizio De Pascale (Ubisoft Montreal), "Unified Telemetry: Building an Infrastructure for Big Data in Games Development," GDC](https://gdcvault.com/play/1022929).
+- Georg Zoeller (BioWare), "Development Telemetry in Video Games Projects," GDC 2010 *(in chapter)*.
+- Tom Mathews (343 Industries), Halo telemetry, GDC 2016 *(in chapter)*.
+
+**Mixed methods and user research**
+
+- [Mike Ambinder (Valve), "Valve's Approach to Playtesting," GDC 2009 (slides)](https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf).
+- [Mike Ambinder (Valve), "Biofeedback in Gameplay: How Valve Measures Physiology to Enhance Gaming Experience," GDC 2011 (slides)](https://cdn.cloudflare.steamstatic.com/apps/valve/2011/ValveBiofeedback-Ambinder.pdf).
+- [Bruce Phillips (Microsoft Game Studios), "Peering into the Black Box of Player Behavior: The Player Experience Panel at Microsoft Game Studios," GDC 2010](https://gdcvault.com/play/1012387).
+- [John Hopson (Bungie), "User Research on Destiny," GDC](https://www.gdcvault.com/play/1022354/User-Research-on).
+- Jordan Lynn (Volition), "Playtesting and Metrics" *(in chapter)*.
+
+**Analytics in the studio**
+
+- [Dmitri Williams (Ninja Metrics), "Analytics 101," GDC 2015](https://gdcvault.com/play/1022436/Analytics).
+- [Phil Mansell (Jagex), "Analytics in Action: Data in a Creative Culture," GDC Europe 2015](https://gdcvault.com/play/1022839).
+- [Nick Ross (TinyCo), "How to Lie with Analytics," GDC](https://www.gdcvault.com/play/1018012).
+- [Laralyn McWilliams (The Workshop), "Metrics Aren't the Message: It's About Happy Players," GDC](https://gdcvault.com/play/1019730).
+- [IGDA, "Analytics and Data Science Roundtable," GDC Festival of Gaming](https://schedule.gdconf.com/session/analytics-and-data-science-roundtable-presented-by-the-igda/917246).
+- Erik Andersen, "Optimization of Online Games through Telemetry and Large-Scale Experimentation," GDC 2012 *(in chapter)*.
+
+**Skill, matchmaking and balance**
+
+- [Josh Menke (Activision), "Skill, Matchmaking, and Ranking Systems Design," GDC 2016](https://gdcvault.com/play/1023325/Skill-Matchmaking-and-Ranking-Systems).
+- [Josh Menke (343 Industries), "Significantly Improving Your Skill System with TrueSkill through Time," GDC 2018](https://gdcvault.com/play/1025241).
+- [Mario Izquierdo (Twitch), "Math for Game Programmers: Ranking Systems: Elo, TrueSkill and Your Own," GDC](https://gdcvault.com/play/1024487/Math-for-Game-Programmers-Ranking).
+- [Leroy Athanassoff and Geoffroy Mouret (Ubisoft), "Intelligent Game Design on Rainbow Six Siege," GDC 2018](https://gdcvault.com/play/1025322/Intelligent-Game-Design-on-Rainbow).
+- [Stefan Engblom (Supercell), "Quest for the Healthy Metagame: Balancing Cards in Clash Royale," GDC 2017](https://www.gdcvault.com/play/1024272/).
+- Nathan Blau (Riot Games), "Data Informed Decisions with the Champions of League of Legends" *(in chapter)*.
+- Jan Wedekind and Xavier Guardiola (King), "Sugary Statistics," GDC 2024 *(in chapter)*.
+
+**Integrity and community**
+
+- [John McDonald (Valve), "Robocalypse Now: Using Deep Learning to Combat Cheating in Counter-Strike: Global Offensive," GDC 2018](https://gdcvault.com/play/1024994/Robocalypse-Now-Using-Deep-Learning).
+- [Jeffrey Lin (Riot Games), "The Science Behind Shaping Player Behavior in Online Games," GDC 2013](https://gdcvault.com/play/1017940/The-Science-Behind-Shaping-Player).
+- [Jeffrey Lin (Riot Games), "More Science Behind Shaping Player Behavior in Online Games," GDC 2015](https://gdcvault.com/play/1022160/More-Science-Behind-Shaping-Player).
+
+**Retention, churn and prediction**
+
+- [Sebastian Nussbaum and Adam Telfer (Wooga), "In It for the Long Haul: How Wooga Boosts Long-Term Retention," GDC](https://gdcvault.com/play/1022070).
+- [NetEase, "XAI-Enhanced Data Driven Player Churn Analysis for Actionable Decision Making," GDC](https://gdcvault.com/play/1028031/XAI-Enhanced-Data-Driven-Player).
+- [Nick Lim (Sonamine), "How Sony Online Entertainment Optimizes Player Relationship Management with Predictive Analytics," GDC](https://gdcvault.com/play/1016555).
+- Steven Collins, "Predicting Player Propensities in Online Games," GDC 2013 *(in chapter)*.
+- Zixiao Kang (NetEase), churn analysis in Naraka: Bladepoint, GDC 2022 *(in chapter)*.
+
+**Experiments, monetization and LTV**
+
+- Emily Greer (Kongregate), "Effective Testing for Free-to-Play Games," GDC 2016 *(in chapter)*.
+- Anshul Dhawan (Zynga), "Evaluating Game Experiments," GDC 2016 *(in chapter)*.
+- Tamara Levy (Kongregate), "Lifetime Value: The Long Tail of Mid-Core Mobile Games," GDC 2017 *(in chapter)*.
+- Dylan Rogerson (Wizards of the Coast), "Lifetime Value in the Time of Covid" *(in chapter)*.
+- Steve Palley (Pixelberry), "Getting the Message: Machine Learning + In-Game Messaging," GDC 2017 *(in chapter)*.
+
+**Live ops**
+
+- [Frank Keienburg and Frank Yan (Supercell), "Brawl Stars: Learnings from the Removal of Loot Boxes," GDC 2024](https://schedule.gdconf.com/session/brawl-stars-learnings-from-the-removal-of-loot-boxes/902677).
+- [Mobilegamer.biz, "Supercell explains Clash Royale's big comeback"](https://mobilegamer.biz/supercell-explains-clash-royales-big-comeback/).
+- [Justin Truman (Bungie), "From Box Products to Live Service: How Destiny 2 Transformed Bungie," GDC](https://www.gdcvault.com/play/1027599).
+
+**Market and user acquisition**
+
+- [Joost van Dreunen (SuperData), "Free-to-Play Market Trends and Metrics," GDC](https://gdcvault.com/play/1016803).
+- [Joost van Dreunen (SuperData), "How to Catch a Unicorn: De-Risking Creativity," GDC Next 2014](https://gamedeveloper.com/business/video-how-to-make-your-dream-games-without-going-out-of-business).
+- [Mike Gordon (Iron Horse Games), "Paid Acquisition for Smartphone Games: A Scrappy, Practical Guide," GDC](https://gdcvault.com/play/1025709/Game-Discoverability-Day-Paid-Acquisition).
+
+**Machine learning beyond content generation**
+
+- [Yves Jacquier (Ubisoft), "The Alchemy and Science of Machine Learning for Games," GDC 2019](https://gdcvault.com/play/1025653/The-Alchemy-and-Science-of).
+- [Ubisoft La Forge, "Building ML Bots at Ubisoft La Forge: From Research to Production," GDC AI Summit](https://gdcvault.com/play/1034874).
+
+## Academic Papers
+
+Peer-reviewed work from AIIDE, IEEE CIG (now CoG), IEEE Transactions on Games, FDG and CHI PLAY that ties to the chapters. Several came from the academic and industry collaborations of 2012 to 2016, between groups such as Fraunhofer and Wooga.
+
+Today, the most active work comes from European universities with strong
+local ties to mobile game studios: the IT University of Copenhagen with
+Tactile Games, Aalto University with Rovio, KTH with King, and the University
+of Southern Denmark, the University of Malta and the University of York.
+Those partnerships give researchers access to real player data, which is
+what this field needs most and academia rarely has. In the US, the GUII Lab
+at UC Santa Cruz is the main counterpart.
+
+**Player modeling**
+
+- [Seif El-Nasr and Kleinman, "Data-Driven Game Development: Ethical Considerations," 2020](https://arxiv.org/abs/2006.10808).
+- [Yannakakis, Spronck, Loiacono and André, "Player Modeling," Dagstuhl Follow-Ups, 2013](https://drops.dagstuhl.de/entities/document/10.4230/DFU.Vol6.12191.45).
+- [Holmgård, Liapis, Togelius and Yannakakis, "Monte-Carlo Tree Search for Persona Based Player Modeling," AIIDE 2015](https://ojs.aaai.org/index.php/AIIDE/article/view/12849).
+- [Zhao et al. (EA), "Winning Is Not Everything: Enhancing Game Development With Intelligent Agents," IEEE Transactions on Games, 2020](https://arxiv.org/abs/1903.10545).
+
+**Simulated players and difficulty**
+
+- [Roohi, Relas, Takatalo, Heiskanen and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020](https://arxiv.org/abs/2008.12937).
+- [Roohi et al. (Aalto University and Rovio), "Predicting Game Difficulty and Engagement Using AI Players," CHI PLAY 2021](https://arxiv.org/abs/2107.12061).
+- [Kristensen, Valdivia and Burelli (Tactile Games), "Estimating Player Completion Rate in Mobile Puzzle Games Using Reinforcement Learning," CoG 2020](https://arxiv.org/abs/2306.14626).
+- [Isaksen, Gopstein and Nealen, "Exploring Game Space Using Survival Analysis," FDG 2015](http://www.fdg2015.org/papers/fdg2015_paper_02.pdf), and the journal follow-up with Togelius, ["Exploring Game Space of Minimal Action Games via Parameter Tuning and Survival Analysis," IEEE Transactions on Games, 2018](https://doi.org/10.1109/TCIAIG.2017.2750181).
+- [Isaksen and Nealen, "Comparing Player Skill, Game Variants, and Learning Rates Using Survival Analysis," AIIDE 2015](https://ojs.aaai.org/index.php/AIIDE/article/view/12846).
+- [Zook and Riedl, "A Temporal Data-Driven Player Model for Dynamic Difficulty Adjustment," AIIDE 2012](https://ojs.aaai.org/index.php/AIIDE/article/view/12504).
+
+**Match-3 complexity**
+
+- [Toby Walsh, "Candy Crush is NP-hard," 2014](https://arxiv.org/abs/1403.1911).
+- [Gualà, Leucci and Natale, "Bejeweled, Candy Crush and other Match-Three Games are (NP-)Hard," 2014](https://arxiv.org/abs/1403.5830).
+
+**Retention, churn and purchases**
+
+- [Hadiji, Sifa, Drachen, Thurau, Kersting and Bauckhage, "Predicting Player Churn in the Wild," CIG 2014](https://doi.org/10.1109/CIG.2014.6932876).
+- [Runge, Gao, Garcin and Faltings (Wooga), "Churn Prediction for High-Value Players in Casual Social Games," CIG 2014](https://doi.org/10.1109/CIG.2014.6932875).
+- [Drachen et al., "Rapid Prediction of Player Retention in Free-to-Play Mobile Games," AIIDE 2016](https://arxiv.org/abs/1607.03202).
+- [Bauckhage, Kersting, Sifa, Thurau, Drachen and Canossa, "How Players Lose Interest in Playing a Game: An Empirical Study Based on Distributions of Total Playing Times," CIG 2012](https://doi.org/10.1109/CIG.2012.6374148).
+- [Periáñez et al. (Silicon Studio), "Churn Prediction in Mobile Social Games: Towards a Complete Assessment Using Survival Ensembles"](https://arxiv.org/abs/1710.02264).
+- [Sifa, Hadiji, Runge, Drachen, Kersting and Bauckhage, "Predicting Purchase Decisions in Mobile Free-to-Play Games," AIIDE 2015](https://ojs.aaai.org/index.php/AIIDE/article/view/12788).
+
+**Segmentation**
+
+- [Drachen, Sifa, Bauckhage and Thurau, "Guns, Swords and Data: Clustering of Player Behavior in Computer Games in the Wild," CIG 2012](https://doi.org/10.1109/CIG.2012.6374152).
+
+**Level generation**
+
+- [Togelius, Yannakakis, Stanley and Browne, "Search-Based Procedural Content Generation: A Taxonomy and Survey," IEEE TCIAIG, 2011](https://doi.org/10.1109/TCIAIG.2011.2148116).

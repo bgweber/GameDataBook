@@ -40,6 +40,9 @@ Talks, books and articles discussed in this chapter:
 - [Snowplow, Supercell case study](https://snowplow.io/customers/supercell). Event naming and governance problems at scale.
 - [AWS, Supercell case study](https://aws.amazon.com/solutions/case-studies/supercell/).
 - [Census, Activision customer story](https://www.getcensus.com/customer-stories/activision). Defining audiences once in the warehouse.
+- ["How Supercell Uses Databricks to Serve Nearly 300M Monthly Players," Data + AI Summit](https://www.databricks.com/dataaisummit/session/how-supercell-uses-databricks-serve-nearly-300m-monthly-players-and). Ingestion, streaming pipelines, orchestration, Unity Catalog governance and serverless compute at Supercell's scale.
+- ["Lessons Learned: Building a Scalable Game Analytics Platform at Netflix," Data + AI Summit](https://www.databricks.com/dataaisummit/session/lessons-learned-building-scalable-game-analytics-platform-netflix). Building a game analytics platform from scratch, including build versus buy.
+- [Riot Games, "Embracing Serverless SQL at Riot Games," Data + AI Summit 2026](https://www.databricks.com/dataaisummit/session/embracing-serverless-sql-riot-games). Moving from a cost-first mindset to serverless compute, and managing cost in that model.
 
 ## Portfolio Project
 

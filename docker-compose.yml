@@ -1,0 +1,15 @@
+# Local services for the book's hands-on work.
+#   docker compose up --build
+# Gem Garden: http://localhost:8080
+#
+# More services (game server, simulator, pipeline, dashboard) are added here
+# as the chapters that use them are written.
+
+services:
+  game:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "8080:80"
+    restart: unless-stopped

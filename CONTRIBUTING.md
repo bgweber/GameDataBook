@@ -11,6 +11,16 @@ features and code are all welcome.
 3. For text changes, render the chapter you changed with `quarto preview`
    and check that it builds.
 
+## Broken links
+
+The online edition is the main version of this book, and links to talks,
+slides and blog posts break over time. Pull requests that fix them are
+always welcome, with no issue needed first. Replace the dead link with the
+source's new home if it has moved, or with an
+[Internet Archive](https://web.archive.org/) snapshot if it hasn't. If you
+can't find a working copy, say so in the pull request and we'll decide
+whether to keep or drop the reference.
+
 ## Writing style
 
 - Write plainly, in short sentences, and explain terms on first use.

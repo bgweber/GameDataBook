@@ -17,6 +17,7 @@ hands-on exercise, and the sources it will draw on.
 - Replays as seeds plus inputs, and golden replay tests that fail the build when two implementations drift.
 - Drift in practice: a simulator that matches early mechanics and diverges on later ones.
 - Doom demos and StarCraft replays: what happens when a patch changes the rules under recorded games.
+- How other games share one deterministic rules core between the client, a server and bots: a production match-3 engine, MTG Arena's rules engine, Metaplay's shared client-server logic, and open-source engines with the same shape as Gem Garden's (a rules library, a browser client and Python bots).
 
 ## Hands-On
 
@@ -45,6 +46,13 @@ Talks, books and articles discussed in this chapter:
 - [Frontier Developments, "Cross-Platform Determinism in Warhammer Age of Sigmar: Realms of Ruin," GDC 2024 (slides)](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Pollard_Bradley_CrossPlatformDeterminism+2024-03-26+09.34.19.pdf). Building a deterministic simulation framework across platforms.
 - [Jennifer Henry (Ubisoft), "Back to the Future! Working with Deterministic Simulation in For Honor"](https://gdcvault.com/play/1026077/Back-to-the-Future-Working).
 - [John Romero and Tom Hall, "Classic Game Postmortem: DOOM," GDC 2011](https://www.gamedeveloper.com/business/video-hall-and-romero-s-i-doom-i-postmortem). Free video.
+- [Pavel Schevaev (BIT.GAMES), "Divide and Conquer: Deterministic and Scripted Match-3 Engine," 80.lv, 2022](https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/). The closest published match to Gem Garden's engine: *Storyngton Hall* separates a fixed-tick simulation from presentation, uses a seed and fixed-point math, publishes events the presentation subscribes to, stores replays as seed plus inputs with a board checksum, runs levels nightly on devices, and has a level bot that plays many seeds.
+- [Alex Werner (Wizards of the Coast), "On Whiteboards, Naps, and Living Breakthrough"](https://magic.wizards.com/en/news/mtg-arena/on-whiteboards-naps-and-living-breakthrough). MTG Arena's Game Rules Engine is its own program, in C++ and CLIPS, separate from the Unity client.
+- [Metaplay, "For game programming"](https://www.metaplay.io/game-programming) and [FAQ](https://www.metaplay.io/faq). A backend SDK for live mobile games built on one C# codebase shared by client and server, for client-side prediction, offline play and server-checked game logic.
+- [Henri Viitanen, "Deterministic and Synchronous Computation Between Client and Server in Mobile Games," Aalto University master's thesis, 2025](https://aaltodoc.aalto.fi/server/api/core/bitstreams/783d7d7c-8168-451b-a7e9-8de5a67db5a4/content). A case study of Metaplay's synchronized client-server architecture.
+- [Argentum Engine](https://github.com/rwaldron/argentum-engine). An open-source MTG implementation with the same shape as Gem Garden: a deterministic rules library, a game server, a browser client, and a gym wrapper so Python training loops can drive the rules. <!-- TODO: confirm the canonical repository. -->
+- [phase.rs](https://github.com/lgray/phase). An open-source MTG rules engine in Rust, compiled to native code and WebAssembly for desktop, browser and multiplayer clients. <!-- TODO: confirm the canonical repository. -->
+- [Matt Keeter, "Pont: a multiplayer board game in Rust and WebAssembly"](https://mattkeeter.com/projects/pont). A small example of the pattern: client (WebAssembly) and server share one Rust crate of game types and move-legality rules.
 
 ## Portfolio Project
 

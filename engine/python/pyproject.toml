@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "match3"
+description = "Gem Garden match-3 rules engine (Rust core) for the simulator and bots"
+requires-python = ">=3.9"
+dynamic = ["version"]
+
+[tool.maturin]
+python-source = "."
+module-name = "match3._match3"
+features = ["pyo3/extension-module"]

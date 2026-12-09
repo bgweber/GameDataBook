@@ -21,6 +21,14 @@ hands-on exercise, and the sources it will draw on.
 
 Model the economy in a spreadsheet, simulate it, and find where players hoard or run dry.
 
+## Frontier Methods
+
+Pointers to the state of the art, and where to be careful:
+
+- **Personalize the offer, not the price.** Models can choose which bundle a player sees and when; testing price points across the population with A/B tests is standard practice. Charging different players different prices for the same item, chosen by a model, is where regulators are focusing, so the book treats it as a risk to understand rather than a technique to ship.
+- **Regulation is moving:** EU consumer authorities published principles on in-game virtual currencies in March 2025 and opened coordinated action against nine games in September 2026, and the European Commission's proposed Digital Fairness Act (November 2026) would add rules on real-money pricing, paid virtual currencies, variable rewards, and pay-to-win or pay-to-progress mechanics. Outside games, regulators have required disclosure when discounts are personalized by automated means. Write these as dated sidebars, and check the current state before publishing.
+- **Learning economies with agents:** simulated players with learned policies can stress-test an economy before launch; the book's simulator is the simple version of this.
+
 ## References
 
 Talks, books and articles discussed in this chapter:
@@ -33,6 +41,9 @@ Talks, books and articles discussed in this chapter:
 - ["Diagnosing, Fixing and Preventing Issues in Free-to-Play Economies," F2P Summit](https://gdcvault.com/play/1027263/Free-to-Play-Summit-Diagnosing).
 - [Alex Wiserax, game economy handbook, Game Developer](https://gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook).
 - [John Hopson, *The Secret Science of Games*, "Shaping Behavior" and "Balancing Destiny"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [Pinsent Masons, "Digital Fairness Act proposal puts video game monetisation models in focus"](https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus). The proposal and the consumer-law actions against nine games.
+- [Lewis Silkin, "Come on now, play fair: what the Digital Fairness Act means for video games," 2026](https://www.lewissilkin.com/insights/2026/11/12/come-on-now-play-fair-what-the-digital-fairness-act-means-for-video-games-102o9e6).
+- [Chambers, *Information Technology 2026*, on personalised pricing](https://gpg-pdf.chambers.com/information-technology-2026/47/). The Tinder commitments on disclosing automated personalised discounts.
 
 ## Portfolio Project
 

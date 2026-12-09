@@ -32,7 +32,18 @@ The author's earlier work that this chapter draws on:
 Talks, books and articles discussed in this chapter:
 
 - [John Hopson, *The Secret Science of Games*, "Cheating the Trials of Osiris"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
+- [John Hopson (Blizzard), "Player Segmentation: A Practical Mixed Method Approach," #gamesUR Summit 2018](https://www.youtube.com/watch?v=-292ybkimGs). Segments for Halo, Destiny and Overwatch built from machine learning, surveys and interviews, with a focus on making them usable by design teams. Free video.
+- [PRWeb, Gaming Analytics Summit 2014 announcement](https://www.prweb.com/releases/revolutionizing_the_gaming_industry_at_innovation_enterprise_s_gaming_analytics_summit_san_francisco/prweb11744949.htm). Activision's Arthur Von Eschen on stopping cheaters in Call of Duty with methods borrowed from fraud analytics. <!-- TODO: find slides or a video of the talk. -->
+- [Jonathan Knopf, "Recap: Gaming Analytics Summit 2015"](https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2). Minecraft's talk on building player personas.
+- ["A Comparison of Methods for Player Clustering via Behavioral Telemetry," 2014](https://arxiv.org/abs/1407.3950). Clustering methods compared on game telemetry, with attention to interpretability.
 - [Mathew Varghese (Activision), "Machine Learning Aimbot Detection in Call of Duty," Data + AI Summit 2025](https://databricks.com/dataaisummit/session/machine-learning-aimbot-detection-call-duty).
+- [Wes Kerr (Riot Games), "Combating Abusive Language in Chat with Apache Spark," Spark Summit 2017 keynote (slides)](https://www.slideshare.net/databricks/combating-abusive-language-in-chat-with-apache-spark-with-wes-kerr). Word2Vec and TF-IDF on League of Legends chat logs to detect toxicity, scaled with Spark ML. Riot found that 2% of games had serious toxicity and 95% of it came from otherwise sportsmanlike players.
+- [Phillip Koskinas (Riot Games), "Future of Anti-Cheat With Riot Games," Data + AI Summit 2025](https://www.databricks.com/dataaisummit/session/future-anti-cheat-riot-games). Why anti-cheat is moving to server-side, data-driven detection as computer-vision cheats mimic human input, with examples from Riot Vanguard.
+- [PC Gamer, Riot and Ubisoft partner on detecting harmful communications](https://pcgamer.com/it-all-started-with-a-missed-beer-how-riot-and-ubisoft-began-a-new-project-to-prevent-harmful-comms). Sharing data across publishers to train toxicity models.
+- [John McDonald (Valve), "Robocalypse Now: Using Deep Learning to Combat Cheating in Counter-Strike: Global Offensive," GDC 2018](https://gdcvault.com/play/1024994/Robocalypse-Now-Using-Deep-Learning). VACnet, trained on verdicts from human reviewers, with no client-side instrumentation.
+- [Jeffrey Lin (Riot Games), "The Science Behind Shaping Player Behavior in Online Games," GDC 2013](https://gdcvault.com/play/1017940/The-Science-Behind-Shaping-Player). Experiments on toxicity in League of Legends, and the finding that most of it comes from ordinary players having a bad game.
+- [Jeffrey Lin (Riot Games), "More Science Behind Shaping Player Behavior in Online Games," GDC 2015](https://gdcvault.com/play/1022160/More-Science-Behind-Shaping-Player). Social network analysis of how behavior spreads between players.
+- [Drachen, Sifa, Bauckhage and Thurau, "Guns, Swords and Data: Clustering of Player Behavior in Computer Games in the Wild," CIG 2012](https://doi.org/10.1109/CIG.2012.6374152). Clustering high-dimensional telemetry for 260,000 characters in Tera and Battlefield: Bad Company 2: the canonical player clustering paper.
 
 ## Portfolio Project
 

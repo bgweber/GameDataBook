@@ -36,6 +36,9 @@ Talks, books and articles discussed in this chapter:
 - [Emily Greer (Kongregate), "Effective Testing for Free-to-Play Games," GDC 2016](https://www.gdcvault.com/play/1023234/Effective-Testing-for-Free-to). Free.
 - [Erik Andersen, "Optimization of Online Games through Telemetry and Large-Scale Experimentation," GDC 2012](https://gdcvault.com/play/1015462/Optimization-of-Online-Games-through). Free.
 - ["Experimentation in Gaming: an Adoption Guide"](https://arxiv.org/abs/2504.13840).
+- [KDnuggets, "Interview: Vince Darley, King.com on the Serious Analytics behind Casual Gaming," 2015](https://www.kdnuggets.com/tag/king-com). Machine learning at King and the main problems with A/B testing, with recommendations. <!-- TODO: link the interview itself. -->
+- [Jonathan Knopf, "Recap: Gaming Analytics Summit 2015"](https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2). A critique of running conversion A/B tests without first asking players why.
+- [Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level"](https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/). From the GDC 2024 "Sugary Statistics" talk: changes to one level ripple through the whole progression, so King runs long A/B tests on them.
 
 ## Portfolio Project
 

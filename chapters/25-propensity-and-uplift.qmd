@@ -15,16 +15,28 @@ hands-on exercise, and the sources it will draw on.
 - Propensity models and lift charts.
 - Uplift modeling: sure things, persuadables and lost causes.
 - Measuring incremental revenue with holdouts.
+- Buy or build. Sony Online Entertainment used Sonamine's predictive models as the baseline for subscription upsell targeting before bringing the work in house (the author's experience): a vendor model makes a good benchmark for the first in-house one.
 
 ## Hands-On
 
 Target an offer with a propensity model and with an uplift model, and compare incremental revenue using each player's true uplift.
+
+## Frontier Methods
+
+Pointers to the state of the art:
+
+- **Pretrained player embeddings as features:** feed a sequence model's player embedding (chapter 16) into propensity and uplift models, and measure what it adds over hand-built features against the simulator's true uplift.
+- **Deep ranking models:** DeepFM and DCN-style networks learn feature interactions for conversion prediction; in practice they are often used to produce features for a fast, calibrated model rather than making the final call.
+- **Contextual bandits and off-policy evaluation:** learn which offer to show while showing it, and evaluate a new policy on data logged by the old one without biasing the result toward what the old policy chose.
+- **The comparison to run:** heuristics, a GBM with hand-built features, a GBM with embeddings, and a bandit, all graded on true incremental revenue rather than offline AUC.
 
 ## Builds On
 
 The author's earlier work that this chapter draws on:
 
 - [DC Universe Online membership conversion and uplift (Game Analytics & ML deck)](https://www.slideshare.net/BenWeber1/game-analytics-machine-learning)
+- [Pretrained Deep Learning Intent Signals for Mobile DSPs](https://medium.com/p/2eb1834c62db). Deep models trained offline, passing their outputs as features to fast, calibrated models.
+- [Deep Learning for Click Prediction in Mobile AdTech](https://medium.com/p/9739fe3f52de). DeepFM and DCN for conversion prediction.
 
 ## References
 
@@ -32,6 +44,12 @@ Talks, books and articles discussed in this chapter:
 
 - [Steve Palley (Pixelberry), "Getting the Message: Machine Learning + In-Game Messaging FTW!," GDC 2017](https://gdcvault.com/play/1023995). An accurate model that didn't move the metric.
 - [Steven Collins (Swrve), "Predicting Player Propensities in Online Games," GDC 2013](https://gdcvault.com/play/1017785/Predicting-Player-Propensities-in-Online).
+- [Zynga ML Engineering, "Deep Reinforcement Learning in Production" (series)](https://towardsdatascience.com/deep-reinforcement-learning-in-production-7e1e63471e2). How Zynga used RL to personalize parts of its games, from the Toronto Machine Learning Summit 2019 and Spark + AI Summit 2020 talks.
+- [Zynga ML Engineering, "Personalizing User Notifications" (part 2)](https://towardsdatascience.com/deep-reinforcement-learning-in-production-part-2-personalizing-user-notifications-812a68ce2355). An RL agent choosing notification timing in Words With Friends Instant.
+- [Zynga, RL Bakery](https://github.com/zynga/rl-bakery). Zynga's open-source library for batch RL applications in production.
+- [Nick Lim (Sonamine), "How Sony Online Entertainment Optimizes Player Relationship Management with Predictive Analytics," GDC](https://gdcvault.com/play/1016555). Predictive segments, in-game promotions and A/B tests at SOE. Sonamine was SOE's baseline for upsell models before the work moved in house.
+- [Runge, Gao, Garcin and Faltings (Wooga), "Churn Prediction for High-Value Players in Casual Social Games," CIG 2014](https://doi.org/10.1109/CIG.2014.6932875). Churn models for the top payers, and an A/B test of what happens when you act on the predictions.
+- [Sifa, Hadiji, Runge, Drachen, Kersting and Bauckhage, "Predicting Purchase Decisions in Mobile Free-to-Play Games," AIIDE 2015](https://ojs.aaai.org/index.php/AIIDE/article/view/12788). Whether, and how often, a player will purchase, with tree models whose rules a studio can act on.
 
 ## Portfolio Project
 

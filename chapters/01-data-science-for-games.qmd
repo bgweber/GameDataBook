@@ -17,6 +17,7 @@ hands-on exercise, and the sources it will draw on.
 - The analytics-for-design loop: formulate a question, record the data you need, analyze it against expectations, refine the game.
 - Why this book uses a simulated game: every metric, model and experiment can be checked against ground truth that real games never have.
 - A short history of game analytics platforms, from log files on game servers to data lakes and serverless warehouses.
+- Sidebar, in the author's voice: the game analytics community of roughly 2014 to 2018. Studios shared openly at events like the Gaming Analytics Summit, the #gamesUR summits and GDC talks, and Riot Games led the way in publishing how it worked. That community didn't carry on, and GDC never filled the gap. Part of this book's purpose is to put that kind of shared, practical knowledge back in one place. <!-- Ben to supply the personal account: people, talks and moments from that period, and what Riot did that set the pace. -->
 
 ## Hands-On
 
@@ -40,6 +41,9 @@ Talks, books and articles discussed in this chapter:
 - [Wallner (ed.), *Data Analytics Applications in Gaming and Entertainment*, CRC Press, 2019](https://www.routledge.com/Data-Analytics-Applications-in-Gaming-and-Entertainment/Wallner/p/book/9781138104433). Edited volume with chapters on matchmaking, LTV and player behavior.
 - [Ovans, *Game Analytics: Retention and Monetization in Free-to-Play Mobile Games*, 2023](https://www.singular.net/blog/game-analytics/). The closest practitioner book: SQL, KPIs and Tableau for F2P games.
 - [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). Pre-launch models, the 3 R's, the user walk and DAU alarms.
+- [Joost van Dreunen (SuperData), "Free-to-Play Market Trends and Metrics," GDC](https://gdcvault.com/play/1016803). Comparative market and behavioral data on MMOs and social games.
+- [Joost van Dreunen (SuperData), "How to Catch a Unicorn: De-Risking Creativity," GDC Next 2014](https://gamedeveloper.com/business/video-how-to-make-your-dream-games-without-going-out-of-business). Market data, consumer insight and company case studies on why game companies fail or survive.
+- [Yannakakis, Spronck, Loiacono and André, "Player Modeling," Dagstuhl Follow-Ups, 2013](https://drops.dagstuhl.de/entities/document/10.4230/DFU.Vol6.12191.45). An open-access map of player modeling: approaches, input data and model outputs.
 
 ## Portfolio Project
 

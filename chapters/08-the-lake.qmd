@@ -28,6 +28,7 @@ The author's earlier work that this chapter draws on:
 - [The Platform Evolution of Game Analytics](https://medium.com/p/4b9efcb4a093)
 - [Data Science for Startups: Data Pipelines](https://medium.com/p/786f6746a59a)
 - [Democratizing PySpark for Mobile Game Publishing](https://medium.com/p/cf8ec074b2d9)
+- ["Democratizing PySpark for Mobile Game Publishing at Zynga," Spark + AI Summit 2020 (slides)](https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221). Opening Spark to a whole analytics team; propensity models, anomaly detection and reinforcement learning in production. Zynga's ML engineering team presented its reinforcement learning work at the same summit. <!-- TODO: link the Zynga RL talk. -->
 
 ## References
 
@@ -36,6 +37,9 @@ Talks, books and articles discussed in this chapter:
 - [Databricks, "What is the medallion lakehouse architecture?"](https://docs.databricks.com/aws/en/lakehouse/medallion). Bronze, silver and gold layers.
 - [King and Google Cloud case study](https://cloud.google.com/customers/king). Moving from on-premises Hadoop to BigQuery, and nested fields.
 - [Silicon Republic, "Games giant King partners with Google Cloud to harness power of data"](https://siliconrepublic.com/enterprise/king-candy-crush-google-cloud).
+- [Riot Games, "How Riot Games is building player-first gaming experiences with Databricks and dbt," Coalesce 2024](https://www.getdbt.com/dbt-summit/on-demand/coalesce-2024-how-riot-games-is-building-player-first-gaming-experiences-with-databricks-and-dbt). Petabytes of telemetry centralized, with analytics engineering on dbt.
+- [Marco Garcia (Riot Games), "Leveling Up Data Engineering at Riot: How We Rolled Out dbt," Data + AI Summit 2025](https://www.databricks.com/dataaisummit/session/sponsored-dbt-labs-leveling-data-engineering-riot-how-we-rolled-out-dbt). Moving from bespoke notebooks and Spark jobs to tested dbt models. A sponsored session, but a practitioner account.
+- [Data Engineering Podcast, "A Look at the Data Systems Behind the Gameplay for League of Legends" (Ian Schweer, Riot)](https://www.dataengineeringpodcast.com/a-look-at-the-data-systems-behind-the-gameplay-for-league-of-legends/).
 
 ## Portfolio Project
 

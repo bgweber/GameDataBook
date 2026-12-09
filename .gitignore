@@ -38,3 +38,13 @@ Thumbs.db
 .idea/
 
 **/*.quarto_ipynb
+
+# Rust and Python build output
+/engine/target/
+*.so
+*.pyd
+
+# Web client build output and the generated WebAssembly bundle
+node_modules/
+/web/dist/
+/web/src/wasm/

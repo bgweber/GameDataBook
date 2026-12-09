@@ -29,6 +29,7 @@ The author's earlier work that this chapter draws on:
 
 - [Machine Learning in Mobile AdTech: the bid simulator and its ground truth](https://bgweber.github.io/AdtechBook/)
 - [Data Science for Startups: Predictive Modeling](https://medium.com/p/ec88ba8350e9)
+- [Democratizing PySpark for Mobile Game Publishing at Zynga (slides)](https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221). Markov chains in PySpark that predict the outcome of game updates from millions of simulated playthroughs.
 
 ## References
 
@@ -36,6 +37,9 @@ Talks, books and articles discussed in this chapter:
 
 - [Wooga, churn prediction for Diamond Dash and Monster World, Game Developer](https://www.gamedeveloper.com/business/predictive-analytics-set-to-become-more-valuable-in-light-of-rising-cpis). Early churn modeling at a mobile studio.
 - ["Churn Prediction and Prevention in High Value Players," Game Developer](https://gamedeveloper.com/business/churn-prediction-and-prevention-in-high-value-players).
+- [Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020](https://www.nature.com/articles/s41598-020-60742-8). A simple stochastic model of progression, engagement and quitting, fitted to millions of players of King's saga games: a published version of the player model this chapter builds. ([arXiv](https://arxiv.org/abs/1911.01864))
+- [Roohi, Relas, Takatalo, Heiskanen and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020](https://arxiv.org/abs/2008.12937). Deep RL agents estimate each level's difficulty in Angry Birds Dream Blast, and a simulated player population with skill, persistence and boredom turns that into per-level pass and churn rates: the closest published work to this book's simulator.
+- [Holmgård, Liapis, Togelius and Yannakakis, "Monte-Carlo Tree Search for Persona Based Player Modeling," AIIDE 2015](https://ojs.aaai.org/index.php/AIIDE/article/view/12849). Procedural personas: agents that differ only in how they weight the game's affordances, configured from designer knowledge, used to playtest levels without players.
 
 ## Portfolio Project
 

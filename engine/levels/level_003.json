@@ -1,0 +1,20 @@
+{
+  "id": 3,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "spawn_weights": [3, 3, 3, 2],
+  "moves": 15,
+  "layout": [
+    "...#.#...",
+    ".........",
+    ".KK...KK.",
+    ".K.....K.",
+    "....#....",
+    ".K.....K.",
+    ".KK...KK.",
+    ".........",
+    "...#.#..."
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "collect_color", "color": 3, "count": 30}]
+}

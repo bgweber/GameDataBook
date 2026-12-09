@@ -16,16 +16,27 @@ hands-on exercise, and the sources it will draw on.
 - BG/NBD and Gamma-Gamma baselines.
 - Gradient boosting on early behavior, and zero-inflated lognormal losses for the mass of non-payers.
 - Grading every model against true LTV.
+- Buy or build. Zynga evaluated AlgoLift's LTV platform, and in 2019 built an in-house LTV model instead (the author's work); a second version of it is still in use. What a vendor model gives you, and when owning the model is worth it.
 
 ## Hands-On
 
 Predict D180 LTV from the first seven days with three approaches and compare them with true LTV by cohort.
+
+## Frontier Methods
+
+Pointers to the state of the art:
+
+- **Sequence embeddings for early LTV:** a pretrained player embedding (chapter 16) summarizes the first day of play better than hand-picked counts, and feeds a zero-inflated lognormal head or a gradient-boosted model.
+- **Multi-task models:** one network predicting retention, payer conversion and spend together, sharing a player representation.
+- **The question to answer with the simulator:** how much earlier a sequence model can estimate LTV to a given accuracy, compared with the baselines, graded against true LTV.
 
 ## Builds On
 
 The author's earlier work that this chapter draws on:
 
 - [Machine Learning in Mobile AdTech: value prediction](https://bgweber.github.io/AdtechBook/)
+- [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41).
+- [Using DNN Embedding Models in PySpark at AdTech Scale](https://medium.com/p/8f8fdd00fc17). A multi-task conversion model on precomputed transformer embeddings.
 
 ## References
 
@@ -36,6 +47,8 @@ Talks, books and articles discussed in this chapter:
 - ["Lifetime Value in the Time of Covid" (Magic: The Gathering Arena)](https://www.gdcvault.com/play/1027112). Four versions of an LTV model in a year.
 - [Pocket Gems, "How We Strengthened Our Approach to Predicting Lifetime Value"](https://medium.com/pocket-gems/how-we-strengthened-our-approach-to-predicting-lifetime-value-960a8e35c158).
 - Wang et al., "A Deep Probabilistic Model for Customer Lifetime Value Prediction" (ZILN), 2019. <!-- TODO: verify the source and add a link. -->
+- [Wang et al. (King and KTH), "player2vec: A Language Modeling Approach to Understand Player Behavior in Games," 2024](https://arxiv.org/abs/2404.04234). Learned player representations from King's games.
+- [Vungle, "Vungle Acquires AlgoLift," 2020](https://vungle.com/news/vungle-acquires-algolift-a-leading-marketing-intelligence-platform-for-mobile-advertising/). AlgoLift, a predictive LTV and UA automation platform used by game publishers, became part of Vungle (now Liftoff).
 
 ## Portfolio Project
 

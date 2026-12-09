@@ -1,0 +1,100 @@
+// Typed wrapper around the Rust engine compiled to WebAssembly.
+// Every rule runs in the engine; this file only converts JSON.
+
+import init, { Game as WasmGame, rules_version } from "./wasm/match3_wasm.js";
+
+export type Pos = [number, number]; // [row, col]
+export type Special = "none" | "line_row" | "line_col" | "bomb" | "rainbow" | "propeller";
+
+export interface Tile {
+  color: number; // 255 for a bomb, rainbow or propeller, which have no color
+  special: Special;
+}
+
+export interface CellView {
+  playable: boolean;
+  jelly: number;
+  tile: Tile | null;
+}
+
+export type Status = "in_progress" | "won" | "lost";
+
+export type GoalView =
+  | { type: "clear_jelly"; jelly_left: number; met: boolean }
+  | { type: "collect_color"; color: number; count: number; collected: number; met: boolean }
+  | { type: "score"; score: number; current: number; met: boolean };
+
+export interface View {
+  level_id: number;
+  rows: number;
+  cols: number;
+  board: CellView[][];
+  moves_left: number;
+  moves_made: number;
+  score: number;
+  status: Status;
+  goals: GoalView[];
+  rules_version: number;
+}
+
+export type Move = { type: "swap"; a: Pos; b: Pos } | { type: "hammer"; cell: Pos };
+
+export interface ClearedTile {
+  cell: Pos;
+  color: number;
+  special: Special;
+}
+
+export type GameEvent =
+  | { type: "swapped"; a: Pos; b: Pos }
+  | { type: "hammered"; cell: Pos }
+  | { type: "matched"; cascade: number; color: number; cells: Pos[] }
+  | { type: "special_created"; cascade: number; cell: Pos; special: Special; color: number }
+  | { type: "special_activated"; cascade: number; cell: Pos; special: Special; target_color: number | null }
+  | { type: "propeller_launched"; cascade: number; from: Pos; to: Pos; payload: Special }
+  | { type: "cleared"; cascade: number; tiles: ClearedTile[] }
+  | { type: "jelly_hit"; cell: Pos; strength: number }
+  | { type: "fell"; from: Pos; to: Pos }
+  | { type: "spawned"; cell: Pos; color: number }
+  | { type: "cascade_end"; cascade: number }
+  | { type: "shuffled"; tiles: ClearedTile[] }
+  | { type: "move_end"; moves_left: number; score: number; status: Status };
+
+let ready: Promise<number> | null = null;
+
+/** Loads the WebAssembly module once; returns the engine's rules version. */
+export function loadEngine(): Promise<number> {
+  ready ??= init().then(() => rules_version());
+  return ready;
+}
+
+export class Engine {
+  private game: WasmGame;
+  readonly seed: number;
+
+  constructor(levelJson: string, seed: number) {
+    this.seed = seed >>> 0;
+    this.game = new WasmGame(levelJson, this.seed);
+  }
+
+  view(): View {
+    return JSON.parse(this.game.view());
+  }
+
+  legalSwaps(): Move[] {
+    return JSON.parse(this.game.legalSwaps());
+  }
+
+  /** Plays a move. Throws if it's illegal, and the game is unchanged. */
+  step(move: Move): GameEvent[] {
+    return JSON.parse(this.game.step(JSON.stringify(move)));
+  }
+
+  stateHash(): string {
+    return this.game.stateHash();
+  }
+
+  free(): void {
+    this.game.free();
+  }
+}

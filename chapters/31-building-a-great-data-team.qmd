@@ -1,0 +1,125 @@
+# Building a Great Data Team {#sec-building-a-great-data-team}
+
+::: {.callout-note}
+## Draft outline
+
+This chapter is a stub. It lists what the chapter will cover, the
+hands-on exercise, and the sources it will draw on.
+:::
+
+
+**The question:** How do you structure, staff and sustain the team that does the work in this book?
+
+## What This Chapter Covers
+
+The first half is the team's structure; the second half is the culture it
+works in. A companion to @sec-running-the-analytics-function, which covers
+the team's week-to-week process.
+
+**Structure**
+
+- Central, embedded and hybrid. A central platform team that owns the
+  telemetry spec, the lake and metric definitions, with analysts and data
+  scientists embedded in game teams. Why fully central teams lose touch with
+  the game, and fully embedded teams redefine DAU five different ways.
+- Pods by problem, not by role. A difficulty and levels pod
+  (@sec-measuring-difficulty to @sec-calibrating-the-simulator), a
+  monetization pod (@sec-propensity-and-uplift to @sec-predicting-ltv), a
+  growth pod (@sec-user-acquisition-and-attribution), each with analysts,
+  data scientists and engineers sharing ownership from telemetry to the
+  model in the game.
+- What the data team owns: the event spec and its versions
+  (@sec-telemetry-design), metric definitions (@sec-core-metrics-and-the-dashboard),
+  the experiment platform and readouts (@sec-experiments), models running in
+  the game, and the red-alert rotation (@sec-red-alerts). What it doesn't:
+  design decisions, which stay with the designers.
+- Where user research sits. Analytics says what players do, research says
+  why (@sec-mixed-methods); the two teams sharing a roadmap and a reporting
+  line, or at least a weekly meeting.
+- Decision records, a short "what must hold" file (no player IDs in logs,
+  every event versioned, only CI writes to production tables), and working
+  with coding agents: read-only access to the warehouse by default, dry runs
+  and maximum-bytes-billed limits on BigQuery, and humans making the calls
+  that ship.
+- Hiring. The first data hire at a studio needs breadth: SQL and Python,
+  enough engineering to own a pipeline, statistical judgment, and game sense.
+  Play the game. Portfolios over credentials, and the portfolio projects in
+  this book as a starting point.
+- Build versus buy. Off-the-shelf analytics (Firebase and GA4, Unity
+  Analytics, GameAnalytics, Amplitude) and a mobile measurement partner for
+  attribution, versus the GCP stack in Part II. When a studio outgrows the
+  dashboard it bought, and what to keep buying. Two in-housing stories
+  from the author: Sony Online Entertainment moved from Sonamine's upsell
+  models to its own, and Zynga built its own LTV model in 2019 rather than
+  adopting AlgoLift. In both, the vendor was the baseline to beat.
+
+**Culture**
+
+- Shipping is a team sport. A churn model that needs a client update to act
+  on, or a difficulty change that needs a level designer's time, ships only
+  if it's on the game team's roadmap. Shared roadmaps with design, product
+  and live ops.
+- Data informed, not data driven. Designers own the game; the data team
+  informs their decisions, and knows when a finding should lose to a design
+  goal.
+- When everything is the data's fault. "The dashboard is wrong" after a
+  client release changed an event, a live-ops config error, an SDK update,
+  or a real tracking bug in the pipeline. Lineage and a single timeline of
+  releases, config pushes and events (@sec-governance-lineage-quality-and-privacy)
+  change the conversation.
+- Blameless postmortems that look for the missing guardrail, with game
+  teams invited, and write-ups shared even when the data team caused the
+  incident.
+- What counts as delivered. A well-run experiment with a negative result is
+  a delivery; reporting negative results is part of a healthy team.
+- Small wins compound: evergreen work the team can run on its own (metric
+  fixes, retrained models, faster readouts) alongside longer projects that
+  need a game team's roadmap.
+- Crunch and burnout. Launches, live events and red alerts at odd hours.
+  On-call boundaries, protecting the team, and recognizing when an
+  environment isn't going to change.
+
+## Hands-On
+
+Write the team documents for Gem Garden's data stack: a decision record for
+one choice made in Part II (for example, BigQuery over a self-hosted
+warehouse), a "what must hold" file for the repository, and an alert
+playbook for one of the red alerts in @sec-red-alerts. Then point a coding
+agent at the repository with read-only credentials and see what the file
+keeps it from doing.
+
+## Builds On
+
+The author's earlier work that this chapter draws on:
+
+- [Structuring an ML Org for a DSP](https://medium.com/p/9fae5a01c671). Pods
+  over silos, and one team owning models from training through serving.
+- [7 Recommendations for Data Science Leaders (in the Game Industry)](https://medium.com/p/3d82d45746d2)
+- [Productizing Data Science at Twitch](https://blog.twitch.tv/en/2017/06/01/productizing-data-science-at-twitch-67a643fd8c44/). What a data science team owns in production.
+- *Machine Learning in Mobile AdTech*, "Building the ML Team" and "Building
+  a Healthy ML Culture": the same questions for an ad tech ML team, from
+  which this chapter borrows its structure.
+
+## References
+
+Talks, books and articles discussed in this chapter:
+
+- [Andrea Trevino (Riot Games), "Building a Player-Focused Data Team at Riot Games," PyData LA 2018 keynote](https://pydata.org/la2018/schedule/presentation/47). How the League of Legends data team makes decisions and evolves with player needs.
+- [Wes Kerr (Riot Games) on theCUBE at Spark Summit 2017](https://siliconangle.com/2017/07/20/game-data-science-analytics-architecture-behind-riot-games-sparksummit/). Riot's data science stack and team.
+- [Drew Harry (Twitch), "What Makes a Great Data Science Team?," 2016](https://blog.twitch.tv/en/2016/07/12/what-makes-a-great-data-science-team-891c056a3a36). A checklist for a healthy team: self-serve data, review before sharing, controlled experiments, reporting negative results.
+- [Mode, "How Does the Data Science Team Work at Twitch?," 2016](https://mode.com/blog/data-science-at-twitch). The Twitch Science team's structure and onboarding.
+- [Vince Darley (King), "How to Make Sense of Big Data," Business of Software Europe 2015](https://businessofsoftware.org/talks/how-to-make-sense-of-big-data/). Running a data team of over 100 at King. Slides, video and transcript.
+- [VentureBeat, "Lessons from Zynga: data is essential, but it shouldn't rule your world"](https://venturebeat.com/business/lessons-from-zynga-data-is-essential-but-it-shouldnt-rule-your-world). For "data informed, not data driven".
+- [John Allspaw, "Blameless PostMortems and a Just Culture," Etsy Code as Craft, 2012](https://www.etsy.com/codeascraft/blameless-postmortems).
+- [Google re:Work, "Guide: Understand team effectiveness" (Project Aristotle)](https://rework.withgoogle.com/en/guides/understanding-team-effectiveness). Psychological safety as the strongest predictor of team effectiveness.
+- [IGDA, Developer Satisfaction Survey](https://igda.org/resources/igda-developer-satisfaction-survey/). Crunch and long hours across the industry, surveyed since 2014. In the 2023 survey, 28% of respondents said their job involved crunch, down from 33% in 2021 ([press release](https://igda.org/?p=8060)).
+- [World Health Organization, "Burn-out an 'occupational phenomenon'," 2019](https://www.who.int/news-room/detail/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases).
+- [Phil Mansell (Jagex), "Analytics in Action: Data in a Creative Culture," GDC Europe 2015](https://gdcvault.com/play/1022839). Bringing analytics into the creative process without undermining it.
+- [Laralyn McWilliams (The Workshop), "Metrics Aren't the Message: It's About Happy Players," GDC](https://gdcvault.com/play/1019730). A designer's counterweight to metrics-first live games.
+- [Yves Jacquier (Ubisoft), "The Alchemy and Science of Machine Learning for Games," GDC 2019](https://gdcvault.com/play/1025653/The-Alchemy-and-Science-of). Ubisoft's strategy for bringing ML from research into production.
+
+## Portfolio Project
+
+Design the data team for a studio with 150 people and three live games:
+who you'd hire first, how the team is structured, what it owns, and what it
+buys. Write it as a one-page proposal to the studio head.
