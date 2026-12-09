@@ -17,7 +17,7 @@ hands-on exercise, and the sources it will draw on.
 - The analytics-for-design loop: formulate a question, record the data you need, analyze it against expectations, refine the game.
 - Why this book uses a simulated game: every metric, model and experiment can be checked against ground truth that real games never have.
 - A short history of game analytics platforms, from log files on game servers to data lakes and serverless warehouses.
-- Sidebar, in the author's voice: the game analytics community of roughly 2014 to 2018. Studios shared openly at events like the Gaming Analytics Summit, the #gamesUR summits and GDC talks, and Riot Games led the way in publishing how it worked. That community didn't carry on, and GDC never filled the gap. Part of this book's purpose is to put that kind of shared, practical knowledge back in one place. <!-- Ben to supply the personal account: people, talks and moments from that period, and what Riot did that set the pace. -->
+- Sidebar, in my own voice: the game analytics community of roughly 2014 to 2018. Studios shared openly at events like the Gaming Analytics Summit, the #gamesUR summits and GDC talks, and Riot Games led the way in publishing how it worked. That community didn't carry on, and GDC never filled the gap. Part of this book's purpose is to put that kind of shared, practical knowledge back in one place. <!-- Ben to supply the personal account: people, talks and moments from that period, and what Riot did that set the pace. -->
 
 ## Hands-On
 
@@ -25,7 +25,7 @@ Start the stack with `docker compose up`, play a few levels of the web game, and
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Game Analytics & Machine Learning (guest lecture deck)](https://www.slideshare.net/BenWeber1/game-analytics-machine-learning)
 - [A History of Game Analytics Platforms](https://www.gamedeveloper.com/game-platforms/a-history-of-game-analytics-platforms)

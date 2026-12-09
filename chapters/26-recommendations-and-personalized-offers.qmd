@@ -33,7 +33,7 @@ Pointers to the state of the art:
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - ["Building a Recommendation System for EverQuest Landmark's Marketplace," GDC 2015](https://www.gdcvault.com/play/1021850/Building-a-Recommendation-System-for)
 - [Prototyping a Recommendation System](https://medium.com/p/8e4dd4a50675)

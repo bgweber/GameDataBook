@@ -49,7 +49,7 @@ the team's week-to-week process.
   Analytics, GameAnalytics, Amplitude) and a mobile measurement partner for
   attribution, versus the GCP stack in Part II. When a studio outgrows the
   dashboard it bought, and what to keep buying. Two in-housing stories
-  from the author: Sony Online Entertainment moved from Sonamine's upsell
+  from my own work: Sony Online Entertainment moved from Sonamine's upsell
   models to its own, and Zynga built its own LTV model in 2019 rather than
   adopting AlgoLift. In both, the vendor was the baseline to beat.
 
@@ -90,7 +90,7 @@ keeps it from doing.
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Structuring an ML Org for a DSP](https://medium.com/p/9fae5a01c671). Pods
   over silos, and one team owning models from training through serving.

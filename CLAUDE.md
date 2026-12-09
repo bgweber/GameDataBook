@@ -20,10 +20,11 @@ print PDF and an EPUB.
   Players to Live Ops*. Not final; Ben will decide later. To rename, edit
   `_quarto.yml`, `styles/preamble.tex`, `scripts/polish_epub.py` and
   `CITATION.cff`.
-- **Status (December 2026):** outline only. 32 chapter stubs in six parts,
-  a conclusion, a glossary and further reading. The game (Rust engine, web
-  client, Docker) is playable; no game server, simulator or pipeline code
-  yet. The web edition is published from `main` so readers can give
+- **Status (December 2026):** chapter 27 (Predicting LTV) is the first
+  chapter drafted, with its code in `code/ltv/` running on stand-in data.
+  The other chapters are stubs in six parts, plus a conclusion, a glossary
+  and further reading. The game (Rust engine, web client, Docker) is
+  playable; no game server, simulator or pipeline code yet. The web edition is published from `main` so readers can give
   feedback as chapters are written.
 - **The pitch:** readers build a small match-3 game they can play in a
   browser, simulate the devices that play it, and do the work of a game data
@@ -102,6 +103,9 @@ print PDF and an EPUB.
 
 
 - Write plainly, in short sentences. Explain terms on first use.
+- Write in the first person ("I", "my") wherever Ben's own experience
+  or work comes up, never "the author". "Builds On" lists open with
+  "My earlier work that this chapter draws on:".
 - **Don't invent facts.** Every external claim needs a source that has been
   checked: a paper, a talk, a book or official docs. Results about models and
   experiments should be reproducible in the simulator; if the simulator
@@ -234,9 +238,8 @@ Part Three (Communication), "Designers are Weird", "Who's the Boss?" → ch 32.
 ## Open items
 
 - Title.
-- References marked `TODO` in the chapter sources need checked links: the
-  ZILN (Wang et al.), CausalImpact
-  (Brodersen et al.), "Models as Web Endpoints". John Hopson's 2001
+- References marked `TODO` in the chapter sources need checked links:
+  CausalImpact (Brodersen et al.), "Models as Web Endpoints". John Hopson's 2001
   "Behavioral Game Design" article (for ch 23) also needs a checked link.
 - The GamesIndustry.biz interview with Luke Dicken on generative AI (ch 21)
   couldn't be fetched; get the key points from Ben.
@@ -321,3 +324,41 @@ Part Three (Communication), "Designers are Weird", "Who's the Boss?" → ch 32.
 - **Preface items for Ben to confirm:** the Zynga simulator lineage in "Why
   I Wrote This Book," the examples in its third reason, the role summaries
   in "My Background in Games," and whether to keep "A Note on AI."
+
+## Session notes, 2026-12-09
+
+- **Game Developer post** "The Rise and Quiet Decline of Game Analytics,
+  and a Way Back" submitted (Business topic, formatting and headline edits
+  only). Figures: `assets/engine-architecture.png` and
+  `assets/simulated-data-flow.png` (both rendered from their SVGs at 2x).
+- **Chapter 27 (Predicting LTV) is the first chapter drafted.** Written
+  from Ben's notes: why LTV matters for UA (King CTO, UXDX 2023), bidder
+  versus in-game prediction, two-stage spend x amount models (logistic fit
+  on amounts capped at $1,000 and scaled to 0 to 1), partial and lagged
+  labels, predict D30 at D7 then extrapolate with a cohort power or log
+  curve, device versus cohort models, universal versus per-game models
+  (Ben leans universal; separate iOS and Android), feature groups, grading
+  (AlgoLift's validation posts), and sharing pLTV with ad partners.
+  Ben's calls: ROAS uses net revenue (after the ~30% store share and any
+  IP license share); "boosted labels" (predicted D365 values shared with a
+  DSP) are described generally and never tied to King; the methods are a
+  general approach related to, not a description of, the Zynga model.
+- **ZILN link checked:** arxiv.org/abs/1912.07753 (Wang, Liu, Miao, 2019).
+- **Possible additions from the post** (not yet made): ch 22 bullet on
+  fitting to shareable aggregate curves; a "where the field goes" section
+  in ch 33; staying connected in ch 32; a "Where the field meets" list in
+  appendix B.
+- **Chapter 27 walkthrough** (second pass, same day): `code/ltv/` holds a
+  stand-in data generator (`standin.py`, same shape as the planned
+  simulator tables, with true expected LTV per device), features, models
+  (BG/NBD + Gamma-Gamma, single-stage LightGBM Tweedie, two-stage LightGBM
+  with the capped, scaled cross-entropy amount model, weighted power/log
+  cohort curves), `run_all.py` (time split, grading, SHAP, UA report) and
+  `figures.py`. Every number in the chapter comes from
+  `out/ltv/results.json` (seed 27). The chapter shows only key snippets
+  and points to the repo. When the simulator exists, replace
+  `standin.generate()` and update the numbers and the stand-in callout.
+  Stand-in findings to recheck on the simulator: single-stage Tweedie
+  under-predicts D30 by ~17%; the SHAP ranking (opened_store first is an
+  artifact of the generator).
+

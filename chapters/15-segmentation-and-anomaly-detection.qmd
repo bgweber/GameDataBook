@@ -22,7 +22,7 @@ Cluster simulated players, then find the injected bot devices with an autoencode
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Impact AI 2020: Portfolio-Scale Data Science at Zynga (slides)](https://www.slideshare.net/slideshow/impact-ai-2020-portfolioscale-data-science-at-zynga/226747649)
 - [Clustering the Top 1%: Asset Analysis in R](https://medium.com/p/6c529b382b42)

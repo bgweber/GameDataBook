@@ -115,8 +115,8 @@ format:
     geometry:
       - paperwidth=7in
       - paperheight=10in
-      - inner=1in               # wide gutter for a ~500 page book
-      - outer=0.625in
+      - inner=1.125in           # wide gutter for a ~500 page book (KDP minimum 0.625 to 0.75in)
+      - outer=0.5in             # KDP minimum 0.25in; 0.5in keeps room for thumbs
       - top=0.75in
       - bottom=0.65in
       - bindingoffset=0in

@@ -24,9 +24,9 @@ Play the first ten levels, then edit a level file and see the change in the brow
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
-- Crazy Cake Swap level generation work at Zynga: reimplementing a subset of a Unity match-3 game's rules as a simulator (author's notes) <!-- Author's notes or a source to link. -->
+- Crazy Cake Swap level generation work at Zynga: reimplementing a subset of a Unity match-3 game's rules as a simulator (my notes) <!-- Author's notes or a source to link. -->
 
 ## References
 

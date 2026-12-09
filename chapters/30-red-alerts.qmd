@@ -24,7 +24,7 @@ Run the incident scenarios, build a detector, and score it against the ground-tr
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Machine Learning Incidents in AdTech](https://medium.com/p/e3f48d858054)
 

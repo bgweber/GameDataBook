@@ -23,7 +23,7 @@ Build three bots, use each to estimate every level's difficulty, and compare the
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [EISBot, a StarCraft bot built with reactive planning](https://github.com/bgweber/eisbot)
 - ["AI Arborist: Proper Cultivation and Care for Your Behavior Trees," GDC 2017](https://gamedeveloper.com/design/video-cultivating-and-caring-for-great-ai-behavior-trees)

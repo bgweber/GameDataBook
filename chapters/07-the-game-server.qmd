@@ -25,7 +25,7 @@ Run the FastAPI game server, send events from the web game and the simulator, an
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Data Science in Production: models as web endpoints](https://github.com/bgweber/DS_Production)
 - Models as Web Endpoints <!-- Author's notes or a source to link. -->

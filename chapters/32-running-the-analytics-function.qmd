@@ -23,7 +23,7 @@ None. This chapter is about people and process.
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Holding Effective Data Meetings (slides)](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348). Presented at the Gaming Analytics Summit, San Francisco, April 30, 2015, while at Daybreak Game Company.
 - [Holding Effective Analytics Meetings with Product Teams](https://medium.com/p/2f792add1cf9)

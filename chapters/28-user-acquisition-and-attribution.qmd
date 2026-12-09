@@ -22,7 +22,7 @@ Compute ROAS by channel from MMP postbacks, then lower attribution coverage and 
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Machine Learning in Mobile AdTech](https://bgweber.github.io/AdtechBook/)
 - [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41)

@@ -23,7 +23,7 @@ Run an offer price test in the simulator and compare naive, CUPED and bootstrap 
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [A/B Testing using Google's Staged Rollouts](https://medium.com/p/ea860727f8b2)
 - [Twitch repo: bootstrapped difference in differences](https://github.com/bgweber/Twitch)

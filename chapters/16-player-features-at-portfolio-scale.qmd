@@ -34,7 +34,7 @@ Pointers to the state of the art. The book explains these and may build a small 
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Portfolio-Scale Machine Learning at Zynga](https://www.gamedeveloper.com/programming/portfolio-scale-machine-learning-at-zynga)
 - ["Automating Predictive Modeling at Zynga with PySpark and Pandas UDFs," Spark + AI Summit 2019 (slides)](https://www.slideshare.net/databricks/automating-predictive-modeling-at-zynga-with-pyspark-and-pandas-udfs)

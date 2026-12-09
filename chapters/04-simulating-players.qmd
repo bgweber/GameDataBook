@@ -25,7 +25,7 @@ Simulate 100,000 installs, train a D7 churn model on day-1 features, and compare
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Machine Learning in Mobile AdTech: the bid simulator and its ground truth](https://bgweber.github.io/AdtechBook/)
 - [Data Science for Startups: Predictive Modeling](https://medium.com/p/ec88ba8350e9)

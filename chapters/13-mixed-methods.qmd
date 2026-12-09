@@ -27,9 +27,9 @@ Run a simulated in-game survey, see how nonresponse biases the average, and corr
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
-- User research work with Microsoft Studios and Twitch (author's notes) <!-- Author's notes or a source to link. -->
+- User research work with Microsoft Studios and Twitch (my notes) <!-- Author's notes or a source to link. -->
 - [Weber and John (EA), "Mining the Madden Experience: Applying Machine Learning to Telemetry," #gamesUR Summit (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412). Presented to the games user research community.
 
 ## References

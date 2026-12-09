@@ -22,7 +22,7 @@ Estimate the retention-maximizing win rate observationally, then with a randomiz
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Madden NFL 11 win-rate analysis](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412)
 

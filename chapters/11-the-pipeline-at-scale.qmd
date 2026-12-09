@@ -24,7 +24,7 @@ Optional: run the collector against a Kafka-compatible broker and watch the same
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [GameAnalytics repo (Pub/Sub, Dataflow and BigQuery)](https://github.com/bgweber/GameAnalytics)
 - [Approaches for Building Real-Time ML Systems](https://medium.com/p/79ea0e340269)

@@ -24,7 +24,7 @@ Build the dashboard for DAU and ARPDAU by iOS and Android and by major geos.
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Holding Effective Data Meetings (Daybreak KPI reports)](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348)
 - [Data Science for Startups: Business Intelligence](https://medium.com/p/f4a2ba728e75)

@@ -23,7 +23,7 @@ Build the bronze, silver and gold layers for a day of simulated play with plain 
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [The Platform Evolution of Game Analytics](https://medium.com/p/4b9efcb4a093)
 - [Data Science for Startups: Data Pipelines](https://medium.com/p/786f6746a59a)

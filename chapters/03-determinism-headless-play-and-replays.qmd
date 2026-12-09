@@ -25,12 +25,12 @@ Record a replay in the web game, replay it headlessly, then add a mechanic to on
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Scaling Game Simulations with Dataflow](https://medium.com/p/172926612d50)
 - [JNIBWAPI, a Java bridge to the Brood War API](https://github.com/bgweber/JNIBWAPI)
 - [Reproducible Research: StarCraft Mining](https://medium.com/p/ea140d6789b9)
-- Crazy Cake Swap: Java simulator versus the Unity game, and where parity broke (author's notes) <!-- Author's notes or a source to link. -->
+- Crazy Cake Swap: Java simulator versus the Unity game, and where parity broke (my notes) <!-- Author's notes or a source to link. -->
 
 ## References
 

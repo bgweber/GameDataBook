@@ -24,7 +24,7 @@ Write YAML contracts for the game's events, validate the client against them, an
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Data Science for Startups: Tracking Data](https://medium.com/p/4087b66952a1)
 - [GameAnalytics: a lightweight GCP game analytics architecture](https://github.com/bgweber/GameAnalytics)

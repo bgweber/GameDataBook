@@ -23,7 +23,7 @@ Turn up reinstalls, second devices and wiped web storage in the simulator, measu
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Machine Learning in Mobile AdTech: measurement, MMPs and iOS signals](https://bgweber.github.io/AdtechBook/)
 

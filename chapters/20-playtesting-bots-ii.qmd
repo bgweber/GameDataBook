@@ -23,7 +23,7 @@ Train an imitation-learning bot on recorded human moves and compare its difficul
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [A Data Mining Approach to Strategy Prediction (Weber and Mateas, CIG 2009)](https://expressiveintelligence.github.io/papers/cig_2009.pdf)
 - [What follows AlphaStar for Academic AI Researchers?](https://medium.com/p/befe0fc66d39)

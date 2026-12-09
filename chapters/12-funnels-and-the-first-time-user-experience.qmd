@@ -23,7 +23,7 @@ Inject a tutorial bug into one build in the simulator and find it from the funne
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Data Science for Startups: Exploratory Data Analysis](https://medium.com/p/70ac1815ddec)
 - [10 Years of Data Science Visualizations](https://medium.com/p/af1dd8e443a7)

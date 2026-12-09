@@ -23,7 +23,7 @@ Record your own play, fit a player profile to it, and compare simulated sessions
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [A particle model for state estimation tuned against replays (dissertation, AIIDE 2011)](https://www.slideshare.net/slideshow/dissertation-defense-59136447/59136447)
 

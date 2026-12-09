@@ -23,7 +23,7 @@ Reproduce a Madden-style retention driver analysis on simulated data, then compa
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Weber, John, Mateas and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011](https://ojs.aaai.org/index.php/AAAI/article/view/18864).
 - [Mining the Madden Experience (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412)

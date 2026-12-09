@@ -23,7 +23,7 @@ Run a weekly flash sale in the simulator for two months, and measure the short- 
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [Twitch repo: CausalImpact analysis](https://github.com/bgweber/Twitch)
 - [Holding Effective Data Meetings: evaluating promotions](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348)

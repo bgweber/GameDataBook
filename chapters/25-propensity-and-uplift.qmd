@@ -15,7 +15,7 @@ hands-on exercise, and the sources it will draw on.
 - Propensity models and lift charts.
 - Uplift modeling: sure things, persuadables and lost causes.
 - Measuring incremental revenue with holdouts.
-- Buy or build. Sony Online Entertainment used Sonamine's predictive models as the baseline for subscription upsell targeting before bringing the work in house (the author's experience): a vendor model makes a good benchmark for the first in-house one.
+- Buy or build. Sony Online Entertainment used Sonamine's predictive models as the baseline for subscription upsell targeting before bringing the work in house (from my own experience): a vendor model makes a good benchmark for the first in-house one.
 
 ## Hands-On
 
@@ -32,7 +32,7 @@ Pointers to the state of the art:
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
 - [DC Universe Online membership conversion and uplift (Game Analytics & ML deck)](https://www.slideshare.net/BenWeber1/game-analytics-machine-learning)
 - [Pretrained Deep Learning Intent Signals for Mobile DSPs](https://medium.com/p/2eb1834c62db). Deep models trained offline, passing their outputs as features to fast, calibrated models.

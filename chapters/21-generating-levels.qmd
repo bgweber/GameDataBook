@@ -24,9 +24,9 @@ Generate 1,000 levels with an evolutionary search, keep those that fit a target 
 
 ## Builds On
 
-The author's earlier work that this chapter draws on:
+My earlier work that this chapter draws on:
 
-- Procedural level generation for Crazy Cake Swap with Luke Dicken's team at Zynga (author's notes) <!-- Author's notes or a source to link. -->
+- Procedural level generation for Crazy Cake Swap with Luke Dicken's team at Zynga (my notes) <!-- Author's notes or a source to link. -->
 
 ## References
 
