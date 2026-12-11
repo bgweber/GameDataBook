@@ -1,73 +1,429 @@
 # Mixed Methods {#sec-mixed-methods}
 
 ::: {.callout-note}
-## Draft outline
+## First draft
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a first draft. The survey example uses stand-in data that
+will be replaced with the simulator's players.
 :::
 
+<!-- Sourcing for this draft: the Ryse playtest, the console versus mobile
+shift and the Twitch science team are from Ben's experience. Hopson's book
+is described from its publisher's summary and published reviews and
+interviews (AIPT, Deconstructor of Fun, The Information Society); Ben can
+add specifics from the book. The Halo 3 talk is from the GDC Vault
+overview. The survey figure is stand-in data from
+scripts/figures/ch13_figures.py. -->
 
-**The question:** What can't telemetry tell you, and how do qualitative research and data work together?
+**The question:** What can't telemetry tell you, and how do qualitative
+research and data work together?
 
-## What This Chapter Covers
+In 2015, a user researcher went to the Gaming Analytics Summit, the main
+industry meeting for game analytics leads at the time, and wrote up what he
+heard. The talks were heavy on big data and A/B testing and light on why
+players behave as they do. The exceptions he singled out were the ones that
+put analytics, user research, and design in the same room.[^c13-jonathan-knopf]
 
-- Playtests, think-aloud sessions, interviews, surveys, reviews and support tickets.
-- Triangulation: telemetry finds where and how big, research explains why, experiments confirm the fix.
-- Survey response bias, shown with simulated in-game surveys.
-- The web game as a small playtest: compare your notes with your own telemetry.
-- The history: Microsoft Game Studios' TRUE system paired telemetry with video and in-the-moment questions in the lab, and the #gamesUR community has since built a body of practice on combining analytics with research.
-- Context matters: the same metric can mislead without knowing the game's rules and what players were trying to do (Blizzard's Hearthstone and Overwatch examples).
-- Segmentation as a mixed-methods product: clusters from telemetry, validated and named with surveys and interviews, then made usable by designers.
-- Working relationships between user research and data science teams: who owns which questions, and how findings are shared.
+That's the gap this chapter is about. Telemetry tells you what players did,
+at a scale no lab can match. It can't tell you what they were trying to do,
+what they understood, or how they felt about it. Those questions belong to
+user research: playtests, interviews, and surveys. The two fields grew up
+separately, often in separate teams, but they answer different halves of
+the same question, and a game needs both.
+
+## What Telemetry Can't Tell You
+
+Telemetry records behavior. It can show that 40% of players quit during
+level 12, that they used a booster on their third attempt, or that they
+never opened the store. It can't show why. A player who quits might be
+stuck, bored, confused by a mechanic, interrupted by a phone call, or simply
+done for the day, and each of those calls for a different fix.
+
+Numbers can also mislead without context. In a talk on *Hearthstone* and
+*Overwatch*, a Blizzard analyst showed how a game's rules and its players'
+goals can turn a straightforward-looking metric into the wrong conclusion.[^c13-aleksandar-mirkovic] A card that
+appears in many winning decks may not be strong. It may just be cheap, so
+it shows up everywhere. A hero with a low win rate may be one that players
+pick when they're already losing. The analyst has to know the game to read
+the data.
+
+Asking players directly has limits too. What players say and what they do
+often differ, and people are poor at reporting the reasons for their own
+behavior. John Hopson, who led research on *Halo*, *Destiny*, and *World of
+Warcraft*, makes the point that asking players whether a game is fun isn't
+very useful.[^c13-john-hopson]
+They'll answer, but the answer doesn't tell a designer what to change.
+
+So neither source is enough alone. Telemetry has scale and honesty about
+behavior, and research has the why. Mixed methods means using them
+together, on purpose.
+
+## The Research Toolkit
+
+Research methods fall along two lines (@fig-research-methods-map). The
+first is what they measure: what players do, which is behavioral, or what
+they say, which is attitudinal. The second is how they measure it:
+qualitatively, with a few players observed closely to learn why and how to
+fix a problem, or quantitatively, with many players counted to learn how
+many and how much.[^c13-christian-rohrer]
+
+![Where common games research methods sit, by what they measure (behavior or attitudes) and how (qualitative or quantitative). Data science's usual tools cluster in one corner. Adapted from the Nielsen Norman Group's landscape of user research methods.](../assets/research-methods-map.png){#fig-research-methods-map fig-alt="Scatter of eleven research methods on two axes. The horizontal axis runs from qualitative (why, and how to fix it) on the left to quantitative (how many, how much) on the right. The vertical axis runs from attitudinal (what players say) at the bottom to behavioral (what players do) at the top. In the behavioral and quantitative corner, marked as data science's usual tools, are telemetry and dashboards and A/B tests, with lab playtests with telemetry near the center. The other methods, marked as user research's usual tools, are playtests with observation and think-aloud sessions on the behavioral and qualitative side, eye tracking and biometrics in the middle at the top, interviews, focus groups, and diary studies on the attitudinal and qualitative side, and in-game surveys and reviews and support tickets on the attitudinal and quantitative side."}
+
+Data science lives in one corner of that map: telemetry, dashboards, and
+experiments, which are behavioral and quantitative. User research covers
+the rest:
+
+- **Playtests** put players in front of the game, usually in a lab, while
+  researchers watch. They show where players get stuck, what they miss, and
+  what they misread.
+- **Think-aloud sessions** ask players to say what they're thinking as they
+  play. They surface confusion that observation alone misses.
+- **Interviews** go deeper with a few players, on motivations, habits, and
+  how the game fits into their lives.
+- **Surveys** ask many players the same questions, so attitudes can be
+  counted and compared across segments.
+- **Reviews, forums, and support tickets** are unprompted feedback. They're
+  plentiful and biased toward players with strong feelings.
+- **Diary studies** follow players over days or weeks, for behavior that
+  unfolds too slowly for a lab session.
+- **Eye tracking and biometrics** measure attention and arousal directly,
+  without asking.
+
+Each answers a different question, and none of them replaces telemetry.
+
+## Show, Don't Tell
+
+The clearest case of the two working together I've been part of came early
+in my career. I worked with the user research teams at Microsoft Studios on
+two Xbox One launch titles, *Sunset Overdrive* and *Ryse: Son of Rome*. In
+playtests of *Ryse*, players hit a difficulty spike on one level. They were
+struggling, and they were frustrated. The user researcher reported it to
+the developer, but the feedback wasn't taken up, and the spike stayed in
+the game.
+
+After a few more sessions, we had telemetry from the playtests, and we made
+a heatmap of where players died on that level. The deaths were concentrated
+in one section: the difficult encounter. @fig-death-heatmap shows the idea,
+on an illustrative level rather than the real one. Once the heatmap was in
+the researcher's report, the team saw the problem immediately, and it went
+to work on easing the spike.
+
+![The kind of heatmap that made a difficulty spike impossible to miss: player deaths on one level, concentrated in a single encounter. Illustrative layout and data, not from *Ryse*.](../assets/death-heatmap.png){#fig-death-heatmap fig-alt="Top-down map of a level with three rooms of the same size from left to right, Start, Courtyard, and Arena encounter, joined by corridors and followed by a small Exit room. A heatmap of player deaths is drawn over the floor. A few faint deaths are scattered through the start room, the courtyard, and the corridors. Three tight, dark clusters sit together in the upper right of the arena, which is labeled as holding 90 percent of all deaths."}
+
+Two lessons came out of it. First, showing beats telling. The researcher's
+report was right the first time, but a sentence about frustration is easy
+to discount, and a map with all the red in one room is not. Hopson's book has a whole
+theme on this, on how to give feedback to designers that they'll actually
+listen to.[^c13-hopson-feedback] Second, instrument the game early. The heatmap
+was possible because the build already sent telemetry during playtests.
+Behavioral data from the lab is unbiased in a way that players' accounts
+aren't, and having it from the first playtest means it's there when the
+team needs convincing.
+
+## Triangulation
+
+The *Ryse* story follows a pattern worth making explicit. Each method does
+the part it's good at:
+
+1. **Telemetry finds where, and how big.** It shows which level, which
+   encounter and how many players, across everyone who plays.
+2. **Research explains why.** A playtest or a few interviews show what
+   players were trying to do and what went wrong for them.
+3. **A design change proposes a fix**, based on the why.
+4. **An experiment confirms it.** An A/B test (@sec-experiments) measures
+   whether the fix helped, on the same metric that found the problem.
+
+Chapter 1's level 12 example follows the same loop. The data shows that
+level 12 takes far more attempts than the levels around it. A few playtests
+would show whether players fail because the goal is unclear, because a
+blocker is too strong or because the board gives them too few matches. Each
+of those leads to a different fix. Adding two moves is only the right one
+if the problem is moves.
+
+The loop also runs the other way. Research often finds a problem first, in
+a playtest of five people, and telemetry then measures how common it is
+across a million. Neither order is better. What matters is that each kind
+of evidence is checked against the other.
+
+## Research Before Analytics
+
+Mixing telemetry with research has a longer history than game analytics
+itself. At Microsoft Game Studios, the TRUE system (Tracking Real-Time User
+Experience) logged gameplay events in the playtest lab, linked them to
+video of each session, and popped up short questions at moments that
+mattered, so researchers could see what a player did, watch it happen, and
+know how they felt about it.[^c13-kim-gunn] It's the
+foundation of mixed methods in games, and it was built for the *Halo* era.
+Valve framed designs as hypotheses and playtests as experiments, and
+matched each question to the method that could answer it, from statistics
+to surveys to physiology.[^c13-mike-ambinder]
+Since 2010, the games user research community has met at the #gamesUR
+summit, where combining analytics with research has been a recurring theme.
+
+Hopson's book is the best account of how this research works inside a
+studio. One of its points is that user research isn't itself science. It
+uses findings from psychology the way a therapist does, without running
+experiments on the patient.[^c13-aipt-review]
+He describes the craft as knowing when to be scientific and when to be
+"science-ish."[^c13-deconstructor-of]
+A quick, rough answer in time for a decision is often worth more than a
+rigorous one after it. He also argues that realism is a useful default for
+lab sessions. In testing the Xbox karaoke game *Lips*, researchers found
+that one part of the real karaoke experience couldn't be left out of the
+lab: alcohol.[^c13-joshua-d]
+
+## Keeping Humans in the Loop
+
+This book leans hard on data. It builds a simulator so every method can be
+checked against the truth, and it tunes difficulty with bots. It's worth
+being clear about what that leaves out.
+
+Jaime Griesemer's GDC talk on *Halo 3* is a good counterweight. It spends a
+full hour on one change: the minimum time between shots for the sniper
+rifle, one field among the more than 200 that define that weapon, in a
+game balanced across more than 1,000 objects. Why 0.7 seconds? Why that
+field? How was the change proposed, tested, and evaluated?[^c13-jaime-griesemer] The answers are
+mostly about feel, roles, and design principles, judged by experienced
+designers playing the game, not about a metric that crossed a threshold.
+
+That's a different approach from most of this book, and it's a fair
+reminder. Good design often comes down to how something feels in the
+hands, and data can tell you that a weapon is overused without telling you
+how it should feel. The case for mixed methods isn't only that research adds
+the why. It's that some of the most important judgments in a game are
+human ones, and the data's job is to inform them, not replace them.
+<!-- Ben to confirm the intended reading: "we shouldn't take humans out of
+the loop". -->
+
+## Surveys and the People Who Answer Them
+
+Surveys are the research method closest to data science, and the one where
+data science can help most. An in-game survey can reach thousands of
+players in a day. Its weakness is who answers.
+
+Players who play more see the survey more often, and engaged players are
+more willing to answer it. So the players who respond are not a random
+sample. They're the game's most engaged players, who also tend to be its
+happiest. @fig-survey-bias shows the effect on stand-in data. Players who
+played every day last week answered the survey at about 25 times the rate
+of players who played once. The survey's average rating is 3.61 out of 5,
+when the average across all players is 3.10.
+
+![An in-game survey on stand-in data. A: the share of players who answered, by days played in the past week. B: the average rating among everyone, among the players who answered, and among the players who answered, reweighted using telemetry.](../assets/survey-bias.png){#fig-survey-bias fig-alt="Two charts. Chart A is a bar chart of the percentage of players who answered the survey, by days played last week, from 0 to 7. It rises from under 2 percent for players who didn't play to about 36 percent for players who played every day. Chart B compares average ratings on a 1 to 5 scale. The true average across all players is 3.10, shown as a dashed line. The average among survey respondents is 3.61. Reweighting respondents using telemetry brings it to 3.20."}
+
+Telemetry fixes most of this, because the game knows something about every
+player, not only the ones who answered. The correction has two steps:
+
+1. **Model who answers.** Fit a model that predicts whether a player
+   responds from what the game knows about them: days played, whether they
+   paid, how far they've progressed.
+2. **Weight the answers.** Weight each response by one over its predicted
+   probability of responding. A player who was unlikely to answer, but did,
+   stands in for the many similar players who didn't.
+
+This is inverse probability weighting, and on the stand-in data it moves
+the average from 3.61 to 3.20, most of the way back to the truth. It can't
+close the gap entirely. Here, as in real games, happier players are more
+likely to answer even after accounting for how much they play, and no
+telemetry feature captures that. The correction fixes the bias that
+telemetry can see, and only that. It's still much better than reporting the
+raw average, and it's the kind of thing a data scientist can bring to a
+research team's survey.
+
+Linking survey answers to telemetry has a second payoff. Once an answer is
+tied to a player, it can be compared with what that player did. Do players
+who say the game is too hard actually fail more? Do players who say they'd
+pay for a feature ever pay for anything? Attitudes checked against behavior
+are worth far more than either alone.
+
+## Segmentation as a Mixed-Methods Product
+
+Player segments are one of the most common products of a data team, and
+one of the most commonly ignored. A clustering model can split players into
+groups (@sec-segmentation-and-anomaly-detection), but a segment called
+"cluster 3" doesn't help a designer, and a segment nobody believes doesn't
+get used.
+
+Hopson's approach at Blizzard, presented at #gamesUR, built segments for
+*Halo*, *Destiny*, and *Overwatch* from three sources: machine learning on
+telemetry to find the groups, surveys to measure their attitudes and
+motivations, and interviews to understand them well enough to name them.[^c13-john-hopson-2] The focus
+was on making the segments usable by design teams: a name, a description,
+and a few things each group wants, grounded in real players. That's what
+turns a model's output into something a team designs for.
+
+@fig-segment-profile shows the kind of profile that comes out of this,
+on stand-in data. The segments are found by clustering telemetry, so
+every player gets one. The motivation columns come from the survey, linked
+to telemetry by player ID, so they only cover players who answered. The
+names come from reading both halves together. A designer can see that
+completionists play many levels and lose often, that competitors spend and
+check the leaderboard, and that almost half of players are relaxed
+puzzlers who sit below average on everything, which is why they're easy
+to forget.
+
+![A segment profile: four segments found by clustering telemetry, with each segment's average on telemetry features and on survey motivations, as standard deviations from all players. Stand-in data.](../assets/segment-profile.png){#fig-segment-profile fig-alt="Heatmap with four rows, one per player segment, and eleven columns. Seven columns on the left are telemetry features found by clustering: sessions a day, levels a day, win rate, boosters a level, spend over 30 days, friend invites, and leaderboard views. Four columns on the right are survey motivations: challenge, completion, social, and competition. Cells are colored blue below average and orange above, with values in standard deviations. Relaxed puzzlers, 48 percent of players, are below average on everything. Completionists, 21 percent, play many levels a day and score high on completion, with a low win rate. Social players, 18 percent, are highest on friend invites and the social motivation. Competitors, 12 percent, are highest on spend, boosters, leaderboard views, and the challenge and competition motivations."}
+
+Player archetypes come at segmentation from the other direction. Instead
+of clustering behavior and then asking players about it, they start from
+why people play. Richard Bartle's four player types, drawn from MUD
+players in 1996, were the first widely used set.[^c13-richard-bartle] Nick Yee later
+tested motivations with surveys of online game players,[^c13-nick-yee] and at Quantic
+Foundry he and Nicolas Ducheneaut built the Gamer Motivation Profile, a
+short survey that scores players on 12 motivations. They found the
+motivations with factor analysis on survey data from over 140,000 gamers
+and grouped them into six pairs and three larger clusters.[^c13-nick-yee-2] Their later segment
+reports place games like *Candy Crush Saga* together with *Solitaire* and
+*The Sims*, which is a useful reminder of who a match-3 game's players are.
+
+A motivation model gives a team names and a shared vocabulary for its
+players. It doesn't tell you how big each group is in your game. Quantic
+Foundry's respondents chose to take the survey, like the in-game survey
+respondents earlier in this chapter, so the shares in a published model
+describe the people who answered. To size archetypes in your own game,
+link a short motivation survey to telemetry, reweight the answers as in
+the survey section, and check that each group behaves the way its name
+says it should.
+
+## Research and Data Teams
+
+How the two disciplines are organized depends on the kind of game.
+
+On console, user research has been a dedicated function, and at Microsoft
+Studios it was an important one. A console game had to be tuned and
+balanced before launch. Title updates were less common, and there was no
+soft launch in a few small markets to learn from real players first. Lab
+playtests were the main way to find problems while they could still be
+fixed.
+
+Mobile studios can work differently, because a live game can be changed
+every week and tested on real players. In my experience, mobile studios
+tend to invest more in consumer insights teams than in dedicated user
+research. Consumer insights focuses on the market and the audience: who
+the players are, what they want, and how the game is positioned. Much of
+the hands-on usability work has moved to UX designers and product managers
+rather than a dedicated research team.
+
+Where the teams sit also shapes what they produce. At Twitch, the science
+team was a mix of user researchers and data scientists. Its focus was on
+reports and analyses of user behavior, shaped by Amazon's culture of
+six-page written narratives, but it was hard to turn those reports into
+changes in the product. Eventually the data scientists were split off into
+applied scientist roles, embedded in engineering teams, so that they could
+ship the models they built rather than describe them.[^c13-ben-weber]
+The user researchers kept doing what research does best, finding out why.
+
+A few practices help, whatever the structure:
+
+- **Agree on who owns which questions.** "How many" and "how much" are
+  data science's. "Why" and "what were they trying to do" are research's.
+  Most interesting questions need both, so plan them together.
+- **Share the raw material, not only the conclusions.** Researchers should
+  be able to query telemetry for their playtest sessions, and data
+  scientists should watch playtests. An hour behind the glass changes how
+  you read a dashboard.
+- **Put both kinds of evidence in the same report.** A finding backed by a
+  heatmap and a quote is harder to dismiss than either alone.
+
+@sec-running-the-analytics-function covers how findings like these get from
+a report into the game.
+
+## What You Learned
+
+- Telemetry shows what players do, at scale. It can't show why, and without
+  context about the game's rules and players' goals it can mislead.
+- Research methods sit on two lines: behavioral or attitudinal, and
+  qualitative or quantitative. Data science covers one corner, and user
+  research covers the rest.
+- Showing beats telling. A heatmap of where players died got a difficulty
+  spike fixed when a written report hadn't. Instrument the game early, so the
+  data is there from the first playtest.
+- Triangulate. Telemetry finds where and how big, research explains why,
+  and an experiment confirms the fix.
+- Some of the most important design judgments are human ones, about feel.
+  Data should inform them, not replace them.
+- Survey respondents are not a random sample. Linking answers to telemetry
+  lets you reweight them, and check what players say against what they do.
+- Motivation models like Bartle's types and the Gamer Motivation Profile
+  name player archetypes. Sizing them in your game still takes a linked
+  survey, reweighting, and telemetry.
+- Segments get used when they're built from telemetry and grounded in
+  research, with names and descriptions designers can design for.
+- Console studios have relied on dedicated user research before launch.
+  Mobile studios lean on consumer insights and live testing, with usability
+  work spread across UX designers and product managers.
 
 ## Hands-On
 
-Run a simulated in-game survey, see how nonresponse biases the average, and correct it by linking answers to telemetry.
+Run a survey and see nonresponse bias, then correct it with telemetry. This
+version uses stand-in data. In a later draft, the simulator's players will
+answer the survey instead.
+
+```python
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+
+rng = np.random.default_rng(7)
+n = 20_000
+sat = rng.normal(0, 1, n)                    # hidden satisfaction
+days = np.clip(np.round(3.5 + 1.4 * sat
+                        + rng.normal(0, 1.6, n)), 0, 7)
+paid = rng.random(n) < 1 / (1 + np.exp(3.2 - 0.6 * sat))
+rating = np.clip(np.round(3.1 + 0.9 * sat
+                          + rng.normal(0, 0.6, n)), 1, 5)
+p = 1 / (1 + np.exp(4.0 - 0.45 * days - 0.25 * sat))
+answered = rng.random(n) < p
+
+X = np.column_stack([days, paid])
+model = LogisticRegression().fit(X, answered)
+w = 1 / model.predict_proba(X[answered])[:, 1]
+print(f"truth     {rating.mean():.2f}")
+print(f"survey    {rating[answered].mean():.2f}")
+print(f"weighted  {np.average(rating[answered], weights=w):.2f}")
+```
+
+It prints 3.10, 3.61 and 3.20. Then try these changes:
+
+1. Set the `0.25 * sat` term in `p` to zero, so response depends only on
+   what telemetry can see. The weighted average should land on the truth.
+2. Make it larger, so happier players answer much more often. Watch the
+   weighting recover less of the gap.
+3. Drop `paid` from `X` and see how much the correction weakens.
+
+Then run a small playtest of the real game. Ask two or three people to play
+Gem Garden's first levels while thinking aloud, and take notes. Afterward,
+download each player's replay ("download replay" in the side panel) and
+compare your notes with what they did. Where did their account of a
+level differ from their moves?
+
+[^c13-jonathan-knopf]: Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015." <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
+[^c13-aleksandar-mirkovic]: Aleksandar Mirkovic (Blizzard), "Context and Game Analytics: Hearthstone and Overwatch Gotchas," #gamesUR. <!-- https://www.youtube.com/watch?v=wOdtkKEIlfs -->
+[^c13-john-hopson]: John Hopson, *The Secret Science of Games*, 2023.
+[^c13-hopson-feedback]: John Hopson, *The Secret Science of Games*, 2023. <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
+[^c13-christian-rohrer]: Christian Rohrer (Nielsen Norman Group), "When to Use Which User-Experience Research Methods." <!-- https://www.nngroup.com/articles/which-ux-research-methods/ -->
+[^c13-kim-gunn]: Kim, Gunn, Schuh, Phillips, Pagulayan, and Wixon (Microsoft Game Studios), "Tracking Real-Time User Experience (TRUE): A Comprehensive Instrumentation Solution for Complex Systems," CHI 2008. <!-- https://doi.org/10.1145/1357054.1357126 -->
+[^c13-mike-ambinder]: Mike Ambinder (Valve), "Valve's Approach to Playtesting," GDC 2009 (slides). <!-- https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf -->
+[^c13-deconstructor-of]: Deconstructor of Fun, "In Conversation: The Secret Science of Games" (podcast). <!-- https://player.fm/series/deconstructor-of-fun-2405979/in-conversation-the-secret-science-of-games -->
+[^c13-jaime-griesemer]: Jaime Griesemer (Bungie), "Design in Detail: Changing the Time Between Shots for the Sniper Rifle from 0.5 to 0.7 Seconds for Halo 3," GDC 2010. <!-- https://gdcvault.com/play/1012211 -->
+[^c13-john-hopson-2]: John Hopson (Blizzard), "Player Segmentation: A Practical Mixed Method Approach," #gamesUR Summit 2018. <!-- https://www.youtube.com/watch?v=-292ybkimGs -->
+[^c13-richard-bartle]: Richard Bartle, "Hearts, Clubs, Diamonds, Spades: Players Who Suit MUDs," 1996. <!-- https://mud.co.uk/richard/hcds.htm -->
+[^c13-nick-yee]: Nick Yee, "Motivations for Play in Online Games," *CyberPsychology & Behavior*, 2006. <!-- https://doi.org/10.1089/cpb.2006.9.772 -->
+[^c13-nick-yee-2]: Nick Yee (Quantic Foundry), "The Gamer Motivation Profile: Model and Findings," GDC 2016, also given at #gamesUR 2016. <!-- https://gdcvault.com/play/1022959 -->
+[^c13-ben-weber]: Ben Weber, "Productizing Data Science at Twitch," Twitch Blog, 2017. <!-- https://blog.twitch.tv/en/2017/06/01/productizing-data-science-at-twitch-67a643fd8c44/ -->
+[^c13-aipt-review]: John Hopson, *The Secret Science of Games*, 2023, as described in AIPT, review of *The Secret Science of Games*, 2023. <!-- https://aiptcomics.com/2023/07/21/secret-science-of-games-video-review/ -->
+[^c13-joshua-d]: John Hopson, *The Secret Science of Games*, 2023, quoted in Joshua D. Rubin, "Experience, Habit, and Flow: Games User Research and the Forgetting of Player Identity," *The Information Society*, 2025. <!-- https://www.tandfonline.com/doi/abs/10.1080/01972243.2025.2469229 -->
 
 ## Builds On
 
 My earlier work that this chapter draws on:
 
-- User research work with Microsoft Studios and Twitch (my notes) <!-- Author's notes or a source to link. -->
+- Work with the user research teams at Microsoft Studios on *Sunset Overdrive* and *Ryse: Son of Rome*, and with the science team at Twitch (unpublished)
 - [Weber and John (EA), "Mining the Madden Experience: Applying Machine Learning to Telemetry," #gamesUR Summit (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412). Presented to the games user research community.
-
-## References
-
-Talks, books and articles discussed in this chapter:
-
-- [John Hopson, *The Secret Science of Games*, 2023](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). Games research from Halo, Destiny and Age of Empires.
-- [Drachen, Mirza-Babaei and Nacke (eds.), *Games User Research*, Oxford University Press, 2018](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research).
-- [AIPT, review of *The Secret Science of Games*](https://aiptcomics.com/2023/07/21/secret-science-of-games-video-review/).
-- [Kim, Gunn, Schuh, Phillips, Pagulayan and Wixon (Microsoft Game Studios), "Tracking Real-Time User Experience (TRUE): A Comprehensive Instrumentation Solution for Complex Systems," CHI 2008](https://doi.org/10.1145/1357054.1357126). Telemetry combined with video and attitudinal questions in the playtest lab; the Halo-era foundation of mixed methods in games.
-- [Schuh et al. (Microsoft Game Studios), "TRUE Instrumentation: Tracking Real-Time User Experience in Games," in *Game Usability*, 2008](https://www.oreilly.com/library/view/game-usability/9780123744470/K16163_C015.xhtml).
-- [Zimmermann, Phillips, Nagappan and Harrison (Microsoft), "Data-Driven Games User Research," CHI Workshop on Game User Research, 2012](https://www.microsoft.com/en-us/research/?p=163538).
-- [Hullett, Nagappan, Schuh and Hopson (Microsoft), "Empirical Analysis of User Data in Game Software Development," ESEM 2012](https://www.microsoft.com/en-us/research/?p=164184). User data from Project Gotham Racing 4.
-- [Drachen, "Behavioral Telemetry in Games User Research," in *Game User Experience Evaluation*, Springer, 2015](https://link.springer.com/10.1007/978-3-319-15985-0_7).
-- Drachen, Canossa and Sørensen, "Gameplay Metrics in Game User Research: Examples from the Trenches," in *Game Analytics*, Springer, 2013. <!-- TODO: add the Springer link. -->
-- ["And then they died": Using Action Sequences for Data Driven, Context Aware Gameplay Analysis, 2020](https://arxiv.org/abs/2006.10823). Keeping context when analyzing gameplay data at scale, with a review of mixed-methods work.
-
-The Gaming Analytics Summit (later the Gaming Analytics Innovation Summit), run by Innovation Enterprise in San Francisco each spring from about 2014 to 2018 and continued under DATAx in 2019, was the main industry meeting for game analytics leads. Its site is gone; surviving material is in recaps, press releases and speakers' own slides.
-
-- [Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015"](https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2). A user researcher's view of the 2015 summit: heavy on big data and A/B testing, light on why players behave as they do, with Sony PlayStation's "Game Science" talk (analytics, user research and design together) and Rovio's reactivation case study as the exceptions. A good opening anecdote for the chapter.
-
-Talks from the Games User Research Summit (#gamesUR), held alongside GDC from 2010 to 2020, with later online events. The archive of past sessions is at [grux.org](https://grux.org/?p=64).
-
-- [John Hopson (Blizzard), "Player Segmentation: A Practical Mixed Method Approach," #gamesUR Summit 2018](https://www.youtube.com/watch?v=-292ybkimGs). Segments for Halo, Destiny and Overwatch built from machine learning, surveys and interviews, with a focus on making them usable by design teams. Free video.
-- [Aleksandar Mirkovic (Blizzard), "Context and Game Analytics: Hearthstone and Overwatch Gotchas," #gamesUR](https://www.youtube.com/watch?v=wOdtkKEIlfs). How game rules and player behavior can mislead an analysis. Free video.
-- [Anders Drachen, "Game Analytics for Game User Research," #gamesUR 2017](https://www.youtube.com/watch?v=o1z9wbKOXMs). What analytics can and can't answer for user researchers. Free video.
-- [Matthew White (Deep Silver Volition), "Methods in Telemetry and Research at Volition," #gamesUR 2016](https://www.youtube.com/watch?v=U0NKpYabm6I). The telemetry hooks Volition uses and how they inform lab research. Free video.
-- [Matthew White (Deep Silver Volition), "Playtesting and Data Analysis in Saints Row," #gamesUR 2015](https://www.youtube.com/watch?v=KNhpD7mHSzI). Playtests confounded by outside variables, and analyzing them properly. Free video.
-- ["Your Survey Sucks: Exposing Truths to Mobile Games Dev Teams Through Better Quant," #gamesUR 2018](https://www.youtube.com/watch?v=KiQlUSFngnQ). Designing quantitative surveys that teams act on. Free video. <!-- TODO: speaker's full name. -->
-- [Jordan Lynn (Volition), "Playtesting and Metrics: Getting the Most Out of Your Usability Testing," GDC](https://www.gdcvault.com/play/1015996). Integrating metrics into lab tests on Red Faction: Armageddon and Saints Row: The Third.
-- Further #gamesUR sessions to track down (titles from the archive; links and speakers to confirm): "Appreciation: Combining Qualitative and Quantitative Lenses" (Massive Entertainment); "User Research vs. Data Science"; "Challenges in the Game Analytics Pipeline"; "A Player-centered Look at Spending and Advertising in Mobile Games"; "The Evolution of Insight at Riot Games"; "Flighting & UR: Age of Empires IV" (Todd Kelley and Savannah Harrison); "Hexbin Maps as a Tool in GUR" (Guenter Wallner); "Survey Design in the Wild"; "Diary Studies To Research Long Term Behaviour"; "Biometrics at Ubisoft Montreal"; "Game Analytics: Opening the Black Box". <!-- TODO: find videos at grux.org or the GRUX YouTube channel. -->
-- [Nathan Blau (Riot Games), "Data Informed Decisions with the Champions of League of Legends," GDC](https://gdcvault.com/play/1026252). Telemetry on more than 140 champions combined with player sentiment from Riot's Mass Champion Survey to decide which champions to update.
-- [GamesBeat, "Why King is leaning into qualitative data to inform Candy Crush's live service evolution," 2026](https://gamesbeat.com/why-king-is-leaning-into-qualitative-data-to-inform-candy-crushs-live-service-evolution/). King's head of live ops on learning why players return, not just whether they do, with the 2025 "fish" launch as the case study.
-- [Mike Ambinder (Valve), "Valve's Approach to Playtesting," GDC 2009 (slides)](https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf). Designs as hypotheses and playtests as experiments, and which method (stats, design experiments, surveys, physiology) answers which question.
-- [Mike Ambinder (Valve), "Biofeedback in Gameplay: How Valve Measures Physiology to Enhance Gaming Experience," GDC 2011 (slides)](https://cdn.cloudflare.steamstatic.com/apps/valve/2011/ValveBiofeedback-Ambinder.pdf). Skin conductance and eye tracking in Left 4 Dead 2 and Portal 2 playtests.
-- [Bruce Phillips (Microsoft Game Studios), "Peering into the Black Box of Player Behavior: The Player Experience Panel at Microsoft Game Studios," GDC 2010](https://gdcvault.com/play/1012387). Achievement data from thousands of players, used as a completion funnel and paired with follow-up surveys.
-- [John Hopson (Bungie), "User Research on Destiny," GDC](https://www.gdcvault.com/play/1022354/User-Research-on). Eye tracking, dial testing, in-engine 3D visualizations and Hadoop analysis, and the data behind Destiny's "omnivore" player.
+- [Productizing Data Science at Twitch](https://blog.twitch.tv/en/2017/06/01/productizing-data-science-at-twitch-67a643fd8c44/). When data science owns a model versus hands it off to engineering.
 
 ## Portfolio Project
 
-Run a five-person playtest of the web game and write a report that pairs quotes with telemetry.
+Run a five-person playtest of the web game and write a report that pairs
+quotes with telemetry. For each problem you find, give one quote that shows
+what the player experienced and one number or chart from their replays that
+shows how big it was. Lead with the chart.

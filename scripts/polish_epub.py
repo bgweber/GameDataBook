@@ -26,8 +26,8 @@ ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 YEAR = date.today().year
 
 COPYRIGHT_BODY = f"""\
-<p class="copyright-title"><em>Playable Data:
-Data Science for Games, from Simulated Players to Live Ops</em></p>
+<p class="copyright-title"><em>Data Science in Games:
+Analytics, Experimentation, Simulation, and Personalization</em></p>
 <p>Copyright &#169; {YEAR} Ben G Weber.</p>
 <p>The text and figures of this book are licensed under the Creative Commons
 Attribution-NonCommercial-ShareAlike 4.0 International License
@@ -254,7 +254,7 @@ def polish(epub_path, cover_page=True):
             files[base + "text/cover.xhtml"] = page(
                 "Cover",
                 '<div class="cover-page"><img src="../media/cover.jpg" '
-                'alt="Cover of Playable Data by Ben G Weber" /></div>',
+                'alt="Cover of Data Science in Games by Ben G Weber" /></div>',
                 "cover").encode("utf-8")
             items.append('<item id="cover_xhtml" href="text/cover.xhtml" '
                          'media-type="application/xhtml+xml" />')

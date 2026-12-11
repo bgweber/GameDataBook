@@ -8,32 +8,32 @@ hands-on exercise, and the sources it will draw on.
 :::
 
 
-**The question:** Who is a player, when most players never log in and devices, reinstalls and browsers keep splitting them into new IDs?
+**The question:** Who is a player, when most players never log in and devices, reinstalls, and browsers keep splitting them into new IDs?
 
 ## What This Chapter Covers
 
-- Identifier layers: account IDs, install IDs, vendor-scoped IDs, advertising IDs and web storage IDs.
+- Identifier layers: account IDs, install IDs, vendor-scoped IDs, advertising IDs, and web storage IDs.
 - What App Tracking Transparency and browser storage limits mean for identity.
 - The identity map: merging anonymous history into an account at login, with valid-from and valid-to dates.
-- Device-level versus person-level metrics, and the bias that split identities add to DAU, retention and LTV.
+- Device-level versus person-level metrics, and the bias that split identities add to DAU, retention, and LTV.
 
 ## Hands-On
 
-Turn up reinstalls, second devices and wiped web storage in the simulator, measure how far device-level D30 retention drifts from the person-level truth, and how much identity resolution recovers.
+Turn up reinstalls, second devices, and wiped web storage in the simulator, measure how far device-level D30 retention drifts from the person-level truth, and how much identity resolution recovers.
 
 ## Builds On
 
 My earlier work that this chapter draws on:
 
-- [Machine Learning in Mobile AdTech: measurement, MMPs and iOS signals](https://bgweber.github.io/AdtechBook/)
+- [Machine Learning in Mobile AdTech: measurement, MMPs, and iOS signals](https://bgweber.github.io/AdtechBook/)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Apple, "User privacy and data use"](https://developer.apple.com/app-store/user-privacy-and-data-use/). ATT, the IDFA and the rules for the IDFV.
-- [Apple, "Upcoming AppTrackingTransparency requirements"](https://developer.apple.com/news/?id=ecvrtzt2).
-- [WebKit, "Full Third-Party Cookie Blocking and More"](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/). The seven-day cap on script-writable storage.
+- Apple, "User privacy and data use". ATT, the IDFA, and the rules for the IDFV. <!-- https://developer.apple.com/app-store/user-privacy-and-data-use/ -->
+- Apple, "Upcoming AppTrackingTransparency requirements". <!-- https://developer.apple.com/news/?id=ecvrtzt2 -->
+- WebKit, "Full Third-Party Cookie Blocking and More". The seven-day cap on script-writable storage. <!-- https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/ -->
 
 ## Portfolio Project
 

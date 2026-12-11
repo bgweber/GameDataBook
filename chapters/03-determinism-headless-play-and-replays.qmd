@@ -1,59 +1,422 @@
-# Determinism, Headless Play and Replays {#sec-determinism-headless-play-and-replays}
+# Determinism, Headless Play, and Replays {#sec-determinism-headless-play-and-replays}
 
 ::: {.callout-note}
-## Draft outline
+## First draft
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a first draft. Code, rules, and numbers will be refined as
+the game and the simulator are finished.
 :::
 
+<!-- Sourcing for this draft: Gem Garden's engine (engine/core, RULES.md,
+the golden replay test, the web client's downloadLog, and reconcile) is
+described from the repository as of rules v3. The speeds, the drift
+experiment and the golden-test results were run on the real engine
+(scripts/figures/ch03_drift.py). The Zynga paragraph is from Ben's
+experience, and Ben is to confirm the details. External claims are from the
+References. -->
 
-**The question:** How do you make sure the game in the browser and the game in the simulator behave exactly the same?
+**The question:** How do you make sure the game in the browser and the game
+in the simulator behave exactly the same?
 
-## What This Chapter Covers
+Most of this book's analysis runs on games that nobody watches. Bots play
+levels to measure difficulty, and simulated players play millions of
+attempts to produce the data the pipeline ingests. All of that is only
+useful if it's the same game people play in the browser. If a cascade
+resolves one way in the browser and another way in the simulator, a bot can
+find a level easy that people find hard, and every number built on the
+simulator inherits the error without anyone noticing.
 
-- Real-time, turbo and headless simulation, and why data work needs headless.
-- Determinism: seeded and versioned random numbers, integer state, a fixed order of resolution.
-- Replays as seeds plus inputs, and golden replay tests that fail the build when two implementations drift.
-- Drift in practice: a simulator that matches early mechanics and diverges on later ones.
-- Doom demos and StarCraft replays: what happens when a patch changes the rules under recorded games.
-- How other games share one deterministic rules core between the client, a server and bots: a production match-3 engine, MTG Arena's rules engine, Metaplay's shared client-server logic, and open-source engines with the same shape as Gem Garden's (a rules library, a browser client and Python bots).
+I learned this the hard way. At Zynga, I built a simulator for a legacy
+match-3 game so bots could play generated levels much faster than the live
+game could. It reimplemented a subset of the game's rules in Java, separate
+from the Unity code that players ran. The simulator matched the game on the
+basic mechanics, swaps, matches, and cascades, but it drifted on the later
+ones, the special pieces and their combinations, which interact in more ways
+and were added after the simulator was written.
+<!-- Ben to confirm: which mechanics drifted, and how the drift was found. -->
+A bot's verdict on a level was only as good as the simulator's copy of the
+rules, and there was no automatic way to tell when that copy fell behind.
+
+This chapter covers how Gem Garden avoids that problem. It starts with the
+three speeds a game can run at and why data work needs the fastest one. It
+then describes one engine shared by the browser and the simulator, what it
+takes to make that engine deterministic, and how replays and golden replay
+tests catch drift. It ends with what other games have learned about replays
+that break when the rules change.
+
+## Three Speeds of Play
+
+A game can run at three speeds, and each one has a job:
+
+| Speed | What runs | How fast | Used for |
+|---|---|---|---|
+| Real time | The full game, with animations, at human pace | A level in a minute or two | Playtests, user research, demos |
+| Turbo | The full game with animations sped up | A few times faster | Watching bots play, debugging |
+| Headless | The rules only: no rendering, no waiting | Hundreds of games a second on one core | Simulation, bots, tests |
+
+: The three speeds of play. Headless speeds are for Gem Garden's random bot on one CPU core. {#tbl-three-speeds}
+
+Gem Garden's web client has a turbo mode, the "Fast animations" box, which
+plays the same animations at about three times the speed. Headless play
+skips the client entirely and calls the rules engine directly. On one core,
+the Rust engine plays about 700 games of level 1 a second with a random
+bot, and the Python package plays about 380, because every move and its
+events cross from Rust into Python. A hundred thousand games take a few
+minutes, which is what @sec-simulating-players needs to simulate a
+population of players, and what the design chapters need to measure every
+level many times.
+
+Turbo has a catch when the player is a program. My StarCraft bot, EISBot,
+played through BWAPI, which had a setting to speed the game up, and I used
+it to run games faster. But the bot ran as a separate service, in a Java
+runtime connected to the C++ game through a bridge, and at turbo speed it
+often didn't have enough time to think and respond. The game didn't wait for
+the bot, so speeding up the game changed how well the bot played. Gem
+Garden's headless play avoids this. The game is turn based, and the engine
+runs inside the bot's own process, so nothing happens until the bot calls
+`step` with its next move.
+
+Headless play is only valid if it's the same game as real-time play. The
+rest of this chapter is about making sure it is.
+
+## One Engine, Two Paths
+
+The simplest way to keep two games the same is to have only one. Gem
+Garden's rules live in one Rust crate, `engine/core`, and everything that
+plays the game uses it (@fig-engine-architecture).
+
+<!-- Placeholder: blog-post figure. Redraw at book proportions with at
+least 7 pt text at printed size. -->
+![One engine, two paths. The rules are written once, in `engine/core`, and compiled twice: to WebAssembly for the browser and to a Python package for the simulator and bots. `engine/RULES.md` describes the rules in plain language.](../assets/engine-architecture.png){#fig-engine-architecture fig-alt="Diagram. A dashed box at the top, engine/RULES.md, the rules in plain language, points to the engine/core box in Rust, which holds the board, swaps, matches, specials, cascades, and goals, a seeded random number generator, and a step function that turns a move into a list of events. Two paths lead down from the core. The gameplay path goes to engine/wasm, compiled to WebAssembly, then to the TypeScript and PixiJS web client, which handles input and animates the engine's events, then to the player's browser. The simulation path goes to engine/python, a native Python package imported as match3, then to bots and the simulator, then to telemetry and the lake."}
+
+The core has one entry point that matters, `step(move)`. It takes a move,
+either a swap of two tiles or a hammer on one tile, applies the rules and
+returns the list of events that happened, in order: the swap, each match,
+each special created and activated, every tile cleared, every tile that
+fell and every tile that spawned. The same crate is compiled twice. The
+gameplay path compiles it to WebAssembly, which runs in the browser. The
+simulation path compiles it to a native Python package, `match3`, which
+bots and the simulator import.
+
+The web client never applies a rule itself. It sends a move to the engine,
+animates the events that come back, and then checks its sprites against the
+engine's view of the board. If the animation left a tile in the wrong place,
+the client snaps it back and logs a warning in the browser console. That
+check catches bugs in the animation code, and it makes the engine the single
+source of truth for what's on the board.
+
+A plain-language specification, `engine/RULES.md`, describes every rule in
+the order the engine applies it. It's what readers of this book read. You
+never need to read or write Rust to use the engine, only to change it.
+
+Other games have arrived at the same shape. *Storyngton Hall*, a commercial
+match-3 game, separates a fixed-tick simulation from its presentation, has
+the presentation subscribe to events the simulation publishes, and runs a
+level bot that plays many seeds of the same rules.[^c03-pavel-schevaev]
+*MTG Arena* runs its rules in a separate Game Rules Engine, written apart
+from the Unity client that draws the cards.[^c03-alex-werner]
+Metaplay, a backend for live mobile games, is built on one codebase of game
+logic that the client and the server both run, so the server can check what
+the client did.[^c03-metaplay-for] The
+details differ, but the idea is the same. Write the rules once, and make
+everything else a client of them.
+
+## What Determinism Takes
+
+A program is deterministic if the same inputs always produce the same
+outputs. For a game, the inputs are the level, a seed, and the player's
+moves, and the output is every event and every board that follows. Gem
+Garden is deterministic because of five decisions in its engine.
+
+**One seeded source of randomness.** A match-3 game needs randomness to
+choose the colors of new tiles and to shuffle a stuck board. Gem Garden
+draws every random number from one generator, PCG32, seeded when a game
+starts. It's the engine's only source of randomness: no clock, no system
+random number generator, nothing that depends on the machine. PCG32 uses
+only integer arithmetic, so it produces the same sequence on every
+platform, including WebAssembly. A test checks it against the published
+reference outputs for one seed.
+
+The payoff is that a game can be reproduced from its seed. In Python:
+
+```python
+import match3
+
+level = match3.load_level("engine/levels/level_002.json")
+a = match3.Game(level, seed=7)
+b = match3.Game(level, seed=7)
+while not a.over:
+    move = a.legal_swaps()[0]
+    assert a.step(move) == b.step(move)       # the same events
+    assert a.state_hash() == b.state_hash()   # the same state
+```
+
+**Integer state.** Every number in the game state is an integer: positions,
+colors, jelly strength, moves left, and score. Floating-point arithmetic can
+round differently on different hardware and compilers, so a deterministic
+engine avoids it in anything that affects the rules. It can be made
+deterministic with care, but only with one compiler and one instruction set.[^c03-glenn-fiedler] *Doom* did the same in
+1993, with fixed-point arithmetic and a table of 256 precomputed random
+numbers.[^c03-temporal-doom]
+
+**A fixed order of resolution.** When a move clears tiles from several
+places at once, the result can depend on the order the engine handles them.
+`RULES.md` fixes the order of every step, and the code follows it. New tiles
+fill empty cells column by column from left to right, and from the bottom up
+within a column. Where the engine keeps sets of cells, it uses ordered sets,
+so it always visits them in the same order. A hash set, by contrast, can
+iterate in a different order from one run to the next.
+
+**Ties broken on purpose.** Some rules have to choose between equal
+options. A propeller flies to the best target, and several cells can tie for
+best. A rainbow clears the most common color, and two colors can be equally
+common. Each tie needs a rule. Gem Garden breaks propeller ties with a draw
+from the game's generator, and rainbow ties by taking the lowest color
+index. Either is fine, as long as it's written down and every copy of the
+rules does the same thing.
+
+**A rules version.** The engine has a constant, `RULES_VERSION`, that goes
+up whenever a change could alter the result of a recorded game. It's part of
+every replay and every state hash, so a replay recorded under one version of
+the rules can't silently be played under another.
+
+## Replays: Seeds Plus Inputs
+
+Because the engine is deterministic, a whole game can be stored as its
+level, its seed, and its moves. Nothing else is needed. Replaying the moves
+from the same seed rebuilds every board. The web game's "download replay"
+link saves exactly that:
+
+```json
+{
+  "rules_version": 3,
+  "level": 1,
+  "seed": 12345,
+  "moves": [
+    {"type": "swap", "a": [5, 7], "b": [5, 8]},
+    {"type": "hammer", "cell": [4, 0]}
+  ],
+  "final": {"score": 3470, "status": "lost"},
+  "state_hash": "…"
+}
+```
+
+A full game is a couple of kilobytes. The `state_hash` is a fingerprint of
+everything that affects future play: the board, the jelly, the counters, and
+the state of the random number generator. If two engines end a replay with
+the same hash, they ended in the same state.
+
+The same idea keeps multiplayer strategy games in sync. *Age of Empires*
+sent only players' commands between machines, and each machine ran the
+whole simulation itself.[^c03-paul-bettner]
+That only works if every machine computes exactly the same game, which is
+also what a replay needs.
+
+Replays like this are old, and so are their failure modes. *Doom*'s demos
+store only the player's inputs, and they go out of sync when the engine
+changes.[^c03-doomwiki-demo] *StarCraft: Brood
+War* replays work the same way. They record the commands players gave, not
+what happened, so if the game engine changes, the same commands can produce
+a different game.[^c03-blizzard-forums]
+When that happens, the replay keeps feeding commands meant for a game that
+no longer exists, and the armies on screen stop doing anything sensible.
+After one patch in 2019, players reported that in older replays, human
+players simply stopped acting a few minutes in. A Blizzard developer replied
+that a fix would let the older replays play back correctly, but that newer
+replays involving AI players might break, since they expected the crash fix
+the patch had added.[^c03-blizzard-forums-2]
+Another patch fixed a bug that made replays go out of sync when a player
+left the game, and its notes warned that replays already recorded under the
+bug would stay broken.[^c03-liquipedia-patch]
+
+Those stories mattered to me directly. My own research used *Brood War*
+replays of expert play as data, and a replay that no longer plays back is
+data you can no longer read. Gem Garden's answer is the rules version. A
+replay records which rules it was played under, and a change to the rules
+is a deliberate, versioned event, not an accident.
+
+## Golden Replays
+
+A golden replay is a recorded game whose result is checked into the
+repository, so a test can fail when the result changes. Gem Garden's engine
+has three, one for each starting level. Each records the level, the seed,
+the moves, the state hash after every move, and the final result. The test
+replays the moves through the current engine and compares the hashes, move
+by move. If a code change alters any game, the test fails and names the
+first move that differs.
+
+That failure is the point. A change to the rules should change the replays.
+When it does, the developer bumps `RULES_VERSION` and regenerates the
+replays on purpose, with `GOLDEN_UPDATE=1 cargo test golden`. A change that
+wasn't meant to touch the rules, such as a refactor or a speedup, should
+leave every hash alone. If a hash moves, something changed that nobody
+intended.
+
+Golden replays only catch what they exercise, though. To see how much that
+matters, I made three copies of Gem Garden's engine, each with one rule
+changed, and played the same 6,000 random-bot games, 2,000 on each level, in
+the original and in each copy (@fig-replay-drift):
+
+- **Refill order reversed:** new tiles fill each column from the top down
+  instead of the bottom up. This changes almost every move.
+- **Propeller ties without a random draw:** a propeller takes the first of
+  the tied targets instead of drawing one. It matters only when a propeller
+  goes off, and skipping the draw also shifts every random number after it.
+- **Rainbow ties to the highest color:** when two colors are equally common,
+  a rainbow clears the higher-numbered one. It matters only when a rainbow
+  goes off on a board with a tie.
+
+![How fast a one-rule difference shows up, in 6,000 random-bot games on Gem Garden's three levels. A: the share of games whose state still matches the original engine, move by move. B: the chance that a test suite of golden replays catches each difference, as the suite grows.](../assets/replay-drift.png){#fig-replay-drift fig-alt="Two charts. Chart A plots the percentage of games still in sync against moves into the game, from 0 to 25. With the refill order reversed, the share falls from 100 percent to 25 percent after one move and to 0 within five moves. With propeller ties broken without a random draw, it falls steadily from about move 2 to 17 percent by move 15. With rainbow ties broken to the highest color, it stays near 100 percent and ends at 97 percent. Chart B plots the chance that a test suite fails against the number of golden replays, from 1 to 1,000 on a log scale. The refill change is caught 100 percent of the time by any suite. The propeller change is caught 83 percent of the time by one replay and nearly always by three. The rainbow change is caught 3 percent of the time by one replay, about 8 percent by three, which is the size of Gem Garden's suite, about 50 percent by 30 and over 90 percent by 100."}
+
+The three changes behave very differently. Reversing the refill order
+breaks every game, almost always on the first or second move. The propeller
+change breaks 83% of games, but at move 7 by the median, after a propeller
+has gone off. The rainbow change breaks only 3% of games, because it needs
+a rainbow, a tie, and the right board at the same moment.
+
+Then I ran Gem Garden's own tests against each copy. The three golden
+replays caught the refill change at the second move of the first replay,
+and the propeller change at the sixth. The rainbow change passed all three
+golden replays and all 27 rule tests. Panel B of @fig-replay-drift shows why. If a
+change breaks 3% of games, three replays catch it about 8% of the time. It
+takes around a hundred replays to catch it reliably.
+
+Two lessons follow. First, a golden replay suite needs to be large and to
+exercise the rare mechanics, not only the common ones. Recording many
+replays is cheap, since each is a couple of kilobytes, and the bots in later
+chapters can generate them by the thousand. Second, rare rules need their
+own targeted tests. A rule test that sets up a rainbow on a board with a
+tied color count would catch the rainbow change every time, with one game.
+<!-- To do in the engine: add a rule test for the rainbow tie-break, and
+grow the golden suite with bot-generated replays that cover the specials.
+Then update this section. -->
+
+## Drift in Practice
+
+@fig-replay-drift also explains the pattern at Zynga. When two
+implementations of the same rules are written separately, they agree on the
+common mechanics, because every game exercises those and any difference
+shows up at once. They drift on the rare ones: the combinations of
+specials, the ties, and the edge cases that come up in one game in a
+hundred. And the drift grows as new mechanics are added to one copy and not
+yet to the other.
+
+Divergence also compounds. One different tile changes which matches happen
+next, which changes the next refill, and soon the two games share nothing.
+Riot Games describes the same effect in *League of Legends*, where a small
+difference in one frame grows over the frames that follow.[^c03-riot-games] It's why a state
+hash after every move is worth having. It finds the first move that differs,
+which is usually close to the cause.
+
+There are two ways to keep implementations in step. The first, which Gem
+Garden uses, is not to have two. Share one core and make everything else a
+client of it. The second is a parity harness, which plays the same recorded
+games through both implementations and compares them after every move. Most
+real projects end up needing a harness at some point, because sooner or
+later there's a second implementation: a port to a new platform, a server
+that checks the client's moves, or, in this book, a planned pure-Python
+version of the rules for readers who want to read them as code. That
+version will be kept in step by the same golden replays.
+
+## What You Learned
+
+- Data work needs headless play, hundreds of games a second, and headless
+  play is only useful if it's exactly the game people play.
+- The surest way to keep the browser and the simulator the same is one
+  rules engine, compiled for both, with every other part of the game a
+  client of it.
+- Determinism takes one seeded source of randomness, integer state, a fixed
+  order of resolution, ties broken by a written rule, and a version number
+  for the rules.
+- A deterministic game can be stored as its seed and its moves. A replay
+  is a couple of kilobytes, and a state hash after each move shows where two
+  engines first differ.
+- Golden replays catch changes to common mechanics quickly, but rare
+  mechanics can slip past a small suite. Grow the suite and add targeted
+  tests for rare rules.
+- Replays break when the rules change underneath them, as *Doom* and
+  *StarCraft* players found. Version the rules, and treat a change to them
+  as a deliberate event.
 
 ## Hands-On
 
-Record a replay in the web game, replay it headlessly, then add a mechanic to only one implementation and find the drift with golden replays.
+Replay a game you played in the browser, headlessly, and see a golden
+replay catch a rule change:
+
+1. Start the game with `docker compose up --build`, open
+   `http://localhost:8080`, and play level 1 to the end, won or lost.
+2. Click "download replay" in the side panel. It saves a file named like
+   `gem-garden-level1-seed12345.json`.
+3. Replay it in Python and check that the simulator ends in exactly the same
+   state:
+
+   ```python
+   import json
+   import match3
+
+   rec = json.load(open("gem-garden-level1-seed12345.json"))
+   assert rec["rules_version"] == match3.RULES_VERSION
+   path = f"engine/levels/level_{rec['level']:03d}.json"
+   level = match3.load_level(path)
+   game = match3.Game(level, seed=rec["seed"])
+   for move in rec["moves"]:
+       game.step(move)
+   print(game.status, game.score)
+   assert f"{game.state_hash():016x}" == rec["state_hash"]
+   ```
+
+4. Time headless play. Play 1,000 games of level 1 with a random bot and
+   print how many games a second you get:
+
+   ```python
+   import random
+   import time
+
+   start = time.perf_counter()
+   for seed in range(1000):
+       game = match3.Game(level, seed=seed)
+       pick = random.Random(seed)
+       while not game.over:
+           game.step(pick.choice(game.legal_swaps()))
+   seconds = time.perf_counter() - start
+   print(f"{1000 / seconds:.0f} games a second")
+   ```
+
+5. If you have Rust installed, you can also break a rule and watch the golden
+   replays fail. In `engine/core/src/game.rs`, change the refill loop
+   `for r in (0..self.rows).rev()` to `for r in 0..self.rows`, then run
+   `cargo test golden` in `engine/`. The test names the first move that
+   differs. Revert the change afterward. To run the whole experiment behind
+   @fig-replay-drift, run `python scripts/figures/ch03_drift.py`.
+
+[^c03-pavel-schevaev]: Pavel Schevaev (BIT.GAMES), "Divide and Conquer: Deterministic and Scripted Match-3 Engine," 80.lv, 2022. <!-- https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/ -->
+[^c03-alex-werner]: Alex Werner (Wizards of the Coast), "On Whiteboards, Naps, and Living Breakthrough." <!-- https://magic.wizards.com/en/news/mtg-arena/on-whiteboards-naps-and-living-breakthrough -->
+[^c03-metaplay-for]: Metaplay, "For game programming." <!-- https://www.metaplay.io/game-programming -->
+[^c03-glenn-fiedler]: Glenn Fiedler, "Floating Point Determinism," Gaffer on Games. <!-- https://gafferongames.com/post/floating_point_determinism/ -->
+[^c03-temporal-doom]: Temporal, "DOOM, durably: running DOOM as a Temporal Workflow." <!-- https://temporal.io/blog/running-doom-as-a-temporal-workflow -->
+[^c03-paul-bettner]: Paul Bettner and Mark Terrano, "1500 Archers on a 28.8: Network Programming in Age of Empires and Beyond," GDC 2001. <!-- https://www.gamedeveloper.com/programming/1500-archers-on-a-28-8-network-programming-in-age-of-empires-and-beyond -->
+[^c03-doomwiki-demo]: DoomWiki, "Demo." <!-- https://doomwiki.org/wiki/Demo -->
+[^c03-blizzard-forums]: Blizzard forums, "Bug: Terran AI will have lots of idle SCVs." <!-- https://us.forums.blizzard.com/en/starcraft/t/bug-starcraft-remastered-broodwar-terran-ai-will-have-lots-of-idle-scvs-due-to-an-unfinished-building/1631 -->
+[^c03-blizzard-forums-2]: Blizzard forums, "Replays created prior to 1.23 are not played back correctly." <!-- https://us.forums.blizzard.com/en/starcraft/t/replays-created-prior-to-1-23-are-not-played-back-correctly/377 -->
+[^c03-liquipedia-patch]: Liquipedia, "Patch 1.22." <!-- https://liquipedia.net/starcraft/Patch_1.22 -->
+[^c03-riot-games]: Riot Games, "Determinism in League of Legends: Implementation." <!-- https://technology.riotgames.com/node/68 -->
 
 ## Builds On
 
 My earlier work that this chapter draws on:
 
 - [Scaling Game Simulations with Dataflow](https://medium.com/p/172926612d50)
+- [EISBot, a StarCraft: Brood War bot](https://github.com/bgweber/eisbot)
 - [JNIBWAPI, a Java bridge to the Brood War API](https://github.com/bgweber/JNIBWAPI)
 - [Reproducible Research: StarCraft Mining](https://medium.com/p/ea140d6789b9)
-- Crazy Cake Swap: Java simulator versus the Unity game, and where parity broke (my notes) <!-- Author's notes or a source to link. -->
-
-## References
-
-Talks, books and articles discussed in this chapter:
-
-- [DoomWiki, "Demo"](https://doomwiki.org/wiki/Demo). Doom demos store only inputs, and desync when the engine changes.
-- [Temporal, "DOOM, durably: running DOOM as a Temporal Workflow"](https://temporal.io/blog/running-doom-as-a-temporal-workflow). Fixed-point math and a 256-entry random table make Doom deterministic.
-- [sc2reader, "What is in a Replay?"](https://sc2reader.readthedocs.io/en/latest/articles/whatsinareplay.html). StarCraft II as a deterministic state machine, and input versus output events.
-- [Blizzard, "Replay Feature Update with Patch 2.0.10"](https://news.blizzard.com/en-us/article/10495761/update-der-replay-funktion-in-2-0-10). Old replays no longer play after a patch.
-- ["Synchronous RTS Engines and a Tale of Desyncs", Game Developer](https://www.gamedeveloper.com/design/opinion-synchronous-rts-engines-and-a-tale-of-desyncs). Lockstep engines and why replays are small.
-- [Riot Games, "Determinism in League of Legends: Implementation"](https://technology.riotgames.com/node/68). How divergence compounds in a frame loop.
-- [Brian Provinciano, "Automated Testing and Instant Replays in Retro City Rampage," GDC 2015](https://gdcvault.com/play/1021826/Automated-Testing-and-Instant-Replays). Input recording and playback as automated tests.
-- [Frontier Developments, "Cross-Platform Determinism in Warhammer Age of Sigmar: Realms of Ruin," GDC 2024 (slides)](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Pollard_Bradley_CrossPlatformDeterminism+2024-03-26+09.34.19.pdf). Building a deterministic simulation framework across platforms.
-- [Jennifer Henry (Ubisoft), "Back to the Future! Working with Deterministic Simulation in For Honor"](https://gdcvault.com/play/1026077/Back-to-the-Future-Working).
-- [John Romero and Tom Hall, "Classic Game Postmortem: DOOM," GDC 2011](https://www.gamedeveloper.com/business/video-hall-and-romero-s-i-doom-i-postmortem). Free video.
-- [Pavel Schevaev (BIT.GAMES), "Divide and Conquer: Deterministic and Scripted Match-3 Engine," 80.lv, 2022](https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/). The closest published match to Gem Garden's engine: *Storyngton Hall* separates a fixed-tick simulation from presentation, uses a seed and fixed-point math, publishes events the presentation subscribes to, stores replays as seed plus inputs with a board checksum, runs levels nightly on devices, and has a level bot that plays many seeds.
-- [Alex Werner (Wizards of the Coast), "On Whiteboards, Naps, and Living Breakthrough"](https://magic.wizards.com/en/news/mtg-arena/on-whiteboards-naps-and-living-breakthrough). MTG Arena's Game Rules Engine is its own program, in C++ and CLIPS, separate from the Unity client.
-- [Metaplay, "For game programming"](https://www.metaplay.io/game-programming) and [FAQ](https://www.metaplay.io/faq). A backend SDK for live mobile games built on one C# codebase shared by client and server, for client-side prediction, offline play and server-checked game logic.
-- [Henri Viitanen, "Deterministic and Synchronous Computation Between Client and Server in Mobile Games," Aalto University master's thesis, 2025](https://aaltodoc.aalto.fi/server/api/core/bitstreams/783d7d7c-8168-451b-a7e9-8de5a67db5a4/content). A case study of Metaplay's synchronized client-server architecture.
-- [Argentum Engine](https://github.com/rwaldron/argentum-engine). An open-source MTG implementation with the same shape as Gem Garden: a deterministic rules library, a game server, a browser client, and a gym wrapper so Python training loops can drive the rules. <!-- TODO: confirm the canonical repository. -->
-- [phase.rs](https://github.com/lgray/phase). An open-source MTG rules engine in Rust, compiled to native code and WebAssembly for desktop, browser and multiplayer clients. <!-- TODO: confirm the canonical repository. -->
-- [Matt Keeter, "Pont: a multiplayer board game in Rust and WebAssembly"](https://mattkeeter.com/projects/pont). A small example of the pattern: client (WebAssembly) and server share one Rust crate of game types and move-legality rules.
+- A Java simulator for a legacy match-3 game at Zynga, and where its parity with the live game broke (unpublished)
 
 ## Portfolio Project
 
-Write a parity harness for a small game you know, and document the first drift it finds.
+Write a parity harness for a small game you know, and document the first
+drift it finds. Pick a game with simple rules, such as tic-tac-toe, Connect
+Four or a small match-3 board. Write its rules twice, in two languages or
+by two people, record a few hundred games as seeds plus moves, and replay
+them through both implementations, comparing a state hash after every move.
+Write up which rule drifted first, how many games it took to find, and what
+test would have caught it with one game.

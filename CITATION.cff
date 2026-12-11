@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this book or its code, please cite it as below."
-title: "Playable Data: Data Science for Games, from Simulated Players to Live Ops"
+title: "Data Science in Games: Analytics, Experimentation, Simulation, and Personalization"
 type: software
 authors:
   - family-names: Weber
     given-names: Ben G
-version: 0.1.0
+version: 0.1.1
 url: "https://bgweber.github.io/GameDataBook/"
 repository-code: "https://github.com/bgweber/GameDataBook"
 license:

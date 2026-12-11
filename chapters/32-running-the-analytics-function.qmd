@@ -12,8 +12,8 @@ hands-on exercise, and the sources it will draw on.
 
 ## What This Chapter Covers
 
-- Working with designers, product managers and user researchers.
-- Meeting cadence: Analytics 101, data scrums, insight meetings and business reviews.
+- Working with designers, product managers, and user researchers.
+- Meeting cadence: Analytics 101, data scrums, insight meetings, and business reviews.
 - Four ways to act on an insight: hand off results, own a model, share a model, show ROI.
 - Communicating findings, and careers in game data.
 
@@ -27,19 +27,19 @@ My earlier work that this chapter draws on:
 
 - [Holding Effective Data Meetings (slides)](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348). Presented at the Gaming Analytics Summit, San Francisco, April 30, 2015, while at Daybreak Game Company.
 - [Holding Effective Analytics Meetings with Product Teams](https://medium.com/p/2f792add1cf9)
-- [Productizing Data Science at Twitch](https://blog.twitch.tv/en/2017/06/01/productizing-data-science-at-twitch-67a643fd8c44/). When data science owns a model versus hands it off to engineering; AutoMod, Auto Host recommendations and VOD recommendations.
+- [Productizing Data Science at Twitch](https://blog.twitch.tv/en/2017/06/01/productizing-data-science-at-twitch-67a643fd8c44/). When data science owns a model versus hands it off to engineering; AutoMod, Auto Host recommendations, and VOD recommendations.
 - [Building an Applied Science Portfolio (slides)](https://www.slideshare.net/slideshow/building-an-applied-science-portfolio/187893937)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [John Hopson, *The Secret Science of Games*, Part Three: Communication](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
-- [VentureBeat, "Lessons from Zynga: data is essential, but it shouldn't rule your world"](https://venturebeat.com/business/lessons-from-zynga-data-is-essential-but-it-shouldnt-rule-your-world).
-- Gaming Analytics Summit (Innovation Enterprise, San Francisco, about 2014 to 2018): talks on building analytics teams and data culture inside studios. Surviving material is scattered. Speakers included Activision, EA, Ubisoft and Bungie (2014); Sega, King, Sony PlayStation, Rovio and Minecraft (2015); and Tapjoy, Wargaming and Ubisoft (2017). <!-- TODO: search SlideShare and LinkedIn for surviving decks by these speakers. -->
-- [Dmitri Williams (Ninja Metrics), "Analytics 101," GDC 2015](https://gdcvault.com/play/1022436/Analytics). Instrumentation, how analytics is used across an organization, and getting to actionable insight. Williams was also a professor at USC, one of the few voices with both academic research and industry practice in game analytics.
-- [Nick Ross (TinyCo), "How to Lie with Analytics," GDC](https://www.gdcvault.com/play/1018012). Mistakes made building a studio BI system: event tracking, sampling, and significance versus speed.
-- [IGDA, "Analytics and Data Science Roundtable," GDC Festival of Gaming](https://schedule.gdconf.com/session/analytics-and-data-science-roundtable-presented-by-the-igda/917246). Framing questions, combining quantitative and qualitative insight, and keeping analytics in service of creativity: the closest GDC has come to a game data science track.
+<!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games*, Part Three: Communication](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
+- VentureBeat, "Lessons from Zynga: data is essential, but it shouldn't rule your world". <!-- https://venturebeat.com/business/lessons-from-zynga-data-is-essential-but-it-shouldnt-rule-your-world -->
+- Gaming Analytics Summit (Innovation Enterprise, San Francisco, about 2014 to 2018): talks on building analytics teams and data culture inside studios. Surviving material is scattered. Speakers included Activision, EA, Ubisoft, and Bungie (2014); Sega, King, Sony PlayStation, Rovio, and Minecraft (2015); and Tapjoy, Wargaming, and Ubisoft (2017). <!-- TODO: search SlideShare and LinkedIn for surviving decks by these speakers. -->
+- Dmitri Williams (Ninja Metrics), "Analytics 101," GDC 2015. Instrumentation, how analytics is used across an organization, and getting to actionable insight. Williams was also a professor at USC, one of the few voices with both academic research and industry practice in game analytics. <!-- https://gdcvault.com/play/1022436/Analytics -->
+- Nick Ross (TinyCo), "How to Lie with Analytics," GDC. Mistakes made building a studio BI system: event tracking, sampling, and significance versus speed. <!-- https://www.gdcvault.com/play/1018012 -->
+- IGDA, "Analytics and Data Science Roundtable," GDC Festival of Gaming. Framing questions, combining quantitative and qualitative insight, and keeping analytics in service of creativity: the closest GDC has come to a game data science track. <!-- https://schedule.gdconf.com/session/analytics-and-data-science-roundtable-presented-by-the-igda/917246 -->
 
 ## Portfolio Project
 

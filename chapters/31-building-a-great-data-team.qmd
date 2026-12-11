@@ -8,7 +8,7 @@ hands-on exercise, and the sources it will draw on.
 :::
 
 
-**The question:** How do you structure, staff and sustain the team that does the work in this book?
+**The question:** How do you structure, staff, and sustain the team that does the work in this book?
 
 ## What This Chapter Covers
 
@@ -18,8 +18,14 @@ the team's week-to-week process.
 
 **Structure**
 
-- Central, embedded and hybrid. A central platform team that owns the
-  telemetry spec, the lake and metric definitions, with analysts and data
+- Studio and publishing analytics (introduced in
+  @sec-data-science-for-games): studio analysts tuning one game alongside
+  its product managers and designers, and a publishing (central) team
+  owning LTV, user acquisition, marketing, subscriptions, demand planning,
+  and portfolio analysis. How the line on the org chart varies, and what
+  each side needs from the other.
+- Central, embedded, and hybrid. A central platform team that owns the
+  telemetry spec, the lake, and metric definitions, with analysts and data
   scientists embedded in game teams. Why fully central teams lose touch with
   the game, and fully embedded teams redefine DAU five different ways.
 - Pods by problem, not by role. A difficulty and levels pod
@@ -38,7 +44,7 @@ the team's week-to-week process.
   line, or at least a weekly meeting.
 - Decision records, a short "what must hold" file (no player IDs in logs,
   every event versioned, only CI writes to production tables), and working
-  with coding agents: read-only access to the warehouse by default, dry runs
+  with coding agents: read-only access to the warehouse by default, dry runs,
   and maximum-bytes-billed limits on BigQuery, and humans making the calls
   that ship.
 - Hiring. The first data hire at a studio needs breadth: SQL and Python,
@@ -57,7 +63,7 @@ the team's week-to-week process.
 
 - Shipping is a team sport. A churn model that needs a client update to act
   on, or a difficulty change that needs a level designer's time, ships only
-  if it's on the game team's roadmap. Shared roadmaps with design, product
+  if it's on the game team's roadmap. Shared roadmaps with design, product,
   and live ops.
 - Data informed, not data driven. Designers own the game; the data team
   informs their decisions, and knows when a finding should lose to a design
@@ -65,7 +71,7 @@ the team's week-to-week process.
 - When everything is the data's fault. "The dashboard is wrong" after a
   client release changed an event, a live-ops config error, an SDK update,
   or a real tracking bug in the pipeline. Lineage and a single timeline of
-  releases, config pushes and events (@sec-governance-lineage-quality-and-privacy)
+  releases, config pushes, and events (@sec-governance-lineage-quality-and-privacy)
   change the conversation.
 - Blameless postmortems that look for the missing guardrail, with game
   teams invited, and write-ups shared even when the data team caused the
@@ -75,7 +81,7 @@ the team's week-to-week process.
 - Small wins compound: evergreen work the team can run on its own (metric
   fixes, retrained models, faster readouts) alongside longer projects that
   need a game team's roadmap.
-- Crunch and burnout. Launches, live events and red alerts at odd hours.
+- Crunch and burnout. Launches, live events, and red alerts at odd hours.
   On-call boundaries, protecting the team, and recognizing when an
   environment isn't going to change.
 
@@ -100,23 +106,23 @@ My earlier work that this chapter draws on:
   a Healthy ML Culture": the same questions for an ad tech ML team, from
   which this chapter borrows its structure.
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Andrea Trevino (Riot Games), "Building a Player-Focused Data Team at Riot Games," PyData LA 2018 keynote](https://pydata.org/la2018/schedule/presentation/47). How the League of Legends data team makes decisions and evolves with player needs.
-- [Wes Kerr (Riot Games) on theCUBE at Spark Summit 2017](https://siliconangle.com/2017/07/20/game-data-science-analytics-architecture-behind-riot-games-sparksummit/). Riot's data science stack and team.
-- [Drew Harry (Twitch), "What Makes a Great Data Science Team?," 2016](https://blog.twitch.tv/en/2016/07/12/what-makes-a-great-data-science-team-891c056a3a36). A checklist for a healthy team: self-serve data, review before sharing, controlled experiments, reporting negative results.
-- [Mode, "How Does the Data Science Team Work at Twitch?," 2016](https://mode.com/blog/data-science-at-twitch). The Twitch Science team's structure and onboarding.
-- [Vince Darley (King), "How to Make Sense of Big Data," Business of Software Europe 2015](https://businessofsoftware.org/talks/how-to-make-sense-of-big-data/). Running a data team of over 100 at King. Slides, video and transcript.
-- [VentureBeat, "Lessons from Zynga: data is essential, but it shouldn't rule your world"](https://venturebeat.com/business/lessons-from-zynga-data-is-essential-but-it-shouldnt-rule-your-world). For "data informed, not data driven".
-- [John Allspaw, "Blameless PostMortems and a Just Culture," Etsy Code as Craft, 2012](https://www.etsy.com/codeascraft/blameless-postmortems).
-- [Google re:Work, "Guide: Understand team effectiveness" (Project Aristotle)](https://rework.withgoogle.com/en/guides/understanding-team-effectiveness). Psychological safety as the strongest predictor of team effectiveness.
-- [IGDA, Developer Satisfaction Survey](https://igda.org/resources/igda-developer-satisfaction-survey/). Crunch and long hours across the industry, surveyed since 2014. In the 2023 survey, 28% of respondents said their job involved crunch, down from 33% in 2021 ([press release](https://igda.org/?p=8060)).
-- [World Health Organization, "Burn-out an 'occupational phenomenon'," 2019](https://www.who.int/news-room/detail/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases).
-- [Phil Mansell (Jagex), "Analytics in Action: Data in a Creative Culture," GDC Europe 2015](https://gdcvault.com/play/1022839). Bringing analytics into the creative process without undermining it.
-- [Laralyn McWilliams (The Workshop), "Metrics Aren't the Message: It's About Happy Players," GDC](https://gdcvault.com/play/1019730). A designer's counterweight to metrics-first live games.
-- [Yves Jacquier (Ubisoft), "The Alchemy and Science of Machine Learning for Games," GDC 2019](https://gdcvault.com/play/1025653/The-Alchemy-and-Science-of). Ubisoft's strategy for bringing ML from research into production.
+- Andrea Trevino (Riot Games), "Building a Player-Focused Data Team at Riot Games," PyData LA 2018 keynote. How the League of Legends data team makes decisions and evolves with player needs. <!-- https://pydata.org/la2018/schedule/presentation/47 -->
+- Wes Kerr (Riot Games) on theCUBE at Spark Summit 2017. Riot's data science stack and team. <!-- https://siliconangle.com/2017/07/20/game-data-science-analytics-architecture-behind-riot-games-sparksummit/ -->
+- Drew Harry (Twitch), "What Makes a Great Data Science Team?," 2016. A checklist for a healthy team: self-serve data, review before sharing, controlled experiments, reporting negative results. <!-- https://blog.twitch.tv/en/2016/07/12/what-makes-a-great-data-science-team-891c056a3a36 -->
+- Mode, "How Does the Data Science Team Work at Twitch?," 2016. The Twitch Science team's structure and onboarding. <!-- https://mode.com/blog/data-science-at-twitch -->
+- Vince Darley (King), "How to Make Sense of Big Data," Business of Software Europe 2015. Running a data team of over 100 at King. Slides, video, and transcript. <!-- https://businessofsoftware.org/talks/how-to-make-sense-of-big-data/ -->
+- VentureBeat, "Lessons from Zynga: data is essential, but it shouldn't rule your world". For "data informed, not data driven". <!-- https://venturebeat.com/business/lessons-from-zynga-data-is-essential-but-it-shouldnt-rule-your-world -->
+- John Allspaw, "Blameless PostMortems and a Just Culture," Etsy Code as Craft, 2012. <!-- https://www.etsy.com/codeascraft/blameless-postmortems -->
+- Google re:Work, "Guide: Understand team effectiveness" (Project Aristotle). Psychological safety as the strongest predictor of team effectiveness. <!-- https://rework.withgoogle.com/en/guides/understanding-team-effectiveness -->
+- IGDA, Developer Satisfaction Survey. Crunch and long hours across the industry, surveyed since 2014. In the 2023 survey, 28% of respondents said their job involved crunch, down from 33% in 2021 (press release). <!-- https://igda.org/resources/igda-developer-satisfaction-survey/ https://igda.org/?p=8060 -->
+- World Health Organization, "Burn-out an 'occupational phenomenon'," 2019. <!-- https://www.who.int/news-room/detail/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases -->
+- Phil Mansell (Jagex), "Analytics in Action: Data in a Creative Culture," GDC Europe 2015. Bringing analytics into the creative process without undermining it. <!-- https://gdcvault.com/play/1022839 -->
+- Laralyn McWilliams (The Workshop), "Metrics Aren't the Message: It's About Happy Players," GDC. A designer's counterweight to metrics-first live games. <!-- https://gdcvault.com/play/1019730 -->
+- Yves Jacquier (Ubisoft), "The Alchemy and Science of Machine Learning for Games," GDC 2019. Ubisoft's strategy for bringing ML from research into production. <!-- https://gdcvault.com/play/1025653/The-Alchemy-and-Science-of -->
 
 ## Portfolio Project
 

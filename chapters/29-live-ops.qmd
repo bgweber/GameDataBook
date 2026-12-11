@@ -8,7 +8,7 @@ hands-on exercise, and the sources it will draw on.
 :::
 
 
-**The question:** How do you run events, sales and content updates, and know what they did?
+**The question:** How do you run events, sales, and content updates, and know what they did?
 
 ## What This Chapter Covers
 
@@ -28,15 +28,15 @@ My earlier work that this chapter draws on:
 - [Twitch repo: CausalImpact analysis](https://github.com/bgweber/Twitch)
 - [Holding Effective Data Meetings: evaluating promotions](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). Flash sales that trained players to wait.
+- Amplitude, "Zynga Analytics at its Peak". Flash sales that trained players to wait. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
 - Brodersen et al., "Inferring causal impact using Bayesian structural time-series models," 2015. <!-- TODO: verify the source and add a link. -->
-- [Frank Keienburg and Frank Yan (Supercell), "Brawl Stars: Learnings from the Removal of Loot Boxes," GDC 2024](https://schedule.gdconf.com/session/brawl-stars-learnings-from-the-removal-of-loot-boxes/902677). Removing randomized rewards made the game less engaging; they came back as engagement-based rewards. ([Mobilegamer.biz coverage](https://mobilegamer.biz/supercell-explains-brawl-stars-big-comeback-from-an-all-time-low-to-8-8x-revenue/))
-- [Mobilegamer.biz, "Supercell explains Clash Royale's big comeback"](https://mobilegamer.biz/supercell-explains-clash-royales-big-comeback/). Coverage of Supercell's GDC 2026 talk on the live ops, monetization and gameplay changes behind the comeback.
-- [Justin Truman (Bungie), "From Box Products to Live Service: How Destiny 2 Transformed Bungie," GDC](https://www.gdcvault.com/play/1027599). Prioritization, organization and decision-making for a live game.
+- Frank Keienburg and Frank Yan (Supercell), "Brawl Stars: Learnings from the Removal of Loot Boxes," GDC 2024. Removing randomized rewards made the game less engaging; they came back as engagement-based rewards. (Mobilegamer.biz coverage) <!-- https://schedule.gdconf.com/session/brawl-stars-learnings-from-the-removal-of-loot-boxes/902677 https://mobilegamer.biz/supercell-explains-brawl-stars-big-comeback-from-an-all-time-low-to-8-8x-revenue/ -->
+- Mobilegamer.biz, "Supercell explains Clash Royale's big comeback". Coverage of Supercell's GDC 2026 talk on the live ops, monetization, and gameplay changes behind the comeback. <!-- https://mobilegamer.biz/supercell-explains-clash-royales-big-comeback/ -->
+- Justin Truman (Bungie), "From Box Products to Live Service: How Destiny 2 Transformed Bungie," GDC. Prioritization, organization, and decision-making for a live game. <!-- https://www.gdcvault.com/play/1027599 -->
 
 ## Portfolio Project
 

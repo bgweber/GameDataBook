@@ -28,14 +28,14 @@ My earlier work that this chapter draws on:
 - [Data Science for Startups: Exploratory Data Analysis](https://medium.com/p/70ac1815ddec)
 - [10 Years of Data Science Visualizations](https://medium.com/p/af1dd8e443a7)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [John Hopson, *The Secret Science of Games* (2023), "Fable's Golden Path"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
-- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). Mapping about 30 FTUE steps.
-- ["Incremental Data Science for Mobile Game Development"](https://medium.com/data-science/incremental-data-science-for-mobile-game-development-955bb059e8a6). Optimizing the FTUE as a first project.
-- [Matthew White (Deep Silver Volition), "Playtesting and Data Analysis in Saints Row," #gamesUR 2015](https://www.youtube.com/watch?v=KNhpD7mHSzI). Free video. White also wrote *Learn to Play: Designing Tutorials for Video Games*.
+<!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games* (2023), "Fable's Golden Path"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
+- Amplitude, "Zynga Analytics at its Peak". Mapping about 30 FTUE steps. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
+- "Incremental Data Science for Mobile Game Development". Optimizing the FTUE as a first project. <!-- https://medium.com/data-science/incremental-data-science-for-mobile-game-development-955bb059e8a6 -->
+- Matthew White (Deep Silver Volition), "Playtesting and Data Analysis in Saints Row," #gamesUR 2015. Free video. White also wrote *Learn to Play: Designing Tutorials for Video Games*. <!-- https://www.youtube.com/watch?v=KNhpD7mHSzI -->
 
 ## Portfolio Project
 

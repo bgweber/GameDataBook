@@ -31,7 +31,7 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 
 1. **Data Science for Games.** What do data teams in games actually do, and how does the free-to-play business shape that work?
 2. **A Match-3 Game from Scratch.** What is the smallest match-3 game that still produces realistic data and interesting design problems?
-3. **Determinism, Headless Play and Replays.** How do you make sure the game in the browser and the game in the simulator behave exactly the same?
+3. **Determinism, Headless Play, and Replays.** How do you make sure the game in the browser and the game in the simulator behave exactly the same?
 4. **Simulating Players.** How do you simulate a population of devices that install, play, pay and churn like real players, and what do you get from knowing the truth?
 
 ### Part II: Instrumentation and the Analytics Pipeline
@@ -41,7 +41,7 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 7. **The Game Server.** What does a game backend need to provide for analytics, experiments and live ops?
 8. **The Lake.** How do raw events become tables that analysts and models can trust?
 9. **Core Metrics and the Dashboard.** How do you define a game's core metrics once, so every report, notebook and alert agrees?
-10. **Governance: Lineage, Quality and Privacy.** How do you know where a number came from, whether it's right, and whether you're allowed to keep the data behind it?
+10. **Governance: Lineage, Quality, and Privacy.** How do you know where a number came from, whether it's right, and whether you're allowed to keep the data behind it?
 11. **The Same Pipeline at Scale.** What changes when the same pipeline has to handle billions of events a day?
 
 ### Part III: Understanding Players, Quantitative and Qualitative
@@ -90,14 +90,14 @@ of posts, talks, papers and repositories:
 |---|---|---|
 | 1 | Data Science for Games | Strong |
 | 2 | A Match-3 Game from Scratch | Partial |
-| 3 | Determinism, Headless Play and Replays | Strong |
+| 3 | Determinism, Headless Play, and Replays | Strong |
 | 4 | Simulating Players | Partial |
 | 5 | Telemetry Design | Strong |
 | 6 | Identity | Partial |
 | 7 | The Game Server | Partial |
 | 8 | The Lake | Strong |
 | 9 | Core Metrics and the Dashboard | Strong |
-| 10 | Governance: Lineage, Quality and Privacy | New |
+| 10 | Governance: Lineage, Quality, and Privacy | New |
 | 11 | The Same Pipeline at Scale | Strong |
 | 12 | Funnels and the First-Time User Experience | Partial |
 | 13 | Mixed Methods | Partial |

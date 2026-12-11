@@ -12,11 +12,11 @@ hands-on exercise, and the sources it will draw on.
 
 ## What This Chapter Covers
 
-- A GCP reference architecture: Pub/Sub, Dataflow, Cloud Storage, BigQuery and orchestration.
+- A GCP reference architecture: Pub/Sub, Dataflow, Cloud Storage, BigQuery, and orchestration.
 - Streaming versus batch, schema evolution, late and duplicate events, and the cost of real-time metrics.
 - Transformation layers such as dbt, and how the book's plain SQL maps onto them.
-- How studios describe their platforms: Riot, Supercell, Second Dinner and Activision on Databricks.
-- A mapping table of GCP, AWS, open source and Databricks equivalents.
+- How studios describe their platforms: Riot, Supercell, Second Dinner, and Activision on Databricks.
+- A mapping table of GCP, AWS, open source, and Databricks equivalents.
 
 ## Hands-On
 
@@ -26,23 +26,23 @@ Optional: run the collector against a Kafka-compatible broker and watch the same
 
 My earlier work that this chapter draws on:
 
-- [GameAnalytics repo (Pub/Sub, Dataflow and BigQuery)](https://github.com/bgweber/GameAnalytics)
+- [GameAnalytics repo (Pub/Sub, Dataflow, and BigQuery)](https://github.com/bgweber/GameAnalytics)
 - [Approaches for Building Real-Time ML Systems](https://medium.com/p/79ea0e340269)
 - [OnPrem vs Public Cloud for AdTech ML](https://medium.com/p/3fb4568bd589)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Databricks, Riot Games customer story](https://databricks.com/br/customers/riot-games).
-- [Coalesce 2024: How Riot Games is building player-first gaming experiences with Databricks and dbt](https://www.getdbt.com/resources/coalesce-on-demand/coalesce-2024-how-riot-games-is-building-player-first-gaming-experiences-with-databricks-and-dbt).
-- [Databricks, Supercell customer story](https://databricks.com/customers/supercell).
-- [Snowplow, Supercell case study](https://snowplow.io/customers/supercell). Event naming and governance problems at scale.
-- [AWS, Supercell case study](https://aws.amazon.com/solutions/case-studies/supercell/).
-- [Census, Activision customer story](https://www.getcensus.com/customer-stories/activision). Defining audiences once in the warehouse.
-- ["How Supercell Uses Databricks to Serve Nearly 300M Monthly Players," Data + AI Summit](https://www.databricks.com/dataaisummit/session/how-supercell-uses-databricks-serve-nearly-300m-monthly-players-and). Ingestion, streaming pipelines, orchestration, Unity Catalog governance and serverless compute at Supercell's scale.
-- ["Lessons Learned: Building a Scalable Game Analytics Platform at Netflix," Data + AI Summit](https://www.databricks.com/dataaisummit/session/lessons-learned-building-scalable-game-analytics-platform-netflix). Building a game analytics platform from scratch, including build versus buy.
-- [Riot Games, "Embracing Serverless SQL at Riot Games," Data + AI Summit 2026](https://www.databricks.com/dataaisummit/session/embracing-serverless-sql-riot-games). Moving from a cost-first mindset to serverless compute, and managing cost in that model.
+- Databricks, Riot Games customer story. <!-- https://databricks.com/br/customers/riot-games -->
+- Coalesce 2024: How Riot Games is building player-first gaming experiences with Databricks and dbt. <!-- https://www.getdbt.com/resources/coalesce-on-demand/coalesce-2024-how-riot-games-is-building-player-first-gaming-experiences-with-databricks-and-dbt -->
+- Databricks, Supercell customer story. <!-- https://databricks.com/customers/supercell -->
+- Snowplow, Supercell case study. Event naming and governance problems at scale. <!-- https://snowplow.io/customers/supercell -->
+- AWS, Supercell case study. <!-- https://aws.amazon.com/solutions/case-studies/supercell/ -->
+- Census, Activision customer story. Defining audiences once in the warehouse. <!-- https://www.getcensus.com/customer-stories/activision -->
+- "How Supercell Uses Databricks to Serve Nearly 300M Monthly Players," Data + AI Summit. Ingestion, streaming pipelines, orchestration, Unity Catalog governance, and serverless compute at Supercell's scale. <!-- https://www.databricks.com/dataaisummit/session/how-supercell-uses-databricks-serve-nearly-300m-monthly-players-and -->
+- "Lessons Learned: Building a Scalable Game Analytics Platform at Netflix," Data + AI Summit. Building a game analytics platform from scratch, including build versus buy. <!-- https://www.databricks.com/dataaisummit/session/lessons-learned-building-scalable-game-analytics-platform-netflix -->
+- Riot Games, "Embracing Serverless SQL at Riot Games," Data + AI Summit 2026. Moving from a cost-first mindset to serverless compute, and managing cost in that model. <!-- https://www.databricks.com/dataaisummit/session/embracing-serverless-sql-riot-games -->
 
 ## Portfolio Project
 

@@ -8,14 +8,14 @@ hands-on exercise, and the sources it will draw on.
 :::
 
 
-**The question:** How do you simulate a population of devices that install, play, pay and churn like real players, and what do you get from knowing the truth?
+**The question:** How do you simulate a population of devices that install, play, pay, and churn like real players, and what do you get from knowing the truth?
 
 ## What This Chapter Covers
 
-- Player traits: skill, patience, boredom tolerance, session habits, willingness to spend and price sensitivity.
+- Player traits: skill, patience, boredom tolerance, session habits, willingness to spend, and price sensitivity.
 - Sessions and attempts, at two speeds: move-level bots for design work and attempt-level outcomes for millions of players.
 - A churn hazard driven by frustration and boredom, so a sweet spot in difficulty emerges without being scripted.
-- Installs, MMP postbacks, platforms and geos, and injected incidents with known start times.
+- Installs, MMP postbacks, platforms, and geos, and injected incidents with known start times.
 - The ground-truth tables, which the game never reads and which every chapter grades against.
 - Your first model: predict D7 churn from day-1 behavior and grade it against true churn.
 
@@ -31,15 +31,15 @@ My earlier work that this chapter draws on:
 - [Data Science for Startups: Predictive Modeling](https://medium.com/p/ec88ba8350e9)
 - [Democratizing PySpark for Mobile Game Publishing at Zynga (slides)](https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221). Markov chains in PySpark that predict the outcome of game updates from millions of simulated playthroughs.
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Wooga, churn prediction for Diamond Dash and Monster World, Game Developer](https://www.gamedeveloper.com/business/predictive-analytics-set-to-become-more-valuable-in-light-of-rising-cpis). Early churn modeling at a mobile studio.
-- ["Churn Prediction and Prevention in High Value Players," Game Developer](https://gamedeveloper.com/business/churn-prediction-and-prevention-in-high-value-players).
-- [Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020](https://www.nature.com/articles/s41598-020-60742-8). A simple stochastic model of progression, engagement and quitting, fitted to millions of players of King's saga games: a published version of the player model this chapter builds. ([arXiv](https://arxiv.org/abs/1911.01864))
-- [Roohi, Relas, Takatalo, Heiskanen and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020](https://arxiv.org/abs/2008.12937). Deep RL agents estimate each level's difficulty in Angry Birds Dream Blast, and a simulated player population with skill, persistence and boredom turns that into per-level pass and churn rates: the closest published work to this book's simulator.
-- [Holmgård, Liapis, Togelius and Yannakakis, "Monte-Carlo Tree Search for Persona Based Player Modeling," AIIDE 2015](https://ojs.aaai.org/index.php/AIIDE/article/view/12849). Procedural personas: agents that differ only in how they weight the game's affordances, configured from designer knowledge, used to playtest levels without players.
+- Wooga, churn prediction for Diamond Dash and Monster World, Game Developer. Early churn modeling at a mobile studio. <!-- https://www.gamedeveloper.com/business/predictive-analytics-set-to-become-more-valuable-in-light-of-rising-cpis -->
+- "Churn Prediction and Prevention in High Value Players," Game Developer. <!-- https://gamedeveloper.com/business/churn-prediction-and-prevention-in-high-value-players -->
+- Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind, and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020. A simple stochastic model of progression, engagement, and quitting, fitted to millions of players of King's saga games: a published version of the player model this chapter builds. (arXiv) <!-- https://www.nature.com/articles/s41598-020-60742-8 https://arxiv.org/abs/1911.01864 -->
+- Roohi, Relas, Takatalo, Heiskanen, and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020. Deep RL agents estimate each level's difficulty in Angry Birds Dream Blast, and a simulated player population with skill, persistence, and boredom turns that into per-level pass and churn rates: the closest published work to this book's simulator. <!-- https://arxiv.org/abs/2008.12937 -->
+- Holmgård, Liapis, Togelius, and Yannakakis, "Monte-Carlo Tree Search for Persona Based Player Modeling," AIIDE 2015. Procedural personas: agents that differ only in how they weight the game's affordances, configured from designer knowledge, used to playtest levels without players. <!-- https://ojs.aaai.org/index.php/AIIDE/article/view/12849 -->
 
 ## Portfolio Project
 

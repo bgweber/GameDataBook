@@ -12,9 +12,9 @@ hands-on exercise, and the sources it will draw on.
 
 ## What This Chapter Covers
 
-- Board, tiles, swaps, matches, cascades and refills, and the order in which they resolve.
-- Levels, goals, move limits, blockers and special pieces: choosing a small set of mechanics on purpose.
-- Lives, coins, boosters and in-app purchases: the minimal economy the later chapters need.
+- Board, tiles, swaps, matches, cascades, and refills, and the order in which they resolve.
+- Levels, goals, move limits, blockers, and special pieces: choosing a small set of mechanics on purpose.
+- Lives, coins, boosters, and in-app purchases: the minimal economy the later chapters need.
 - Separating rules from rendering: a pure `step(state, move)` function behind the web client.
 - The web client: a small TypeScript front end that anyone can play in a browser.
 
@@ -26,19 +26,19 @@ Play the first ten levels, then edit a level file and see the change in the brow
 
 My earlier work that this chapter draws on:
 
-- Crazy Cake Swap level generation work at Zynga: reimplementing a subset of a Unity match-3 game's rules as a simulator (my notes) <!-- Author's notes or a source to link. -->
+- Level generation work on a legacy match-3 game at Zynga: reimplementing a subset of a Unity match-3 game's rules as a simulator (my notes) <!-- Author's notes or a source to link. -->
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Jeremy Kang (King), level design for casual games, GDC Europe 2016](https://gamedeveloper.com/design/video-king-s-guide-to-level-design-for-casual-games). How King designs levels: theory, thought, tools and testing. Free video.
-- [Tommy Palm (King), "Candy Crush Saga Postmortem: Luck in the Right Places," GDC 2013](https://gdcvault.com/play/1018053/Candy-Crush-Saga-Postmortem-Luck). Free on the GDC Vault.
-- [PocketGamer.biz, "Crafting Candy Crush's difficulty: blockers, level design, AI and the complexity staircase"](https://www.pocketgamer.biz/crafting-candy-crushs-difficulty-blockers-level-design-ai-and-the-complexity-staircase). How blockers are layered into levels.
-- [80.lv, "Divide and Conquer: Deterministic and Scripted Match-3 Engine"](https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/). Separating simulation from presentation in a production match-3 engine.
-- [GamesBeat, "Why King is leaning into qualitative data to inform Candy Crush's live service evolution," 2026](https://gamesbeat.com/why-king-is-leaning-into-qualitative-data-to-inform-candy-crushs-live-service-evolution/). Candy Crush Saga added the "fish," a 2x2 candy pattern, in February 2025: the same mechanic as Gem Garden's propeller.
-- [Toby Walsh, "Candy Crush is NP-hard," 2014](https://arxiv.org/abs/1403.1911). Reaching a target score in a fixed number of swaps is computationally hard, one reason bots and simulation are needed to evaluate levels.
-- [Gualà, Leucci and Natale, "Bejeweled, Candy Crush and other Match-Three Games are (NP-)Hard," 2014](https://arxiv.org/abs/1403.5830). The same result for the wider match-3 family.
+- Jeremy Kang (King), level design for casual games, GDC Europe 2016. How King designs levels: theory, thought, tools, and testing. Free video. <!-- https://gamedeveloper.com/design/video-king-s-guide-to-level-design-for-casual-games -->
+- Tommy Palm (King), "Candy Crush Saga Postmortem: Luck in the Right Places," GDC 2013. Free on the GDC Vault. <!-- https://gdcvault.com/play/1018053/Candy-Crush-Saga-Postmortem-Luck -->
+- PocketGamer.biz, "Crafting Candy Crush's difficulty: blockers, level design, AI and the complexity staircase". How blockers are layered into levels. <!-- https://www.pocketgamer.biz/crafting-candy-crushs-difficulty-blockers-level-design-ai-and-the-complexity-staircase -->
+- 80.lv, "Divide and Conquer: Deterministic and Scripted Match-3 Engine". Separating simulation from presentation in a production match-3 engine. <!-- https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/ -->
+- GamesBeat, "Why King is leaning into qualitative data to inform Candy Crush's live service evolution," 2026. Candy Crush Saga added the "fish," a 2x2 candy pattern, in February 2025: the same mechanic as Gem Garden's propeller. <!-- https://gamesbeat.com/why-king-is-leaning-into-qualitative-data-to-inform-candy-crushs-live-service-evolution/ -->
+- Toby Walsh, "Candy Crush is NP-hard," 2014. Reaching a target score in a fixed number of swaps is computationally hard, one reason bots and simulation are needed to evaluate levels. <!-- https://arxiv.org/abs/1403.1911 -->
+- Gualà, Leucci, and Natale, "Bejeweled, Candy Crush and other Match-Three Games are (NP-)Hard," 2014. The same result for the wider match-3 family. <!-- https://arxiv.org/abs/1403.5830 -->
 
 ## Portfolio Project
 

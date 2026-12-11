@@ -13,8 +13,8 @@ execute:
 book:
   # Working title. To rename the book, also update styles/preamble.tex,
   # scripts/polish_epub.py and CITATION.cff.
-  title: "Playable Data"
-  subtitle: "Data Science for Games, from Simulated Players to Live Ops"
+  title: "Data Science in Games"
+  subtitle: "Analytics, Experimentation, Simulation, and Personalization"
   author: "Ben G Weber"
   date: last-modified
   output-file: "game-data-book"

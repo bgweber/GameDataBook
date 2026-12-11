@@ -1,6 +1,6 @@
-# Playable Data
+# Data Science in Games
 
-*Data Science for Games, from Simulated Players to Live Ops* (working title)
+*Analytics, Experimentation, Simulation, and Personalization*
 
 Source for a free, open-source book on data science for games, and its
 companion code: a match-3 game you can play in a browser, a game server that
@@ -8,6 +8,9 @@ collects its telemetry, and a simulator of devices that install, play, pay
 and churn. The simulator knows the truth behind every player and every
 level, so every dashboard, model and experiment in the book can be checked
 against it.
+
+**Read it:** [free online edition](https://bgweber.github.io/GameDataBook/) ·
+[free EPUB](https://github.com/bgweber/GameDataBook/releases/latest)
 
 **Status:** early draft. The chapters are outlines with the sources each one
 will draw on. Read the draft at

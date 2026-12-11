@@ -27,11 +27,11 @@ My earlier work that this chapter draws on:
 - [Machine Learning in Mobile AdTech](https://bgweber.github.io/AdtechBook/)
 - [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Mike Gordon (Iron Horse Games), "Paid Acquisition for Smartphone Games: A Scrappy, Practical Guide," GDC](https://gdcvault.com/play/1025709/Game-Discoverability-Day-Paid-Acquisition). UA budgets, networks and attribution partners for a small publisher.
+- Mike Gordon (Iron Horse Games), "Paid Acquisition for Smartphone Games: A Scrappy, Practical Guide," GDC. UA budgets, networks, and attribution partners for a small publisher. <!-- https://gdcvault.com/play/1025709/Game-Discoverability-Day-Paid-Acquisition -->
 
 ## Portfolio Project
 

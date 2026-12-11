@@ -25,7 +25,7 @@ Build a store recommender, evaluate it with holdouts, and A/B test it against a 
 
 Pointers to the state of the art:
 
-- **Two-tower retrieval, then ranking.** A player tower encodes the player's history (levels failed, boosters used, sessions, past purchases and offer impressions); an offer tower encodes the bundle (contents, price tier, trigger such as out-of-moves or store visit, and time). The dot product narrows candidates, and a small calibrated model picks what to show and when.
+- **Two-tower retrieval, then ranking.** A player tower encodes the player's history (levels failed, boosters used, sessions, past purchases, and offer impressions); an offer tower encodes the bundle (contents, price tier, trigger such as out-of-moves or store visit, and time). The dot product narrows candidates, and a small calibrated model picks what to show and when.
 - **Sequence-aware ranking:** add a transformer encoding of recent behavior to an existing ranking model as an extra feature path, which is the practical first step many companies describe before moving to a fully sequence-based model.
 - **Foundation models for recommendation:** one transformer trained on all interactions, fine-tuned or used through embeddings for each surface (Netflix), and generative recommenders that scale with compute (Meta). Roblox describes sequence modeling and self-supervised representation learning for its recommendations.
 - **When it isn't worth it:** a match-3 shop has a dozen items, and a contextual bandit on good features may match a large model. The simulator's hidden offer preferences make it possible to measure the gap honestly.
@@ -37,28 +37,28 @@ My earlier work that this chapter draws on:
 
 - ["Building a Recommendation System for EverQuest Landmark's Marketplace," GDC 2015](https://www.gdcvault.com/play/1021850/Building-a-Recommendation-System-for)
 - [Prototyping a Recommendation System](https://medium.com/p/8e4dd4a50675)
-- [Twitch repo: recommendation code in R, Java, Scala and SQL](https://github.com/bgweber/Twitch)
+- [Twitch repo: recommendation code in R, Java, Scala, and SQL](https://github.com/bgweber/Twitch)
 - [Pretrained Deep Learning Intent Signals for Mobile DSPs](https://medium.com/p/2eb1834c62db). Two-tower retrieval and ranking borrowed from large recommendation systems.
 - [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41). Transformers over event sequences for next-install prediction.
 - [Using DNN Embedding Models in PySpark at AdTech Scale](https://medium.com/p/8f8fdd00fc17). Precomputing transformer embeddings and serving them by lookup.
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Databricks, Second Dinner customer story](https://www.databricks.com/customers/second-dinner). From heuristics to one-to-one recommendations in Marvel Snap's shop.
-- ["Powering Real-Time Gameplay with Databricks at Second Dinner"](https://www.databricks.com/dataaisummit/session/powering-real-time-gameplay-databricks-second-dinner).
-- [Roblox, "Inside the Tech: Solving for Personalization," 2023](https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization).
-- [Netflix, "Foundation Model for Personalized Recommendation," 2025](https://netflixtechblog.com/foundation-model-for-personalized-recommendation-1a0bd8e02d39).
-- [Zhai et al. (Meta), "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations" (HSTU), ICML 2024](https://arxiv.org/abs/2402.17152).
-- [Uber, "Next-Gen Restaurant Recommendation with Generative Modeling and Real-Time Features," 2026](https://www.uber.com/blog/next-gen-restaurant-recommendation/) <!-- TODO: confirm the English URL. -->. A transformer sequence path added to an existing ranking model, then a move toward generative recommendation.
-- [LinkedIn, "An Industrial-Scale Sequential Recommender for LinkedIn Feed Ranking," 2026](https://arxiv.org/abs/2602.12354). A transformer ranker replacing a DCNv2 model under production constraints.
-- [Wang et al. (King and KTH), "player2vec: A Language Modeling Approach to Understand Player Behavior in Games," 2024](https://arxiv.org/abs/2404.04234).
-- [Riley Howsden (Riot Games), "Stocking Your Shop With Data Science"](https://technology.riotgames.com/node/95). How League of Legends' Your Shop builds personalized skin offers with collaborative filtering, and why champion-level and skin-level effects both matter. One of the best public write-ups of a game store recommender.
-- [Patrick Halina and Mehdi Ben Ayed (Zynga), "Productionizing Deep Reinforcement Learning with Spark and MLflow," Spark + AI Summit 2020 (slides)](https://www.slideshare.net/slideshow/productionizing-deep-reinforcement-learning-with-spark-and-mlflow/236692042). Zynga's RL personalization stack and how to design RL applications.
-- [Eugene Yan, notes on Zynga's RL personalization talk, Spark + AI Summit 2020](https://eugeneyan.com/writing/notes-from-sparkai-summit-application-specific). An outside practitioner's summary.
-- [Varelas, Bonan, Anderson, Englesson, Åhrling and Chmielewski-Anders (King), "Development of an End-to-end Machine Learning System with Application to In-app Purchases," 2023](https://arxiv.org/abs/2412.12390). King's ML platform and a personalized in-app purchase model in production.
-- [Katsarou et al. (King), "On a Scale-Invariant Approach to Bundle Recommendations in Candy Crush Saga," 2024](https://arxiv.org/abs/2408.06799). Recommending store bundles to players who spend at very different scales.
+- Databricks, Second Dinner customer story. From heuristics to one-to-one recommendations in Marvel Snap's shop. <!-- https://www.databricks.com/customers/second-dinner -->
+- "Powering Real-Time Gameplay with Databricks at Second Dinner". <!-- https://www.databricks.com/dataaisummit/session/powering-real-time-gameplay-databricks-second-dinner -->
+- Roblox, "Inside the Tech: Solving for Personalization," 2023. <!-- https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization -->
+- Netflix, "Foundation Model for Personalized Recommendation," 2025. <!-- https://netflixtechblog.com/foundation-model-for-personalized-recommendation-1a0bd8e02d39 -->
+- Zhai et al. (Meta), "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations" (HSTU), ICML 2024. <!-- https://arxiv.org/abs/2402.17152 -->
+- Uber, "Next-Gen Restaurant Recommendation with Generative Modeling and Real-Time Features," 2026 <!-- TODO: confirm the English URL. -->. A transformer sequence path added to an existing ranking model, then a move toward generative recommendation. <!-- https://www.uber.com/blog/next-gen-restaurant-recommendation/ -->
+- LinkedIn, "An Industrial-Scale Sequential Recommender for LinkedIn Feed Ranking," 2026. A transformer ranker replacing a DCNv2 model under production constraints. <!-- https://arxiv.org/abs/2602.12354 -->
+- Wang et al. (King and KTH), "player2vec: A Language Modeling Approach to Understand Player Behavior in Games," 2024. <!-- https://arxiv.org/abs/2404.04234 -->
+- Riley Howsden (Riot Games), "Stocking Your Shop With Data Science". How League of Legends' Your Shop builds personalized skin offers with collaborative filtering, and why champion-level and skin-level effects both matter. One of the best public write-ups of a game store recommender. <!-- https://technology.riotgames.com/node/95 -->
+- Patrick Halina and Mehdi Ben Ayed (Zynga), "Productionizing Deep Reinforcement Learning with Spark and MLflow," Spark + AI Summit 2020 (slides). Zynga's RL personalization stack and how to design RL applications. <!-- https://www.slideshare.net/slideshow/productionizing-deep-reinforcement-learning-with-spark-and-mlflow/236692042 -->
+- Eugene Yan, notes on Zynga's RL personalization talk, Spark + AI Summit 2020. An outside practitioner's summary. <!-- https://eugeneyan.com/writing/notes-from-sparkai-summit-application-specific -->
+- Varelas, Bonan, Anderson, Englesson, Åhrling, and Chmielewski-Anders (King), "Development of an End-to-end Machine Learning System with Application to In-app Purchases," 2023. King's ML platform and a personalized in-app purchase model in production. <!-- https://arxiv.org/abs/2412.12390 -->
+- Katsarou et al. (King), "On a Scale-Invariant Approach to Bundle Recommendations in Candy Crush Saga," 2024. Recommending store bundles to players who spend at very different scales. <!-- https://arxiv.org/abs/2408.06799 -->
 
 ## Portfolio Project
 

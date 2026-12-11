@@ -29,23 +29,23 @@ My earlier work that this chapter draws on:
 - [What follows AlphaStar for Academic AI Researchers?](https://medium.com/p/befe0fc66d39)
 - [A History of RTS AI Research](https://medium.com/p/72339bcaa3ee)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Gudmundsson et al. (King), "Human-Like Playtesting with Deep Learning," CIG 2018](https://www.gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf). A CNN trained on Candy Crush moves predicts level difficulty.
-- [Jeffrey Shih (Unity), "Successfully Use Deep Reinforcement Learning in Testing and NPC Development," GDC 2020](https://gamedeveloper.com/programming/video-using-deep-reinforcement-learning-for-npcs-and-playtesting). Free video.
-- [EA SEED, "Augmenting Automated Game Testing with Deep Reinforcement Learning"](https://www.ea.com/seed/news/automated-game-testing-deep-reinforcement-learning).
-- ["Testing match-3 video games with Deep Reinforcement Learning"](https://arxiv.org/abs/2007.01137).
-- [LLM-based automated playtesting for match-3 games](https://arxiv.org/html/2507.09490v1).
-- [DeepMind, "AlphaStar: Mastering the real-time strategy game StarCraft II"](https://deepmind.google/discover/blog/alphastar-mastering-the-real-time-strategy-game-starcraft-ii/). Supervised learning from human replays, then RL.
-- [Vinyals et al., "StarCraft II: A New Challenge for Reinforcement Learning"](https://arxiv.org/abs/1708.04782).
-- ["Towards Automated Video Game Testing: Still a Long Way to Go"](https://arxiv.org/abs/2202.12777). A survey of automated testing.
-- [Riot Games, "Deep Reinforcement Learning at Riot Games," Ray Summit](https://www.anyscale.com/events/deep-reinforcement-learning-at-riot-games). A tool that lets Legends of Runeterra designers analyze game balance with RL agents before content ships.
-- [Lorenzo, Asadi, Karnsund, Cao, Wang and Payberah (King and KTH), "Use All Your Skills, Not Only the Most Popular Ones," IEEE, 2020](https://dcatkth.github.io/papers/gameplay.pdf). Deep Q-learning on Candy Crush Friends Saga, with skill-based rewards so the agent learns the moves players rarely use.
-- [Sahar Asadi (King), "AI in Candy Crush" slides, CASTOR Software Days 2019](https://castor-software-days-2019.github.io/slides/Sahar_Asadi_CSD19.pdf). King AI Labs' research areas, supervised versus reinforcement learning agents, and a training pipeline from BigQuery to Cloud ML.
-- [Ubisoft La Forge, "Building ML Bots at Ubisoft La Forge: From Research to Production," GDC AI Summit](https://gdcvault.com/play/1034874). Bots that simulate human players, for multiplayer onboarding and QA in open-world games.
-- [Zhao et al. (EA), "Winning Is Not Everything: Enhancing Game Development With Intelligent Agents," IEEE Transactions on Games, 2020](https://arxiv.org/abs/1903.10545). Agents built to play like people rather than to win, with skill and style as the two measures of human-likeness, and four case studies from EA games.
+- Gudmundsson et al. (King), "Human-Like Playtesting with Deep Learning," CIG 2018. A CNN trained on Candy Crush moves predicts level difficulty. <!-- https://www.gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf -->
+- Jeffrey Shih (Unity), "Successfully Use Deep Reinforcement Learning in Testing and NPC Development," GDC 2020. Free video. <!-- https://gamedeveloper.com/programming/video-using-deep-reinforcement-learning-for-npcs-and-playtesting -->
+- EA SEED, "Augmenting Automated Game Testing with Deep Reinforcement Learning". <!-- https://www.ea.com/seed/news/automated-game-testing-deep-reinforcement-learning -->
+- "Testing match-3 video games with Deep Reinforcement Learning". <!-- https://arxiv.org/abs/2007.01137 -->
+- LLM-based automated playtesting for match-3 games. <!-- https://arxiv.org/html/2507.09490v1 -->
+- DeepMind, "AlphaStar: Mastering the real-time strategy game StarCraft II". Supervised learning from human replays, then RL. <!-- https://deepmind.google/discover/blog/alphastar-mastering-the-real-time-strategy-game-starcraft-ii/ -->
+- Vinyals et al., "StarCraft II: A New Challenge for Reinforcement Learning". <!-- https://arxiv.org/abs/1708.04782 -->
+- "Towards Automated Video Game Testing: Still a Long Way to Go". A survey of automated testing. <!-- https://arxiv.org/abs/2202.12777 -->
+- Riot Games, "Deep Reinforcement Learning at Riot Games," Ray Summit. A tool that lets Legends of Runeterra designers analyze game balance with RL agents before content ships. <!-- https://www.anyscale.com/events/deep-reinforcement-learning-at-riot-games -->
+- Lorenzo, Asadi, Karnsund, Cao, Wang, and Payberah (King and KTH), "Use All Your Skills, Not Only the Most Popular Ones," IEEE, 2020. Deep Q-learning on Candy Crush Friends Saga, with skill-based rewards so the agent learns the moves players rarely use. <!-- https://dcatkth.github.io/papers/gameplay.pdf -->
+- Sahar Asadi (King), "AI in Candy Crush" slides, CASTOR Software Days 2019. King AI Labs' research areas, supervised versus reinforcement learning agents, and a training pipeline from BigQuery to Cloud ML. <!-- https://castor-software-days-2019.github.io/slides/Sahar_Asadi_CSD19.pdf -->
+- Ubisoft La Forge, "Building ML Bots at Ubisoft La Forge: From Research to Production," GDC AI Summit. Bots that simulate human players, for multiplayer onboarding and QA in open-world games. <!-- https://gdcvault.com/play/1034874 -->
+- Zhao et al. (EA), "Winning Is Not Everything: Enhancing Game Development With Intelligent Agents," IEEE Transactions on Games, 2020. Agents built to play like people rather than to win, with skill and style as the two measures of human-likeness, and four case studies from EA games. <!-- https://arxiv.org/abs/1903.10545 -->
 
 ## Portfolio Project
 

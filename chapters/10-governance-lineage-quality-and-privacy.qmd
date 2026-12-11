@@ -1,4 +1,4 @@
-# Governance: Lineage, Quality and Privacy {#sec-governance-lineage-quality-and-privacy}
+# Governance: Lineage, Quality, and Privacy {#sec-governance-lineage-quality-and-privacy}
 
 ::: {.callout-note}
 ## Draft outline
@@ -22,19 +22,26 @@ hands-on exercise, and the sources it will draw on.
 
 Generate a lineage graph for the lake, then process a deletion request and prove the player is gone from every layer and feature table.
 
-## References
+## Builds On
 
-Talks, books and articles discussed in this chapter:
+My earlier work that this chapter draws on:
 
-- [OpenLineage documentation](https://openlineage.io/docs/). An open standard for lineage collection.
-- [Marquez](https://github.com/MarquezProject/marquez). The reference implementation of OpenLineage.
-- [Unity Catalog (open source)](https://github.com/unitycatalog/unitycatalog). A sandbox project at LF AI & Data.
-- [Databricks, "Open Sourcing Unity Catalog"](https://www.databricks.com/blog/open-sourcing-unity-catalog).
-- [GDPR Recital 30, online identifiers](https://gdpr-info.eu/recitals/no-30/).
-- [FTC, amended COPPA Rule, Federal Register, April 22, 2025](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule).
-- [Hogan Lovells, "CPRA countdown: The new concept of sharing"](https://www.hoganlovells.com/en/publications/cpra-countdown-the-new-concept-of-sharing). Cross-context behavioral advertising under California law.
-- [Google, "Update on Plans for Privacy Sandbox Technologies," October 2025](https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies).
-- [Seif El-Nasr and Kleinman, "Data-Driven Game Development: Ethical Considerations," 2020](https://arxiv.org/abs/2006.10808). Bias in game data and player models, players missing from the data, and open problems in the ethics of game data science.
+- [Machine Learning in Mobile AdTech: measurement, privacy, and iOS signals](https://bgweber.github.io/AdtechBook/)
+- Data platform governance at Zynga (my notes) <!-- Ben: confirm what to include, e.g. job ownership, unused datasets, cost tagging. -->
+
+## Sources
+
+Sources this chapter will draw on:
+
+- OpenLineage documentation. An open standard for lineage collection. <!-- https://openlineage.io/docs/ -->
+- Marquez: <https://github.com/MarquezProject/marquez>. The reference implementation of OpenLineage.
+- Unity Catalog (open source): <https://github.com/unitycatalog/unitycatalog>. A sandbox project at LF AI & Data.
+- Databricks, "Open Sourcing Unity Catalog". <!-- https://www.databricks.com/blog/open-sourcing-unity-catalog -->
+- GDPR Recital 30, online identifiers. <!-- https://gdpr-info.eu/recitals/no-30/ -->
+- FTC, amended COPPA Rule, Federal Register, April 22, 2025. <!-- https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule -->
+- Hogan Lovells, "CPRA countdown: The new concept of sharing". Cross-context behavioral advertising under California law. <!-- https://www.hoganlovells.com/en/publications/cpra-countdown-the-new-concept-of-sharing -->
+- Google, "Update on Plans for Privacy Sandbox Technologies," October 2025. <!-- https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies -->
+- Seif El-Nasr and Kleinman, "Data-Driven Game Development: Ethical Considerations," 2020. Bias in game data and player models, players missing from the data, and open problems in the ethics of game data science. <!-- https://arxiv.org/abs/2006.10808 -->
 
 ## Portfolio Project
 

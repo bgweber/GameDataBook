@@ -1,27 +1,421 @@
 # Data Science for Games {#sec-data-science-for-games}
 
 ::: {.callout-note}
-## Draft outline
+## First draft
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a first draft.
 :::
 
+<!-- Sourcing for this draft: the analytics loop and the list of teams that
+use analytics are from Ben's 2016 UC Santa Cruz guest lecture deck. The
+platform history is from his Game Developer article "A History of Game
+Analytics Platforms." Zynga's 3 R's, user walk, and DAU alarms are from
+Amplitude's "Zynga Analytics at its Peak." The product versus applied data
+science distinction is from his "Book Launch: Data Science in Production"
+post. Standard F2P metric definitions are general knowledge. -->
 
-**The question:** What do data teams in games actually do, and how does the free-to-play business shape that work?
+**The question:** What do data teams in games actually do, and how does the
+free-to-play business shape that work?
 
-## What This Chapter Covers
+Every time someone plays a modern game, the game records what happened: the
+level they started, the moves they made, whether they won, what they bought,
+and when they stopped. A popular game produces these events at enormous
+scale. Riot Games has described processing 20 TB of analytics data a day.[^c01-riot-games]
+A game data team turns them into decisions: which level is
+too hard, which offer to show, how much to spend finding new players, and
+whether last week's update made the game better or worse.
 
-- The jobs of a game data team: analysts, data scientists, data engineers, ML engineers and user researchers, central and embedded.
-- The free-to-play business: installs, retention, monetization through purchases and ads, and the LTV versus CPI equation behind user acquisition.
-- The analytics-for-design loop: formulate a question, record the data you need, analyze it against expectations, refine the game.
-- Why this book uses a simulated game: every metric, model and experiment can be checked against ground truth that real games never have.
-- A short history of game analytics platforms, from log files on game servers to data lakes and serverless warehouses.
-- Sidebar, in my own voice: the game analytics community of roughly 2014 to 2018. Studios shared openly at events like the Gaming Analytics Summit, the #gamesUR summits and GDC talks, and Riot Games led the way in publishing how it worked. That community didn't carry on, and GDC never filled the gap. Part of this book's purpose is to put that kind of shared, practical knowledge back in one place. <!-- Ben to supply the personal account: people, talks and moments from that period, and what Riot did that set the pace. -->
+This chapter is an overview of that work. It describes the people on a game
+data team and what they do, the free-to-play business that most of their
+work serves, the loop that connects data to game design, and why this book
+teaches all of it with a simulated game. It closes with a short history of
+how game analytics got here.
+
+## What a Game Data Team Does
+
+A game data team answers questions about players and builds systems that
+act on the answers. Its work falls into four kinds:
+
+- **Reporting.** Defining the game's core metrics, such as daily active
+  users, retention, and revenue, and keeping dashboards that everyone trusts.
+  This sounds simple and isn't. A studio with three definitions of "active
+  user" spends its meetings arguing about numbers instead of the game
+  (@sec-core-metrics-and-the-dashboard).
+- **Analysis.** Answering specific questions. Why did retention drop after
+  the last update? Which levels lose the most players? Did the holiday event
+  bring lapsed players back?
+- **Experiments.** Testing changes before shipping them to everyone, and
+  measuring what they caused rather than what happened to coincide with
+  them (@sec-experiments).
+- **Models and data products.** Systems that make predictions or decisions
+  inside the game and around it: churn and purchase predictions, offer
+  targeting, recommendations, lifetime value for user acquisition, bots
+  that playtest levels, and alerts that catch problems before players do.
+
+The first three are sometimes called product data science, where the goal
+is to improve the metrics of a specific game. The fourth has grown into a
+discipline of its own, often called applied science, in which a team owns
+production systems end to end.[^c01-ben-weber]
+Most game data teams do all four, in different proportions.
+
+### The roles
+
+The work is spread across several roles. Titles vary by studio, but the
+jobs are recognizable:
+
+- **Data analysts** own metrics, dashboards, and much of the day-to-day
+  analysis. They are usually the people closest to the game team.
+- **Data scientists** handle the harder analytical questions: experiment
+  design, causal questions, forecasting, and predictive models.
+- **Data engineers** build and run the pipeline that collects events,
+  stores them and turns them into tables people can query.
+- **Machine learning engineers** put models into production and keep them
+  running, so a prediction reaches the game in time to matter.
+- **User researchers** study players directly, with playtests, interviews,
+  and surveys. Analytics tells you what players do. Research tells you why
+  (@sec-mixed-methods).
+
+Small studios often have one person doing several of these jobs. Large
+publishers have teams for each.
+
+### Studio and publishing analytics
+
+At a publisher with many games, analytics usually splits into two
+functions, whatever the org chart calls them.
+
+**Studio analytics** sits with a game team. Analysts and data scientists
+work alongside the game's product managers, designers, and studio leads, on
+the questions that shape one game: difficulty and level tuning, game
+balance, the economy, and A/B tests of new features. They know the game's
+own telemetry in detail, and they work as part of the studio. This work is
+done best close to the game team, because the questions change week to
+week with the game.
+
+**Publishing analytics**, often called central analytics, works across
+games. It owns the work that needs a portfolio's worth of data or serves
+the business as a whole: LTV models and user acquisition, marketing
+programs, subscription services, demand planning, and portfolio analysis,
+such as which games to invest in. Its models usually run on telemetry
+shared across games rather than any one game's custom events.
+
+I've seen this split at both Zynga and Electronic Arts. Where the line
+falls on the org chart varies from company to company, and the same person
+can do both kinds of work at a small studio, but the two functions are
+recognizable everywhere.
+
+At a large publisher, most people work on one side or the other. This book
+covers both, because they depend on each other. A publishing team's LTV
+model is only as good as the events each studio sends, and a studio's
+tuning decisions change the revenue the publishing team forecasts.
+@sec-building-a-great-data-team covers how to structure the teams that do
+them.
+
+### Who uses the work
+
+The data team's audience is broad. In a guest lecture at UC Santa Cruz, I
+listed the teams that use game analytics: design, product
+management, marketing, business development, strategy, finance, operations,
+and community management.[^c01-ben-weber-2]
+Each wants something different. A designer wants to know whether level 40
+is fun. A marketer wants to know which ad network brings players who stay.
+A finance lead wants next quarter's revenue. Much of the craft is knowing
+which question each of them is really asking, and answering it in a form
+they can act on (@sec-running-the-analytics-function).
+
+## The Free-to-Play Business
+
+Most mobile games, and many PC and console games, are free to download.
+They make money after the install, from in-app purchases (IAP) and from
+in-app advertising (IAA). This free-to-play (F2P) model shapes almost
+everything a game data team does, because revenue depends on what millions
+of individual players choose to do after they start playing.
+
+Zynga, one of the first companies to run free-to-play games at scale,
+organized its thinking around three R's: reach, retention, and revenue, with
+retention as the foundation.[^c01-amplitude-zynga]
+They're a useful frame for the whole business.
+
+**Reach: getting players.** Players arrive organically, from app store
+browsing, search, and word of mouth, or they're bought through advertising.
+Buying players is called user acquisition (UA), and each install bought
+has a cost per install (CPI).
+
+**Retention: keeping them.** Many players who install a game stop playing
+within days. Retention measures the share who come back. Day-1 retention is
+the share of a day's installs who play again the next day, and day-7 and
+day-30 retention follow the same pattern. Retention is the foundation
+because a player who leaves can't spend, see ads, or invite friends.
+@sec-retention-and-churn covers it in depth.
+
+**Revenue: monetizing them.** A small share of players ever make a
+purchase, and a smaller share make most of the revenue. The rest may still
+earn revenue from ads. A few standard metrics describe this:
+
+- **DAU**, daily active users: how many unique players played on a day.
+- **ARPDAU**, average revenue per daily active user: a day's revenue
+  divided by DAU.
+- **Conversion**: the share of players who have made at least one
+  purchase.
+- **ARPPU**, average revenue per paying user: revenue divided by the
+  number of payers.
+
+Daily revenue is DAU times ARPDAU. DAU, in turn, is yesterday's DAU, minus
+the players who didn't come back, plus new installs, plus lapsed players who
+returned. Zynga called this breakdown the user walk, and used it to see
+where players were gained and lost from one week to the next (Amplitude,
+same article). Most questions a game data team gets can be traced to one
+of these terms.
+
+@fig-f2p-dau puts numbers on these terms for a game that buys 1,000 installs
+a day. Each day's installs shrink quickly (A), but every cohort that's left
+adds a layer to DAU, so DAU keeps growing long after launch (B). On any day,
+the change in DAU breaks down into the user walk (C). And of a day's
+players, only a few dozen in a thousand have ever paid, which is why
+ARPDAU is measured in cents while ARPPU is measured in dollars (D).
+
+![From installs to revenue in a free-to-play game (illustrative simulation). A: retention of one day's 1,000 installs. B: DAU as a stack of weekly install cohorts. C: the user walk from day 59 to day 60. D: who pays, among 1,000 of day 60's players, and how revenue, ARPDAU, conversion, and ARPPU follow.](../assets/f2p-dau-walk.png){#fig-f2p-dau fig-pos="p" fig-alt="Four-part figure from an illustrative simulation of a game with 1,000 installs a day. A, a bar chart: of 1,000 installs, 399 return on day 1 (40 percent), 158 on day 7 (16 percent) and 77 on day 30 (8 percent). B, a stacked area chart of DAU over 90 days, one band per week of installs, each band thinning over time while new bands are added on top, so DAU grows from about 1,000 to about 9,000 and reaches 7,477 on day 60. C, a waterfall: 7,327 players were active on day 59, 1,800 didn't come back, 1,000 new installs and 950 returning lapsed players were added, giving 7,477 on day 60. D, a grid of 1,000 squares for day 60's players: 7 paid today, 34 paid before but not today, and 959 never paid. Revenue of $659 equals DAU of 7,477 times ARPDAU of $0.088, conversion is 4.1 percent, and ARPPU is $8.20."}
+
+### The equation behind growth
+
+The three R's meet in one comparison. Lifetime value (LTV) is the revenue a
+player brings in over their time in the game. If the LTV of players from a
+campaign is higher than their CPI, the campaign pays for itself, and the
+studio can grow by spending more on it. If LTV is lower, every install
+loses money.
+
+@fig-ltv-vs-cpi shows two campaigns that each paid $3.00 an install.
+Campaign A's players earn back their cost by day 71 and keep earning, for a
+return on ad spend (ROAS, LTV divided by what was spent) of 1.66 after a
+year. Campaign B's players never earn back their cost, a ROAS of 0.83, so
+every dollar spent on it returns 83 cents. Thinking in these terms, what a
+player costs against what they're worth and how long the payback takes,
+is the habit behind most decisions about growing a game.
+
+<!-- Placeholder: illustrative curves. Replace with simulator output once
+@sec-predicting-ltv is built. -->
+![Two campaigns against a $3.00 CPI (illustrative). Campaign A pays back on day 71 and reaches an LTV of $4.98. Campaign B levels off at $2.49 and never pays back.](../assets/ltv-vs-cpi.png){#fig-ltv-vs-cpi fig-alt="Line chart of cumulative revenue per install over 365 days for two campaigns, with a dashed line at a cost per install of $3.00. Campaign A's curve crosses the CPI line on day 71 and reaches $4.98 by day 365. Campaign B's curve flattens at about $2.49 and never reaches the CPI line, so every install loses money."}
+
+LTV against CPI is the equation behind user acquisition, and it's the
+reason so much game data science is about predicting things early. A UA
+team can't wait a year to learn what players are worth, so it needs a
+prediction within days (@sec-predicting-ltv,
+@sec-user-acquisition-and-attribution).
+
+### Games as a service
+
+A free-to-play game isn't finished at launch. Studios keep changing it for
+months or years: new levels, limited-time events, new offers, balance
+changes. Each change is a chance to improve the game and a chance to make
+it worse, and each one needs measuring. This is live operations, or live
+ops (@sec-live-ops), and it means a game data team never runs out of
+questions. It also means a game is always shipping changes that can break
+something, which is why teams need alerts that catch problems fast
+(@sec-red-alerts).
+
+## The Analytics Loop
+
+The most important thing a data team does for a game is close the loop
+between how the game is designed and how it's played. I've presented this
+as a four-step cycle:[^c01-ben-weber-3]
+
+1. **Question.** Start with an open question about the current design.
+2. **Record.** Decide what data you need to answer it, add the events to
+   the game, and ship.
+3. **Analyze.** Compare what the data shows with what you expected.
+4. **Refine.** Use the answer to change the design, which raises new
+   questions.
+
+Here's the loop on a match-3 game like the one in this book. A designer
+suspects level 12 is too hard (question). The game records an event each
+time a player starts a level and another when they win or lose, with the
+number of moves left (record). Suppose the data shows that players need
+many more attempts to pass level 12 than the levels around it, and that a
+large share of the players who reach it never pass it (analyze). The designer adds two moves to the level, and the team tests the
+change against the old version (refine). Now there's a new question. Does
+an easier level 12 keep more players, or does it make the game less
+satisfying?
+
+<!-- Placeholder: illustrative values. Replace with simulator output once
+@sec-measuring-difficulty is built. -->
+![Average attempts to pass levels 1 to 20 (illustrative). Level 12 takes 6.4 attempts, against about 2 for the levels around it. With two more moves, it takes 2.3.](../assets/level-12-attempts.png){#fig-level-12 fig-alt="Bar chart of average attempts to pass for levels 1 to 20. Most levels take between about 1.2 and 3 attempts, rising slowly with level. Level 12, highlighted in orange, takes 6.4 attempts. A black marker on the level 12 bar shows 2.3 attempts after two moves are added."}
+
+@fig-level-12 shows what the analyze step might find, and what the refine
+step changed.
+
+Three things make the loop work in practice. The events have to be designed
+before the question is asked, because data the game never recorded can't be
+recovered (@sec-telemetry-design). The answer has to reach the designer in
+a form they can act on. And the refine step needs an experiment, because a
+change shipped to everyone at once can't be separated from everything else
+that changed that week (@sec-experiments). Parts II to VI of this book are
+all, in one way or another, about making this loop faster and more
+reliable.
+
+## Why This Book Uses a Simulated Game
+
+Real games can't tell you whether your analysis is right. When a model
+predicts that a player will spend $10 over a year, you don't know the
+player's true expected value, only what they happened to spend. When a
+dashboard says level 12 is hard, you don't know how hard it really is, only
+how the players who reached it did. When an experiment shows a 3% lift,
+you don't know the true effect, only an estimate with noise in it. Most
+mistakes in game analytics hide in these gaps.
+
+This book takes a different approach. You'll build a small match-3 game,
+Gem Garden, that people can play in a browser. Then you'll build a
+simulator of the devices that install it, play it, pay, and churn. Because
+the simulator generates every player, it knows the truth behind each one:
+each level's true difficulty, each player's skill and spending propensity,
+each player's true LTV and the true effect of every offer. Every metric,
+model and experiment in the book can be checked against that truth, which
+is something no real game can offer.
+
+<!-- Placeholder: recapture at 2x (at least 1,725 px wide) for print, and
+check the dark background in a color proof. -->
+![Gem Garden in the browser. The board, the level's goals, and the moves left are on screen, along with the events the engine logged for the last move.](../assets/gameplay.png){#fig-gem-garden fig-alt="Screenshot of the Gem Garden match-3 game on level 2, Clear the jelly. A 9 by 9 board of red circles, blue stars, yellow diamonds, and green squares, with jelly tiles outlined in pink and special tiles including line clearers, propellers, and a bomb. The side panel shows 8 moves left, a score of 1,370, 7 jelly left, hammer and hint buttons, the rules, and a collapsed panel listing the last move's 8 events."}
+
+@fig-gem-garden shows the game you'll build in Part I.
+
+![What you'll build (illustrative). Simulated players play the game engine, their events feed both the analytics pipeline and difficulty tuning, tuned levels go back into the game, and the simulator's ground truth checks both sides.](../assets/simulated-data-flow.png){#fig-what-you-build fig-alt="Diagram. Simulated players send moves to the game engine, which writes events to an event log. The log feeds two areas. Analytics turns events into a lake of bronze, silver, and gold tables, then into dashboards and models such as daily active players and retention by day since install. Difficulty tuning shows pass rate by level against a target band of 40 to 70 percent, and levels outside the band are retuned and sent back into the game. A dashed ground-truth box along the bottom, known only to the simulator, holds true difficulty, skill, churn risk, and lifetime value, and checks both areas."}
+
+@fig-what-you-build shows where the book is headed. By the end, every box
+in it is something you've built and can run.
+
+Simulated data has limits, and the book is honest about them. A simulator
+shows how a method works, not how large its gains will be in a real game.
+Simulated players are only as realistic as the assumptions behind them, and
+real players learn, get bored, and surprise you in ways a model doesn't
+capture. @sec-calibrating-the-simulator covers fitting a simulator to real
+behavior, and where it still falls short. Simulated players have a track record in
+industry research too. Rovio and Aalto University used AI players and a
+simulated population with different skill, persistence, and boredom to
+predict the pass and churn rates of 168 *Angry Birds Dream Blast* levels.[^c01-roohi-relas]
+
+A simulated game has other advantages for learning. It's free, it runs on
+a laptop, and it involves no real players' data, so there are no privacy
+obligations and nothing to anonymize. You can change the game and run the
+same analysis again, which a studio can't do with its players. And every
+result in the book is reproducible from the repository.
+
+## A Short History of Game Analytics
+
+Some online games collected telemetry well before 2010, and a few
+researchers studied it, but most of the industry didn't.[^c01-ben-weber-4]
+A turning point was Georg Zoeller's GDC 2010 talk on development telemetry
+at BioWare, which showed how a studio could use data in every phase of
+production, not only after launch, and how it had improved the quality of
+*Dragon Age: Origins*.[^c01-georg-zoeller]
+Over the next decade, games became live services and analytics moved to the
+center of how they were made and run.
+
+The platforms behind game analytics went through four broad stages:[^c01-ben-weber-5]
+
+1. **Flat files.** Game servers wrote events to log files on local disks.
+   Early online games such as *EverQuest* worked this way. It was easy to
+   set up, but there was no central store, results came slowly, and every
+   analysis started with collecting files.
+2. **Databases.** Servers sent their files to a central location, and
+   batch jobs loaded them into a database, often about once an hour.
+   Analysts could finally use SQL and standard reporting tools, but
+   databases were expensive, schemas were rigid, and old data had to be
+   dropped to make room.
+3. **Data lakes.** Raw, semi-structured events went into distributed
+   storage, and jobs turned them into tables for analysis. Lakes scaled to
+   any volume of data and accepted new event types without schema changes,
+   but they took a team of engineers to run, and analysts often lost direct
+   access to the data.
+4. **Managed, serverless platforms.** Cloud services took over storage,
+   querying and scaling, and brought results close to real time. They need
+   little operational work, but they can be costly, and they tie a studio
+   to one provider.
+
+Two lessons run through all four stages. Each one handled more data and
+shortened the time from event to answer. And the teams that did best were
+the ones whose analysts could reach the data directly, with good tools.
+Parts of every stage are still in use, because the right platform depends
+on the size of the studio. Chapters [-@sec-the-lake] and
+[-@sec-the-pipeline-at-scale] build the modern version: a local lake you
+can run on a laptop, and the same design on a cloud platform.
+
+### The field
+
+Game analytics also has a body of shared knowledge, spread across books,
+papers and talks. The preface's Related Work section covers the books.
+Research appears at academic venues such as AIIDE,
+the IEEE Conference on Games and Foundations of Digital Games. Practitioners
+have shared their work at GDC, at the games user research community's
+#gamesUR summits, and, from about 2014 to 2018, at the Gaming Analytics
+Summit in San Francisco.
+
+Much of what studios learn, though, never leaves the studio. This book's
+aim is to put the practical side of the field in one place, with a game and
+a simulator that let you try every method yourself. Appendix B lists talks,
+papers and books for each part.
+
+## How the Rest of the Book Is Organized
+
+The book follows the life of a game's data, from the first event to the
+decisions it informs. Part I builds Gem Garden and its simulated players,
+and Part II builds the pipeline. The preface describes every part.
+
+Parts III and IV lean toward studio analytics, which means understanding
+how one game's players behave and tuning the game. The exception is chapter 16,
+which builds player features across a portfolio of games and is publishing
+work. Part V leans toward publishing analytics: LTV, user acquisition, and
+models that run across games. Parts II and VI serve both.
+
+Every chapter opens with the question it answers and ends with a portfolio
+project. The preface has a guide to reading the book in different orders,
+depending on your role.
+
+## What You Learned
+
+- A game data team reports, analyzes, experiments, and builds data products,
+  with analysts, data scientists, data engineers, ML engineers, and user
+  researchers sharing the work.
+- At a publisher, the work splits into studio analytics, which sits with
+  a game team and tunes one game, and publishing analytics, which works
+  across games on LTV, marketing, and portfolio decisions. This book
+  covers both.
+- Free-to-play games make money after the install. Reach, retention, and
+  revenue frame the business, and LTV against CPI decides how fast a game
+  can grow.
+- The analytics loop (question, record, analyze, refine) connects data to
+  design, and most of the book is about making it faster and more
+  reliable.
+- A simulated game lets you check every metric, model, and experiment
+  against the truth, which real games never provide. It shows how methods
+  work, not how large their gains will be.
+- Game analytics platforms moved from log files to databases, data lakes,
+  and managed cloud services, each handling more data with less delay.
 
 ## Hands-On
 
-Start the stack with `docker compose up`, play a few levels of the web game, and look at the events your session produced.
+Start the game and look at the data it produces:
+
+1. Run `docker compose up --build` in the repository, and open
+   `http://localhost:8080`.
+2. Play the three starter levels. Try to win one and lose one.
+3. After each move, look at the event panel in the sidebar. It shows the
+   list of events the engine produced for that move: the swap, each match,
+   any specials that went off, and the tiles that fell and refilled.
+4. Write down three questions a designer might ask about these levels, and
+   for each, which events would answer it. Which of the questions can't be
+   answered from the engine's events alone?
+
+The engine's events describe what happened on the board. The telemetry a
+game sends to its data team is built on top of them, with player IDs,
+sessions, timestamps, and context. @sec-telemetry-design designs that layer.
+
+[^c01-riot-games]: Riot Games, "How Riot Games processes 20 TB of analytics data daily on AWS," re:Invent 2022 (slides). <!-- https://d1.awsstatic.com/events/Summits/reinvent2022/ANT341_How-Riot-Games-processes-20-TB-of-analytics-data-daily-on-AWS.pdf -->
+[^c01-ben-weber]: Ben Weber, "Book Launch: Data Science in Production," Game Developer, 2020. <!-- https://gamedeveloper.com/programming/book-launch-data-science-in-production -->
+[^c01-ben-weber-2]: Ben Weber, "Game Analytics & Machine Learning," guest lecture slides, 2016. <!-- https://www.slideshare.net/BenWeber1/game-analytics-machine-learning -->
+[^c01-amplitude-zynga]: Amplitude, "Zynga Analytics at its Peak." <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
+[^c01-ben-weber-3]: Ben Weber, "Game Analytics & Machine Learning," guest lecture slides, 2016. <!-- https://www.slideshare.net/BenWeber1/game-analytics-machine-learning -->
+[^c01-roohi-relas]: Roohi, Relas, Takatalo, Heiskanen, and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020. <!-- https://arxiv.org/abs/2008.12937 -->
+[^c01-ben-weber-4]: Ben Weber, "Book Launch: Data Science in Production," Game Developer, 2020. <!-- https://gamedeveloper.com/programming/book-launch-data-science-in-production -->
+[^c01-georg-zoeller]: Georg Zoeller (BioWare), "Development Telemetry in Video Games Projects," GDC 2010 (slides). <!-- https://sites.google.com/a/gulbsoft.org/gdcgdc/2010-gdc-talk -->
+[^c01-ben-weber-5]: Ben Weber, "A History of Game Analytics Platforms," Game Developer. <!-- https://www.gamedeveloper.com/game-platforms/a-history-of-game-analytics-platforms -->
 
 ## Builds On
 
@@ -29,22 +423,13 @@ My earlier work that this chapter draws on:
 
 - [Game Analytics & Machine Learning (guest lecture deck)](https://www.slideshare.net/BenWeber1/game-analytics-machine-learning)
 - [A History of Game Analytics Platforms](https://www.gamedeveloper.com/game-platforms/a-history-of-game-analytics-platforms)
+- [Book Launch: Data Science in Production](https://gamedeveloper.com/programming/book-launch-data-science-in-production)
 - [7 Recommendations for Data Science Leaders (in the Game Industry)](https://medium.com/p/3d82d45746d2)
 - [Functions of Data Science](https://medium.com/p/4afd5341a659)
 
-## References
-
-Talks, books and articles discussed in this chapter:
-
-- [Seif El-Nasr, Drachen and Canossa (eds.), *Game Analytics: Maximizing the Value of Player Data*, Springer, 2013](https://www.springer.com/in/book/9781447147688). The first book on the field: 35 chapters of edited case studies and methods.
-- [Seif El-Nasr, Nguyen, Canossa and Drachen, *Game Data Science*, Oxford University Press, 2021](https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_data_science). The academic textbook, organized by method.
-- [Wallner (ed.), *Data Analytics Applications in Gaming and Entertainment*, CRC Press, 2019](https://www.routledge.com/Data-Analytics-Applications-in-Gaming-and-Entertainment/Wallner/p/book/9781138104433). Edited volume with chapters on matchmaking, LTV and player behavior.
-- [Ovans, *Game Analytics: Retention and Monetization in Free-to-Play Mobile Games*, 2023](https://www.singular.net/blog/game-analytics/). The closest practitioner book: SQL, KPIs and Tableau for F2P games.
-- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). Pre-launch models, the 3 R's, the user walk and DAU alarms.
-- [Joost van Dreunen (SuperData), "Free-to-Play Market Trends and Metrics," GDC](https://gdcvault.com/play/1016803). Comparative market and behavioral data on MMOs and social games.
-- [Joost van Dreunen (SuperData), "How to Catch a Unicorn: De-Risking Creativity," GDC Next 2014](https://gamedeveloper.com/business/video-how-to-make-your-dream-games-without-going-out-of-business). Market data, consumer insight and company case studies on why game companies fail or survive.
-- [Yannakakis, Spronck, Loiacono and André, "Player Modeling," Dagstuhl Follow-Ups, 2013](https://drops.dagstuhl.de/entities/document/10.4230/DFU.Vol6.12191.45). An open-access map of player modeling: approaches, input data and model outputs.
-
 ## Portfolio Project
 
-Write a one-page analytics plan for a game you play: the five questions you would ask first, and the events you would need to answer them.
+Write a one-page analytics plan for a game you play. List the five
+questions you would ask first, the events you would need to answer each
+one, and the decision each answer would inform. Keep it to one page. The
+discipline of choosing five questions is the point.

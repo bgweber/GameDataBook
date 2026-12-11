@@ -12,7 +12,7 @@ hands-on exercise, and the sources it will draw on.
 
 ## What This Chapter Covers
 
-- Win rates, attempts per clear and their distributions.
+- Win rates, attempts per clear, and their distributions.
 - Difficulty and skill on one scale with item response theory.
 - Separating difficulty from fun.
 - Candy Crush's level 65, and what an A/B test showed about hard levels.
@@ -21,22 +21,29 @@ hands-on exercise, and the sources it will draw on.
 
 Fit an IRT model to simulated attempts and compare each level's estimated difficulty with its true difficulty.
 
-## References
+## Builds On
 
-Talks, books and articles discussed in this chapter:
+My earlier work that this chapter draws on:
 
-- ["Statistical Modelling of Level Difficulty in Puzzle Games" (Lily's Garden, Tactile Games)](https://arxiv.org/abs/2107.03305). Attempts per clear with a negative binomial model.
-- [Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level"](https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/). Level 65, and disentangling difficulty from fun.
-- [Jan Wedekind and Xavier Guardiola (King), "Sugary Statistics," GDC 2024](https://schedule.gdconf.com/session/sugary-statistics-what-we-have-learned-about-candy-crush-content-after-10-years-and-over-15000-levels/900207).
-- [Lucien Chen (King), "Blockers: Analyzing Difficulty Drivers in Candy Crush Games"](https://gdcvault.com/play/1026813/Blockers-Analyzing-Difficulty-Drivers-in).
-- [John Hopson, *The Secret Science of Games*, "A Researcher's Definition of Fun" and "Why I Hate Fun"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
-- [Josh Menke (Activision), "Skill, Matchmaking, and Ranking Systems Design," GDC 2016](https://gdcvault.com/play/1023325/Skill-Matchmaking-and-Ranking-Systems). How skill estimation, matchmaking and ranking relate, and pitfalls in each.
-- [Josh Menke (343 Industries), "Significantly Improving Your Skill System with TrueSkill through Time," GDC 2018](https://gdcvault.com/play/1025241). How to measure a skill system, and how to handle new players, parties and roles.
-- [Mario Izquierdo (Twitch), "Math for Game Programmers: Ranking Systems: Elo, TrueSkill and Your Own," GDC](https://gdcvault.com/play/1024487/Math-for-Game-Programmers-Ranking). Skill estimates for matchmaking, dynamic difficulty and contextual tutorials.
-- [Leroy Athanassoff and Geoffroy Mouret (Ubisoft), "Intelligent Game Design on Rainbow Six Siege," GDC 2018](https://gdcvault.com/play/1025322/Intelligent-Game-Design-on-Rainbow). A game director and a game intelligence analyst on balancing a live shooter with data and community feedback.
-- [Stefan Engblom (Supercell), "Quest for the Healthy Metagame: Balancing Cards in Clash Royale," GDC 2017](https://www.gdcvault.com/play/1024272/). Balancing that leans on design intuition as much as win rates: a useful counterpoint.
-- [Isaksen, Gopstein and Nealen, "Exploring Game Space Using Survival Analysis," FDG 2015](http://www.fdg2015.org/papers/fdg2015_paper_02.pdf), and the journal follow-up with Togelius, ["Exploring Game Space of Minimal Action Games via Parameter Tuning and Survival Analysis," IEEE Transactions on Games, 2018](https://doi.org/10.1109/TCIAIG.2017.2750181). Hazard rates and difficulty curves across variants of a parameterized Flappy Bird, from simulated players.
-- [Isaksen and Nealen, "Comparing Player Skill, Game Variants, and Learning Rates Using Survival Analysis," AIIDE 2015](https://ojs.aaai.org/index.php/AIIDE/article/view/12846). Over 175 million play sessions show that players learn, so a player model without learning misreads difficulty.
+- [Mining the Madden Experience (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412). Win rates and retention in Madden NFL 11.
+- Level pass rates from the simulator for a legacy match-3 game at Zynga (my notes) <!-- Ben: confirm what the simulator measured per level. -->
+
+## Sources
+
+Sources this chapter will draw on:
+
+- "Statistical Modelling of Level Difficulty in Puzzle Games" (Lily's Garden, Tactile Games). Attempts per clear with a negative binomial model. <!-- https://arxiv.org/abs/2107.03305 -->
+- Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level". Level 65, and disentangling difficulty from fun. <!-- https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/ -->
+- Jan Wedekind and Xavier Guardiola (King), "Sugary Statistics," GDC 2024. <!-- https://schedule.gdconf.com/session/sugary-statistics-what-we-have-learned-about-candy-crush-content-after-10-years-and-over-15000-levels/900207 -->
+- Lucien Chen (King), "Blockers: Analyzing Difficulty Drivers in Candy Crush Games". <!-- https://gdcvault.com/play/1026813/Blockers-Analyzing-Difficulty-Drivers-in -->
+<!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games*, "A Researcher's Definition of Fun" and "Why I Hate Fun"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
+- Josh Menke (Activision), "Skill, Matchmaking, and Ranking Systems Design," GDC 2016. How skill estimation, matchmaking, and ranking relate, and pitfalls in each. <!-- https://gdcvault.com/play/1023325/Skill-Matchmaking-and-Ranking-Systems -->
+- Josh Menke (343 Industries), "Significantly Improving Your Skill System with TrueSkill through Time," GDC 2018. How to measure a skill system, and how to handle new players, parties, and roles. <!-- https://gdcvault.com/play/1025241 -->
+- Mario Izquierdo (Twitch), "Math for Game Programmers: Ranking Systems: Elo, TrueSkill and Your Own," GDC. Skill estimates for matchmaking, dynamic difficulty, and contextual tutorials. <!-- https://gdcvault.com/play/1024487/Math-for-Game-Programmers-Ranking -->
+- Leroy Athanassoff and Geoffroy Mouret (Ubisoft), "Intelligent Game Design on Rainbow Six Siege," GDC 2018. A game director and a game intelligence analyst on balancing a live shooter with data and community feedback. <!-- https://gdcvault.com/play/1025322/Intelligent-Game-Design-on-Rainbow -->
+- Stefan Engblom (Supercell), "Quest for the Healthy Metagame: Balancing Cards in Clash Royale," GDC 2017. Balancing that leans on design intuition as much as win rates: a useful counterpoint. <!-- https://www.gdcvault.com/play/1024272/ -->
+- Isaksen, Gopstein, and Nealen, "Exploring Game Space Using Survival Analysis," FDG 2015, and the journal follow-up with Togelius, "Exploring Game Space of Minimal Action Games via Parameter Tuning and Survival Analysis," IEEE Transactions on Games, 2018. Hazard rates and difficulty curves across variants of a parameterized Flappy Bird, from simulated players. <!-- http://www.fdg2015.org/papers/fdg2015_paper_02.pdf https://doi.org/10.1109/TCIAIG.2017.2750181 -->
+- Isaksen and Nealen, "Comparing Player Skill, Game Variants, and Learning Rates Using Survival Analysis," AIIDE 2015. Over 175 million play sessions show that players learn, so a player model without learning misreads difficulty. <!-- https://ojs.aaai.org/index.php/AIIDE/article/view/12846 -->
 
 ## Portfolio Project
 

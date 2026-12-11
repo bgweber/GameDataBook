@@ -8,18 +8,19 @@ hands-on exercise, and the sources it will draw on.
 :::
 
 
-**The question:** How do coins, lives and boosters flow through the game, and what breaks when they don't balance?
+**The question:** How do coins, lives, and boosters flow through the game, and what breaks when they don't balance?
 
 ## What This Chapter Covers
 
-- Sources and sinks, cost curves and reward pacing.
+- Sources and sinks, cost curves, and reward pacing.
 - From spreadsheet design to simulation.
-- Inflation, hoarding and booster dependency by cohort.
+- Inflation, hoarding, and booster dependency by cohort.
 - Why flash sales can hurt in the long run.
+- Rewarded ads as a faucet: what a watched ad grants, how often it's offered, and whether it cannibalizes purchases. The simulator knows each player's willingness to pay, so cannibalization can be checked against the truth.
 
 ## Hands-On
 
-Model the economy in a spreadsheet, simulate it, and find where players hoard or run dry.
+Model the economy in a spreadsheet, simulate it, and find where players hoard or run dry. Then add a rewarded ad that grants a life, and measure how much ad revenue it adds and how much purchase revenue it takes away.
 
 ## Frontier Methods
 
@@ -29,21 +30,28 @@ Pointers to the state of the art, and where to be careful:
 - **Regulation is moving:** EU consumer authorities published principles on in-game virtual currencies in March 2025 and opened coordinated action against nine games in September 2026, and the European Commission's proposed Digital Fairness Act (November 2026) would add rules on real-money pricing, paid virtual currencies, variable rewards, and pay-to-win or pay-to-progress mechanics. Outside games, regulators have required disclosure when discounts are personalized by automated means. Write these as dated sidebars, and check the current state before publishing.
 - **Learning economies with agents:** simulated players with learned policies can stress-test an economy before launch; the book's simulator is the simple version of this.
 
-## References
+## Builds On
 
-Talks, books and articles discussed in this chapter:
+My earlier work that this chapter draws on:
 
-- [Schreiber and Romero, *Game Balance*, CRC Press, 2021](https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422). Economic systems, cost curves and probability, with spreadsheets.
-- [Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012](https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/). Internal economies and the Machinations framework.
-- [Vili Lehdonvirta, "Economic Balancing and Improved Monetization Through Clever Sink Design," GDC 2014](https://gdcvault.com/play/1020524/Economic-Balancing-and-Improved-Monetization). Six currency sinks and eleven item sinks. Free.
-- [Evan Losi (Scopely), system design for mobile free-to-play games, GDC 2018](https://gamedeveloper.com/design/video-system-design-advice-for-mobile-free-to-play-games). Free video.
-- [Ethan Levy (N3TWORK), "Building a 10 Year Game Economy," GDC 2021](https://gdcvault.com/play/1027014/Free-to-Play-Summit-Building).
-- ["Diagnosing, Fixing and Preventing Issues in Free-to-Play Economies," F2P Summit](https://gdcvault.com/play/1027263/Free-to-Play-Summit-Diagnosing).
-- [Alex Wiserax, game economy handbook, Game Developer](https://gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook).
-- [John Hopson, *The Secret Science of Games*, "Shaping Behavior" and "Balancing Destiny"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668).
-- [Pinsent Masons, "Digital Fairness Act proposal puts video game monetisation models in focus"](https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus). The proposal and the consumer-law actions against nine games.
-- [Lewis Silkin, "Come on now, play fair: what the Digital Fairness Act means for video games," 2026](https://www.lewissilkin.com/insights/2026/11/12/come-on-now-play-fair-what-the-digital-fairness-act-means-for-video-games-102o9e6).
-- [Chambers, *Information Technology 2026*, on personalised pricing](https://gpg-pdf.chambers.com/information-technology-2026/47/). The Tinder commitments on disclosing automated personalised discounts.
+- [Machine Learning in Mobile AdTech](https://bgweber.github.io/AdtechBook/). The other side of the ads a game shows: how ad networks and DSPs value an impression.
+- ["Democratizing PySpark for Mobile Game Publishing at Zynga," Spark + AI Summit 2020 (slides)](https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221). An "economy simulation" slide: Markov chains in PySpark that predict the outcome of game updates from millions of simulated playthroughs. <!-- Ben: what the chain modeled (states, transitions) and how it was validated. -->
+
+## Sources
+
+Sources this chapter will draw on:
+
+- Schreiber and Romero, *Game Balance*, CRC Press, 2021. Economic systems, cost curves, and probability, with spreadsheets. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
+- Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012. Internal economies and the Machinations framework. <!-- https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/ -->
+- Vili Lehdonvirta, "Economic Balancing and Improved Monetization Through Clever Sink Design," GDC 2014. Six currency sinks and eleven item sinks. Free. <!-- https://gdcvault.com/play/1020524/Economic-Balancing-and-Improved-Monetization -->
+- Evan Losi (Scopely), system design for mobile free-to-play games, GDC 2018. Free video. <!-- https://gamedeveloper.com/design/video-system-design-advice-for-mobile-free-to-play-games -->
+- Ethan Levy (N3TWORK), "Building a 10 Year Game Economy," GDC 2021. <!-- https://gdcvault.com/play/1027014/Free-to-Play-Summit-Building -->
+- "Diagnosing, Fixing and Preventing Issues in Free-to-Play Economies," F2P Summit. <!-- https://gdcvault.com/play/1027263/Free-to-Play-Summit-Diagnosing -->
+- Alex Wiserax, game economy handbook, Game Developer. <!-- https://gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook -->
+<!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games*, "Shaping Behavior" and "Balancing Destiny"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
+- Pinsent Masons, "Digital Fairness Act proposal puts video game monetisation models in focus". The proposal and the consumer-law actions against nine games. <!-- https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus -->
+- Lewis Silkin, "Come on now, play fair: what the Digital Fairness Act means for video games," 2026. <!-- https://www.lewissilkin.com/insights/2026/11/12/come-on-now-play-fair-what-the-digital-fairness-act-means-for-video-games-102o9e6 -->
+- Chambers, *Information Technology 2026*, on personalised pricing. The Tinder commitments on disclosing automated personalised discounts. <!-- https://gpg-pdf.chambers.com/information-technology-2026/47/ -->
 
 ## Portfolio Project
 

@@ -27,13 +27,13 @@ My earlier work that this chapter draws on:
 
 - [A particle model for state estimation tuned against replays (dissertation, AIIDE 2011)](https://www.slideshare.net/slideshow/dissertation-defense-59136447/59136447)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Roohi, Relas, Takatalo, Heiskanen and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020](https://arxiv.org/abs/2008.12937). Deep RL agents estimate each level's difficulty in Angry Birds Dream Blast, and a simulated player population with skill, persistence and boredom turns that into per-level pass and churn rates: the closest published work to this book's simulator.
-- [Roohi et al. (Aalto University and Rovio), "Predicting Game Difficulty and Engagement Using AI Players," CHI PLAY 2021](https://arxiv.org/abs/2107.12061). Combining MCTS with deep RL improves pass and churn predictions across 168 match-3 levels, at far less compute than MCTS alone.
-- [Kristensen, Valdivia and Burelli (Tactile Games), "Estimating Player Completion Rate in Mobile Puzzle Games Using Reinforcement Learning," CoG 2020](https://arxiv.org/abs/2306.14626). In Lily's Garden, the agent's best ~5% of runs predict player completion rates better than its average.
+- Roohi, Relas, Takatalo, Heiskanen, and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020. Deep RL agents estimate each level's difficulty in Angry Birds Dream Blast, and a simulated player population with skill, persistence, and boredom turns that into per-level pass and churn rates: the closest published work to this book's simulator. <!-- https://arxiv.org/abs/2008.12937 -->
+- Roohi et al. (Aalto University and Rovio), "Predicting Game Difficulty and Engagement Using AI Players," CHI PLAY 2021. Combining MCTS with deep RL improves pass and churn predictions across 168 match-3 levels, at far less compute than MCTS alone. <!-- https://arxiv.org/abs/2107.12061 -->
+- Kristensen, Valdivia, and Burelli (Tactile Games), "Estimating Player Completion Rate in Mobile Puzzle Games Using Reinforcement Learning," CoG 2020. In Lily's Garden, the agent's best ~5% of runs predict player completion rates better than its average. <!-- https://arxiv.org/abs/2306.14626 -->
 
 ## Portfolio Project
 

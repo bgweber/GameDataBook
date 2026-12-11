@@ -17,6 +17,7 @@ hands-on exercise, and the sources it will draw on.
 - Streamed events versus session summaries.
 - Contracts and schema registries: versioning, adding fields, deprecating events.
 - Two streams: inputs for replay, and analytics events for analysis.
+- Ad events: ad requests, impressions, rewarded-video completions, and the reward granted. Ad revenue usually arrives later from the ad network or mediation report, so it has to be joined back to the player.
 
 ## Hands-On
 
@@ -28,22 +29,22 @@ My earlier work that this chapter draws on:
 
 - [Data Science for Startups: Tracking Data](https://medium.com/p/4087b66952a1)
 - [GameAnalytics: a lightweight GCP game analytics architecture](https://github.com/bgweber/GameAnalytics)
-- [Weber, John, Mateas and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011](https://ojs.aaai.org/index.php/AAAI/article/view/18864). Streamed versus session telemetry.
+- [Weber, John, Mateas, and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011](https://ojs.aaai.org/index.php/AAAI/article/view/18864). Streamed versus session telemetry.
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Kendall Willets, "The Zynga Analytics System, Part 2: ZTrack and Semi-Structured Data"](https://medium.com/@kendallwillets/the-zynga-analytics-system-part-2-ztrack-and-semi-structured-data-d2a0f81445cc). Structured calls plus a generic count with a Kingdom-to-Genus taxonomy.
-- [Yaroslav Tkachenko, "Building Scalable and Extendable Data Pipelines for Call of Duty Games" (slides)](https://events19.linuxfoundation.org/wp-content/uploads/2017/11/Building-Scalable-and-Extendable-Data-Pipelines-For-Call-Of-Duty-Games-Lessons-Learned-Yaroslav-Tkachenko.pdf). Topic naming and a mandatory schema registry.
-- [Riot Games, "How Riot Games processes 20 TB of analytics data daily on AWS," re:Invent 2022 (slides)](https://d1.awsstatic.com/events/Summits/reinvent2022/ANT341_How-Riot-Games-processes-20-TB-of-analytics-data-daily-on-AWS.pdf). JSON Schema for telemetry payloads and regional collection.
-- [Georg Zoeller (BioWare), "Development Telemetry in Video Games Projects," GDC 2010 (slides)](https://sites.google.com/a/gulbsoft.org/gdcgdc/2010-gdc-talk).
-- [Tom Mathews (343 Industries), identifying useful data for Halo, GDC 2016](https://gamedeveloper.com/programming/video-identifying-useful-data-for-i-halo-i-). Free video.
-- [Kim, Gunn, Schuh, Phillips, Pagulayan and Wixon (Microsoft Game Studios), "Tracking Real-Time User Experience (TRUE): A Comprehensive Instrumentation Solution for Complex Systems," CHI 2008](https://doi.org/10.1145/1357054.1357126). Telemetry combined with video and attitudinal questions in the playtest lab; the Halo-era foundation of mixed methods in games.
-- [Matthew White (Deep Silver Volition), "Methods in Telemetry and Research at Volition," #gamesUR 2016](https://www.youtube.com/watch?v=U0NKpYabm6I). The telemetry hooks Volition uses and how they inform lab research. Free video.
-- [Twitch, "Twitch Data Analysis, Part 1 of 3: The Twitch Statistics Pipeline," 2014](https://blog.twitch.tv/en/2014/04/04/twitch-data-analysis-part-1-of-3-the-twitch-statistics-pipeline-51556a14c961). Moving from Mixpanel to an in-house pipeline: client, edge server, processor, ingest coordinator and storage.
-- [Ian Thomas (Epic Games), "Gameplay Data Analysis: Asking the Right Questions," GDC](https://gdcvault.com/play/1015482/Gameplay-Data-Analysis-Asking-the). The data pipeline behind Gears of War 3 and Infinity Blade 2, and how Epic chose what to collect, how often and at what granularity.
-- [Maurizio De Pascale (Ubisoft Montreal), "Unified Telemetry: Building an Infrastructure for Big Data in Games Development," GDC](https://gdcvault.com/play/1022929). One telemetry system for gameplay events, performance captures and per-frame samples across a large publisher.
+- Kendall Willets, "The Zynga Analytics System, Part 2: ZTrack and Semi-Structured Data". Structured calls plus a generic count with a Kingdom-to-Genus taxonomy. <!-- https://medium.com/@kendallwillets/the-zynga-analytics-system-part-2-ztrack-and-semi-structured-data-d2a0f81445cc -->
+- Yaroslav Tkachenko, "Building Scalable and Extendable Data Pipelines for Call of Duty Games" (slides). Topic naming and a mandatory schema registry. <!-- https://events19.linuxfoundation.org/wp-content/uploads/2017/11/Building-Scalable-and-Extendable-Data-Pipelines-For-Call-Of-Duty-Games-Lessons-Learned-Yaroslav-Tkachenko.pdf -->
+- Riot Games, "How Riot Games processes 20 TB of analytics data daily on AWS," re:Invent 2022 (slides). JSON Schema for telemetry payloads and regional collection. <!-- https://d1.awsstatic.com/events/Summits/reinvent2022/ANT341_How-Riot-Games-processes-20-TB-of-analytics-data-daily-on-AWS.pdf -->
+- Georg Zoeller (BioWare), "Development Telemetry in Video Games Projects," GDC 2010 (slides). <!-- https://sites.google.com/a/gulbsoft.org/gdcgdc/2010-gdc-talk -->
+- Tom Mathews (343 Industries), identifying useful data for Halo, GDC 2016. Free video. <!-- https://gamedeveloper.com/programming/video-identifying-useful-data-for-i-halo-i- -->
+- Kim, Gunn, Schuh, Phillips, Pagulayan, and Wixon (Microsoft Game Studios), "Tracking Real-Time User Experience (TRUE): A Comprehensive Instrumentation Solution for Complex Systems," CHI 2008. Telemetry combined with video and attitudinal questions in the playtest lab; the Halo-era foundation of mixed methods in games. <!-- https://doi.org/10.1145/1357054.1357126 -->
+- Matthew White (Deep Silver Volition), "Methods in Telemetry and Research at Volition," #gamesUR 2016. The telemetry hooks Volition uses and how they inform lab research. Free video. <!-- https://www.youtube.com/watch?v=U0NKpYabm6I -->
+- Twitch, "Twitch Data Analysis, Part 1 of 3: The Twitch Statistics Pipeline," 2014. Moving from Mixpanel to an in-house pipeline: client, edge server, processor, ingest coordinator, and storage. <!-- https://blog.twitch.tv/en/2014/04/04/twitch-data-analysis-part-1-of-3-the-twitch-statistics-pipeline-51556a14c961 -->
+- Ian Thomas (Epic Games), "Gameplay Data Analysis: Asking the Right Questions," GDC. The data pipeline behind Gears of War 3 and Infinity Blade 2, and how Epic chose what to collect, how often, and at what granularity. <!-- https://gdcvault.com/play/1015482/Gameplay-Data-Analysis-Asking-the -->
+- Maurizio De Pascale (Ubisoft Montreal), "Unified Telemetry: Building an Infrastructure for Big Data in Games Development," GDC. One telemetry system for gameplay events, performance captures, and per-frame samples across a large publisher. <!-- https://gdcvault.com/play/1022929 -->
 
 ## Portfolio Project
 

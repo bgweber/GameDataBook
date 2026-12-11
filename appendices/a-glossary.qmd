@@ -20,7 +20,7 @@ This glossary defines the terms used throughout the book. It will grow as the ch
 
 **Determinism.** The property that the same starting state and the same inputs always produce the same result.
 
-**Event envelope.** The fields every telemetry event carries, such as IDs, timestamps and versions, around its event-specific payload.
+**Event envelope.** The fields every telemetry event carries, such as IDs, timestamps, and versions, around its event-specific payload.
 
 **FTUE.** First-time user experience: a new player's first minutes in the game.
 
@@ -30,11 +30,11 @@ This glossary defines the terms used throughout the book. It will grow as the ch
 
 **Headless simulation.** Running game logic without rendering, as fast as the computer allows.
 
-**Identity map.** A table linking a player's install, device and account IDs over time.
+**Identity map.** A table linking a player's install, device, and account IDs over time.
 
 **Lineage.** A record of which tables and jobs produced a dataset, used for impact analysis and deletion.
 
-**Live ops.** Running a game after launch through events, sales, content updates and configuration changes.
+**Live ops.** Running a game after launch through events, sales, content updates, and configuration changes.
 
 **LTV.** Lifetime value: the revenue a player generates over a set period after install.
 
@@ -50,4 +50,4 @@ This glossary defines the terms used throughout the book. It will grow as the ch
 
 **Uplift.** The change in a player's behavior caused by a treatment, such as an offer, compared with no treatment.
 
-**User walk.** A breakdown of the change in DAU into new, returning, reactivated and newly inactive players.
+**User walk.** A breakdown of the change in DAU into new, returning, reactivated, and newly inactive players.

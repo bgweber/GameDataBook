@@ -8,13 +8,13 @@ hands-on exercise, and the sources it will draw on.
 :::
 
 
-**The question:** How do you define a game's core metrics once, so every report, notebook and alert agrees?
+**The question:** How do you define a game's core metrics once, so every report, notebook, and alert agrees?
 
 ## What This Chapter Covers
 
-- DAU, MAU, retention, ARPDAU, ARPPU and payer conversion.
+- DAU, MAU, retention, ARPDAU, ARPPU, and payer conversion.
 - Breakdowns by platform and geo.
-- The user walk: new, returning, reactivated and newly inactive players.
+- The user walk: new, returning, reactivated, and newly inactive players.
 - Metric definitions as code, a small semantic layer.
 - Building a read-only dashboard on the gold tables.
 
@@ -30,12 +30,12 @@ My earlier work that this chapter draws on:
 - [Data Science for Startups: Business Intelligence](https://medium.com/p/f4a2ba728e75)
 - [Data Science in Production: Dash app](https://github.com/bgweber/DS_Production)
 
-## References
+## Sources
 
-Talks, books and articles discussed in this chapter:
+Sources this chapter will draw on:
 
-- [Amplitude, "Zynga Analytics at its Peak"](https://amplitude.com/blog/zynga-analytics-at-its-peak). The user walk, FTUE monitoring and DAU alarms.
-- [Google, "Insights for evaluating lifetime value for game developers" (PDF)](https://services.google.com/fh/files/blogs/insights_for_evaluating_lifetime_value_for_game_developers.pdf).
+- Amplitude, "Zynga Analytics at its Peak". The user walk, FTUE monitoring, and DAU alarms. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
+- Google, "Insights for evaluating lifetime value for game developers" (PDF). <!-- https://services.google.com/fh/files/blogs/insights_for_evaluating_lifetime_value_for_game_developers.pdf -->
 
 ## Portfolio Project
 
