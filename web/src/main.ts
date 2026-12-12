@@ -14,6 +14,7 @@ import "./style.css";
 
 interface LevelFile {
   id: number;
+  sandbox?: boolean;
   json: string;
   moves: number;
   goals: { type: string; color?: number; count?: number; score?: number }[];
@@ -28,6 +29,19 @@ const LEVELS: LevelFile[] = Object.values(files)
   })
   .sort((a, b) => a.id - b.id);
 
+// The Sandbox: level 1's board with no goals and unlimited moves and
+// hammers, for trying out the rules. Listed last, as level id 0.
+{
+  const first = JSON.parse(LEVELS[0].json);
+  const sandbox = { ...first, id: 0, goals: [], sandbox: true };
+  LEVELS.push({ id: 0, sandbox: true, json: JSON.stringify(sandbox), moves: first.moves, goals: [] });
+}
+
+function levelLabel(l: LevelFile): string {
+  if (l.sandbox) return "Sandbox: level 1 board, no goals, unlimited moves";
+  return `Level ${l.id}: ${l.goals.map(goalText).join(" + ").replace(/<[^>]+>/g, "").trim()}`;
+}
+
 const CELL = 64;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -40,6 +54,8 @@ let busy = false;
 let hammer = false;
 let selected: Pos | null = null;
 let dragFrom: Pos | null = null;
+// A power-up pressed and not dragged: firing it on release is a tap.
+let pendingTap: Pos | null = null;
 let dragStart = { x: 0, y: 0 };
 const log: { move: Move; events: GameEvent[] }[] = [];
 
@@ -67,6 +83,7 @@ function newGame(index: number, seed = randomSeed()): void {
   app.renderer.resize(board.pixelWidth, board.pixelHeight);
   selected = null;
   dragFrom = null;
+  pendingTap = null;
   log.length = 0;
   setHammer(false);
   $("overlay").hidden = true;
@@ -121,11 +138,10 @@ function showTitle(): void {
   const select = $<HTMLSelectElement>("title-level");
   select.innerHTML = LEVELS.map((l, i) => {
     const done = progress[l.id];
-    const goals = l.goals.map(goalText).join(" + ").replace(/<[^>]+>/g, "").trim();
-    return `<option value="${i}">Level ${l.id}: ${goals}${done ? ` ✓ best ${done.best.toLocaleString()}` : ""}</option>`;
+    return `<option value="${i}">${levelLabel(l)}${done ? ` ✓ best ${done.best.toLocaleString()}` : ""}</option>`;
   }).join("");
   // Start on the first level not yet won.
-  const next = LEVELS.findIndex((l) => !progress[l.id]);
+  const next = LEVELS.findIndex((l) => !l.sandbox && !progress[l.id]);
   select.value = String(next >= 0 ? next : levelIndex);
   $("overlay").hidden = true;
   $("game").hidden = true;
@@ -224,6 +240,13 @@ function startLevel(index: number, seed?: number): void {
   newGame(index, seed);
 }
 
+/** A simple leaf for the title screen's drifting background. */
+function leafSvg(i: number, px: number): string {
+  const fills = ["#8dc63f", "#3fae49", "#7cb83a", "#f2c14e"];
+  const f = fills[i % fills.length];
+  return `<svg width="${px}" height="${px}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 C3 8 9 3 17 3 C17 11 12 17 3 17 Z" fill="${f}" stroke="#2f7d32" stroke-width="1.2"/><path d="M3 17 L13 7" stroke="#2f7d32" stroke-width="1"/></svg>`;
+}
+
 function decorateTitle(): void {
   document.querySelector(".logo-gems")!.innerHTML = [0, 1, 2, 3]
     .map((c, i) => `<span style="animation-delay:${i * 0.15}s">${shapeSvg(c, 44)}</span>`)
@@ -235,7 +258,7 @@ function decorateTitle(): void {
     const dur = 12 + (i % 5) * 2;
     const size = 18 + (i % 4) * 8;
     floaters.push(
-      `<span style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s">${shapeSvg(i % 4, size)}</span>`,
+      `<span style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s">${leafSvg(i, size)}</span>`,
     );
   }
   document.querySelector(".floaters")!.innerHTML = floaters.join("");
@@ -257,10 +280,19 @@ function onDown(x: number, y: number): void {
     void play({ type: "swap", a: from, b: p });
     return;
   }
+  const t = view.board[p[0]][p[1]].tile;
+  pendingTap = t && t.special !== "none" ? p : null;
   selected = p;
   board.select(p);
   dragFrom = p;
   dragStart = { x, y };
+}
+
+function onUp(): void {
+  dragFrom = null;
+  const p = pendingTap;
+  pendingTap = null;
+  if (p && !busy) void play({ type: "tap", cell: p });
 }
 
 function onMove(x: number, y: number): void {
@@ -274,6 +306,7 @@ function onMove(x: number, y: number): void {
       : [dragFrom[0] + Math.sign(dy), dragFrom[1]];
   const from = dragFrom;
   dragFrom = null;
+  pendingTap = null;
   if (to[0] < 0 || to[1] < 0 || to[0] >= board.rows || to[1] >= board.cols) return;
   void play({ type: "swap", a: from, b: to });
 }
@@ -281,7 +314,11 @@ function onMove(x: number, y: number): void {
 // ------------------------------------------------------------ HUD
 
 function updateHud(): void {
-  $("moves").textContent = String(view.moves_left);
+  $("moves").textContent = view.sandbox ? "∞" : String(view.moves_left);
+  const hammers = view.sandbox ? "∞" : String(view.hammers_left);
+  $("hammer").textContent = `🔨 Hammer ×${hammers}`;
+  $<HTMLButtonElement>("hammer").disabled = !view.sandbox && view.hammers_left === 0;
+  if (!view.sandbox && view.hammers_left === 0 && hammer) setHammer(false);
   $("score").textContent = view.score.toLocaleString();
   $("goals").innerHTML = view.goals
     .map((g) => {
@@ -307,7 +344,7 @@ function showOverlay(): void {
   $("overlay-text").textContent = won
     ? `Score ${view.score.toLocaleString()} with ${view.moves_left} moves to spare.`
     : `Score ${view.score.toLocaleString()}. Try again with a new board?`;
-  $("next").hidden = !won || levelIndex >= LEVELS.length - 1;
+  $("next").hidden = !won || levelIndex >= LEVELS.length - 1 || !!LEVELS[levelIndex + 1].sandbox;
   $("overlay").hidden = false;
 }
 
@@ -349,12 +386,15 @@ async function main(): Promise<void> {
     const p = e.getLocalPosition(board);
     onMove(p.x, p.y);
   });
-  board.on("pointerup", () => (dragFrom = null));
-  board.on("pointerupoutside", () => (dragFrom = null));
+  board.on("pointerup", onUp);
+  board.on("pointerupoutside", () => {
+    dragFrom = null;
+    pendingTap = null;
+  });
 
   const select = $<HTMLSelectElement>("level");
   select.innerHTML = LEVELS.map(
-    (l, i) => `<option value="${i}">Level ${l.id}: ${l.goals.map(goalText).join(" + ").replace(/<[^>]+>/g, "")}</option>`,
+    (l, i) => `<option value="${i}">${levelLabel(l)}</option>`,
   ).join("");
   select.addEventListener("change", () => newGame(Number(select.value)));
   $("new").addEventListener("click", () => newGame(levelIndex));

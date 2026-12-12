@@ -4,7 +4,7 @@
 
 import { Container, Graphics, Rectangle } from "pixi.js";
 import type { CellView, ClearedTile, GameEvent, Pos, Tile, View } from "./engine";
-import { makePropeller, makeTile } from "./tiles";
+import { makeDaisy, makeTile } from "./tiles";
 import { easeInQuad, easeOutBack, easeOutBounce, tween, wait } from "./tween";
 
 const PAD = 10;
@@ -70,12 +70,12 @@ export class BoardView extends Container {
 
     const s = this.cell;
     this.bg.clear();
-    this.bg.roundRect(0, 0, this.pixelWidth, this.pixelHeight, 16).fill({ color: 0x1b2a20, alpha: 0.9 });
+    this.bg.roundRect(0, 0, this.pixelWidth, this.pixelHeight, 16).fill(0x8b5a2b).stroke({ width: 4, color: 0x5a3416 });
     this.mask_.clear();
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         if (!this.cells[r][c].playable) continue;
-        const shade = (r + c) % 2 === 0 ? 0x3b5443 : 0x344b3c;
+        const shade = (r + c) % 2 === 0 ? 0xa8d98f : 0x9bcf80;
         this.bg.roundRect(PAD + c * s + 1, PAD + r * s + 1, s - 2, s - 2, 8).fill(shade);
         this.mask_.rect(PAD + c * s, PAD + r * s, s, s).fill(0xffffff);
       }
@@ -129,7 +129,7 @@ export class BoardView extends Container {
     const s = this.cell;
     this.selection
       .roundRect(PAD + p[1] * s + 2, PAD + p[0] * s + 2, s - 4, s - 4, 10)
-      .stroke({ width: 3, color: 0xffffff, alpha: 0.95 });
+      .stroke({ width: 3, color: 0x14401a, alpha: 0.95 });
   }
 
   showHint(cells: Pos[] | null): void {
@@ -137,7 +137,7 @@ export class BoardView extends Container {
     if (!cells) return;
     const s = this.cell;
     for (const p of cells) {
-      this.hint.roundRect(PAD + p[1] * s + 4, PAD + p[0] * s + 4, s - 8, s - 8, 10).fill({ color: 0xffffff, alpha: 0.22 });
+      this.hint.roundRect(PAD + p[1] * s + 4, PAD + p[0] * s + 4, s - 8, s - 8, 10).fill({ color: 0x14401a, alpha: 0.22 });
     }
   }
 
@@ -161,6 +161,11 @@ export class BoardView extends Container {
     let effects: Promise<void>[] = [];
     let falls: { from: Pos; to: Pos }[] = [];
     let spawns: { cell: Pos; color: number }[] = [];
+    // A combo: power-ups made by a Rainbow show for a beat before they fire,
+    // and activations ripple out one after another.
+    let inCombo = false;
+    let converting = false;
+    let fired = 0;
     for (const e of events) {
       switch (e.type) {
         case "swapped":
@@ -169,10 +174,22 @@ export class BoardView extends Container {
         case "hammered":
           await this.animHammer(e.cell);
           break;
+        case "tapped":
+          await this.animTap(e.cell);
+          break;
+        case "combined":
+          await this.animCombined(e.cell, e.other, e.specials);
+          inCombo = true;
+          break;
         case "matched":
           break;
         case "special_activated":
-          effects.push(this.animActivation(e.cell, e.special));
+          if (converting) {
+            await wait(450);
+            converting = false;
+          }
+          effects.push(this.animActivation(e.cell, e.special, Math.min(fired * 45, 1400)));
+          fired++;
           break;
         case "propeller_launched":
           effects.push(this.animPropeller(e.from, e.to, effects.length * 60));
@@ -180,6 +197,9 @@ export class BoardView extends Container {
         case "cleared":
           await Promise.all(effects);
           effects = [];
+          inCombo = false;
+          converting = false;
+          fired = 0;
           await this.animClear(e.tiles);
           break;
         case "jelly_hit":
@@ -190,6 +210,7 @@ export class BoardView extends Container {
           const sp = this.addTile(e.cell, { color: e.color, special: e.special });
           sp.scale.set(0.2);
           void tween(sp, { scale: 1 }, 260, easeOutBack);
+          if (inCombo) converting = true;
           break;
         }
         case "fell":
@@ -273,18 +294,79 @@ export class BoardView extends Container {
     g.destroy();
   }
 
-  private async animActivation(p: Pos, special: string): Promise<void> {
+  private async animTap(p: Pos): Promise<void> {
+    this.select(null);
+    this.showHint(null);
+    const g = new Graphics();
+    g.x = this.cx(p[1]);
+    g.y = this.cy(p[0]);
+    g.circle(0, 0, this.cell * 0.42).stroke({ width: 4, color: 0xffffff });
+    this.fx.addChild(g);
+    await Promise.all([tween(g, { scale: 1.5 }, 160), tween(g, { alpha: 0 }, 160, easeInQuad)]);
+    g.destroy();
+  }
+
+  /** Two power-ups meet at the swap cell, and the combo starts there. */
+  private async animCombined(cell: Pos, other: Pos, specials: [string, string]): Promise<void> {
+    this.select(null);
+    this.showHint(null);
+    const s = this.cell;
+    const sp = this.sprites.get(key(other));
+    if (sp) await tween(sp, { x: this.cx(cell[1]), y: this.cy(cell[0]) }, 140);
+    const g = new Graphics();
+    g.x = this.cx(cell[1]);
+    g.y = this.cy(cell[0]);
+    g.circle(0, 0, s * 0.5).stroke({ width: 6, color: 0xffe066 });
+    this.fx.addChild(g);
+    const ring = Promise.all([tween(g, { scale: 2.2 }, 260), tween(g, { alpha: 0 }, 260, easeInQuad)]).then(() =>
+      g.destroy(),
+    );
+    if (specials[0] === "bomb" && specials[1] === "bomb") {
+      const big = new Graphics();
+      big.x = this.cx(cell[1]);
+      big.y = this.cy(cell[0]);
+      big.roundRect(-s * 2.5, -s * 2.5, s * 5, s * 5, s * 0.4).fill({ color: 0x5bc0f8, alpha: 0.5 });
+      big.scale.set(0.2);
+      this.fx.addChild(big);
+      await tween(big, { scale: 1 }, 220);
+      void tween(big, { alpha: 0 }, 260, easeInQuad).then(() => big.destroy());
+    } else if (specials[0] === "rainbow" && specials[1] === "rainbow") {
+      const flash = new Graphics();
+      flash.rect(0, 0, this.pixelWidth, this.pixelHeight).fill({ color: 0xffffff, alpha: 0.7 });
+      this.fx.addChild(flash);
+      void tween(flash, { alpha: 0 }, 420, easeInQuad).then(() => flash.destroy());
+    }
+    await ring;
+  }
+
+  private async animActivation(p: Pos, special: string, delay = 0): Promise<void> {
+    if (delay > 0) await wait(delay);
     const g = new Graphics();
     const s = this.cell;
-    if (special === "line_row") {
-      g.roundRect(PAD, PAD + p[0] * s + s * 0.3, this.cols * s, s * 0.4, s * 0.2).fill({ color: 0xffffff, alpha: 0.85 });
-    } else if (special === "line_col") {
-      g.roundRect(PAD + p[1] * s + s * 0.3, PAD, s * 0.4, this.rows * s, s * 0.2).fill({ color: 0xffffff, alpha: 0.85 });
+    if (special === "line_row" || special === "line_col") {
+      // A Garden Hose: a jet of water sweeps left to right, or top to bottom.
+      const row = special === "line_row";
+      const n = row ? this.cols : this.rows;
+      this.fx.addChild(g);
+      for (let k = 1; k <= n; k++) {
+        g.clear();
+        if (row) {
+          g.roundRect(PAD, PAD + p[0] * s + s * 0.3, k * s, s * 0.4, s * 0.2).fill({ color: 0x5bc0f8, alpha: 0.85 });
+          g.circle(PAD + k * s, PAD + p[0] * s + s * 0.5, s * 0.28).fill({ color: 0xdff4ff, alpha: 0.9 });
+        } else {
+          g.roundRect(PAD + p[1] * s + s * 0.3, PAD, s * 0.4, k * s, s * 0.2).fill({ color: 0x5bc0f8, alpha: 0.85 });
+          g.circle(PAD + p[1] * s + s * 0.5, PAD + k * s, s * 0.28).fill({ color: 0xdff4ff, alpha: 0.9 });
+        }
+        await wait(16);
+      }
+      await tween(g, { alpha: 0 }, 220, easeInQuad);
+      g.destroy();
+      return;
     } else if (special === "propeller") {
       g.x = this.cx(p[1]);
       g.y = this.cy(p[0]);
-      g.rect(-s * 1.5, -s * 0.3, s * 3, s * 0.6).fill({ color: 0x7fd1ff, alpha: 0.6 });
-      g.rect(-s * 0.3, -s * 1.5, s * 0.6, s * 3).fill({ color: 0x7fd1ff, alpha: 0.6 });
+      g.rect(-s * 1.5, -s * 0.3, s * 3, s * 0.6).fill({ color: 0xfff6c8, alpha: 0.7 });
+      g.rect(-s * 0.3, -s * 1.5, s * 0.6, s * 3).fill({ color: 0xfff6c8, alpha: 0.7 });
       this.fx.addChild(g);
       await tween(g, { alpha: 0 }, 260, easeInQuad);
       g.destroy();
@@ -292,7 +374,7 @@ export class BoardView extends Container {
     } else if (special === "bomb") {
       g.x = this.cx(p[1]);
       g.y = this.cy(p[0]);
-      g.roundRect(-s * 1.5, -s * 1.5, s * 3, s * 3, s * 0.3).fill({ color: 0xffd447, alpha: 0.55 });
+      g.roundRect(-s * 1.5, -s * 1.5, s * 3, s * 3, s * 0.3).fill({ color: 0x5bc0f8, alpha: 0.5 });
       g.scale.set(0.3);
       this.fx.addChild(g);
       await tween(g, { scale: 1 }, 180);
@@ -314,10 +396,10 @@ export class BoardView extends Container {
     g.destroy();
   }
 
-  /** A propeller lifts off its cell and flies to its target. */
+  /** A Daisy (propeller) lifts off its cell and flies to its target. */
   private async animPropeller(from: Pos, to: Pos, delay: number): Promise<void> {
     await wait(delay);
-    const p = makePropeller(this.cell);
+    const p = makeDaisy(this.cell);
     p.x = this.cx(from[1]);
     p.y = this.cy(from[0]);
     this.fx.addChild(p);

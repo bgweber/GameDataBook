@@ -1,0 +1,19 @@
+{
+  "id": 13,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 36,
+  "layout": [
+    "KJJJJJJJK",
+    "J.......J",
+    "J.#...#.J",
+    "J.......J",
+    "J...#...J",
+    "J.......J",
+    "J.#...#.J",
+    "J.......J",
+    "KJJJJJJJK"
+  ],
+  "goals": [{"type": "clear_jelly"}]
+}

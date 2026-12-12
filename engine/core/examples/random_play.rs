@@ -1,14 +1,21 @@
 //! Plays each level with a random bot and prints win rate and averages.
-//! cargo run --release --example random_play
+//! cargo run --release --example random_play [games per level]
 use match3_core::*;
 
 fn main() {
-    for name in ["level_001.json", "level_002.json", "level_003.json"] {
-        let path = format!("{}/../levels/{name}", env!("CARGO_MANIFEST_DIR"));
+    let dir = format!("{}/../levels", env!("CARGO_MANIFEST_DIR"));
+    let mut names: Vec<String> = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .filter(|n| n.ends_with(".json"))
+        .collect();
+    names.sort();
+    let n: u64 = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(2000);
+    for name in &names {
+        let path = format!("{dir}/{name}");
         let level = Level::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
         let (mut wins, mut moves_used, mut specials, mut cascades, mut score) =
             (0, 0u64, 0u64, 0u64, 0u64);
-        let n = 2000u64;
         for seed in 0..n {
             let mut g = Game::new(level.clone(), seed).unwrap();
             let mut pick = Pcg32::new(seed, 1);

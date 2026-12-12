@@ -1,8 +1,8 @@
 {
   "final": {
-    "moves_left": 0,
-    "score": 2600,
-    "status": "lost"
+    "moves_left": 5,
+    "score": 3340,
+    "status": "won"
   },
   "level": "level_002.json",
   "moves": [
@@ -85,17 +85,6 @@
     },
     {
       "a": [
-        5,
-        0
-      ],
-      "b": [
-        5,
-        1
-      ],
-      "type": "swap"
-    },
-    {
-      "a": [
         6,
         6
       ],
@@ -107,52 +96,75 @@
     },
     {
       "a": [
-        2,
-        4
+        3,
+        7
       ],
       "b": [
-        2,
+        4,
+        7
+      ],
+      "type": "swap"
+    },
+    {
+      "a": [
+        3,
+        2
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "type": "swap"
+    },
+    {
+      "a": [
+        4,
+        6
+      ],
+      "b": [
+        4,
+        7
+      ],
+      "type": "swap"
+    },
+    {
+      "a": [
+        7,
+        6
+      ],
+      "b": [
+        8,
+        6
+      ],
+      "type": "swap"
+    },
+    {
+      "a": [
+        6,
         5
       ],
-      "type": "swap"
-    },
-    {
-      "a": [
-        5,
-        3
-      ],
       "b": [
-        6,
-        3
-      ],
-      "type": "swap"
-    },
-    {
-      "a": [
-        5,
-        7
-      ],
-      "b": [
-        6,
-        7
+        7,
+        5
       ],
       "type": "swap"
     }
   ],
-  "rules_version": 3,
+  "rules_version": 5,
   "seed": 2,
   "state_hashes": [
-    "8f9adf3570a77191",
-    "40d26dbe2d678ada",
-    "a284f3edc3eeca86",
-    "8b31f80acfaddcd9",
-    "4450d0d66694073b",
-    "b68e645c8e96de69",
-    "e2885998eef681fd",
-    "ff99bd565a459d27",
-    "0f93b6e8da7026fe",
-    "5b25f1b8709cf139",
-    "a8ec53cd7847fd70",
-    "fe6da78b966530b0"
+    "1afdcdf472a1c306",
+    "8d8f4c560aa1d4d5",
+    "9709720a2449cad1",
+    "3c93a4ee832aa8d2",
+    "2de721cd981cd254",
+    "4adf29a1cdbf1a16",
+    "d644a580cc74f70b",
+    "3ae13e0db3d6212a",
+    "8320b807414e7446",
+    "7c0fb3d935104094",
+    "80f3068ecd416817",
+    "36f584dcdf945645",
+    "92bd50a09631884e"
   ]
 }

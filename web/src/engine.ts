@@ -7,7 +7,7 @@ export type Pos = [number, number]; // [row, col]
 export type Special = "none" | "line_row" | "line_col" | "bomb" | "rainbow" | "propeller";
 
 export interface Tile {
-  color: number; // 255 for a bomb, rainbow or propeller, which have no color
+  color: number; // 255 for a power-up (special), which has no color
   special: Special;
 }
 
@@ -30,6 +30,8 @@ export interface View {
   cols: number;
   board: CellView[][];
   moves_left: number;
+  hammers_left: number;
+  sandbox: boolean;
   moves_made: number;
   score: number;
   status: Status;
@@ -37,7 +39,10 @@ export interface View {
   rules_version: number;
 }
 
-export type Move = { type: "swap"; a: Pos; b: Pos } | { type: "hammer"; cell: Pos };
+export type Move =
+  | { type: "swap"; a: Pos; b: Pos }
+  | { type: "tap"; cell: Pos }
+  | { type: "hammer"; cell: Pos };
 
 export interface ClearedTile {
   cell: Pos;
@@ -47,6 +52,8 @@ export interface ClearedTile {
 
 export type GameEvent =
   | { type: "swapped"; a: Pos; b: Pos }
+  | { type: "tapped"; cell: Pos }
+  | { type: "combined"; cell: Pos; other: Pos; specials: [Special, Special] }
   | { type: "hammered"; cell: Pos }
   | { type: "matched"; cascade: number; color: number; cells: Pos[] }
   | { type: "special_created"; cascade: number; cell: Pos; special: Special; color: number }

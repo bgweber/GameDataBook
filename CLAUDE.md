@@ -46,13 +46,51 @@ reference for every style and build question).
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Hands-On, Builds On, Sources, Portfolio Project |
 
-The game (Rust engine, web client, Docker) is playable. There's no game
+The game (Rust engine, web client, Docker) is built at rules v5; see "Where we
+stopped" below. There's no game
 server, simulator, or pipeline code yet. The web edition publishes from
 `main` so readers can give feedback as chapters land.
 
 Good next chapters that don't depend on the simulator: 31 and 32 (team and
 function), 5 and 6 (telemetry, identity), 10 (governance), 24 (experiments,
 with stand-in data). Ch 2 and 4 wait on the game server and simulator.
+
+### Where we stopped (Dec 10, 2026, end of session)
+
+Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
+
+- **Game is at rules v5**, all built and in the working tree: basic matches,
+  colorless power-ups (Daisy, Garden Hose, Sprinkler, Rainbow), tap or swap
+  to fire, all 10 combos, the Hammer (free, 3 per level), 20 9x9 levels
+  (`engine/levels/make_levels.py` regenerates 4-20), and a Sandbox level
+  (last in the web menu; no goals, unlimited moves). `engine/RULES.md` is
+  the spec. 38 engine tests pass. Docs and the in-game help use the garden
+  names; the engine keeps `propeller`, `line_row`/`line_col`, `bomb`.
+- **UI** is a sunny backyard look with print-safe CMYK greens (see the top
+  of `web/src/style.css`); the board is light green squares in a wood frame.
+- **Never run in a browser yet.** The WASM and Docker builds can't run in
+  Claude's cloud workspace (Docker Hub and the Rust wasm target are
+  blocked). Ben's `docker compose up --build` is the first real run; expect
+  build or animation fixes.
+- **Next: Ben playtests** the basic matches and combos in the Sandbox,
+  then levels 1-20, and reports issues with `?level=&seed=` links or
+  replay files. Validate the basics before adding mechanics.
+- **Undecided (defaults built in, easy to change):** Hammer per level vs.
+  a player inventory (recommended: inventory, for the economy chapters);
+  power-ups fire during Rainbow + Rainbow; blasts clip at edges and holes;
+  Rainbow + power-up with no gems left just fires the power-up; a blasted
+  Rainbow takes the most common color; power-up + Acorn swap.
+- **Rule Set A gaps Ben may want:** play during cascades, and an
+  end-of-level bonus that turns leftover moves into power-ups.
+- **Names still open:** the Rainbow's garden name, and the Daisy power-up
+  vs. the Flower blocker (suggestion: rename the blocker).
+- **After the game settles:** rerun Ch 3's drift experiment and figures
+  (measured on rules v3 and old move limits), then write Ch 2 (the match-3
+  game) from `engine/RULES.md`, then the board mechanics in
+  `engine/MECHANICS.md`, then chapters.
+- Test commands (Windows, from the repo root): `docker compose up --build`
+  (play at http://localhost:8080); rule tests:
+  `docker run --rm -v "${PWD}\engine:/engine" -w /engine rust:1-slim cargo test --release -p match3-core`.
 
 ## Decisions made
 
@@ -79,6 +117,81 @@ with stand-in data). Ch 2 and 4 wait on the game server and simulator.
   rainbow, 2x2 a propeller (clears a plus, then flies to a target by goal
   priority, ties drawn from the game's RNG). Add mechanics one at a time,
   with tests and a `RULES_VERSION` bump if replays change.
+- **Board mechanics (planned, Dec 2026):** jelly becomes **Moss**, plus ten
+  garden-themed mechanics (Crate, Geode, Thorny Vines, Seed Pod, Flower,
+  Acorns, Planter Box, Weeds, Storm Cloud, Hummingbird) across about 120
+  levels, all 9x9 with holes as level setup. Plan and phases in
+  `engine/MECHANICS.md`; `RULES.md` stays the spec of what's implemented.
+  Revisit the matching tie rules first.
+- **Match rules (agreed with Ben, Dec 2026; in the engine as rules v5):**
+  - 3 or more in a row, horizontal or vertical, is a match.
+  - **All power-ups are colorless.** A power-up can be tapped to fire
+    where it sits (costs a move), swapped with a gem to fire from the
+    cell it moves into, or swapped with another power-up to combine.
+  - A 2x2 square makes a **Daisy** (the propeller). Its action is not
+    settled yet.
+  - 4 in a row makes an **arrow**, perpendicular to the match (industry
+    standard): 4 horizontal makes a column arrow, 4 vertical a row arrow.
+  - A T, L or plus shape (5 pieces, any crossing of a horizontal and a
+    vertical run) makes a **Sprinkler** (the bomb), which
+    clears the 3x3 around it.
+  - 5 or more in a row makes a **rainbow**: one per run, and in runs of 6
+    or more the extra gems just clear (garden name and action not settled).
+  - **Priority when a match fits several rules:** Rainbow, then Sprinkler,
+    then Daisy, then Arrow. So any match with a 2x2 square makes a Daisy
+    unless it has a 5-run or a crossing (a 4-run with a square on it is a
+    Daisy, not an arrow). One match makes at most one power-up.
+  - **Where a power-up appears:** on the player's move, on the gem the
+    player moved. On a cascade (a match made by falling pieces), on a
+    piece that just fell in to complete the match; if several did, the
+    one nearest the middle of the match.
+  - **Two matches from one swap** (one per moved gem) are judged
+    separately, so one swap can make two power-ups.
+  - **New power-ups are protected:** a power-up created in a cascade
+    survives any blast in that same cascade and only goes off later.
+    Ben finds Royal Match's handling of this annoying; this is the fix.
+  - Follow-ons: two crossing 5-runs are one match and make one rainbow;
+    matches after a hammer are cascade matches; refilled gems count as
+    pieces that fell in.
+  - Acorns can be swapped (they move, never match or trigger anything);
+    the other board mechanics are frozen.
+  - Basic matches are settled and in the engine (v5).
+  - **Reference rule sets (Ben, Dec 2026).** Where our rules are silent, use
+    Rule Set A as the default, then Rule Set B, then Rule Set C. Ben knows
+    which games these are; never name the games in the repo or the book.
+    Rule Set A decides: a tap uses a move; a swap with no match and no
+    power-up bounces back free; new gems fall in from the top; a Daisy aims
+    at goal pieces first; only a swap of two power-ups makes a combo.
+  - Also settled: power-ups never match; a power-up caught in a blast fires
+    alone, arrows in their own direction; a tapped Rainbow takes the most
+    common color.
+  - **Combos (in the engine, rules v5).** All start at the swap cell.
+    Daisy + Daisy: clear around, then 3 Daisies to 3 different targets.
+    Daisy + Arrow or Sprinkler: clear around, fly to the best row, column or
+    area, and the carried power-up fires there in its own direction.
+    Arrow + Arrow: one row and one column. Arrow + Sprinkler: 3 rows and 3
+    columns (a 3x9 and a 9x3 band through the swap cell, not a 3x3 blast). Sprinkler + Sprinkler: 5x5. Rainbow + power-up: every gem of
+    the most common color becomes that power-up (arrows point at random)
+    and all fire, each Daisy to its own target. Rainbow + Rainbow: clear
+    every tile on the board; jelly, boxes and other blockers take one hit
+    (confirmed by Ben).
+    Rainbow + power-up details: the swapped power-up fires too; converted
+    gems count toward collect goals (key for later pot/unlock mechanics);
+    each converted Daisy clears around itself and flies to its own target;
+    they fire one after another, quickly; no cap; ties for most common
+    color break at random. A carrying Daisy should help the goal, not find
+    the ideal spot.
+  - **Hammer (Ben, Dec 2026):** a premium booster. It does not use a move,
+    and the player can only use it a limited number of times. In v5 a
+    level starts with `hammers` (default 3); per level vs. a player
+    inventory across levels is still to decide. A sandbox level
+    (`"sandbox": true`, listed last in the web menu) has no goals and
+    unlimited moves and hammers, for playtesting rules.
+  - Power-up names: the 4-in-a-row line power-up is the **Garden Hose**
+    (engine `line_row`/`line_col`); it sprays left to right along a row or
+    top to bottom down a column. "Arrow" above means the hose.
+  - Still to discuss: the rainbow's garden name, and the Daisy power-up vs.
+    the Flower blocker name clash.
 - **Two simulation speeds:** move-level bots for design chapters,
   attempt-level outcomes (calibrated from move level) for big populations.
 - **Events:** a shared envelope, typed events plus a ZTrack-style generic
@@ -230,6 +343,12 @@ with stand-in data). Ch 2 and 4 wait on the game server and simulator.
 
 - Ben handles git himself. Never run git commands that change the repo;
   hand over files or patches.
+- Game design: talk through one decision at a time and wait for his call;
+  don't jump ahead to later rules or build before he says to. Log each
+  decision here as it's made.
+- Never name the reference games behind Rule Sets A, B and C in the repo
+  or the book. Art and UI are original, never copied from other games.
+- The book is a full-color KDP print; keep game colors print-safe.
 - He adds detail from his own experience as chapters are written. Ask for
   facts behind existing items rather than filling gaps.
 - His view, where it fits: roughly 2014 to 2018 was a collaborative period in
@@ -283,7 +402,7 @@ with stand-in data). Ch 2 and 4 wait on the game server and simulator.
 - Sources with `TODO` comments: CausalImpact (Brodersen et al.), "Models as
   Web Endpoints," Hopson's 2001 "Behavioral Game Design," and the
   GamesIndustry.biz Luke Dicken interview.
-- Level tuning: the three starter levels are tuned roughly (random bot wins
-  about 53%, 49%, and 31% under rules v3).
+- Level tuning: 20 levels under rules v5; the random bot wins about 81-90%
+  of levels 1-10, 73-79% of 11-16 and 63-70% of 17-20. Retune after playtests.
 - Possible forewords or blurbs: Ian Schreiber, Magy Seif El-Nasr.
 - Before print: proof screenshot-heavy pages in color.
