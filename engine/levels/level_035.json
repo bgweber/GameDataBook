@@ -1,0 +1,21 @@
+{
+  "id": 35,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 22,
+  "tier": "super_hard",
+  "storm_moves": 11,
+  "layout": [
+    ".........",
+    "##.....##",
+    "...1H1...",
+    "2#.2.2.#2",
+    ".1SPPPS1.",
+    ".#HPPPH#.",
+    "....S....",
+    "##21.12##",
+    "........."
+  ],
+  "goals": [{"type": "collect_color", "color": 1, "count": 40}, {"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 3}]
+}

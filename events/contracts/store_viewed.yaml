@@ -11,8 +11,8 @@ fields:
     type: enum
     required: true
     values:
-      title: The store button on the title screen.
-      coins_button: The coin balance during a level.
+      wallet_bar: The store button next to the lives and coins, on any screen.
+      out_of_lives: The out-of-lives prompt.
       out_of_moves: The extra-moves offer, without enough coins.
       hammer: Tried to use a hammer without enough coins.
   product_ids:

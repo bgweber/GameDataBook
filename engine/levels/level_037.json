@@ -1,0 +1,21 @@
+{
+  "id": 37,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 21,
+  "tier": "hard",
+  "storm_moves": 13,
+  "layout": [
+    ".K.....J.",
+    ".........",
+    "JJ.JVJ.KK",
+    "#KKKJKJJ#",
+    "#VKJVJJV#",
+    "#JJJ.JJJ#",
+    "VWJKVJKWV",
+    "VJJKSJJJV",
+    "..JKVJK.."
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}]
+}

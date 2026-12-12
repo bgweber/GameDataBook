@@ -3,17 +3,18 @@
   "rows": 9,
   "cols": 9,
   "colors": 4,
-  "moves": 19,
+  "moves": 27,
+  "tier": "super_hard",
   "layout": [
     ".........",
-    "#.......#",
-    "##.....##",
-    "###...###",
-    "###...###",
-    "###...###",
-    "##.....##",
-    "#.......#",
-    "........."
+    "V.V.V.V.V",
+    "V7778777V",
+    "VV.V#V.VV",
+    "V7.###.7V",
+    ".78V#V87.",
+    "7878.8787",
+    "7V.V7V.V7",
+    "V..V.V..V"
   ],
-  "goals": [{"type": "collect_color", "color": 0, "count": 35}]
+  "goals": [{"type": "collect_color", "color": 0, "count": 135}, {"type": "break_blockers"}]
 }

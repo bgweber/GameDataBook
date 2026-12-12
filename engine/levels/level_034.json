@@ -1,0 +1,20 @@
+{
+  "id": 34,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 32,
+  "tier": "hard",
+  "layout": [
+    "....A....",
+    ".A..V..A.",
+    ".........",
+    "44.....44",
+    "W.4.W.4.W",
+    "VV.....VV",
+    "....4....",
+    "...V.V...",
+    "........."
+  ],
+  "goals": [{"type": "break_blockers"}, {"type": "collect_acorns", "count": 3}]
+}

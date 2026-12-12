@@ -3,17 +3,18 @@
   "rows": 9,
   "cols": 9,
   "colors": 4,
-  "moves": 17,
+  "moves": 19,
+  "tier": "hard",
   "layout": [
     ".........",
     ".........",
     ".........",
+    "#V.V.V.V#",
+    "#..PPP..#",
+    "#..PPP..#",
     ".........",
-    ".........",
-    ".........",
-    ".........",
-    ".........",
-    "........."
+    "V..V.V..V",
+    "..VV.VV.."
   ],
-  "goals": [{"type": "collect_color", "color": 3, "count": 40}]
+  "goals": [{"type": "collect_color", "color": 3, "count": 50}, {"type": "break_blockers"}]
 }

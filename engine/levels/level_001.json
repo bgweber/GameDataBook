@@ -3,17 +3,19 @@
   "rows": 9,
   "cols": 9,
   "colors": 4,
-  "moves": 24,
+  "moves": 31,
+  "tier": "hard",
+  "storm_moves": 11,
   "layout": [
     ".........",
+    "....H....",
+    "..##.##..",
+    ".#.....#.",
     ".........",
-    ".........",
-    ".........",
-    ".........",
-    ".........",
-    ".........",
+    ".#H...H#.",
+    ".S##.##S.",
     ".........",
     "........."
   ],
-  "goals": [{"type": "score", "score": 7000}]
+  "goals": [{"type": "collect_color", "color": 2, "count": 40}, {"type": "catch_hummingbirds", "count": 3}]
 }

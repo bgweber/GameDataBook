@@ -35,6 +35,13 @@ fields:
     description: >
       RNG seed for the attempt. With the moves, it reproduces the
       game exactly (see the replay format, not this event).
+  lives_before:
+    type: int
+    required: false
+    min: 1
+    description: >
+      Lives the player had when starting, before this attempt took
+      one. Low values show attempts made under pressure.
   moves_allowed:
     type: int
     required: true

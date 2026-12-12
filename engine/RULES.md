@@ -1,4 +1,4 @@
-# Game rules (rules version 5)
+# Game rules (rules version 7)
 
 This is the specification of **Gem Garden**, the book's match-3 game. The Rust engine in
 `engine/core` implements it, the web game and the simulator both call that
@@ -31,11 +31,46 @@ wrong and bump `RULES_VERSION` if the behavior changes.
   - **Garden Hose** (`line_row`, `line_col`): sprays its whole row (left to
     right) or column (top to bottom), clearing it.
   - **Sprinkler** (`bomb`): clears the 3 x 3 square around it.
-  - **Daisy** (`propeller`): clears itself and its four neighbors (a plus
+  - **Butterfly** (`propeller`): clears itself and its four neighbors (a plus
     shape), then flies to a target cell and clears it.
   - **Rainbow** (`rainbow`): clears every gem of one color.
-- **Jelly** has strength 0, 1 or 2. Clearing the tile above a jelly cell
-  reduces its strength by 1. Jelly doesn't move.
+- **Moss** (`jelly` in the engine and level files) has strength 0, 1 or 2.
+  Clearing the tile above a moss cell reduces its strength by 1. Moss
+  doesn't move.
+
+## Obstacles
+
+Obstacles fill cells and block the board until they're cleared. A cell
+with an obstacle holds no gem, and gems can't fall through it.
+
+| Obstacle | Layout | Hits | Takes a hit from |
+|---|---|---|---|
+| **Log** | `1` `2` `3` | 1 to 3 | a match next to it, or a blast |
+| **Stone** | `4` `5` `6` | 1 to 3 | a blast only (power-ups, hammer) |
+| **Seed Pod** | `7` `8` `9` | 1 to 3 | a match next to it, or a blast; its last hit bursts the 3 x 3 around it, which clears in the next cascade |
+| **Flower** | `F` | 4 petals | a match next to it opens the petal of the match's color (colors 0 to 3); a blast opens the first closed petal; it clears when all four are open |
+| **Planter Box** | `P` (a 2 x 2 or 2 x 3 block of them) | one per cell of the box | a match next to any of its cells, or a blast on any of them; the box takes one hit at a time and clears as a whole |
+| **Weed** | `W` | 1 | a match next to it, or a blast. At the end of a move that hit no weed, one weed grows onto a neighboring plain gem |
+
+An obstacle takes at most one hit per cascade, however many matches and
+blasts reach it. A **blast** is any power-up's effect and the hammer.
+
+Pieces that sit on gems:
+
+- **Thorny Vines** (`V`) pin the gem under them: it can't be swapped and
+  doesn't fall. Matching the gem or blasting it clears both.
+- **Acorns** (`A`) are pieces that fall like gems but never match and can't
+  be cleared. An acorn that reaches the bottom playable cell of its column
+  is collected. Swapping an acorn is legal only if the gem it trades with
+  makes a match; swapped with a power-up, the power-up fires from the
+  acorn's cell.
+- **Storm Cloud** (`S`) sits on a gem and moves with it. It counts down
+  once at the end of every move, starting from the level's `storm_moves`
+  (default 10). Clearing the gem clears the cloud. If a cloud reaches 0,
+  the level is lost.
+- **Hummingbird** (`H`) sits on a cell. It is caught by a blast on its cell
+  or a match next to it (or including its gem). At the end of every move
+  each bird hops to a random cell with a gem.
 
 ## Moves
 
@@ -48,7 +83,10 @@ A move is one of:
 - **Tap** a power-up: it fires where it sits. Legal on any power-up.
 - **Hammer** (a premium booster) on one tile: clears that tile and activates
   it if it's a power-up. Legal on a cell that holds a tile while the player
-  has a hammer left. A level starts with `hammers` hammers (default 3).
+  has a hammer left. Hammers are a player inventory that carries from
+  level to level; a level starts with the hammers the player owns, which
+  the game passes in as the level's `hammers` (default 3, for tests and
+  bots).
 
 A swap or a tap uses one move from the level's move limit. A hammer uses a
 hammer, not a move.
@@ -78,8 +116,8 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
      shape, however long the run);
    - otherwise, a horizontal and a vertical run that cross (a T, L or plus)
      make a **Sprinkler**;
-   - otherwise, a shape with a 2 x 2 square makes a **Daisy** (so a run of 4
-     with a square on it makes a Daisy);
+   - otherwise, a shape with a 2 x 2 square makes a **Butterfly** (so a run of 4
+     with a square on it makes a Butterfly);
    - otherwise, a run of exactly 4 makes a **Garden Hose** that sprays across the
      run: a horizontal 4 makes a column hose, a vertical 4 a row hose.
    A run of 3 on its own makes nothing. The power-up replaces one gem of the
@@ -105,19 +143,31 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
      (ties: the lowest color index), unless step 2 set its target color.
    Activation repeats until no new specials are hit.
 6. **Jelly.** Each cleared cell with jelly loses 1 strength.
-7. **Gravity.** In each column, the remaining tiles fall down to the lowest
-   empty playable cells, keeping their order. Tiles fall past holes.
-8. **Refill.** Empty playable cells are filled with new normal tiles, column
-   by column from left to right, and from the bottom empty cell upward within
-   a column. Colors are drawn from the level's spawn weights.
-   Then go back to step 3. When step 3 finds no matches, the move is
-   resolved.
+6b. **Obstacles.** Obstacles take their hits, vines and birds in the
+   clear are freed (see Obstacles), and seed pods that broke mark their 3 x 3
+   to clear in the next cascade.
+7. **Gravity and refill.** Repeat until nothing moves: gems fall straight
+   down to the lowest empty cell they can reach (they pass holes, but not
+   obstacles or pinned gems); new gems enter at the top of each column, down
+   to the first gem or obstacle (colors from the level's spawn weights,
+   column by column from left to right, from the bottom empty cell upward);
+   then, if nothing moved, one empty cell that nothing can reach from above
+   (lowest row first, left to right) takes a gem sliding in diagonally from
+   the row above, from the left if it can, else from the right. Acorns on
+   the bottom row are then collected, and gravity runs again.
+   Then go back to step 3. When step 3 finds no matches and no seed pod
+   burst is waiting, the move is resolved.
 9. **Shuffle.** If the board has no legal swap, its tiles are shuffled
    (specials and jelly stay in place, normal tiles move) until it has a legal
-   swap and no matches.
-10. **End of move.** Moves left goes down by 1 (not for a hammer). The game is **won** when all
-    goals are met, and **lost** when no moves are left and a goal is still
-    unmet. A game that is won or lost accepts no more moves.
+   swap and no matches. If even that leaves nothing to play (no swap, no
+   power-up to tap, no hammer), say because weeds have grown over the board,
+   the level is lost (`stuck` in the view).
+10. **End of move.** Unless the move met every goal: one weed grows if no
+    weed was hit, storm clouds count down, and hummingbirds hop. Moves left
+    goes down by 1 (not for a hammer). The game is **won** when all goals
+    are met, and **lost** when a storm cloud has run out or no moves are
+    left with a goal unmet. A game that is won or lost accepts no more
+    moves.
 
 ## Combos
 
@@ -128,18 +178,14 @@ Power-ups caught in a combo's blast fire on their own.
 
 | Swap | Result |
 |---|---|
-| Daisy + Daisy | Clears itself and its 4 neighbors, then 3 Daisies fly to 3 different targets |
-| Daisy + Hose or Sprinkler | Clears around, flies to a target carrying the other, which fires there (a hose in its own direction) |
+| Butterfly + Butterfly | Clears itself and its 4 neighbors, then 3 Butterflies fly to 3 different targets |
+| Butterfly + Hose or Sprinkler | Clears around, flies to a target carrying the other, which fires there (a hose in its own direction) |
 | Hose + Hose | The whole row and column through the swap cell, whichever way the hoses face |
 | Hose + Sprinkler | 3 rows and 3 columns centered on the swap cell |
 | Sprinkler + Sprinkler | 5x5 centered on the swap cell |
-| Rainbow + Daisy, Hose or Sprinkler | Every gem of the most common color (ties at random) becomes that power-up (converted hoses point at random), then they all fire, and so does the one swapped in. Converted gems keep their color, so they count toward collect goals |
+| Rainbow + Hose or Sprinkler | Every gem of the most common color (ties at random) becomes that power-up (converted hoses point at random), then they all fire, and so does the one swapped in. Converted gems keep their color, so they count toward collect goals, but as power-ups they never match |
+| Rainbow + Butterfly | A swarm: every gem of the most common color becomes a Butterfly, and every Butterfly (the converted ones and the one swapped in) flies straight to its own target without clearing around itself first |
 | Rainbow + Rainbow | Clears every tile on the board; jelly takes one hit |
-
-## Sandbox levels
-
-A level with `"sandbox": true` is a test board: it needs no goals, moves and
-hammers never run out, and the game never ends.
 
 ## Goals
 
@@ -148,7 +194,12 @@ A level has one or more goals, all of which must be met:
 - **Clear jelly:** every jelly cell reaches strength 0.
 - **Collect color:** clear at least `count` gems of `color`. Gems cleared by
   any means count. Power-ups have no color and don't count.
-- **Score:** reach at least `score` points.
+- **Clear obstacles** (`break_blockers`): no logs, stones, seed pods,
+  flowers, planter boxes, weeds or vines are left.
+- **Collect acorns:** bring `count` acorns to the bottom row.
+- **Catch hummingbirds:** catch `count` birds.
+- **Score:** reach at least `score` points. (The engine supports it; no
+  level uses it.)
 
 ## Score
 
@@ -177,8 +228,10 @@ level, seed and moves give the same result on every platform.
 `step` returns the events of a move in the order they happened, so the web
 game can animate them and the telemetry can log them. The event types are
 `swapped`, `tapped`, `combined`, `hammered`, `matched`, `special_created`, `special_activated`,
-`propeller_launched`, `cleared`, `jelly_hit`, `fell`, `spawned`,
-`cascade_end`, `shuffled` and `move_end`. The renderer only animates events; it never computes rules.
+`propeller_launched`, `cleared`, `jelly_hit`, `blocker_hit`,
+`seed_pod_burst`, `vines_broken`, `acorn_collected`, `bird_caught`, `fell`
+(possibly diagonal), `spawned`, `cascade_end`, `weed_spread`, `storm_tick`,
+`bird_hopped`, `shuffled` and `move_end`. The renderer only animates events; it never computes rules.
 
 ## Level files
 

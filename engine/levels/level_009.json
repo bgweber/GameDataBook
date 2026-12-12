@@ -3,17 +3,18 @@
   "rows": 9,
   "cols": 9,
   "colors": 4,
-  "moves": 24,
+  "moves": 34,
+  "tier": "hard",
   "layout": [
-    ".........",
-    ".........",
-    "..JJJJJ..",
-    "..J###J..",
-    "..J###J..",
-    "..J###J..",
-    "..JJJJJ..",
-    ".........",
+    "AA.....AA",
+    ".KJJJJJJ.",
+    ".KH...HJ.",
+    "#J.....J#",
+    "##H...H##",
+    "#J.....J#",
+    ".J.....J.",
+    ".JKJJKKK.",
     "........."
   ],
-  "goals": [{"type": "clear_jelly"}]
+  "goals": [{"type": "clear_jelly"}, {"type": "collect_acorns", "count": 4}, {"type": "catch_hummingbirds", "count": 4}]
 }

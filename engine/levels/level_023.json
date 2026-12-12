@@ -1,0 +1,20 @@
+{
+  "id": 23,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 23,
+  "tier": "hard",
+  "layout": [
+    ".........",
+    "H..V.V..H",
+    ".3V1H1V3.",
+    "223...322",
+    "...V.V...",
+    "..VPPPV..",
+    ".31PPP13.",
+    "..1.V.1..",
+    "..V.V.V.."
+  ],
+  "goals": [{"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 3}]
+}

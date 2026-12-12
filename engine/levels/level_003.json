@@ -3,18 +3,18 @@
   "rows": 9,
   "cols": 9,
   "colors": 4,
-  "spawn_weights": [3, 3, 3, 2],
-  "moves": 26,
+  "moves": 30,
+  "tier": "hard",
   "layout": [
-    "...#.#...",
     ".........",
-    ".KK...KK.",
-    ".K.....K.",
-    "....#....",
-    ".K.....K.",
-    ".KK...KK.",
     ".........",
-    "...#.#..."
+    "1.F.#.F.1",
+    ".12.#.21.",
+    ".1..#..1.",
+    ".1..#..1.",
+    "..F2#2F..",
+    ".........",
+    "........."
   ],
-  "goals": [{"type": "clear_jelly"}, {"type": "collect_color", "color": 3, "count": 30}]
+  "goals": [{"type": "break_blockers"}]
 }

@@ -343,7 +343,7 @@ common fields, with the event's own fields in a payload. Here is a
   "account_id": null,
   "client_session_id": "c1-0412",
   "app_version": "1.0.3",
-  "rules_version": 3,
+  "rules_version": 7,
   "platform": "web",
   "consent": {"analytics": true},
   "payload": {
@@ -354,7 +354,7 @@ common fields, with the event's own fields in a payload. Here is a
     "moves_used": 25,
     "moves_remaining": 0,
     "score": 18250,
-    "goals_remaining": {"jelly": 3},
+    "goals_remaining": {"moss": 3},
     "hammers_used": 1,
     "extra_moves_bought": 0,
     "duration_ms": 214380
@@ -392,7 +392,7 @@ even though separate events record each purchase, because the question
 @fig-attempt-events shows every event from one attempt, and which side
 sends each.
 
-![The events from one level attempt, by sender. The client logs the start, the hammer, the extra-moves offer, and the end, with heartbeats in between. The server logs the coin change. Hypothetical attempt.](../assets/attempt-events.png){#fig-attempt-events fig-alt="Timeline of one 214-second level attempt, with client events above the line and server events below. Above: level_start at 0 seconds for level 12, attempt 3; booster_used at about 95 seconds, a hammer at move 11; extra_moves_offered at about 203 seconds, response declined; and level_end at 214 seconds, out_of_moves. Small markers at 60, 120, and 180 seconds are labeled heartbeat every 60 s. Below the line, at the same time as the hammer, the server logs coins_changed, with reason hammer and the new balance. A note says the attempt's events share its attempt_id, as ref_id in coins_changed, so the attempt joins back together exactly."}
+![The events from one level attempt, by sender. The client logs the start, the hammer, the extra-moves offer, and the end, with heartbeats in between. The server logs the hammer leaving the inventory and, when the attempt is lost, the life it cost. Hypothetical attempt.](../assets/attempt-events.png){#fig-attempt-events fig-alt="Timeline of one 214-second level attempt, with client events above the line and server events below. Above: level_start at 0 seconds for level 12, attempt 3; booster_used at about 95 seconds, a hammer at move 11; extra_moves_offered at about 203 seconds, response declined; and level_end at 214 seconds, out_of_moves. Small markers at 60, 120, and 180 seconds are labeled heartbeat every 60 s. Below the line, at the same time as the hammer the server logs inventory_changed, reason used, with the hammers left, and at 214 seconds, as the attempt is lost, lives_changed, reason level_lost, 4 lives left. A note says the attempt's events share its attempt_id, as ref_id in the server's events, so the attempt joins back together exactly, and only a lost or quit attempt costs a life."}
 
 Experiment assignments are their own event. When a player is assigned to
 an experiment's variant, the server sends an `experiment_exposure` event
@@ -404,9 +404,15 @@ which is what @sec-experiments needs.
 ## The Events Gem Garden Sends
 
 Gem Garden's first version has a simple economy built around difficulty.
-Players earn coins by finishing levels, spend them on the hammer booster
-and on extra moves when a level is about to end, and can buy coins in a
-store. There are no lives and no ads. The events follow from that.
+Players have five lives. Playing a level is free, but losing it, or
+quitting it after the first move, costs a life, so every failed,
+restarted, or abandoned attempt costs one, and lives come back one at a
+time every 30 minutes. Players earn coins by
+winning a level for the first time and can buy more with real money in
+the store. They spend coins on refilling their lives, on hammers, a booster
+they keep in an inventory from level to level, and on extra moves when a
+level is about to end. Real money only ever buys coins, and there are no
+ads. The events follow from that.
 
 | Event | Source | What it records |
 |---|---|---|
@@ -418,6 +424,8 @@ store. There are no lives and no ads. The events follow from that.
 | `booster_used` | Client | The hammer was used, and where |
 | `extra_moves_offered` | Client | The out-of-moves offer was shown |
 | `coins_changed` | Server | A coin balance changed, with the new total |
+| `lives_changed` | Server | Lives changed, with the new count and why |
+| `inventory_changed` | Server | The hammer inventory changed, with the new count |
 | `store_viewed` | Client | The store was opened, and from where |
 | `purchase` | Server | A completed store purchase |
 | `account_linked` | Server | An anonymous install signed in |
@@ -426,12 +434,12 @@ store. There are no lives and no ads. The events follow from that.
 
 : Gem Garden's first event list. {#tbl-gem-garden-events}
 
-<!-- Ben: confirm the v1 economy details with the mechanics work, in
-particular whether the hammer costs coins, the price of extra moves, and
-what the store sells. The events above assume coins buy hammers and extra
-moves, and real money buys coins. -->
+<!-- Ben: lives (5, one back every 30 minutes, refill with coins) and
+the hammer inventory decided Dec 2026. The prices and rewards in the web
+game are placeholders until Chapter 23: a refill for 500 coins, 3 hammers
+for 600, first wins pay 50 to 120 coins, coin packs from $1.99. -->
 
-Two of these deserve a closer look.
+A few of these deserve a closer look.
 
 `coins_changed` comes from the server, because the server holds the
 balance, and it records both the change and the balance after it, along
@@ -439,6 +447,16 @@ with the reason, such as a level reward, a hammer, or a purchase. That
 fixes the deltas-only problem from the start of the chapter. A lost event
 no longer corrupts every balance after it, and the current balance is a
 lookup, not a sum over a player's whole history.
+
+`lives_changed` and `inventory_changed` follow the same pattern, for the
+same reason: the server holds lives and hammers because coins can buy
+them, and anything that can be bought has to live where players can't
+edit it. Lives also carry the clearest signal in the economy. Because
+only a loss or a quit costs a life, every `level_lost` and `level_quit`
+pairs up with the `level_end` of the same attempt, and a player who runs out
+of lives and then either refills, waits, or leaves is one of the most
+telling moments in a session. @sec-economy-design and
+@sec-propensity-and-uplift come back to it.
 
 The `install` and `attribution` events are a pair. The game logs its own
 `install` the first time it runs. On mobile, the MMP separately decides
@@ -476,6 +494,8 @@ fields:
     values:
       win: All goals met before moves ran out.
       out_of_moves: Moves ran out with goals left.
+      storm: A storm cloud's count reached zero.
+      stuck: Nothing on the board could be played.
       quit: The player left the level early.
   moves_used: {type: int, required: true, min: 0}
   moves_remaining: {type: int, required: true, min: 0}

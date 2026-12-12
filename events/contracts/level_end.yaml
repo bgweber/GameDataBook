@@ -25,7 +25,9 @@ fields:
     values:
       win: All goals met before moves ran out.
       out_of_moves: Moves ran out with goals left.
-      quit: The player left the level early.
+      storm: A storm cloud's count reached zero with goals left.
+      stuck: Nothing on the board could be played, even after a shuffle (say, weeds grew over it), with no power-up or hammer left.
+      quit: The player left the level early, or closed the game mid-level.
   moves_used:
     type: int
     required: true
@@ -43,8 +45,11 @@ fields:
     values: int
     required: true
     description: >
-      Goal type to amount left, such as {"jelly": 3}. All zeros
-      on a win.
+      Goal to amount left, such as {"moss": 3, "obstacles": 2}. Keys:
+      moss (layers left), obstacles (obstacles and vines left), acorns,
+      hummingbirds, and a gem color to collect by name (red, blue,
+      green, yellow). Only the level's own goals appear. All zeros on
+      a win.
   hammers_used:
     type: int
     required: true

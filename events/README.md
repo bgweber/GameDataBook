@@ -20,6 +20,8 @@ against them. Chapter 5, "Telemetry Design," explains the design.
 | `booster_used` | 2 | client | The hammer was used, and where |
 | `extra_moves_offered` | 2 | client | The out-of-moves offer and the response |
 | `coins_changed` | 3 | server | A coin balance changed, with the new total |
+| `lives_changed` | 3 | server | Lives changed, with the new count and why |
+| `inventory_changed` | 3 | server | A booster inventory changed, with the new count |
 | `store_viewed` | 3 | client | The store was opened, and from where |
 | `account_linked` | 3 | server | An anonymous install signed in |
 | `experiment_exposure` | 3 | server | A player saw an experiment's variant |
@@ -65,11 +67,11 @@ also say who sets them with `set_by`: `sender` or `collector`.
 - Never reuse an event or field name with a new meaning.
 - Every enum value gets a meaning. Numbers standing in for values
   aren't allowed; send the value's name.
-- Anything involving money or coin balances comes from the server.
+- Anything involving money, coins, lives, or inventory comes from the
+  server, which holds those balances.
 
 ## Open items
 
-- `booster_used.coins_cost` and `extra_moves_offered.price_coins`
-  assume coins buy hammers and extra moves. Confirm against the v1
-  mechanics.
+- Prices and amounts (lives refill, hammer packs, coin packs, extra
+  moves, first-win rewards) are placeholders until Ch 23 tunes them.
 - The heartbeat interval (draft: 60 seconds).

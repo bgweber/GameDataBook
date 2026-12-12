@@ -4,17 +4,31 @@
 import init, { Game as WasmGame, rules_version } from "./wasm/match3_wasm.js";
 
 export type Pos = [number, number]; // [row, col]
-export type Special = "none" | "line_row" | "line_col" | "bomb" | "rainbow" | "propeller";
+export type Special = "none" | "line_row" | "line_col" | "bomb" | "rainbow" | "propeller" | "acorn";
 
 export interface Tile {
-  color: number; // 255 for a power-up (special), which has no color
+  color: number; // 255 for a power-up (special) or an acorn, which have no color
   special: Special;
+  storm?: number; // a storm cloud's moves left on this gem
+}
+
+export type BlockerKind = "log" | "stone" | "seed_pod" | "flower" | "planter" | "weed";
+
+export interface Blocker {
+  kind: BlockerKind;
+  hp: number;
+  petals: number; // a flower's open petals, bits for colors 0-3
+  group: number; // a planter box's id
 }
 
 export interface CellView {
   playable: boolean;
   jelly: number;
   tile: Tile | null;
+  blocker?: Blocker | null;
+  vines?: boolean;
+  bird?: boolean;
+  exit?: boolean; // an acorn collected here (bottom row of an acorn level)
 }
 
 export type Status = "in_progress" | "won" | "lost";
@@ -22,7 +36,10 @@ export type Status = "in_progress" | "won" | "lost";
 export type GoalView =
   | { type: "clear_jelly"; jelly_left: number; met: boolean }
   | { type: "collect_color"; color: number; count: number; collected: number; met: boolean }
-  | { type: "score"; score: number; current: number; met: boolean };
+  | { type: "score"; score: number; current: number; met: boolean }
+  | { type: "break_blockers"; left: number; met: boolean }
+  | { type: "collect_acorns"; count: number; collected: number; met: boolean }
+  | { type: "catch_hummingbirds"; count: number; caught: number; met: boolean };
 
 export interface View {
   level_id: number;
@@ -31,10 +48,12 @@ export interface View {
   board: CellView[][];
   moves_left: number;
   hammers_left: number;
-  sandbox: boolean;
   moves_made: number;
   score: number;
   status: Status;
+  lost_to_storm?: boolean;
+  /** Nothing at all can be played (weeds grew over the board). */
+  stuck?: boolean;
   goals: GoalView[];
   rules_version: number;
 }
@@ -65,6 +84,14 @@ export type GameEvent =
   | { type: "spawned"; cell: Pos; color: number }
   | { type: "cascade_end"; cascade: number }
   | { type: "shuffled"; tiles: ClearedTile[] }
+  | { type: "blocker_hit"; cascade: number; cell: Pos; kind: BlockerKind; hp: number; petals: number }
+  | { type: "seed_pod_burst"; cascade: number; cell: Pos }
+  | { type: "vines_broken"; cascade: number; cell: Pos }
+  | { type: "acorn_collected"; cascade: number; cell: Pos }
+  | { type: "bird_caught"; cascade: number; cell: Pos }
+  | { type: "weed_spread"; from: Pos; to: Pos }
+  | { type: "storm_tick"; cell: Pos; left: number }
+  | { type: "bird_hopped"; from: Pos; to: Pos }
   | { type: "move_end"; moves_left: number; score: number; status: Status };
 
 let ready: Promise<number> | null = null;

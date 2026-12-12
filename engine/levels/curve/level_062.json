@@ -1,0 +1,20 @@
+{
+  "id": 62,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 28,
+  "tier": "normal",
+  "layout": [
+    ".JKJ.JJK.",
+    "JJK...JKJ",
+    "KJ#...#JJ",
+    ".JJJ.JJK.",
+    "..JK.KJ..",
+    ".........",
+    "..#...#..",
+    ".........",
+    "........."
+  ],
+  "goals": [{"type": "clear_jelly"}]
+}

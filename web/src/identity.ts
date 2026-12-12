@@ -193,6 +193,41 @@ export function saveWin(levelId: number, score: number): void {
   write(progressKey(owner), p);
 }
 
+// ------------------------------------------------------------ hammers
+
+/** Hammers a new player starts with, and the reward for a level's first win.
+ * Placeholders until the economy is tuned (Ch 23). */
+export const STARTING_HAMMERS = 3;
+export const FIRST_WIN_HAMMERS = 1;
+
+function hammersKey(owner: Owner): string {
+  return "browser" in owner ? `gem-garden.hammers.browser.${owner.browser}` : `gem-garden.hammers.account.${owner.sub}`;
+}
+
+/** The player's hammer inventory, which carries from level to level. Kept in
+ * the browser until the game server (Ch 7) holds it. */
+export function loadHammers(): number {
+  return read<number>(hammersKey(currentOwner()), STARTING_HAMMERS);
+}
+
+export function saveHammers(n: number): void {
+  write(hammersKey(currentOwner()), Math.max(0, n));
+}
+
+/** Any other per-player value (the wallet: lives and coins), kept the same
+ * way as hammers: per guest browser or per signed-in account. */
+export function loadOwned<T>(name: string, fallback: T): T {
+  const owner = currentOwner();
+  const key = "browser" in owner ? `gem-garden.${name}.browser.${owner.browser}` : `gem-garden.${name}.account.${owner.sub}`;
+  return read<T>(key, fallback);
+}
+
+export function saveOwned<T>(name: string, value: T): void {
+  const owner = currentOwner();
+  const key = "browser" in owner ? `gem-garden.${name}.browser.${owner.browser}` : `gem-garden.${name}.account.${owner.sub}`;
+  write(key, value);
+}
+
 /** Highest level won, for describing a save in the conflict prompt. */
 export function describeProgress(p: Progress): string {
   const won = Object.keys(p).map(Number);

@@ -350,7 +350,24 @@ button.primary:hover {
 #title-level {
   font-size: 15px;
   padding: 9px 14px;
-  min-width: 280px;
+  width: min(340px, 100%);
+}
+
+#level {
+  max-width: 300px;
+}
+
+/* A small gold coin, drawn so it looks the same on every system. */
+.coin-icon {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.3em;
+  vertical-align: -0.12em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0 0 18%, #f5c518 22% 62%, #c99400 66%);
+  border: 1.5px solid #8a6a00;
+  box-sizing: border-box;
 }
 
 .how {
@@ -485,4 +502,703 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
   transform: none;
+}
+
+/* Music and sound-effect switches, always in the top-right corner. */
+#audio-toggles {
+  position: fixed;
+  align-items: flex-start;
+  top: 10px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.icon-btn .slash {
+  display: none;
+}
+
+.icon-btn.off {
+  background: #fff8e8;
+  color: var(--muted);
+  border-color: var(--wood-edge);
+  box-shadow: 0 3px 0 var(--wood-edge);
+}
+
+.icon-btn.off .slash {
+  display: inline;
+}
+
+.icon-btn.off .wave {
+  display: none;
+}
+
+header {
+  padding-right: 142px;
+}
+
+/* Lives and coins, always in the top-left corner. */
+#wallet {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  font-weight: 800;
+  background: #fff8e8;
+  border: 2px solid var(--wood-edge);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--wood-edge);
+}
+
+#wallet .small {
+  min-width: 34px;
+}
+
+#wallet button {
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+body {
+  padding-top: 64px;
+}
+
+.tier-badge:empty {
+  display: none;
+}
+
+.tier-badge {
+  align-self: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #fff;
+  background: #c2571a;
+  border: 2px solid #7a3008;
+}
+
+.tier-badge.super_hard {
+  background: #7b2cbf;
+  border-color: #3c0f66;
+}
+
+.store-card {
+  max-width: 380px;
+}
+
+.store-card h3 {
+  margin: 14px 0 6px;
+  font-size: 15px;
+}
+
+.coin-packs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.coin-pack {
+  line-height: 1.3;
+}
+
+/* Few moves left: the counter turns red and pulses. */
+#moves.low {
+  color: #c0392b;
+  animation: low-moves 0.9s ease-in-out infinite;
+}
+
+@keyframes low-moves {
+  50% { transform: scale(1.15); }
+}
+
+#moves {
+  display: inline-block;
+  transition: color 0.2s;
+}
+
+/* A goal that was just completed flashes once. */
+#goals li.just-met {
+  animation: goal-met 0.7s ease-out;
+}
+
+@keyframes goal-met {
+  0% { transform: scale(1); background: transparent; }
+  30% { transform: scale(1.08); background: rgba(255, 230, 102, 0.7); }
+  100% { transform: scale(1); background: transparent; }
+}
+
+#goals li {
+  border-radius: 8px;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #moves.low,
+  #goals li.just-met {
+    animation: none;
+  }
+}
+
+/* The storm warning under the goals. */
+#goals li.storm {
+  color: #3d4654;
+}
+#goals li.storm.danger {
+  color: #b03a2e;
+  animation: storm-pulse 0.9s ease-in-out infinite;
+}
+@keyframes storm-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* The jukebox's song name, shown for a moment under the sound buttons. */
+#now-playing {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff8e8;
+  border: 2px solid var(--wood-edge);
+  color: #4a3420;
+  font-size: 13px;
+  font-weight: 700;
+  animation: now-playing 2.4s ease forwards;
+}
+@keyframes now-playing {
+  0% { opacity: 0; transform: translateY(-4px); }
+  12% { opacity: 1; transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============================================================ polish pass */
+
+/* Buttons squash a little when pressed, and lift on hover. */
+button {
+  transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.08s ease;
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+button:active:not(:disabled) {
+  transform: translateY(2px) scale(0.97);
+}
+
+/* The top of the side panel: a round moves badge and the score. */
+.hud-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.moves-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fffdf3, #f5e2b8);
+  border: 4px solid var(--wood-edge);
+  box-shadow: inset 0 -5px 0 rgba(110, 68, 32, 0.18), 0 4px 0 rgba(60, 35, 12, 0.3);
+}
+.moves-badge .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.moves-badge .big {
+  font-size: 38px;
+  line-height: 1;
+}
+.score-box {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 248, 232, 0.65);
+  border: 2px solid rgba(110, 68, 32, 0.35);
+}
+#score {
+  font-size: 24px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+#moves.bump,
+#score.bump {
+  animation: bump 0.35s ease-out;
+}
+@keyframes bump {
+  40% { transform: scale(1.22); }
+}
+
+/* Goals as cards: an icon and what's left. */
+.goal-cards {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.goal-cards li.goal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px !important;
+  border-radius: 14px !important;
+  background: #fff8e8;
+  border: 3px solid var(--wood-edge);
+  box-shadow: 0 3px 0 rgba(60, 35, 12, 0.3);
+  transform-origin: center !important;
+}
+.goal-cards li.goal .gicon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+.goal-cards li.goal .gcount {
+  font-size: 22px;
+  font-weight: 900;
+  min-width: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.goal-cards li.goal.met {
+  background: #e3f6cf;
+  border-color: var(--leaf-dark);
+}
+.goal-cards li.goal.met .gcount {
+  color: var(--leaf-dark);
+}
+.goal-cards li.goal.bump {
+  animation: bump 0.35s ease-out;
+}
+.goal-cards li.storm {
+  flex-basis: 100%;
+}
+
+/* Boosters: chunky buttons with an icon and a count bubble. */
+.boosters .booster {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+}
+.boosters .booster .count {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 11px;
+  background: #e5484d;
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  box-sizing: border-box;
+}
+
+/* The help and the developer tools stay out of the way until opened. */
+details.how-mini,
+details.dev {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 2px dashed rgba(110, 68, 32, 0.3);
+}
+
+/* ------------------------------------------------------------ level results */
+
+#overlay {
+  overflow: hidden;
+}
+.result-card {
+  position: relative;
+  z-index: 2;
+  min-width: 340px;
+  padding: 44px 28px 22px;
+  border-radius: 24px;
+  animation: card-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes card-in {
+  0% { transform: scale(0.6) translateY(30px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.ribbon {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 34px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--lawn), var(--leaf));
+  border: 4px solid var(--leaf-dark);
+  box-shadow: 0 5px 0 var(--leaf-dark);
+  white-space: nowrap;
+}
+#overlay.lost .ribbon {
+  background: linear-gradient(180deg, #e4a86a, #c9783a);
+  border-color: #7a3d0a;
+  box-shadow: 0 5px 0 #7a3d0a;
+}
+.ribbon h2 {
+  margin: 0 !important;
+  color: #fff !important;
+  font-size: 26px !important;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+.result-goals {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+  list-style: none;
+}
+.result-goals li.goal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 12px;
+  background: #fff8e8;
+  border: 3px solid var(--wood-edge);
+  font-weight: 900;
+  font-size: 18px;
+}
+.result-goals li.goal.met {
+  background: #e3f6cf;
+  border-color: var(--leaf-dark);
+  color: var(--leaf-dark);
+}
+.result-goals .gicon {
+  display: grid;
+  place-items: center;
+}
+.result-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.result-buttons .primary {
+  font-size: 20px;
+  padding: 10px 30px;
+}
+#overlay.won .result-card {
+  animation: card-in 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+/* Sun rays turning slowly behind a win. */
+.rays {
+  position: absolute;
+  z-index: 1;
+  width: 900px;
+  height: 900px;
+  left: 50%;
+  top: 50%;
+  margin: -450px 0 0 -450px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 236, 140, 0.35) 0 10deg, transparent 10deg 20deg);
+  mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+  animation: rays 24s linear infinite;
+  display: none;
+}
+#overlay.won .rays {
+  display: block;
+}
+@keyframes rays {
+  to { transform: rotate(360deg); }
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1);
+  animation-fill-mode: both;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(105vh) rotate(calc(var(--spin) * 720deg)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rays,
+  .confetti i,
+  .result-card {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------ in-play juice */
+
+#stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+/* A collected piece flying to its goal card. */
+.flyer {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px rgba(40, 25, 10, 0.35));
+}
+.flyer svg {
+  display: block;
+}
+
+/* Praise for a big cascade, over the middle of the board. */
+.praise {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 42%;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #ffe066;
+  -webkit-text-stroke: 2.5px #8a4a0a;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 rgba(90, 45, 5, 0.55);
+  transform: translate(-50%, -50%) scale(0.2) rotate(-8deg);
+  opacity: 0;
+}
+.praise.level-3 { color: #9fe870; -webkit-text-stroke-color: #2f5a17; }
+.praise.level-4 { color: #ff9fd0; -webkit-text-stroke-color: #7a1f4a; font-size: 30px; }
+.praise.level-5 { color: #8fd6ff; -webkit-text-stroke-color: #173a8a; font-size: 32px; }
+.praise.show {
+  animation: praise 1.05s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+}
+@keyframes praise {
+  0% { transform: translate(-50%, -50%) scale(0.2) rotate(-8deg); opacity: 0; }
+  22% { transform: translate(-50%, -50%) scale(1.12) rotate(-3deg); opacity: 1; }
+  34% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); opacity: 1; }
+  78% { transform: translate(-50%, -58%) scale(1) rotate(-3deg); opacity: 1; }
+  100% { transform: translate(-50%, -75%) scale(0.9) rotate(-3deg); opacity: 0; }
+}
+
+/* A banner across the board: the level's goals at the start, warnings. */
+.banner {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: 50%;
+  pointer-events: none;
+  padding: 16px 12px 18px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(47, 125, 50, 0.95), rgba(35, 95, 38, 0.95));
+  border-top: 4px solid #1f5a22;
+  border-bottom: 4px solid #1f5a22;
+  box-shadow: 0 8px 18px rgba(20, 40, 10, 0.35);
+  transform: translate(-110%, -50%);
+}
+.banner.warn {
+  background: linear-gradient(180deg, rgba(214, 110, 40, 0.96), rgba(176, 70, 30, 0.96));
+  border-color: #7a3d0a;
+}
+.banner.show {
+  transition: transform 0.38s cubic-bezier(0.2, 1.2, 0.4, 1);
+  transform: translate(0, -50%);
+}
+.banner.leave {
+  transition: transform 0.32s ease-in;
+  transform: translate(110%, -50%);
+}
+.banner-title {
+  font-size: 36px;
+  font-weight: 900;
+  color: #fff;
+  -webkit-text-stroke: 2px rgba(0, 0, 0, 0.25);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+.banner .result-goals {
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .praise.show,
+  .banner.show,
+  .banner.leave {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------ polish, round 2 */
+
+/* Every pop-up window bounces in the same way. */
+.modal:not([hidden]) > .card {
+  animation: card-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal:not([hidden]) > .card {
+    animation: none;
+  }
+}
+
+/* The first-time tips card. */
+.tip-card {
+  max-width: 460px;
+}
+.tip-list {
+  list-style: none;
+  margin: 6px 0 16px;
+  padding: 0;
+  text-align: left;
+}
+.tip-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.tip-list li + li {
+  border-top: 2px dashed rgba(110, 68, 32, 0.25);
+}
+.tip-list svg {
+  flex: none;
+  filter: drop-shadow(0 2px 0 rgba(60, 35, 12, 0.25));
+}
+.tip-list b {
+  display: block;
+  font-size: 17px;
+}
+.tip-list span {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* ------------------------------------------------------------ phones */
+
+@media (max-width: 700px) {
+  body {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  /* The wallet and the sound buttons sit in the corners; the header wraps
+     below them. */
+  header {
+    padding: 52px 0 0;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    flex-basis: 100%;
+    text-align: center;
+    font-size: 26px;
+  }
+  header .controls {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  header select {
+    order: -1;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  main {
+    gap: 14px;
+  }
+  /* The board shrinks to the screen; Pixi maps touches through the scale. */
+  #stage {
+    max-width: calc(100vw - 16px);
+  }
+  aside {
+    width: 100%;
+    max-width: 600px;
+    box-sizing: border-box;
+  }
+  .card,
+  .result-card {
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+  }
+  .result-card {
+    padding: 44px 16px 18px;
+  }
+  .ribbon {
+    max-width: 92%;
+    padding: 8px 18px;
+    white-space: normal;
+    text-align: center;
+  }
+  .ribbon h2 {
+    font-size: 21px !important;
+  }
+  .praise {
+    font-size: 22px;
+  }
+}
+
+/* Very small phones: a tighter wallet and smaller sound buttons, so the
+   two corners don't meet. */
+@media (max-width: 400px) {
+  #wallet {
+    gap: 5px;
+    padding: 3px 4px 3px 9px;
+    font-size: 14px;
+  }
+  #wallet #life-timer {
+    display: none;
+  }
+  #wallet button {
+    padding: 4px 9px;
+    font-size: 13px;
+  }
+  #audio-toggles {
+    gap: 4px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
 }

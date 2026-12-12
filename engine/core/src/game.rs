@@ -4,11 +4,11 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
-use crate::level::{Goal, Level};
+use crate::level::{BlockerKind, Goal, Level};
 use crate::rng::Pcg32;
 
 /// Bumped whenever a rule change can change the result of a replay.
-pub const RULES_VERSION: u32 = 5;
+pub const RULES_VERSION: u32 = 7;
 
 /// Color value of a power-up (special), which has no color.
 pub const NO_COLOR: u8 = 255;
@@ -35,23 +35,36 @@ pub enum Special {
     Bomb,
     Rainbow,
     Propeller,
+    /// Not a power-up: an acorn, which falls but never matches.
+    Acorn,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tile {
     pub color: u8,
     pub special: Special,
+    /// A storm cloud's moves left on this gem (0: no cloud).
+    #[serde(default)]
+    pub storm: u8,
 }
 
 impl Tile {
     fn normal(color: u8) -> Tile {
         Tile {
             color,
-            special: Special::None,
+            special: Special::None, storm: 0,
         }
     }
+    /// A power-up (acorns aren't).
     fn is_special(&self) -> bool {
-        self.special != Special::None
+        !matches!(self.special, Special::None | Special::Acorn)
+    }
+    fn is_acorn(&self) -> bool {
+        self.special == Special::Acorn
+    }
+    /// A plain gem that can be moved by shuffles and grown over by weeds.
+    fn is_plain(&self) -> bool {
+        self.special == Special::None && self.storm == 0
     }
 }
 
@@ -60,6 +73,28 @@ pub struct Cell {
     pub playable: bool,
     pub jelly: u8,
     pub tile: Option<Tile>,
+    /// An obstacle filling the cell (it then holds no tile).
+    #[serde(default)]
+    pub blocker: Option<Blocker>,
+    /// Thorny vines pin the gem here: it can't be swapped or fall.
+    #[serde(default)]
+    pub vines: bool,
+    /// A hummingbird is sitting on this cell.
+    #[serde(default)]
+    pub bird: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Blocker {
+    pub kind: BlockerKind,
+    /// Hits left; the blocker breaks at 0. (A flower: petals still closed.)
+    pub hp: u8,
+    /// A flower's open petals, one bit per color 0-3.
+    #[serde(default)]
+    pub petals: u8,
+    /// A planter box's id: its cells share one hp.
+    #[serde(default)]
+    pub group: u8,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -95,6 +130,50 @@ pub enum Event {
     },
     Tapped {
         cell: Pos,
+    },
+    /// An obstacle took a hit; at `hp` 0 it broke and the cell is open. A
+    /// flower reports its open petals (bits for colors 0-3).
+    BlockerHit {
+        cascade: u32,
+        cell: Pos,
+        kind: BlockerKind,
+        hp: u8,
+        petals: u8,
+    },
+    /// A seed pod broke and bursts, clearing the 3x3 around it next cascade.
+    SeedPodBurst {
+        cascade: u32,
+        cell: Pos,
+    },
+    /// Thorny vines were cut away (their gem was matched or blasted).
+    VinesBroken {
+        cascade: u32,
+        cell: Pos,
+    },
+    /// An acorn reached the bottom row and was collected.
+    AcornCollected {
+        cascade: u32,
+        cell: Pos,
+    },
+    /// A hummingbird was caught.
+    BirdCaught {
+        cascade: u32,
+        cell: Pos,
+    },
+    /// End of move: a weed grew onto a neighboring gem.
+    WeedSpread {
+        from: Pos,
+        to: Pos,
+    },
+    /// End of move: a storm cloud counted down.
+    StormTick {
+        cell: Pos,
+        left: u8,
+    },
+    /// End of move: a hummingbird hopped to another tile.
+    BirdHopped {
+        from: Pos,
+        to: Pos,
     },
     /// Two power-ups were swapped together and combine at `cell` (where the
     /// moved piece landed). `specials` is [the one at `cell`, the other].
@@ -184,6 +263,16 @@ pub struct Game {
     /// Hammers left this level. Using one costs no move.
     #[serde(default)]
     pub hammers_left: u32,
+    #[serde(default)]
+    pub acorns_collected: u32,
+    #[serde(default)]
+    pub birds_caught: u32,
+    /// The level was lost because a storm cloud ran out.
+    #[serde(default)]
+    pub lost_to_storm: bool,
+    /// The board can't be played at all, even after a shuffle (say, weeds
+    /// have grown over it), and no power-ups or hammers are left: a loss.
+    pub stuck: bool,
     rng: Pcg32,
     weights: Vec<u32>,
 }
@@ -198,10 +287,15 @@ impl Game {
         for r in 0..rows {
             for c in 0..cols {
                 let (playable, jelly) = level.cell_spec(r, c);
+                let blocker = level.blocker_spec(r, c).map(|(kind, hp)| Blocker { kind, hp, petals: 0, group: 0 });
+                let letter = level.letter(r, c);
                 cells.push(Cell {
                     playable,
                     jelly,
                     tile: None,
+                    blocker,
+                    vines: letter == 'V',
+                    bird: letter == 'H',
                 });
             }
         }
@@ -213,17 +307,18 @@ impl Game {
             score: 0,
             status: Status::InProgress,
             rules_version: RULES_VERSION,
-            hammers_left: if level.sandbox {
-                u32::MAX
-            } else {
-                level.hammers.unwrap_or(crate::level::DEFAULT_HAMMERS)
-            },
+            hammers_left: level.hammers.unwrap_or(crate::level::DEFAULT_HAMMERS),
+            acorns_collected: 0,
+            birds_caught: 0,
+            lost_to_storm: false,
+            stuck: false,
             rng: Pcg32::new(seed, RNG_STREAM),
             rows,
             cols,
             cells,
             level,
         };
+        game.group_planters();
         game.fill_without_matches();
         if game.legal_swaps().is_empty() {
             game.shuffle();
@@ -249,6 +344,10 @@ impl Game {
         self.cells[self.idx(r, c)].tile
     }
 
+    pub fn blocker(&self, r: usize, c: usize) -> Option<Blocker> {
+        self.cells[self.idx(r, c)].blocker
+    }
+
     fn set_tile(&mut self, r: usize, c: usize, t: Option<Tile>) {
         let i = self.idx(r, c);
         self.cells[i].tile = t;
@@ -262,8 +361,12 @@ impl Game {
         [r as u8, c as u8]
     }
 
+    /// The color of the gem at (r, c), for matching. Power-ups never match,
+    /// even the ones a Rainbow combo made from gems (which keep their color
+    /// only so they count toward collect goals).
     fn color_at(&self, r: usize, c: usize) -> Option<u8> {
         self.tile(r, c)
+            .filter(|t| !t.is_special())
             .map(|t| t.color)
             .filter(|&col| col != NO_COLOR)
     }
@@ -295,7 +398,12 @@ impl Game {
     fn fill_without_matches(&mut self) {
         for r in 0..self.rows {
             for c in 0..self.cols {
-                if !self.cells[self.idx(r, c)].playable {
+                let cell = &self.cells[self.idx(r, c)];
+                if !cell.playable || cell.blocker.is_some() {
+                    continue;
+                }
+                if self.level.letter(r, c) == 'A' {
+                    self.set_tile(r, c, Some(Tile { color: NO_COLOR, special: Special::Acorn, storm: 0 }));
                     continue;
                 }
                 let mut color = self.draw_color();
@@ -304,8 +412,47 @@ impl Game {
                     color = self.draw_color();
                     tries += 1;
                 }
-                self.set_tile(r, c, Some(Tile::normal(color)));
+                let mut t = Tile::normal(color);
+                if self.level.letter(r, c) == 'S' {
+                    t.storm = self.level.storm_moves.unwrap_or(10).min(250) as u8;
+                }
+                self.set_tile(r, c, Some(t));
             }
+        }
+    }
+
+    /// Joins connected planter cells into boxes: each box's cells share an id
+    /// and one hp, one hit per cell of the box.
+    fn group_planters(&mut self) {
+        let mut next = 1u8;
+        for start in 0..self.cells.len() {
+            let is_new = matches!(self.cells[start].blocker, Some(bl) if bl.kind == BlockerKind::Planter && bl.group == 0);
+            if !is_new {
+                continue;
+            }
+            let mut members = vec![start];
+            let mut k = 0;
+            while k < members.len() {
+                let i = members[k];
+                let (r, c) = (i / self.cols, i % self.cols);
+                for (dr, dc) in [(-1isize, 0isize), (1, 0), (0, -1), (0, 1)] {
+                    let (rr, cc) = (r as isize + dr, c as isize + dc);
+                    if rr < 0 || cc < 0 || rr as usize >= self.rows || cc as usize >= self.cols {
+                        continue;
+                    }
+                    let j = rr as usize * self.cols + cc as usize;
+                    let same = matches!(self.cells[j].blocker, Some(bl) if bl.kind == BlockerKind::Planter && bl.group == 0);
+                    if same && !members.contains(&j) {
+                        members.push(j);
+                    }
+                }
+                k += 1;
+            }
+            let hp = members.len().min(250) as u8;
+            for &i in &members {
+                self.cells[i].blocker = Some(Blocker { kind: BlockerKind::Planter, hp, petals: 0, group: next });
+            }
+            next = next.wrapping_add(1).max(1);
         }
     }
 
@@ -372,6 +519,9 @@ impl Game {
         let (Some(ta), Some(tb)) = (self.tile(ar, ac), self.tile(br, bc)) else {
             return false;
         };
+        if self.cells[self.idx(ar, ac)].vines || self.cells[self.idx(br, bc)].vines {
+            return false;
+        }
         // Power-ups have no color: any swap with one is legal and fires it.
         if ta.is_special() || tb.is_special() {
             return true;
@@ -432,7 +582,7 @@ impl Game {
         }
         for r in 0..self.rows {
             for c in 0..self.cols {
-                if self.hammers_left > 0 && self.tile(r, c).is_some() {
+                if self.hammers_left > 0 && self.is_legal(&Move::Hammer { cell: Self::pos(r, c) }) {
                     out.push(Move::Hammer {
                         cell: Self::pos(r, c),
                     });
@@ -455,7 +605,8 @@ impl Game {
             Move::Hammer { cell } => {
                 self.hammers_left > 0
                     && self.in_bounds(cell)
-                    && self.tile(cell[0] as usize, cell[1] as usize).is_some()
+                    && (matches!(self.tile(cell[0] as usize, cell[1] as usize), Some(t) if !t.is_acorn())
+                        || self.blocker(cell[0] as usize, cell[1] as usize).is_some())
             }
         }
     }
@@ -538,7 +689,7 @@ impl Game {
     ///
     /// Priority: 5 or more in a row makes a rainbow; otherwise a horizontal
     /// and a vertical run that cross (T, L or plus) make a bomb (Sprinkler);
-    /// otherwise a 2x2 square makes a propeller (Daisy); otherwise a run of
+    /// otherwise a 2x2 square makes a propeller (Butterfly); otherwise a run of
     /// exactly 4 makes a line (arrow), across the run: a horizontal 4 makes a
     /// column arrow. Power-ups have no color.
     ///
@@ -719,16 +870,38 @@ impl Game {
                 _ => None,
             })
             .collect();
+        let blocker_goal = self.level.goals.iter().any(|g| matches!(g, Goal::BreakBlockers));
+        let bird_goal = self.level.goals.iter().any(|g| matches!(g, Goal::CatchHummingbirds { .. }));
         let mut best = 0u32;
         let mut candidates = Vec::new();
         for r in 0..self.rows {
             for c in 0..self.cols {
                 let cell = &self.cells[self.idx(r, c)];
-                let Some(t) = cell.tile else { continue };
                 if exclude.contains(&(r, c)) {
                     continue;
                 }
-                let score = if jelly_goal && cell.jelly > 0 {
+                // Logs and stones are always worth hitting (they block the
+                // board), most when breaking them is a goal.
+                if let Some(bl) = cell.blocker {
+                    let score = if blocker_goal { 3 + bl.hp as u32 } else { 2 };
+                    if score > best {
+                        best = score;
+                        candidates.clear();
+                    }
+                    if score == best {
+                        candidates.push((r, c));
+                    }
+                    continue;
+                }
+                let Some(t) = cell.tile else { continue };
+                if t.is_acorn() {
+                    continue;
+                }
+                let score = if bird_goal && cell.bird {
+                    6
+                } else if cell.vines || t.storm > 0 {
+                    3
+                } else if jelly_goal && cell.jelly > 0 {
                     2 + cell.jelly as u32
                 } else if collect.contains(&t.color) {
                     2
@@ -791,7 +964,7 @@ impl Game {
     /// Two power-ups swapped together. `center` is where the moved piece
     /// landed; every combo starts there. Fills `fired` with the cells the
     /// combo hits (power-ups among them then fire on their own), marks the
-    /// combo's own pieces as used, and gives a Daisy what it carries.
+    /// combo's own pieces as used, and gives a Butterfly what it carries.
     #[allow(clippy::too_many_arguments)]
     fn combine(
         &mut self,
@@ -837,6 +1010,11 @@ impl Game {
                 (other, center, sc)
             };
             used_up.remove(&x_cell);
+            // Rainbow + Butterfly is a swarm: every Butterfly flies straight
+            // to its own target without clearing around itself first.
+            if x == Propeller {
+                payloads.insert(x_cell, Rainbow);
+            }
             let excl: BTreeSet<(usize, usize)> = [center, other].into_iter().collect();
             let color = self.most_common_color_random(&excl);
             act.push((Rainbow, rb, color));
@@ -861,7 +1039,10 @@ impl Game {
                         };
                         // Converted gems keep their color, so they still count
                         // toward collect goals.
-                        self.set_tile(rr, cc, Some(Tile { color: col, special: s }));
+                        self.set_tile(rr, cc, Some(Tile { color: col, special: s, storm: 0 }));
+                        if s == Propeller {
+                            payloads.insert((rr, cc), Rainbow);
+                        }
                         events.push(Event::SpecialCreated {
                             cascade: 1,
                             cell: Self::pos(rr, cc),
@@ -873,9 +1054,9 @@ impl Game {
                 }
             }
         } else if sc == Propeller || so == Propeller {
-            // The Daisy takes off from the center carrying the other piece.
-            let (daisy, carried) = if sc == Propeller { (tc, to) } else { (to, tc) };
-            self.set_tile(center.0, center.1, Some(daisy));
+            // The Butterfly takes off from the center carrying the other piece.
+            let (flyer, carried) = if sc == Propeller { (tc, to) } else { (to, tc) };
+            self.set_tile(center.0, center.1, Some(flyer));
             self.set_tile(other.0, other.1, Some(carried));
             used_up.remove(&center);
             payloads.insert(center, carried.special);
@@ -909,7 +1090,7 @@ impl Game {
             });
         }
         for h in hits {
-            if self.tile(h.0, h.1).is_some() {
+            if self.tile(h.0, h.1).is_some() || self.blocker(h.0, h.1).is_some() {
                 fired.insert(h);
             }
         }
@@ -960,21 +1141,27 @@ impl Game {
                     }
                 }
                 Special::Propeller => {
-                    // Clear the plus shape around itself, then fly.
+                    // Clear the plus shape around itself, then fly. In a
+                    // Rainbow + Butterfly swarm (marked with a Rainbow
+                    // payload) it only flies.
+                    let marked = payloads.get(&(r, c)).copied().unwrap_or(Special::None);
+                    let swarm = marked == Special::Rainbow;
                     hits.push((r, c));
-                    if r > 0 {
-                        hits.push((r - 1, c));
+                    if !swarm {
+                        if r > 0 {
+                            hits.push((r - 1, c));
+                        }
+                        if r + 1 < self.rows {
+                            hits.push((r + 1, c));
+                        }
+                        if c > 0 {
+                            hits.push((r, c - 1));
+                        }
+                        if c + 1 < self.cols {
+                            hits.push((r, c + 1));
+                        }
                     }
-                    if r + 1 < self.rows {
-                        hits.push((r + 1, c));
-                    }
-                    if c > 0 {
-                        hits.push((r, c - 1));
-                    }
-                    if c + 1 < self.cols {
-                        hits.push((r, c + 1));
-                    }
-                    let payload = payloads.get(&(r, c)).copied().unwrap_or(Special::None);
+                    let payload = if swarm { Special::None } else { marked };
                     let flights = if payload == Special::Propeller { 3 } else { 1 };
                     for _ in 0..flights {
                         let mut exclude: BTreeSet<_> = clear.iter().copied().collect();
@@ -1002,7 +1189,7 @@ impl Game {
                         }
                     }
                 }
-                Special::None => {}
+                Special::None | Special::Acorn => {}
             }
             events.push(Event::SpecialActivated {
                 cascade,
@@ -1012,7 +1199,10 @@ impl Game {
             });
             events.extend(later);
             for h in hits {
-                if self.tile(h.0, h.1).is_some() && !protected.contains(&h) && clear.insert(h) {
+                if (self.tile(h.0, h.1).is_some() || self.blocker(h.0, h.1).is_some())
+                    && !protected.contains(&h)
+                    && clear.insert(h)
+                {
                     queue.push_back(h);
                 }
             }
@@ -1034,6 +1224,9 @@ impl Game {
         let mut tiles = Vec::new();
         for &(r, c) in clear {
             let Some(t) = self.tile(r, c) else { continue };
+            if t.is_acorn() {
+                continue; // acorns can't be cleared, only brought down
+            }
             tiles.push(ClearedTile {
                 cell: Self::pos(r, c),
                 color: t.color,
@@ -1059,7 +1252,7 @@ impl Game {
             }
         }
         for (&(r, c), &(special, color)) in created {
-            self.set_tile(r, c, Some(Tile { color, special }));
+            self.set_tile(r, c, Some(Tile { color, special, storm: 0 }));
             self.score += 50;
             events.push(Event::SpecialCreated {
                 cascade,
@@ -1068,58 +1261,357 @@ impl Game {
                 color,
             });
         }
-        let mut moved = self.gravity(events);
-        moved.extend(self.refill(events));
+        let mut moved = self.settle(events);
+        while self.collect_acorns(cascade, events) {
+            moved.extend(self.settle(events));
+        }
         events.push(Event::CascadeEnd { cascade });
         moved
     }
 
-    fn gravity(&mut self, events: &mut Vec<Event>) -> BTreeSet<(usize, usize)> {
-        let mut moved = BTreeSet::new();
-        for c in 0..self.cols {
-            let playable: Vec<usize> = (0..self.rows)
-                .rev()
-                .filter(|&r| self.cells[self.idx(r, c)].playable)
-                .collect();
-            let tiles: Vec<(usize, Tile)> = playable
-                .iter()
-                .filter_map(|&r| self.tile(r, c).map(|t| (r, t)))
-                .collect();
-            for &r in &playable {
-                self.set_tile(r, c, None);
-            }
-            for (k, (from_r, t)) in tiles.into_iter().enumerate() {
-                let to_r = playable[k];
-                self.set_tile(to_r, c, Some(t));
-                if to_r != from_r {
-                    moved.insert((to_r, c));
-                    events.push(Event::Fell {
-                        from: Self::pos(from_r, c),
-                        to: Self::pos(to_r, c),
-                    });
+    /// Damages obstacles for this cascade and frees what was caught.
+    /// A blast hits whatever is in its cells. A match also hits logs, seed
+    /// pods, planter boxes and weeds next to it, and opens the petal of its
+    /// color on a flower next to it. Stones only take blasts. Each obstacle
+    /// (a whole planter box) takes at most one hit per cascade. Vines on a
+    /// cleared gem break, and a hummingbird in a blast or next to a match is
+    /// caught. Returns the cells burst open by seed pods (they clear next
+    /// cascade) and whether any weed was hit.
+    fn hit_blockers(
+        &mut self,
+        clear: &BTreeSet<(usize, usize)>,
+        runs: &[Run],
+        cascade: u32,
+        events: &mut Vec<Event>,
+    ) -> (BTreeSet<(usize, usize)>, bool) {
+        let near = |g: &Self, r: usize, c: usize| -> Vec<(usize, usize)> {
+            let mut out = Vec::new();
+            for (dr, dc) in [(-1isize, 0isize), (1, 0), (0, -1), (0, 1)] {
+                let (rr, cc) = (r as isize + dr, c as isize + dc);
+                if rr >= 0 && cc >= 0 && (rr as usize) < g.rows && (cc as usize) < g.cols {
+                    out.push((rr as usize, cc as usize));
                 }
+            }
+            out
+        };
+        // Cells hit, and for flowers the colors matched beside them.
+        let mut hit: BTreeSet<(usize, usize)> =
+            clear.iter().copied().filter(|&(r, c)| self.blocker(r, c).is_some()).collect();
+        let blasted: BTreeSet<(usize, usize)> = hit.clone();
+        let mut petal_colors: BTreeMap<(usize, usize), u8> = BTreeMap::new();
+        let mut beside: BTreeSet<(usize, usize)> = BTreeSet::new();
+        for run in runs {
+            for &(r, c) in &run.cells {
+                for (rr, cc) in near(self, r, c) {
+                    beside.insert((rr, cc));
+                    match self.blocker(rr, cc) {
+                        Some(bl) if bl.kind == BlockerKind::Flower => {
+                            if run.color < 4 {
+                                *petal_colors.entry((rr, cc)).or_insert(0) |= 1 << run.color;
+                            }
+                        }
+                        Some(bl) if bl.kind != BlockerKind::Stone => {
+                            hit.insert((rr, cc));
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+        hit.extend(petal_colors.keys().copied());
+        // A planter box takes one hit per cascade, however many cells were hit.
+        let mut groups_done: BTreeSet<u8> = BTreeSet::new();
+        let mut burst = BTreeSet::new();
+        let mut weed_hit = false;
+        for (r, c) in hit {
+            let i = self.idx(r, c);
+            let Some(mut bl) = self.cells[i].blocker else { continue };
+            match bl.kind {
+                BlockerKind::Planter => {
+                    if !groups_done.insert(bl.group) {
+                        continue;
+                    }
+                    let hp = bl.hp - 1;
+                    for k in 0..self.cells.len() {
+                        if let Some(other) = self.cells[k].blocker {
+                            if other.kind == BlockerKind::Planter && other.group == bl.group {
+                                self.cells[k].blocker =
+                                    if hp == 0 { None } else { Some(Blocker { hp, ..other }) };
+                                let pos = (k / self.cols, k % self.cols);
+                                events.push(Event::BlockerHit {
+                                    cascade,
+                                    cell: Self::pos(pos.0, pos.1),
+                                    kind: bl.kind,
+                                    hp,
+                                    petals: 0,
+                                });
+                            }
+                        }
+                    }
+                    self.score += 20;
+                    continue;
+                }
+                BlockerKind::Flower => {
+                    let mut open = bl.petals | petal_colors.get(&(r, c)).copied().unwrap_or(0);
+                    if blasted.contains(&(r, c)) {
+                        // A blast opens the first closed petal.
+                        if let Some(k) = (0..4).find(|k| open & (1 << k) == 0) {
+                            open |= 1 << k;
+                        }
+                    }
+                    if open == bl.petals {
+                        continue;
+                    }
+                    bl.petals = open & 0b1111;
+                    bl.hp = 4 - bl.petals.count_ones() as u8;
+                }
+                _ => bl.hp -= 1,
+            }
+            if bl.kind == BlockerKind::Weed {
+                weed_hit = true;
+            }
+            self.cells[i].blocker = if bl.hp == 0 { None } else { Some(bl) };
+            self.score += 20;
+            events.push(Event::BlockerHit { cascade, cell: Self::pos(r, c), kind: bl.kind, hp: bl.hp, petals: bl.petals });
+            if bl.hp == 0 && bl.kind == BlockerKind::SeedPod {
+                events.push(Event::SeedPodBurst { cascade, cell: Self::pos(r, c) });
+                for rr in r.saturating_sub(1)..=(r + 1).min(self.rows - 1) {
+                    for cc in c.saturating_sub(1)..=(c + 1).min(self.cols - 1) {
+                        if (rr, cc) != (r, c) {
+                            burst.insert((rr, cc));
+                        }
+                    }
+                }
+            }
+        }
+        for &(r, c) in clear {
+            let i = self.idx(r, c);
+            if self.cells[i].vines {
+                self.cells[i].vines = false;
+                events.push(Event::VinesBroken { cascade, cell: Self::pos(r, c) });
+            }
+        }
+        for i in 0..self.cells.len() {
+            if !self.cells[i].bird {
+                continue;
+            }
+            let p = (i / self.cols, i % self.cols);
+            if clear.contains(&p) || beside.contains(&p) {
+                self.cells[i].bird = false;
+                self.birds_caught += 1;
+                self.score += 50;
+                events.push(Event::BirdCaught { cascade, cell: Self::pos(p.0, p.1) });
+            }
+        }
+        (burst, weed_hit)
+    }
+
+    /// Acorns on the bottom playable cell of their column leave the board.
+    fn collect_acorns(&mut self, cascade: u32, events: &mut Vec<Event>) -> bool {
+        let mut any = false;
+        for c in 0..self.cols {
+            let Some(r) = (0..self.rows).rev().find(|&r| self.cells[self.idx(r, c)].playable) else { continue };
+            if matches!(self.tile(r, c), Some(t) if t.is_acorn()) {
+                self.set_tile(r, c, None);
+                self.acorns_collected += 1;
+                self.score += 50;
+                events.push(Event::AcornCollected { cascade, cell: Self::pos(r, c) });
+                any = true;
+            }
+        }
+        any
+    }
+
+    /// End of a move: weeds grow if none was hit, storm clouds count down,
+    /// and hummingbirds hop.
+    fn end_of_move(&mut self, weed_hit: bool, events: &mut Vec<Event>) {
+        let dirs = [(-1isize, 0isize), (1, 0), (0, -1), (0, 1)];
+        if !weed_hit {
+            let mut options = Vec::new();
+            for i in 0..self.cells.len() {
+                if !matches!(self.cells[i].blocker, Some(bl) if bl.kind == BlockerKind::Weed) {
+                    continue;
+                }
+                let (r, c) = (i / self.cols, i % self.cols);
+                for (dr, dc) in dirs {
+                    let (rr, cc) = (r as isize + dr, c as isize + dc);
+                    if rr < 0 || cc < 0 || rr as usize >= self.rows || cc as usize >= self.cols {
+                        continue;
+                    }
+                    let j = self.idx(rr as usize, cc as usize);
+                    let cell = &self.cells[j];
+                    if matches!(cell.tile, Some(t) if t.is_plain()) && !cell.vines && !cell.bird && cell.blocker.is_none() {
+                        options.push(((r, c), (rr as usize, cc as usize)));
+                    }
+                }
+            }
+            if !options.is_empty() {
+                let k = self.rng.below(options.len() as u32) as usize;
+                let (from, to) = options[k];
+                self.set_tile(to.0, to.1, None);
+                let i = self.idx(to.0, to.1);
+                self.cells[i].blocker = Some(Blocker { kind: BlockerKind::Weed, hp: 1, petals: 0, group: 0 });
+                events.push(Event::WeedSpread { from: Self::pos(from.0, from.1), to: Self::pos(to.0, to.1) });
+            }
+        }
+        for i in 0..self.cells.len() {
+            if let Some(mut t) = self.cells[i].tile {
+                if t.storm > 0 {
+                    t.storm -= 1;
+                    self.cells[i].tile = Some(t);
+                    events.push(Event::StormTick { cell: Self::pos(i / self.cols, i % self.cols), left: t.storm });
+                    if t.storm == 0 {
+                        self.lost_to_storm = true;
+                    }
+                }
+            }
+        }
+        let birds: Vec<usize> = (0..self.cells.len()).filter(|&i| self.cells[i].bird).collect();
+        for i in birds {
+            let spots: Vec<usize> = (0..self.cells.len())
+                .filter(|&j| {
+                    let cell = &self.cells[j];
+                    j != i && !cell.bird && cell.blocker.is_none() && matches!(cell.tile, Some(t) if !t.is_acorn())
+                })
+                .collect();
+            if spots.is_empty() {
+                continue;
+            }
+            let j = spots[self.rng.below(spots.len() as u32) as usize];
+            self.cells[i].bird = false;
+            self.cells[j].bird = true;
+            events.push(Event::BirdHopped {
+                from: Self::pos(i / self.cols, i % self.cols),
+                to: Self::pos(j / self.cols, j % self.cols),
+            });
+        }
+    }
+
+    /// Lets gems fall into empty cells and fills the board. Gems fall straight
+    /// down, passing holes. Logs and stones don't move and stop gems falling
+    /// through them; an empty cell that nothing can fall into from above takes
+    /// a gem sliding in diagonally from the row above. New gems enter at the
+    /// top of each column. Returns the cells whose gem moved or is new.
+    fn settle(&mut self, events: &mut Vec<Event>) -> BTreeSet<(usize, usize)> {
+        let (rows, cols) = (self.rows, self.cols);
+        // Where each gem started this settle (None for new gems).
+        let mut origin: BTreeMap<(usize, usize), Option<(usize, usize)>> = BTreeMap::new();
+        for r in 0..rows {
+            for c in 0..cols {
+                if self.tile(r, c).is_some() {
+                    origin.insert((r, c), Some((r, c)));
+                }
+            }
+        }
+        let open = |g: &Self, r: usize, c: usize| {
+            let cell = &g.cells[g.idx(r, c)];
+            cell.playable && cell.blocker.is_none() && cell.tile.is_none()
+        };
+        // The nearest cell above (r, c) that isn't a hole, if any.
+        let above = |g: &Self, r: usize, c: usize| -> Option<usize> {
+            (0..r).rev().find(|&rr| g.cells[g.idx(rr, c)].playable)
+        };
+        let move_tile = |g: &mut Self, from: (usize, usize), to: (usize, usize),
+                             origin: &mut BTreeMap<(usize, usize), Option<(usize, usize)>>| {
+            let t = g.tile(from.0, from.1);
+            g.set_tile(from.0, from.1, None);
+            g.set_tile(to.0, to.1, t);
+            let o = origin.remove(&from).unwrap_or(None);
+            origin.insert(to, o);
+        };
+        loop {
+            let mut changed = false;
+            // Straight down, bottom row first.
+            for c in 0..cols {
+                for r in (0..rows).rev() {
+                    if !open(self, r, c) {
+                        continue;
+                    }
+                    let mut rr = r;
+                    while let Some(up) = above(self, rr, c) {
+                        let cell = &self.cells[self.idx(up, c)];
+                        if cell.blocker.is_some() || cell.vines {
+                            break;
+                        }
+                        if cell.tile.is_some() {
+                            move_tile(self, (up, c), (r, c), &mut origin);
+                            changed = true;
+                            break;
+                        }
+                        rr = up;
+                    }
+                }
+            }
+            // New gems at the top of each column, down to the first gem or
+            // blocker.
+            for c in 0..cols {
+                let mut r = 0;
+                let mut lowest = None;
+                while r < rows {
+                    let cell = &self.cells[self.idx(r, c)];
+                    if cell.playable {
+                        if cell.blocker.is_some() || cell.tile.is_some() || cell.vines {
+                            break;
+                        }
+                        lowest = Some(r);
+                    }
+                    r += 1;
+                }
+                if let Some(low) = lowest {
+                    for r in (0..=low).rev() {
+                        if open(self, r, c) {
+                            let color = self.draw_color();
+                            self.set_tile(r, c, Some(Tile::normal(color)));
+                            origin.insert((r, c), None);
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            if changed {
+                continue;
+            }
+            // Diagonal slides into cells nothing can reach from above.
+            'slide: for r in (1..rows).rev() {
+                for c in 0..cols {
+                    if !open(self, r, c) {
+                        continue;
+                    }
+                    for dc in [-1isize, 1] {
+                        let cc = c as isize + dc;
+                        if cc < 0 || cc as usize >= cols {
+                            continue;
+                        }
+                        let cc = cc as usize;
+                        let src = &self.cells[self.idx(r - 1, cc)];
+                        if src.tile.is_some() && src.blocker.is_none() && !src.vines {
+                            move_tile(self, (r - 1, cc), (r, c), &mut origin);
+                            changed = true;
+                            break 'slide;
+                        }
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        let mut moved = BTreeSet::new();
+        for (&to, &from) in &origin {
+            match from {
+                Some(f) if f != to => {
+                    moved.insert(to);
+                    events.push(Event::Fell { from: Self::pos(f.0, f.1), to: Self::pos(to.0, to.1) });
+                }
+                None => {
+                    moved.insert(to);
+                    let t = self.tile(to.0, to.1).unwrap();
+                    events.push(Event::Spawned { cell: Self::pos(to.0, to.1), color: t.color });
+                }
+                _ => {}
             }
         }
         moved
-    }
-
-    fn refill(&mut self, events: &mut Vec<Event>) -> BTreeSet<(usize, usize)> {
-        let mut spawned = BTreeSet::new();
-        for c in 0..self.cols {
-            for r in (0..self.rows).rev() {
-                let i = self.idx(r, c);
-                if self.cells[i].playable && self.cells[i].tile.is_none() {
-                    let color = self.draw_color();
-                    self.cells[i].tile = Some(Tile::normal(color));
-                    spawned.insert((r, c));
-                    events.push(Event::Spawned {
-                        cell: Self::pos(r, c),
-                        color,
-                    });
-                }
-            }
-        }
-        spawned
     }
 
     /// Shuffles normal tiles until the board has a legal swap and no
@@ -1127,7 +1619,7 @@ impl Game {
     fn shuffle(&mut self) -> bool {
         let positions: Vec<(usize, usize)> = (0..self.rows)
             .flat_map(|r| (0..self.cols).map(move |c| (r, c)))
-            .filter(|&(r, c)| matches!(self.tile(r, c), Some(t) if !t.is_special()))
+            .filter(|&(r, c)| matches!(self.tile(r, c), Some(t) if t.is_plain()) && !self.cells[self.idx(r, c)].vines)
             .collect();
         for _ in 0..MAX_SHUFFLE_TRIES {
             let mut colors: Vec<u8> = positions
@@ -1171,6 +1663,9 @@ impl Game {
             Goal::ClearJelly => self.cells.iter().all(|c| c.jelly == 0),
             Goal::CollectColor { color, count } => self.collected[color as usize] >= count,
             Goal::Score { score } => self.score >= score,
+            Goal::BreakBlockers => self.cells.iter().all(|c| c.blocker.is_none() && !c.vines),
+            Goal::CollectAcorns { count } => self.acorns_collected >= count,
+            Goal::CatchHummingbirds { count } => self.birds_caught >= count,
         })
     }
 
@@ -1184,6 +1679,7 @@ impl Game {
             return Err(format!("illegal move: {mv:?}"));
         }
         let mut events = Vec::new();
+        let mut weed_hit = false;
         let mut cascade = 1u32;
         let mut swapped: Vec<(usize, usize)> = Vec::new();
         // What the move itself fires before matching: power-up cells, and a
@@ -1191,7 +1687,7 @@ impl Game {
         let mut fired: BTreeSet<(usize, usize)> = BTreeSet::new();
         let mut targets: BTreeMap<(usize, usize), u8> = BTreeMap::new();
         // A combo's own pieces (they don't fire again on their own) and what a
-        // Daisy carries.
+        // Butterfly carries.
         let mut used_up: BTreeSet<(usize, usize)> = BTreeSet::new();
         let mut payloads: BTreeMap<(usize, usize), Special> = BTreeMap::new();
 
@@ -1233,9 +1729,7 @@ impl Game {
             }
             Move::Hammer { cell } => {
                 // A hammer is a booster: it uses a hammer, not a move.
-                if !self.level.sandbox {
-                    self.hammers_left -= 1;
-                }
+                self.hammers_left -= 1;
                 events.push(Event::Hammered { cell });
                 fired.insert((cell[0] as usize, cell[1] as usize));
             }
@@ -1271,11 +1765,19 @@ impl Game {
                 cascade,
                 &mut events,
             );
+            let (burst, hit_weed) = self.hit_blockers(&clear, &runs, cascade, &mut events);
+            fired.extend(burst);
+            weed_hit |= hit_weed;
             moved = self.clear_and_refill(&clear, &created, cascade, &mut events);
             cascade += 1;
             if cascade > MAX_CASCADES {
                 break;
             }
+        }
+
+        // End-of-move rules (not after a winning move).
+        if !self.goals_met() {
+            self.end_of_move(weed_hit, &mut events);
         }
 
         // Step 9: shuffle if stuck.
@@ -1292,19 +1794,22 @@ impl Game {
                 })
                 .collect();
             events.push(Event::Shuffled { tiles });
+            // Nothing at all can be played: the level is lost rather than
+            // left with no moves.
+            if self.legal_moves().is_empty() {
+                self.stuck = true;
+            }
         }
 
-        // Step 10: end of move. Hammers and sandbox boards cost no move;
-        // a sandbox board never ends.
+        // Step 10: end of move. A hammer costs no move.
         let is_hammer = matches!(mv, Move::Hammer { .. });
-        if !is_hammer && !self.level.sandbox {
+        if !is_hammer {
             self.moves_left -= 1;
         }
         self.moves_made += 1;
-        if self.level.sandbox {
-        } else if self.goals_met() {
+        if self.goals_met() {
             self.status = Status::Won;
-        } else if self.moves_left == 0 {
+        } else if self.lost_to_storm || self.stuck || self.moves_left == 0 {
             self.status = Status::Lost;
         }
         events.push(Event::MoveEnd {
@@ -1332,16 +1837,37 @@ impl Game {
         for cell in &self.cells {
             feed(cell.playable as u64);
             feed(cell.jelly as u64);
+            match cell.blocker {
+                Some(bl) => {
+                    feed(bl.kind as u64 + 1);
+                    feed(bl.hp as u64);
+                }
+                None => feed(0),
+            }
+            feed(cell.vines as u64);
+            feed(cell.bird as u64);
+            if let Some(bl) = cell.blocker {
+                feed(bl.petals as u64);
+                feed(bl.group as u64);
+            }
             match cell.tile {
                 Some(t) => {
                     feed(t.color as u64);
                     feed(t.special as u64 + 1);
+                    feed(t.storm as u64);
                 }
                 None => feed(u64::MAX),
             }
         }
         feed(self.moves_left as u64);
         feed(self.hammers_left as u64);
+        feed(self.acorns_collected as u64);
+        feed(self.birds_caught as u64);
+        feed(self.lost_to_storm as u64);
+        // Only when set, so every replay recorded before it existed hashes the same.
+        if self.stuck {
+            feed(0x5717c4);
+        }
         feed(self.score);
         for &n in &self.collected {
             feed(n as u64);
@@ -1372,18 +1898,44 @@ impl Game {
                     serde_json::json!({"type": "score", "score": score, "current": self.score,
                                        "met": self.score >= score})
                 }
+                Goal::BreakBlockers => {
+                    // A planter box counts once.
+                    let mut groups = BTreeSet::new();
+                    let left = self
+                        .cells
+                        .iter()
+                        .filter(|c| match c.blocker {
+                            Some(bl) if bl.kind == BlockerKind::Planter => groups.insert(bl.group),
+                            Some(_) => true,
+                            None => c.vines,
+                        })
+                        .count();
+                    serde_json::json!({"type": "break_blockers", "left": left, "met": left == 0})
+                }
+                Goal::CollectAcorns { count } => {
+                    serde_json::json!({"type": "collect_acorns", "count": count,
+                                       "collected": self.acorns_collected, "met": self.acorns_collected >= count})
+                }
+                Goal::CatchHummingbirds { count } => {
+                    serde_json::json!({"type": "catch_hummingbirds", "count": count,
+                                       "caught": self.birds_caught, "met": self.birds_caught >= count})
+                }
             })
             .collect()
     }
 
     /// What a renderer needs: the board and the counters.
     pub fn view(&self) -> serde_json::Value {
+        let acorns = self.level.goals.iter().any(|g| matches!(g, Goal::CollectAcorns { .. }));
         let board: Vec<Vec<serde_json::Value>> = (0..self.rows)
             .map(|r| {
                 (0..self.cols)
                     .map(|c| {
                         let cell = &self.cells[self.idx(r, c)];
-                        serde_json::json!({"playable": cell.playable, "jelly": cell.jelly, "tile": cell.tile})
+                        let exit = acorns && cell.playable && (r + 1..self.rows).all(|rr| !self.cells[self.idx(rr, c)].playable);
+                        serde_json::json!({"playable": cell.playable, "jelly": cell.jelly, "tile": cell.tile,
+                                           "blocker": cell.blocker, "vines": cell.vines, "bird": cell.bird,
+                                           "exit": exit})
                     })
                     .collect()
             })
@@ -1395,10 +1947,11 @@ impl Game {
             "board": board,
             "moves_left": self.moves_left,
             "hammers_left": self.hammers_left,
-            "sandbox": self.level.sandbox,
             "moves_made": self.moves_made,
             "score": self.score,
             "status": self.status,
+            "lost_to_storm": self.lost_to_storm,
+            "stuck": self.stuck,
             "goals": self.goal_progress(),
             "rules_version": self.rules_version,
         })

@@ -47,7 +47,7 @@ reference for every style and build question).
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Hands-On, Builds On, Sources, Portfolio Project |
 
-The game (Rust engine, web client, Docker) is built at rules v5; see "Where we
+The game (Rust engine, web client, Docker) is built at rules v7; see "Where we
 stopped" below. There's no game
 server, simulator, or pipeline code yet. The web edition publishes from
 `main` so readers can give feedback as chapters land.
@@ -56,12 +56,240 @@ Good next chapters that don't depend on the simulator: 31 and 32 (team and
 function), 6 (identity), 10 (governance), 24 (experiments, with stand-in
 data). Ch 2 and 4 wait on the game server and simulator.
 
-### Where we stopped (Dec 10, 2026, end of session)
+### Where we stopped (Dec 12, 2026)
+
+Dec 12: all ten board mechanics from `engine/MECHANICS.md` are built.
+**Rules v7** (`engine/RULES.md` is the spec; 51 engine tests pass, golden
+replays regenerated). The level set is back to **10 showcase levels** for
+testing the mechanics (Ben: "mostly end game levels... don't worry about
+difficulty tuning"); the tuned 200-level curve is archived in
+`engine/levels/curve/` with its `difficulty.csv`
+(`python engine/levels/make_levels.py --curve` rebuilds it there;
+without the flag it writes the 10 showcase levels).
+
+| Level | Name | Shows | Moves | Random-bot win rate |
+|---|---|---|---|---|
+| 1 | Woodpile | Logs (1-3 hits) | 40 | 100% |
+| 2 | Rock garden | Stones | 45 | 94% |
+| 3 | Seed beds | Seed Pods | 40 | 100% |
+| 4 | Flower bed | Flowers | 40 | 100% |
+| 5 | Planters | Planter Boxes | 40 | 100% |
+| 6 | Thorny path | Thorny Vines, Stones | 45 | 100% |
+| 7 | Acorn drop | Acorns, Logs | 40 | 70% |
+| 8 | Weed patch | Weeds | 40 | 88% |
+| 9 | Storm front | Storm Clouds, Logs | 35 | 96% |
+| 10 | The whole garden | Everything | 55 | 91% |
+
+Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
+
+- **Log** (Ben's tree log, for the box mechanic) and **Stone** (Ben: loses
+  health only to power-up clears) replace the roadmap's Crate and Geode.
+  Both take 1 to 3 hits. A Stone takes hits from blasts only, and the
+  Hammer counts as a blast.
+- **Jelly is shown as Moss** in the game; the engine and level format keep
+  `jelly`, `J` and `K`.
+- An obstacle takes **at most one hit per cascade**, however many matches
+  and blasts reach it. A Planter Box takes one hit for the whole box.
+- **Gravity, v7:** gems fall straight down past holes but stop at
+  obstacles and pinned (vined) gems; new gems spawn at the top of each
+  column; cells nothing can reach from above fill by **diagonal slides**.
+  That's what makes clearing obstacles open up room to match (Ben: players
+  should progress by clearing tiles to make room).
+- **Seed Pod:** the last hit bursts the 3x3 around it, which clears in the
+  next cascade. **Flower:** one petal per color 0-3 by adjacent matches; a
+  blast opens the first closed petal.
+- **Weeds** grow onto one neighboring plain gem after any move that hit no
+  weed. **Storm Clouds** count down from the level's `storm_moves`
+  (default 10); one reaching 0 loses the level ("The storm broke").
+  **Hummingbirds** hop to a random gem cell after each move (from the
+  game's RNG, so replays hold) and are caught by an adjacent match or a
+  blast.
+- **Acorns** never match and can't be cleared or hammered; they're
+  collected on reaching the bottom playable cell of their column (marked
+  on the board). Shuffles move only plain, unpinned gems.
+- **Butterfly targets:** obstacles score higher when a goal counts them,
+  birds highest with a catch goal; acorns are never targets.
+- New goals: break obstacles, collect acorns, catch hummingbirds (plus
+  clear moss and collect a color). Telemetry contracts don't name these
+  goal keys yet; add them when Ch 5 is next revised.
+- Art: each obstacle sits on a colored plate that fills its cell (wood,
+  stone gray, pod green, petal cream, weed green) so it never reads as a
+  gem; dots or petals show health; all original drawing, no image files.
+  Checked by filming recorded engine events per level headlessly.
+
+- **Lives (Ben, Dec 12 playtest):** playing a level is free; losing it,
+  or quitting after the first move, costs a life. Quitting covers a
+  restart, New board, switching level, the menu, and closing the game
+  mid-level (charged on the next load). Leaving before the first move is
+  free (Claude's call). Leaving mid-level asks first ("Leave this level?
+  You'll lose a life"). You still need a life to start a level.
+- **Falls are slower (Ben):** gems accelerate down and bounce a little on
+  landing, lowest first in each column, so big clears take a moment to
+  rain down.
+- **Bug fixed (Dec 12 playtest):** a gem stuck mid-fall, an empty cell and
+  a frozen board, all one bug. The engine collects an acorn between two
+  refills of one cascade; the board drew both refills as one batch and
+  removed the wrong sprite, and the crash stalled every later animation.
+  The board now lands each refill before the acorn leaves. Safety nets:
+  a failed or hung animation (30 s) no longer freezes the board, which
+  then snaps to the engine's state; the end-of-move check also replaces
+  lost sprites and removes stray ones. `engine/core/examples/gap_check.rs`
+  confirms the engine never leaves a fillable cell empty.
+
+- **Butterfly takeoff (Ben, Dec 12):** a Butterfly always clears 12, 3, 6
+  and 9 o'clock around itself and then flies, however it's set off (tap,
+  combo, or a blast in a chain); the Rainbow swarm is the one exception.
+  The engine already did this; the board now shows those four tiles
+  clearing at takeoff instead of after the landing.
+
+- **Clears follow their blasts (Ben, Dec 12: "tighter, more intuitive and
+  cohesive"):** every tile pops the moment its effect reaches it, not all
+  at once at the end. Matches pop at once and crack obstacles beside them;
+  a hose sprays out both ways from itself (34 ms a cell); a Sprinkler
+  splashes, then spreads one ring at a time (the 5x5 combo gets a bigger
+  splash); a Rainbow flares and sends a beam to each gem it takes, nearest
+  first; a Butterfly clears its plus at takeoff and its target on landing.
+  A power-up hit by another goes off when the blast reaches it, so chains
+  ripple outward. Obstacles take their hit when the blast arrives. Moss
+  puffs as a layer breaks. Timing constants sit at the top of
+  `web/src/board.ts`.
+- **Storm Cloud readability (Ben asked "what's the 12?"):** a bigger dark
+  cloud with the moves left in it and a lightning bolt; it turns red and
+  shakes at 3 or fewer; the goals panel adds "⚡ Storm breaks in N moves"
+  (pulsing red at 3 or fewer).
+
+- **Three music tracks (Ben, Dec 12), one picked at random per session:**
+  "First Frost" (the original winter loop), "Greenhouse Morning" (brighter,
+  86 BPM, a rolling thumb-piano arpeggio, shaker) and "Moonlit Pond" (slow,
+  62 BPM, B minor, glassy pads, sparse celesta, rain drops, a heartbeat
+  kick). All in D major or B minor so the pentatonic effects stay in key.
+  Hovering the music button shows the track's name. All original, all
+  synthesized in `web/src/audio.ts`. "Greenhouse Morning" is the rhythmic
+  one (Ben asked for one): 88 BPM swung lo-fi groove, syncopated kick, soft
+  claps on 2 and 4, sixteenth hats, a bass locked to the kick, off-beat
+  thumb piano. Per-song levels even out loudness (measured from
+  recordings: 1, 1.5, 1.65).
+- **Jukebox (Ben):** a CD button (simple line drawing) left of the music button plays the
+  next song in a fixed order (First Frost, Greenhouse Morning, Moonlit
+  Pond, repeat) with a short crossfade, shows "♪ name" for a moment, and
+  turns the music on if it was off. The first song each session is still
+  random.
+
+- **Polish pass (Ben, Dec 12: "feel like a professionally made game"):**
+  three rounds, each filmed headlessly. Look: gems with a shadow, a
+  lighter top facet and gloss; cells with a lip for depth on a soil-dark
+  bed in a beveled wood frame; a round moves badge, goals as icon cards
+  showing what's left, boosters with count bubbles; help and developer
+  tools (fast animations, event log, identity, seed) folded into two
+  disclosures. Feel: a level-intro banner with the goals; collected pieces
+  (gems of a collect color, moss layers, obstacles, acorns, birds) arc to
+  their goal card, which ticks down and bumps as each lands; praise words
+  for cascades 2-5+ ("Sweet!", "Lovely!", "Blooming!", "Garden party!", and
+  one more "!" for every cascade past the fifth, Ben's call)
+  with a chime; a "5 moves left!" banner; the moves counter drops the
+  moment you move; the score rolls up; a ring and sparkles when a
+  power-up forms; an idle glint on resting gems; buttons squash when
+  pressed. Results: the gems do a wave on a win, then a card with a
+  ribbon title, the goals, rays and confetti (a plain card on a loss).
+  Long chains speed up after the third cascade (to 45% at most), and the
+  animation safety net scales with the number of cascades. Tagline and
+  help now say moss, not jelly.
+
+- **Moss colors (Ben: hard to see 1 vs 2 deep):** thin moss is gold,
+  thick moss is a deep rust with a second inner ring, so both stand out on
+  the green cells and from each other. The goal icon matches. Praise words
+  are half the size they were (27-32 px).
+
+- **Every level's board is its goal (Ben, Dec 12):** whatever a level puts
+  on the board to clear is one of its goals: moss means a clear-moss goal,
+  any obstacle or vines a clear-obstacles goal, every acorn and every
+  hummingbird counted. `make_levels.py` adds missing goals for every level
+  it writes (showcase and curve), and the engine test
+  `every_level_has_a_goal_for_what_is_on_its_board` fails on any level that
+  breaks the rule. Level 10 gained its moss goal (random bot still wins 90%).
+
+- **50 mechanics levels (Ben, Dec 12: "a good mix of mechanics and hard to
+  really hard"):** the playable set is now 50 generated levels
+  (`python engine/levels/make_levels.py`; table in
+  `engine/levels/difficulty.csv`). Each mixes 2 to 5 of the eleven board
+  mechanics (2 on levels 1-8, up to 5 from 39), rotated so each appears in
+  16 or 17 levels; boards are mirrored left to right. Tiers: hard, with
+  super hard every 5th level and for 41-50. Move limits come from a target
+  random-bot win rate, about 45% at level 1 down to 8% at 50, dipping every
+  5th and 10th level; levels too hard near the target get less on the
+  board, too easy ones a color to collect. Storm timers are about 60% of
+  the move limit so storms matter. Measured at the final limits, 49 of 50
+  are within 6 points of their target (level 10 sits at the 15-move floor,
+  37% vs 28%). A human beats the random bot by a wide margin; these are
+  the yardstick, not the player's win rate.
+- The 10 showcase levels moved to `engine/levels/showcase/`
+  (`make_levels.py --showcase`); the engine tests and golden replays use
+  them as fixed fixtures, so regenerating the playable levels never breaks
+  a replay. `levels_load` checks both sets.
+- **New rule, found by the 50 levels:** if the board can't be played at
+  all even after a shuffle (no swap, no power-up, no hammer; weeds grew
+  over it), the level is lost ("The garden is overgrown", `stuck` in the
+  view). Before, the game softlocked. The state hash only includes it when
+  set, so all existing replays still verify; no rules-version bump.
+  `level_stats` now falls back to taps and hammers when no swap exists.
+
+- **Six songs, each longer (Ben, Dec 12):** added "Seed Catalog" (jazzy,
+  80 BPM: swung electric piano, walking bass, brushes and ride),
+  "Lantern Walk" (68 BPM: music box over warm strings) and "Harvest
+  Festival" (100 BPM: marimba, stomp and clap, hand drums). Every song is
+  now arranged in 16-bar sections played in a form such as A B A~ B+ A:
+  A and B are two chord progressions, "~" a breakdown without drums, "+"
+  a lift with an extra bell line, with a short fill into each section; a
+  loop runs about 3.5 to 5 minutes. Loudness matched from recordings
+  (levels 1 to 1.75). The jukebox order is the list order in `audio.ts`.
+- **Polish, round 2 (Ben):** (a level-map grid on the title screen was
+  tried and removed at Ben's call; the dropdown stays.) Gems rain
+  into the board at the start of a level, bottom rows first (a move waits
+  for it). Every pop-up window bounces in the same way. After a loss, "Try
+  again" is the main button.
+
+- **Vertical-slice touches (Dec 12, Ben: "do the changes now"):**
+  - Telemetry: `level_end.result` gains `storm` and `stuck`;
+    `goals_remaining` keys are moss, obstacles, acorns, hummingbirds and
+    a gem color by name. `lives_changed` follows today's lives rule:
+    reasons `level_lost` and `level_quit` replace `level_start` and
+    `level_won`. Chapter 5's text, example, contract excerpt and the
+    attempt-events figure (the life is now taken at the loss, 214 s)
+    match; the figure's tick labels sit on white chips.
+  - First-time tips (`web/src/tips.ts`): the first time a board shows a
+    mechanic the player hasn't seen, a "New in this level" card explains
+    it in one line with a drawing; seen tips are kept per player, and
+    "Show the mechanic tips again" in Settings resets them.
+  - An empty cell nothing can reach yet is shaded, hatched and marked
+    with an up arrow (drawn when a move settles), so it doesn't read as a
+    bug.
+  - Phones: the board scales to the screen (touch input maps through the
+    scale), the header wraps under the corner buttons, pop-up cards fit,
+    and very small phones get a tighter wallet. Checked at 360, 390, 768
+    and 1280 px wide with no sideways scrolling.
+
+Next: Ben playtests the 50 levels; then rebuild the 200-level curve with
+the obstacles mixed in (the old curve's late levels were mostly jelly),
+rerun Ch 3 on v7, and write Ch 2.
+
+### Earlier: Dec 11, end of session
+
+Dec 11: Ben playtested in Docker on Windows and the game works ("we have a
+game now"). Built today: rules v6 (Rainbow + Butterfly swarm, power-ups
+never match), Hammer inventory, synthesized audio, Butterfly (was Daisy),
+plain hose and sprinkler tiles, prism Rainbow, swaps on release with
+drag-back undo (a power-up fires only on a press and release on its own
+tile), and a Windows line-ending fix in the Dockerfile. Ben commits on
+branch `matching`, then merges to `main` (which publishes the web
+edition). Next: combo screen shake, clearer Sprinkler water, then rerun
+Ch 3 on v6 and write Ch 2.
+
+Earlier notes (Dec 10):
 
 Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 
-- **Game is at rules v5**, all built and in the working tree: basic matches,
-  colorless power-ups (Daisy, Garden Hose, Sprinkler, Rainbow), tap or swap
+- **Game is at rules v6**, all built and in the working tree: basic matches,
+  colorless power-ups (Butterfly, Garden Hose, Sprinkler, Rainbow), tap or swap
   to fire, all 10 combos, the Hammer (free, 3 per level), 20 9x9 levels
   (`engine/levels/make_levels.py` regenerates 4-20), and a Sandbox level
   (last in the web menu; no goals, unlimited moves). `engine/RULES.md` is
@@ -76,15 +304,48 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - **Next: Ben playtests** the basic matches and combos in the Sandbox,
   then levels 1-20, and reports issues with `?level=&seed=` links or
   replay files. Validate the basics before adding mechanics.
-- **Undecided (defaults built in, easy to change):** Hammer per level vs.
-  a player inventory (recommended: inventory, for the economy chapters);
-  power-ups fire during Rainbow + Rainbow; blasts clip at edges and holes;
-  Rainbow + power-up with no gems left just fires the power-up; a blasted
-  Rainbow takes the most common color; power-up + Acorn swap.
-- **Rule Set A gaps Ben may want:** play during cascades, and an
-  end-of-level bonus that turns leftover moves into power-ups.
-- **Names still open:** the Rainbow's garden name, and the Daisy power-up
-  vs. the Flower blocker (suggestion: rename the blocker).
+- **Decided Dec 11 (Ben):** the game only needs to work, not be polished.
+  No end-of-level bonus; input waits until the board settles (no play
+  during cascades). Power-ups fire during Rainbow + Rainbow; Rainbow +
+  power-up with no gems left just fires the power-up; a blasted Rainbow
+  takes the most common color; a power-up swapped with an Acorn fires from
+  the Acorn's cell and the Acorn takes the power-up's old spot. Keep the
+  name Rainbow. The 2x2 power-up is the **Butterfly** (was Daisy): it
+  clears around itself and flies to its target tile.
+- **Look and sound (Ben, Dec 11):** the Rainbow is a prism gem (the old
+  dark disc looked like a sports logo). Audio is all synthesized in
+  `web/src/audio.ts`, no sound files: a calm, wintry lo-fi loop at 20%
+  that never changes with game state, plus effects (swap, rising cascade
+  chimes, power-ups, a build-and-impact combo sound, no parry-style clink).
+  Music and effects start on, with speaker toggles top right. Inspirations
+  stay unnamed and nothing is copied: original art, sound and music.
+  Done: Butterfly flight (curved random path, grows to midway, shrinks
+  as it lands), a plain hose tile (green bar, gold caps; direction only),
+  a plain metal sprinkler head with arms at 45 degrees, and swaps that
+  play only on mouse/touch release (tiles lean while dragging; drag back
+  or release off the board to undo). Rainbow combos hold the converted
+  pieces for a beat, and Butterflies launch one after another.
+  Dec 12 animation pass: a carried hose or Sprinkler rides under the
+  Butterfly and fires only when it lands; combos shake the screen;
+  Sprinklers splash; cleared gems pop and spark; one points total floats up
+  per cascade; snappier falls; the selected tile lifts; hover highlight;
+  a hint after 6 idle seconds; the moves counter pulses red at 5 or fewer;
+  goals flash when met. Checked by filming recorded engine events in a
+  headless browser with a stand-in for the WebAssembly engine.
+- **No score goals (Ben, Dec 12).** Levels use clear-jelly and collect
+  goals only; hand-made levels 1, 5 and 12 now collect a color. The engine
+  still supports a score goal, but no level uses it.
+- **Rules v6 (Claude's call, Dec 11, under Ben's go-ahead):** Rainbow +
+  Butterfly is a swarm: every Butterfly flies straight to its own target
+  without clearing around itself (before, ~25 plus-clears wiped 77-81 of
+  81 tiles, so it played like Rainbow + Rainbow). Power-ups never match,
+  even the colored ones a Rainbow combo makes (the matcher skips them).
+- **Ben handed Claude control of the game polish (Dec 11, "for the next
+  week, no more back and forth").** Make reasonable calls, log each one
+  here so Ben can reverse it, and still never run git.
+- **Blasts clip, never shift (Ben, Dec 11):** a blast stays centered on its
+  cell; the part off the board or on holes hits nothing. Hoses spray the
+  whole row or column, past holes.
 - **After the game settles:** rerun Ch 3's drift experiment and figures
   (measured on rules v3 and old move limits), then write Ch 2 (the match-3
   game) from `engine/RULES.md`, then the board mechanics in
@@ -113,23 +374,23 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   the simulator and bots. `engine/RULES.md` is the spec readers read; they
   never need Rust. Later, a pure-Python reference engine kept in parity
   with the golden replays.
-- **Rules (v3):** 9x9 board, 4 colors with shapes, jelly, a hammer booster.
-  Specials: 4 in a row makes a line, T or L a bomb (3x3), 5 in a row a
-  rainbow, 2x2 a propeller (clears a plus, then flies to a target by goal
-  priority, ties drawn from the game's RNG). Add mechanics one at a time,
-  with tests and a `RULES_VERSION` bump if replays change.
-- **Board mechanics (planned, Dec 2026):** jelly becomes **Moss**, plus ten
-  garden-themed mechanics (Crate, Geode, Thorny Vines, Seed Pod, Flower,
-  Acorns, Planter Box, Weeds, Storm Cloud, Hummingbird) across about 120
-  levels, all 9x9 with holes as level setup. Plan and phases in
-  `engine/MECHANICS.md`; `RULES.md` stays the spec of what's implemented.
-  Revisit the matching tie rules first.
-- **Match rules (agreed with Ben, Dec 2026; in the engine as rules v5):**
+- **Rules (v7):** 9x9 board, 4 colors with shapes, jelly (shown as Moss), the ten obstacles and pieces (below), colorless
+  power-ups (Garden Hose, Sprinkler, Butterfly, Rainbow), all 10 combos, and a
+  hammer booster that costs no move. `engine/RULES.md` is the spec; the
+  match and combo decisions are under "Match rules" below. Add mechanics
+  one at a time, with tests and a `RULES_VERSION` bump if replays change.
+  Chapters and event examples should quote the current version.
+- **Board mechanics (built Dec 12, rules v7):** jelly is shown as **Moss**,
+  plus ten garden-themed mechanics (Log, Stone, Thorny Vines, Seed Pod,
+  Flower, Acorns, Planter Box, Weeds, Storm Cloud, Hummingbird), all 9x9
+  with holes as level setup. `engine/MECHANICS.md` has the roadmap and
+  why; `RULES.md` is the spec. The matching tie rules are unchanged.
+- **Match rules (agreed with Ben, Dec 2026; in the engine as rules v6):**
   - 3 or more in a row, horizontal or vertical, is a match.
   - **All power-ups are colorless.** A power-up can be tapped to fire
     where it sits (costs a move), swapped with a gem to fire from the
     cell it moves into, or swapped with another power-up to combine.
-  - A 2x2 square makes a **Daisy** (the propeller). Its action is not
+  - A 2x2 square makes a **Butterfly** (the propeller). Its action is not
     settled yet.
   - 4 in a row makes an **arrow**, perpendicular to the match (industry
     standard): 4 horizontal makes a column arrow, 4 vertical a row arrow.
@@ -139,9 +400,9 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   - 5 or more in a row makes a **rainbow**: one per run, and in runs of 6
     or more the extra gems just clear (garden name and action not settled).
   - **Priority when a match fits several rules:** Rainbow, then Sprinkler,
-    then Daisy, then Arrow. So any match with a 2x2 square makes a Daisy
+    then Butterfly, then Arrow. So any match with a 2x2 square makes a Butterfly
     unless it has a 5-run or a crossing (a 4-run with a square on it is a
-    Daisy, not an arrow). One match makes at most one power-up.
+    Butterfly, not an arrow). One match makes at most one power-up.
   - **Where a power-up appears:** on the player's move, on the gem the
     player moved. On a cascade (a match made by falling pieces), on a
     piece that just fell in to complete the match; if several did, the
@@ -156,43 +417,49 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
     pieces that fell in.
   - Acorns can be swapped (they move, never match or trigger anything);
     the other board mechanics are frozen.
-  - Basic matches are settled and in the engine (v5).
+  - Basic matches are settled and in the engine (v6).
   - **Reference rule sets (Ben, Dec 2026).** Where our rules are silent, use
     Rule Set A as the default, then Rule Set B, then Rule Set C. Ben knows
     which games these are; never name the games in the repo or the book.
     Rule Set A decides: a tap uses a move; a swap with no match and no
-    power-up bounces back free; new gems fall in from the top; a Daisy aims
+    power-up bounces back free; new gems fall in from the top; a Butterfly aims
     at goal pieces first; only a swap of two power-ups makes a combo.
   - Also settled: power-ups never match; a power-up caught in a blast fires
     alone, arrows in their own direction; a tapped Rainbow takes the most
     common color.
-  - **Combos (in the engine, rules v5).** All start at the swap cell.
-    Daisy + Daisy: clear around, then 3 Daisies to 3 different targets.
-    Daisy + Arrow or Sprinkler: clear around, fly to the best row, column or
+  - **Combos (in the engine, rules v6).** All start at the swap cell.
+    Butterfly + Butterfly: clear around, then 3 Butterflies to 3 different targets.
+    Butterfly + Arrow or Sprinkler: clear around, fly to the best row, column or
     area, and the carried power-up fires there in its own direction.
     Arrow + Arrow: one row and one column. Arrow + Sprinkler: 3 rows and 3
     columns (a 3x9 and a 9x3 band through the swap cell, not a 3x3 blast). Sprinkler + Sprinkler: 5x5. Rainbow + power-up: every gem of
     the most common color becomes that power-up (arrows point at random)
-    and all fire, each Daisy to its own target. Rainbow + Rainbow: clear
+    and all fire, each Butterfly to its own target. Rainbow + Rainbow: clear
     every tile on the board; jelly, boxes and other blockers take one hit
     (confirmed by Ben).
     Rainbow + power-up details: the swapped power-up fires too; converted
     gems count toward collect goals (key for later pot/unlock mechanics);
-    each converted Daisy clears around itself and flies to its own target;
+    each converted Butterfly clears around itself and flies to its own target;
     they fire one after another, quickly; no cap; ties for most common
-    color break at random. A carrying Daisy should help the goal, not find
+    color break at random. A carrying Butterfly should help the goal, not find
     the ideal spot.
   - **Hammer (Ben, Dec 2026):** a premium booster. It does not use a move,
-    and the player can only use it a limited number of times. In v5 a
-    level starts with `hammers` (default 3); per level vs. a player
-    inventory across levels is still to decide. A sandbox level
-    (`"sandbox": true`, listed last in the web menu) has no goals and
-    unlimited moves and hammers, for playtesting rules.
+    and the player can only use it a limited number of times. **Decided
+    (Dec 11): a player inventory** that carries from level to level
+    (Rule Set A). Players earn hammers (placeholder: start with 3, +1 for
+    each level's first win) and buy them with coins in the store; if the
+    inventory is empty, they can buy one mid-level with coins (Rule Set A),
+    which is when `booster_used.coins_cost` is above 0. The engine just
+    starts a level with the hammers owned (`hammers` in the level JSON).
+    The web game keeps the inventory in the browser until the Ch 7 game
+    server holds it; the server is the authority, like coins. Prices,
+    rewards and the mid-level purchase are not built yet (Ch 23). The
+    Sandbox level was removed on Dec 12 (Ben).
   - Power-up names: the 4-in-a-row line power-up is the **Garden Hose**
     (engine `line_row`/`line_col`); it sprays left to right along a row or
     top to bottom down a column. "Arrow" above means the hose.
-  - Still to discuss: the rainbow's garden name, and the Daisy power-up vs.
-    the Flower blocker name clash.
+  - Power-up names settled: Butterfly (2x2, engine `propeller`), Garden
+    Hose, Sprinkler, Rainbow.
 - **Two simulation speeds:** move-level bots for design chapters,
   attempt-level outcomes (calibrated from move level) for big populations.
 - **Events:** typed events only, each described by a YAML contract in
@@ -203,8 +470,15 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   event dictionary, and typed silver tables. `events/README.md` has the
   format and the change rules. Game server and simulator build against
   the contracts.
-- **v1 economy:** coins, the in-level hammer, buying extra moves, and a
-  store. No lives (maybe later, mainly for the simulator) and no rewarded
+- **v1 economy (updated Dec 12, Ben):** 5 lives (a level start takes one,
+  a win gives it back, one regenerates every 30 minutes, refill to 5 with
+  coins), coins (earned by first wins, bought with real money in coin
+  packs; real money only ever buys coins), the hammer inventory (bought
+  with coins in packs), extra moves for coins, and a store. Lives, coins
+  and hammers live on the server (`lives_changed`, `coins_changed`,
+  `inventory_changed`). The web build keeps them in the browser and its
+  store is a demo that takes no payment (`web/src/economy.ts`, with
+  placeholder prices for Ch 23). No rewarded
   ads. Kept simple and focused on difficulty tuning. Ch 23, 24, and 27
   plans that assumed rewarded ads (ads as a faucet, hybrid ad and IAP
   tests, separate IAA LTV models) are on hold. Keep the demand side
@@ -435,7 +709,15 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - Sources with `TODO` comments: CausalImpact (Brodersen et al.), "Models as
   Web Endpoints," Hopson's 2001 "Behavioral Game Design," and the
   GamesIndustry.biz Luke Dicken interview.
-- Level tuning: 20 levels under rules v5; the random bot wins about 81-90%
-  of levels 1-10, 73-79% of 11-16 and 63-70% of 17-20. Retune after playtests.
+- Level tuning (archived in `engine/levels/curve/`; the live set is the 10
+  showcase levels): 200 levels (Dec 12). `engine/levels/make_levels.py` keeps
+  the hand-made layouts of 1-20, generates 21-200 from fixed seeds, and sets
+  every move limit from a target random-bot win rate (falling from about
+  88% to 62% over the game; hard levels every 5th, about 18 points lower;
+  super hard every 10th, about 33 lower; a breather after each spike).
+  Later levels layer more of what exists: more goals at once, double
+  jelly, trickier holes, a fifth color. `engine/levels/difficulty.csv` has
+  the curve. The obstacles are now built; add them to `design()` when the curve is rebuilt.
+  Retune after playtests.
 - Possible forewords or blurbs: Ian Schreiber, Magy Seif El-Nasr.
 - Before print: proof screenshot-heavy pages in color.

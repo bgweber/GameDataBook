@@ -1,0 +1,20 @@
+{
+  "id": 22,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 37,
+  "tier": "hard",
+  "layout": [
+    ".........",
+    ".........",
+    "4FF...FF4",
+    ".........",
+    ".........",
+    "5...F...5",
+    ".4.....4.",
+    "...W.W...",
+    "..W...W.."
+  ],
+  "goals": [{"type": "collect_color", "color": 0, "count": 35}, {"type": "break_blockers"}]
+}
