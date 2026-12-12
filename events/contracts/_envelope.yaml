@@ -1,0 +1,123 @@
+# Fields shared by every event. Each event contract describes only
+# its payload; the envelope wraps it.
+envelope: true
+version: 1
+owner: game-analytics
+description: >
+  Common fields on every event, from the client or the server.
+  The event's own fields go in `payload`.
+fields:
+  event_id:
+    type: uuid
+    required: true
+    set_by: sender
+    description: >
+      Unique per event, generated when the event is created.
+      Used to remove duplicates from retries.
+  event_name:
+    type: string
+    required: true
+    set_by: sender
+    description: Matches the `event` name of a contract.
+  schema_version:
+    type: int
+    required: true
+    set_by: sender
+    min: 1
+    description: The contract `version` the payload follows.
+  client_ts:
+    type: timestamp
+    required: false
+    set_by: sender
+    description: >
+      Device clock when the event happened, UTC, millisecond
+      precision. Required on client events, absent on server
+      events. Not trusted on its own; compare with server_ts.
+  server_ts:
+    type: timestamp
+    required: true
+    set_by: collector
+    description: >
+      When the collector received the event (client events) or
+      when the server created it (server events). Never sent by
+      the client.
+  seq:
+    type: int
+    required: false
+    set_by: sender
+    min: 1
+    description: >
+      Per-install counter, incremented with each client event.
+      Gaps mean lost events. Required on client events, absent
+      on server events.
+  install_id:
+    type: uuid
+    required: true
+    set_by: sender
+    description: >
+      Generated on first launch and stored on the device. Present
+      on every event, including server events. Also sent to the
+      MMP as the customer user ID, so attribution joins back.
+  account_id:
+    type: string
+    required: false
+    nullable: true
+    set_by: sender
+    description: >
+      Stable account ID once the player signs in; null before.
+      See account_linked.
+  client_session_id:
+    type: string
+    required: false
+    set_by: sender
+    description: >
+      The client's guess at a session. A hint only. Sessions are
+      derived from heartbeat events in the pipeline.
+  app_version:
+    type: string
+    required: true
+    set_by: sender
+    pattern: '^\d+\.\d+\.\d+$'
+    description: Client build version (server events copy it).
+  rules_version:
+    type: int
+    required: true
+    set_by: sender
+    min: 1
+    description: >
+      RULES_VERSION of the game engine. A change can change
+      difficulty, so compare levels only within a version.
+  platform:
+    type: enum
+    required: true
+    set_by: sender
+    values:
+      web: Browser client.
+      ios: iOS app (simulated devices only, for now).
+      android: Android app (simulated devices only, for now).
+  consent:
+    type: object
+    required: true
+    set_by: sender
+    description: What the player agreed to, as of this event.
+    fields:
+      analytics:
+        type: bool
+        required: true
+        description: >
+          Gameplay analytics allowed. If false, only events
+          needed to run the service are kept.
+  country:
+    type: string
+    required: false
+    set_by: collector
+    pattern: '^[A-Z]{2}$'
+    description: >
+      ISO 3166-1 alpha-2, derived from the request at the
+      collector. Never sent by the client. The IP address
+      itself is not stored.
+  payload:
+    type: object
+    required: true
+    set_by: sender
+    description: The event's own fields, per its contract.

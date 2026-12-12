@@ -1,0 +1,38 @@
+event: account_linked
+version: 1
+tier: 3
+source: server
+owner: game-analytics
+description: >
+  An install signed in and was linked to an account. From this
+  event on, the install's events carry account_id. Earlier events
+  from the install are tied to the account in the identity map
+  (see the identity chapter), not by rewriting them.
+fields:
+  account_id:
+    type: string
+    required: true
+  provider:
+    type: enum
+    required: true
+    values:
+      dev: Local sign-in with made-up accounts.
+      google: Google sign-in (hosted version, later).
+  is_new_account:
+    type: bool
+    required: true
+    description: >
+      True if the account was created now. False if the install
+      joined an existing account, such as a player's second device.
+  installs_on_account:
+    type: int
+    required: true
+    min: 1
+    description: Installs linked to this account, including this one.
+  trigger:
+    type: enum
+    required: true
+    values:
+      title_prompt: The sign-in offer on the title screen.
+      settings: Signed in from settings.
+      after_purchase: The prompt shown after a first purchase.

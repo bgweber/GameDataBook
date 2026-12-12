@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="475.2pt" height="266.4pt" viewBox="0 0 475.2 266.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-11T16:29:11.718313</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 266.4 
+L 475.2 266.4 
+L 475.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 7.145865 38.52 
+L 316.204511 38.52 
+L 316.204511 23.4 
+L 7.145865 23.4 
+z
+" clip-path="url(#p47c9514124)" style="fill: #dadada"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 7.145865 53.64 
+L 316.204511 53.64 
+L 316.204511 38.52 
+L 7.145865 38.52 
+z
+" clip-path="url(#p47c9514124)" style="fill: #fdebe2"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 7.145865 68.76 
+L 316.204511 68.76 
+L 316.204511 53.64 
+L 7.145865 53.64 
+z
+" clip-path="url(#p47c9514124)" style="fill: #fdebe2"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 7.145865 209.52 
+L 334.069173 209.52 
+L 334.069173 194.4 
+L 7.145865 194.4 
+z
+" clip-path="url(#p47c9514124)" style="fill: #bfede4"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 7.145865 38.52 
+L 316.204511 38.52 
+" clip-path="url(#p47c9514124)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 7.145865 53.64 
+L 316.204511 53.64 
+" clip-path="url(#p47c9514124)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 7.145865 68.76 
+L 316.204511 68.76 
+" clip-path="url(#p47c9514124)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 7.145865 83.88 
+L 316.204511 83.88 
+" clip-path="url(#p47c9514124)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 7.145865 99 
+L 316.204511 99 
+" clip-path="url(#p47c9514124)" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 321.56391 67.32 
+L 321.56391 39.96 
+" clip-path="url(#p47c9514124)" style="fill: none; stroke: #f47230; stroke-width: 1.8"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 7.145865 209.52 
+L 334.069173 209.52 
+" clip-path="url(#p47c9514124)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 7.145865 224.64 
+L 334.069173 224.64 
+" clip-path="url(#p47c9514124)" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="7.145865" y="12.718125" transform="rotate(-0 7.145865 12.718125)">A  One generic table for every game</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="10.004211" y="33.422758" transform="rotate(-0 10.004211 33.422758)">game_id</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="61.811729" y="33.422758" transform="rotate(-0 61.811729 33.422758)">kingdom</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="110.046316" y="33.19432" transform="rotate(-0 110.046316 33.19432)">phylum</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="152.921504" y="33.19432" transform="rotate(-0 152.921504 33.19432)">class</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="208.301955" y="33.422758" transform="rotate(-0 208.301955 33.422758)">int1</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="238.67188" y="33.422758" transform="rotate(-0 238.67188 33.422758)">int2</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="269.041805" y="33.19432" transform="rotate(-0 269.041805 33.19432)">float1</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="10.004211" y="48.313984" transform="rotate(-0 10.004211 48.313984)">5000123</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="61.811729" y="48.337164" transform="rotate(-0 61.811729 48.337164)">level</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="110.046316" y="48.31432" transform="rotate(-0 110.046316 48.31432)">end</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="152.921504" y="48.313984" transform="rotate(-0 152.921504 48.313984)">success</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="208.301955" y="48.313984" transform="rotate(-0 208.301955 48.313984)">4</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="238.67188" y="48.313984" transform="rotate(-0 238.67188 48.313984)">3</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="269.041805" y="48.313984" transform="rotate(-0 269.041805 48.313984)">18250.0</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="10.004211" y="63.433984" transform="rotate(-0 10.004211 63.433984)">5000123</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="61.811729" y="63.457164" transform="rotate(-0 61.811729 63.457164)">level</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="110.046316" y="63.43432" transform="rotate(-0 110.046316 63.43432)">end</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="152.921504" y="63.43432" transform="rotate(-0 152.921504 63.43432)">boosters</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="208.301955" y="63.433984" transform="rotate(-0 208.301955 63.433984)">1</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="238.67188" y="63.433984" transform="rotate(-0 238.67188 63.433984)">0</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="10.004211" y="78.553984" transform="rotate(-0 10.004211 78.553984)">5000077</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="61.811729" y="78.55432" transform="rotate(-0 61.811729 78.55432)">poker</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="110.046316" y="78.55432" transform="rotate(-0 110.046316 78.55432)">hand</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="152.921504" y="78.577164" transform="rotate(-0 152.921504 78.577164)">played</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="208.301955" y="78.553984" transform="rotate(-0 208.301955 78.553984)">250</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="238.67188" y="78.553984" transform="rotate(-0 238.67188 78.553984)">1</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="10.004211" y="93.673984" transform="rotate(-0 10.004211 93.673984)">5000123</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="61.811729" y="93.697164" transform="rotate(-0 61.811729 93.697164)">level</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="110.046316" y="93.673984" transform="rotate(-0 110.046316 93.673984)">start</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="208.301955" y="93.673984" transform="rotate(-0 208.301955 93.673984)">12</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #f47230" transform="translate(326.923308 50.577363)">one level end,</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #f47230" transform="translate(326.923308 61.379121)">sent as two rows</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #6b6b6b" transform="translate(7.145865 112.139473)">What int1, int2, and float1 mean isn't in the table. It lives with each</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #6b6b6b" transform="translate(7.145865 122.941934)">game team, in a spreadsheet or the game's code.</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 110.760902 140.600391 
+Q 110.760902 153.000771 110.760902 163.612298 
+" style="fill: none; stroke: #00b894; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 113.160902 158.812298 
+L 110.760902 163.612298 
+L 108.360902 158.812298 
+z
+" style="fill: #00b894; stroke: #00b894; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="119.693233" y="155.338242" transform="rotate(-0 119.693233 155.338242)">a pipeline, driven by event contracts, writes one named table per event</text>
+   </g>
+   <g id="text_35">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="7.145865" y="183.718125" transform="rotate(-0 7.145865 183.718125)">B  A named table for one kind of event</text>
+   </g>
+   <g id="text_36">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="10.004211" y="204.422758" transform="rotate(-0 10.004211 204.422758)">level_id</text>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="61.811729" y="204.19432" transform="rotate(-0 61.811729 204.19432)">result</text>
+   </g>
+   <g id="text_38">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="110.046316" y="204.422758" transform="rotate(-0 110.046316 204.422758)">moves_remaining</text>
+   </g>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="208.301955" y="204.193984" transform="rotate(-0 208.301955 204.193984)">score</text>
+   </g>
+   <g id="text_40">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="258.323008" y="204.19432" transform="rotate(-0 258.323008 204.19432)">hammers_used</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="10.004211" y="219.313984" transform="rotate(-0 10.004211 219.313984)">12</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="61.811729" y="219.31432" transform="rotate(-0 61.811729 219.31432)">win</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="110.046316" y="219.313984" transform="rotate(-0 110.046316 219.313984)">4</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="208.301955" y="219.313984" transform="rotate(-0 208.301955 219.313984)">18250</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #1f1f1f" x="258.323008" y="219.313984" transform="rotate(-0 258.323008 219.313984)">1</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #6b6b6b" transform="translate(7.145865 237.779473)">Typed columns with real names, one row per level end, and every value of</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #6b6b6b" transform="translate(7.145865 248.581934)">result defined in the contract.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p47c9514124">
+   <rect x="0" y="0" width="475.2" height="266.4"/>
+  </clipPath>
+ </defs>
+</svg>

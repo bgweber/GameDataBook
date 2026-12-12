@@ -1,27 +1,677 @@
 # Telemetry Design {#sec-telemetry-design}
 
 ::: {.callout-note}
-## Draft outline
+## First draft
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a first draft. The hands-on code lands with the game
+server, so the commands and paths in the Hands-On section may change.
 :::
 
+**The question:** Which events should a game send, and how should they be
+structured so they are still useful years later?
 
-**The question:** Which events should a game send, and how should they be structured so they are still useful years later?
+Every chapter after this one depends on decisions made here. A retention
+curve, a difficulty estimate, an LTV model, and a red alert are all built
+from events that someone decided to log, in a shape someone chose, months
+or years before the analysis. When the event wasn't logged, no amount of
+modeling recovers it. When it was logged in the wrong shape, every analyst
+who touches it pays the cost again.
 
-## What This Chapter Covers
+This chapter covers what to log, where it comes from, how it travels from
+the game to storage, and how to describe it so the people who use it can
+trust it. It ends with the event contracts for Gem Garden, which the game
+server, the simulator, and the pipeline in the rest of Part II are built
+against.
 
-- The event envelope: IDs, timestamps, sequence numbers, app, rules and config versions, experiment assignments.
-- Typed events versus a generic count call with a five-level taxonomy, and why Zynga used both.
-- Streamed events versus session summaries.
-- Contracts and schema registries: versioning, adding fields, deprecating events.
-- Two streams: inputs for replay, and analytics events for analysis.
-- Ad events: ad requests, impressions, rewarded-video completions, and the reward granted. Ad revenue usually arrives later from the ad network or mediation report, so it has to be joined back to the player.
+## How Telemetry Goes Wrong
+
+Most telemetry problems I've seen weren't technical. They came from the
+gap between the people who write the game's code and the people who
+analyze what it produces. The same failures showed up at every studio and
+publisher I worked with, in roughly these forms:
+
+- **Nobody knows what's being logged.** The list of events lives in a
+  spreadsheet owned by the game team, or only in the code. Analysts ask
+  for the spreadsheet, and it's out of date.
+- **The feature shipped without its events.** A product manager asks how
+  many players are using a feature released last week, and the answer is
+  that its usage was never logged.
+- **Needed attributes are missing.** The event exists, but not the field
+  the question depends on, such as which level an item was used on.
+- **Only changes are logged, not totals.** A game logs every coin earned
+  and spent, but never the balance. To know how many coins a player holds,
+  you have to sum their whole history, and a single lost event makes the
+  balance wrong forever.
+- **Events aren't symmetric.** There's a level start but no level end, or
+  a level end that doesn't say why the level ended: a win, running out of
+  moves, or quitting.
+- **The dictionary lives somewhere else.** A level end sends 1 for a win, 2
+  for running out of moves, and 3 for quitting. The mapping from numbers to
+  meanings is in the game's code base, which the analytics team can't see,
+  or in a system the game team can't access.
+- **Bad values disappear quietly.** A string arrives in an integer field,
+  and the loader drops it without telling anyone.
+- **Low-value events drown out the rest.** Logging every move in a match-3
+  game produces most of the data volume and answers few questions for a
+  launched game. That kind of detail is useful in playtests, as
+  @sec-mixed-methods shows, but it's the wrong default for production.
+
+These share a root cause. The events a game sends are rarely designed as
+carefully as the game itself, and the people who need the data have little
+say over what gets tracked. Time pressure makes it worse, because tracking
+is the easiest thing to cut when a launch date is close.
+
+I saw that clearly on *Ryse: Son of Rome*, an Xbox One launch title, where
+I worked as an analyst with the user research team at Microsoft Studios. I
+wanted to measure the difficulty of each level, but the game had very
+little telemetry. I was on a central team asking for tracking requirements
+from a separate studio that was crunching to launch a new game on new
+hardware, and our requests weren't the priority. The fix came from an
+unexpected place. Microsoft's test team was able to add telemetry hooks to
+the build, including player deaths with their positions. In the playtests
+that followed, we rendered those deaths in Tableau on top of a 2D map of
+each level, and the pain points were impossible to miss. @sec-mixed-methods
+tells the rest of that story.
+
+The rest of this chapter is about closing that gap: making events easy to
+find, hard to get wrong, and cheap to add.
+
+## Where Events Come From
+
+A game's player data usually comes from three kinds of systems, and most
+studios use more than one.
+
+**An attribution provider.** A mobile measurement partner (MMP), such as
+AppsFlyer or Adjust, tracks installs and the ad campaigns that drove them,
+plus in-app events the game chooses to send: purchases, a tutorial
+completed, a level reached. MMPs exist so that ad networks and the game
+agree on which campaign gets credit for an install, and their data is what
+the marketing team reports from. Most MMPs also let the game attach custom
+data to an event. AppsFlyer, for example, accepts a JSON object of event
+parameters, and custom parameters are limited to 1,000
+characters.[^c05-appsflyer-events] That's enough for a few attributes, not
+for gameplay telemetry. Raw, event-level exports can cost extra.
+
+**A managed analytics platform.** Products like GameAnalytics provide an
+SDK, a fixed event model, and dashboards for retention, revenue, and
+progression without building anything. They do the end-to-end work for
+you, at the cost of a data model you don't control and lower-fidelity data
+for modeling.
+
+**A custom backend.** The game sends its own events to a collector the
+studio runs, which writes them to storage the studio owns. You can log
+anything, in any shape, at full fidelity, which is what models need. You
+also own every problem in the list above.
+
+My advice for a small studio is to go through these in order. Start by
+pushing the MMP as far as it will go. Send purchases and a few key
+progression events, and treat the MMP as your source of truth for
+installs, revenue, and the top-line business metrics. Add a managed
+platform when you need gameplay analytics before you can staff a pipeline.
+Build a custom backend when the questions outgrow both, usually when you
+want models. Cloud services have made that last step much cheaper than it
+was. A pipeline from a game client to a warehouse that once took several
+teams can now be a few managed services and some SQL.
+
+This book builds the third option, kept simple enough to run in Docker on
+a laptop.
+
+Whatever you choose, plan for identity across all of them. If the MMP's
+install record and your own telemetry don't share an ID, only part of the
+data can ever be joined. In practice, send your own install ID to the MMP
+as a custom user ID on day one. @sec-identity covers this in depth.
+
+There's a pattern here that recurs through the book. Publishing teams,
+who buy installs and report on the business, tend to work from MMP data.
+Studio teams, who design and tune the game, tend to work from custom
+telemetry. The two views disagree in small ways, such as which day an
+install happened and what counts as revenue, and a good data team knows
+which one each question should use.
+
+## How Events Get Logged
+
+Before deciding what to log, it helps to know how an event travels. In
+Gem Garden, and in most games, it goes like this:
+
+1. The game client builds an event and adds it to a local queue.
+2. The client sends batches from the queue to a collector over HTTPS,
+   and retries failed batches. Mobile clients keep the queue on disk, so
+   events survive the app closing or the device going offline.
+3. The collector stamps each event with the time it arrived, validates it
+   against its contract, and appends it to raw storage. Events that fail
+   validation go to a quarantine area instead of being dropped.
+4. The pipeline turns raw events into clean tables, which
+   @sec-the-lake covers.
+
+The game server sends events too, for things only it knows.
+@fig-event-path shows both paths, and where the event contracts described
+later in this chapter come in.
+
+![How an event travels. Client and server events go to a collector, which checks each one against its contract. Valid events are appended to bronze storage, and invalid ones go to quarantine with the reason.](../assets/event-path.png){#fig-event-path fig-alt="Diagram of the event pipeline. On the left, a Game client box that builds and queues events and sends batches with retries, and a Game server box for purchases, coins, sign-ins, and experiments. A small MMP box sends an attribution callback to the game server. Arrows labeled client events over HTTPS and server events point to a Collector box in the middle, which adds server time and country and checks each event against its contract. Above the collector, an Event contracts box, one YAML file per event, sends dashed arrows labeled generated code to the game client and validation to the collector. From the collector, an arrow labeled valid goes to a Bronze box of raw events appended by date and hour, which leads to silver and gold tables in Chapter 8, and an arrow labeled invalid goes to a dashed Quarantine box of events that failed, with the reason."}
+
+### Client Events and Server Events
+
+The rule is simple. If the server is the authority for something, the
+server logs it. Purchases, coin grants, sign-ins, and experiment
+assignments all happen on the server, and their events should come from
+there. The client logs what the server can't see, such as screens viewed,
+levels played on the device, and how long the game was in the foreground.
+
+Client events are less trustworthy, and it's worth being explicit about
+why. Device clocks are wrong. Players go offline and send a day's events
+at once. Modified clients send whatever they like. Events get lost when
+the app is killed before its queue is flushed, and some get sent twice
+when a retry follows a request that actually succeeded. None of this makes
+client data useless. It means client data needs a few defenses:
+
+- **A unique event ID**, generated on the client, so duplicates can be
+  removed downstream.
+- **Two timestamps**, the client's clock when the event happened and the
+  server's clock when it arrived. Analysis usually uses the client time,
+  corrected when it's far from the server time.
+- **A sequence number per install**, incremented with each event, so gaps
+  show lost events and the order survives clock changes.
+- **Server events for anything involving money**, never client events
+  alone.
+
+## Generic Events versus Typed Events
+
+The biggest design decision is the shape of events. There are two broad
+approaches, and the history of game analytics has examples of both.
+
+### One Table for Everything
+
+At Zynga, telemetry was logged through an API called ZTrack. It had about
+a dozen structured calls with required fields, each mapped to its own
+table, plus a generic call named `count` that could log any countable
+event. The generic call became the most used, run trillions of times, and
+its table was the largest in the warehouse.[^c05-willets] Every count event
+had five free-form string columns that games used to build a taxonomy,
+named after biological classification: kingdom, phylum, class, family, and
+genus.[^c05-willets-2]
+
+In the version I worked with, every game's events went into that single
+table. Next to the taxonomy columns sat a game ID and a few generic value
+columns: integers named `int1`, `int2`, and `int3`, and floats named
+`float1`, `float2`, and `float3`. A level end in a match-3 game might have
+looked something like this hypothetical row.
+
+| Column | Value | Meaning |
+|---|---|---|
+| `game_id` | 5000123 | The match-3 game |
+| `kingdom` | level | |
+| `phylum` | end | |
+| `class` | success | The level was won |
+| `int1` | 4 | Moves remaining |
+| `int2` | 3 | Lives remaining |
+| `float1` | 18250.0 | Points scored |
+
+: A hypothetical generic count event for a level end. The meanings in the
+last column aren't stored anywhere in the table. {#tbl-count-row}
+
+The appeal is obvious. A game can log anything without asking anyone, the
+loader never changes, and core metrics like installs and revenue can be
+computed the same way for every game.
+
+The problems are just as clear, and they're most of the list at the start
+of this chapter:
+
+- **The meaning lives outside the data.** Nothing in the table says that
+  `int1` is moves remaining. That mapping lived with each game team, often
+  in a spreadsheet you had to request.
+- **One action becomes several events.** When an action needs more values
+  than the table has columns, the game sends two or three count events for
+  it, and analysts have to stitch them back together.
+- **The table is narrow and very deep.** Every event from every game is a
+  row in one table, which becomes enormous and slow to query. Before there
+  were cleaned tables on top of it, analysts had to work from it directly,
+  and it was big, slow, and expensive.
+- **Type errors vanish.** A string sent to `int1` didn't fail loudly. The
+  value was dropped.
+- **The raw data sat in the warehouse.** The table lived in the analytics
+  database itself rather than in a data lake in front of it, so the most
+  expensive storage held the least refined data.
+
+The scale made this matter. By 2020, Zynga's warehouse ingested tens of
+billions of records and a few terabytes of uncompressed data a
+day.[^c05-anandaram] Taxonomies also differed from game to game, which is
+one reason my team later automated feature engineering across the
+portfolio rather than hand-building features for each
+game.[^c05-portfolio-ml] Chapter 16 returns to that work.
+
+What eventually worked was tooling, not a new table. Games defined and
+validated the events they sent into the count table, and a pipeline turned
+the generic rows into named tables, one per kind of event, with real column
+names. A poker hand played became a fact table with the number of chips
+bet, instead of `int1` in a row where `kingdom` said poker. That is a
+medallion architecture, which @sec-the-lake builds. @fig-count-vs-typed
+shows the difference for a level end. I don't recommend starting with a
+generic table today. If you inherit one, the way out is the same:
+describe it, validate it, and build named tables on top.
+
+![A level end in a generic count table and in a named table. A: the same action takes two rows, shares the table with every other event from every game, and the meaning of each value lives elsewhere. B: one row in a table for that event, with named, typed columns. Hypothetical values.](../assets/count-vs-typed.png){#fig-count-vs-typed fig-alt="Two tables. Table A, titled one generic table for every game, has columns game_id, kingdom, phylum, class, int1, int2, and float1, and four rows. The first two rows are highlighted and labeled one level end, sent as two rows: level, end, success with int1 4, int2 3, and float1 18250.0, and level, end, boosters with int1 1 and int2 0. The other rows are a poker hand played from a different game ID and a level start. A note says what int1, int2, and float1 mean isn't in the table; it lives with each game team. An arrow labeled a pipeline, driven by event contracts, writes one named table per event leads to table B, titled a named table for one kind of event, with columns level_id, result, moves_remaining, score, and hammers_used, and a single row: 12, win, 4, 18250, 1."}
+
+### Raw Files and Generated Tables
+
+Two other systems I worked on took different routes from game to table.
+
+At Microsoft Studios, around the Xbox One launch, game events were staged
+in Cosmos, Microsoft's internal big data platform, as delimited text, and
+eventually loaded into SQL Server for analysts.[^c05-cosmos] Cosmos later
+grew to serve nearly every part of the company, including
+Xbox.[^c05-cosmos-scale] Getting an event from a console into a SQL Server
+table took work from several engineering teams, and lineage, knowing which
+raw file a number came from, was largely manual. It was early in the years
+of data lakes, and it was painful. Managed cloud services and platforms
+like Databricks make the same path much easier now, with lineage built
+in.
+
+Twitch took a typed approach. In 2014, the team moved off a hosted
+analytics product, because event volume had grown to billions of events a
+week and count-based tools couldn't join events to analyze behavior in
+depth.[^c05-twitch] Their in-house pipeline wrote one table per event
+type, with one column per property, and a schema server created tables
+for new events and added columns for new properties.[^c05-twitch-2] When I
+was there, raw events landed in cloud storage, with a separate path for
+each event, and a tool scanned the schemas to generate the code that built
+typed tables from the raw files. The raw files were the bronze layer, and
+the generated tables were silver.
+
+The lesson across all three is the same. Raw events should land cheaply
+in a form you can always reprocess, and typed, named tables should be
+generated from a description of the events, not written by hand for each
+one. That description is the event contract.
+
+## Streams and Summaries
+
+The other early decision is granularity. A game can stream every action
+as it happens, or send a summary when something ends: a level, a session,
+a match.
+
+Summaries are underrated. My first analysis of player data came from one.
+The Madden NFL 11 team planned a feature that would let players share a
+summary of a game they'd played, with a link they could post to Twitter.
+The feature never shipped, but the game logged the summaries anyway, to
+cloud storage, and nobody used them. In a few months, the team had
+collected tens of millions of game summaries, each with the final score,
+the formations chosen and audibles called on each play, and the yards
+gained. There was little detail within plays. That archive was enough to
+study which parts of the game kept players coming back, which became our
+paper on modeling player retention.[^c05-madden]
+
+The idea of a game summary players can share has since shipped in plenty
+of games. Halo: Reach, for example, kept its players' match statistics
+on Bungie.net,[^c05-bungie-net] and in its first week players uploaded
+millions of files to share.[^c05-reach-files] Its saved films are close to
+the replay file planned for Gem Garden. A film recorded the inputs of
+every player and character in a match, and the game replayed them to
+recreate it, so a viewer could move the camera
+anywhere.[^c05-halo-theater] Because a film is a recording of inputs, it
+only plays back correctly on the version of the game that recorded it.
+Halo's support team has warned players of the later rerelease, *Halo: The
+Master Chief Collection*, that game updates can invalidate saved
+films.[^c05-mcc-films] @sec-determinism-headless-play-and-replays deals
+with the same problem for Gem Garden.
+
+For Gem Garden, the analytics events are summaries. The most important is
+`level_end`, which says how a level attempt went: the result, moves used,
+score, goals left, and boosters used. We don't send an analytics event for
+every move. Move-by-move data belongs in two other places:
+
+- **Replays for playtesting.** The seed and the moves are enough to
+  replay a game exactly, as @sec-determinism-headless-play-and-replays
+  shows. Bots and playtests in Part IV use them.
+- **Replay files players share.** A later feature will let a player save
+  a level as a compact binary `.replay` file, and send it to a friend who
+  can watch it play out. The file is its own artifact, not telemetry. The
+  analytics events record only that a replay was shared or watched.
+
+## The Event Envelope
+
+Every event, from the client or the server, carries the same envelope of
+common fields, with the event's own fields in a payload. Here is a
+`level_end` event from Gem Garden.
+
+```json
+{
+  "event_id": "0e9b7c1a-5c1e-4f63-9d0a-2c7f6b3e8a41",
+  "event_name": "level_end",
+  "schema_version": 1,
+  "client_ts": "2026-12-11T18:42:07.512Z",
+  "seq": 412,
+  "install_id": "7f3c2d9e-61b4-4a0f-8e55-b1c0d2a9f7e3",
+  "account_id": null,
+  "client_session_id": "c1-0412",
+  "app_version": "1.0.3",
+  "rules_version": 3,
+  "platform": "web",
+  "consent": {"analytics": true},
+  "payload": {
+    "level_id": 12,
+    "level_config_version": 2,
+    "attempt_id": "a-88213",
+    "result": "out_of_moves",
+    "moves_used": 25,
+    "moves_remaining": 0,
+    "score": 18250,
+    "goals_remaining": {"jelly": 3},
+    "hammers_used": 1,
+    "extra_moves_bought": 0,
+    "duration_ms": 214380
+  }
+}
+```
+
+The collector adds `server_ts` and a country derived from the request,
+so the client never sends either.
+
+Each envelope field earns its place:
+
+- `event_id` removes duplicates, and `seq` shows gaps and order.
+- `client_ts` and `server_ts` together catch bad clocks and late events.
+- `install_id` is present on every event. `account_id` is present once a
+  player signs in. @sec-identity explains how the two are linked.
+- `app_version`, `rules_version`, and `level_config_version` let you
+  compare like with like. A change to the rules or to a level's layout
+  changes its difficulty, and without the versions on the event, the
+  change shows up as a mystery in a chart.
+- `consent` records what the player agreed to, so the pipeline can honor
+  it. @sec-governance-lineage-quality-and-privacy covers what that
+  requires.
+- `client_session_id` is the client's guess at a session. The pipeline
+  doesn't trust it, for reasons covered under sessions below.
+
+A few choices in the payload are deliberate. `attempt_id` appears on both
+`level_start` and `level_end`, so every start can be matched to its end,
+and starts without an end show up as abandoned attempts rather than
+disappearing. `result` is a string from a fixed list, not a number, and
+the list is defined in the contract, so the dictionary travels with the
+data. And the event counts the hammers and extra moves used in the level,
+even though separate events record each purchase, because the question
+"did boosters change the outcome" should take one table, not a join.
+@fig-attempt-events shows every event from one attempt, and which side
+sends each.
+
+![The events from one level attempt, by sender. The client logs the start, the hammer, the extra-moves offer, and the end, with heartbeats in between. The server logs the coin change. Hypothetical attempt.](../assets/attempt-events.png){#fig-attempt-events fig-alt="Timeline of one 214-second level attempt, with client events above the line and server events below. Above: level_start at 0 seconds for level 12, attempt 3; booster_used at about 95 seconds, a hammer at move 11; extra_moves_offered at about 203 seconds, response declined; and level_end at 214 seconds, out_of_moves. Small markers at 60, 120, and 180 seconds are labeled heartbeat every 60 s. Below the line, at the same time as the hammer, the server logs coins_changed, with reason hammer and the new balance. A note says the attempt's events share its attempt_id, as ref_id in coins_changed, so the attempt joins back together exactly."}
+
+Experiment assignments are their own event. When a player is assigned to
+an experiment's variant, the server sends an `experiment_exposure` event
+with the experiment, the variant, and the time. Putting assignments in
+every event's envelope is tempting, but they change during a session, and
+the exposure event records exactly when a player first saw the change,
+which is what @sec-experiments needs.
+
+## The Events Gem Garden Sends
+
+Gem Garden's first version has a simple economy built around difficulty.
+Players earn coins by finishing levels, spend them on the hammer booster
+and on extra moves when a level is about to end, and can buy coins in a
+store. There are no lives and no ads. The events follow from that.
+
+| Event | Source | What it records |
+|---|---|---|
+| `install` | Client | First launch on a device or browser |
+| `attribution` | Server | The MMP's record of an install's source |
+| `heartbeat` | Client | The game is open and in the foreground |
+| `level_start` | Client | A level attempt began |
+| `level_end` | Client | How a level attempt ended, and why |
+| `booster_used` | Client | The hammer was used, and where |
+| `extra_moves_offered` | Client | The out-of-moves offer was shown |
+| `coins_changed` | Server | A coin balance changed, with the new total |
+| `store_viewed` | Client | The store was opened, and from where |
+| `purchase` | Server | A completed store purchase |
+| `account_linked` | Server | An anonymous install signed in |
+| `experiment_exposure` | Server | A player saw an experiment's variant |
+| `replay_shared` | Server | A player shared a `.replay` file |
+
+: Gem Garden's first event list. {#tbl-gem-garden-events}
+
+<!-- Ben: confirm the v1 economy details with the mechanics work, in
+particular whether the hammer costs coins, the price of extra moves, and
+what the store sells. The events above assume coins buy hammers and extra
+moves, and real money buys coins. -->
+
+Two of these deserve a closer look.
+
+`coins_changed` comes from the server, because the server holds the
+balance, and it records both the change and the balance after it, along
+with the reason, such as a level reward, a hammer, or a purchase. That
+fixes the deltas-only problem from the start of the chapter. A lost event
+no longer corrupts every balance after it, and the current balance is a
+lookup, not a sum over a player's whole history.
+
+The `install` and `attribution` events are a pair. The game logs its own
+`install` the first time it runs. On mobile, the MMP separately decides
+which campaign, if any, drove that install, and sends the answer to the
+game's server as a callback, which the server logs as `attribution`. The
+two meet on the install ID that the game shared with the MMP. Gem Garden
+runs in a browser, where there's no MMP, so the simulator plays the MMP's
+role and sends attribution callbacks for the installs it simulates.
+@sec-user-acquisition-and-attribution builds on them.
+
+## Event Contracts
+
+An event contract is a file that describes one event: its name, its
+source, its owner, its fields, their types, and what every value means.
+Contracts are the fix for most of this chapter's failure list, because
+they make the event list something you can read, check, and generate code
+from. Here's the contract for `level_end`, abbreviated.
+
+```yaml
+event: level_end
+version: 1
+tier: 1
+source: client
+owner: game-analytics
+description: >
+  A level attempt ended. Sent once per level_start,
+  with the same attempt_id.
+fields:
+  level_id: {type: int, required: true}
+  level_config_version: {type: int, required: true}
+  attempt_id: {type: string, required: true}
+  result:
+    type: enum
+    required: true
+    values:
+      win: All goals met before moves ran out.
+      out_of_moves: Moves ran out with goals left.
+      quit: The player left the level early.
+  moves_used: {type: int, required: true, min: 0}
+  moves_remaining: {type: int, required: true, min: 0}
+  score: {type: int, required: true, min: 0}
+  goals_remaining:
+    type: map
+    values: int
+    description: Goal type to amount left.
+  hammers_used: {type: int, required: true, min: 0}
+  extra_moves_bought: {type: int, required: true, min: 0}
+  duration_ms: {type: int, required: true, min: 0}
+```
+
+The envelope has a contract too, shared by every event. From the
+contracts, tooling generates everything else:
+
+- **Client and server code**, so a developer calls a typed function
+  instead of building JSON by hand, and a wrong type fails to compile or
+  fails a test.
+- **Validation at the collector**, so events that break their contract go
+  to quarantine, with the reason, instead of disappearing.
+- **The event dictionary**, a readable page per event, published with the
+  repository, so nobody has to ask for a spreadsheet.
+- **The typed tables in the pipeline**, so a new event or field reaches
+  analysts without hand-written loading code.
+
+Validating on both ends matters. Validation when the event is created
+catches mistakes in development, before a release. Validation when it's
+consumed catches everything else, such as old clients still in the wild
+and modified ones. The design is informed by what I saw work at Zynga when
+the count table was brought under a medallion pipeline, and by the
+schema-driven approach at Twitch.
+
+### Changing Contracts
+
+Events outlive the code that sends them, because old app versions keep
+running for months. A few rules keep old data readable:
+
+- **Adding an optional field is always safe**, and doesn't need a new
+  version.
+- **Anything else is a breaking change**: removing or renaming a field,
+  changing its type, or changing what a value means. A breaking change
+  gets a new version number, and the pipeline handles both versions until
+  the old one stops arriving.
+- **Deprecate before deleting.** Mark the event deprecated in its
+  contract, watch its volume fall as players update, then remove it.
+- **Never reuse a name** for an event or field with a different meaning.
+
+### Who Can Add an Event
+
+Contracts also change who can add tracking. When adding an event means a
+contract file and a call to generated code, the people who need the data
+can propose it themselves. Some studios go further and give data
+scientists access to the game's code base, so they can open a pull
+request that adds the telemetry a question needs, reviewed by the game's
+engineers like any other change. I like that model. It turns "can you add
+tracking for this" from a request in someone else's queue into a small
+code change. The habit that goes with it is a tracking plan for every
+feature, written with the feature, so it doesn't ship without the events
+that show whether it worked.
+
+## Sessions from Heartbeats
+
+A session sounds like something the client should report, but client
+sessions are unreliable. A phone locks in the middle of a session, a
+browser tab sits in the background for an hour, the app is killed before
+it can say the session ended. A practice I've seen work is to have the
+client send a small `heartbeat` event at a fixed interval while the game
+is in the foreground, and derive sessions in the pipeline from the gaps
+between heartbeats.
+
+The query uses a window function. `LAG` finds each heartbeat's previous
+heartbeat for the same install, and a gap longer than a threshold starts a
+new session.
+
+```sql
+WITH beats AS (
+  SELECT
+    install_id,
+    client_ts,
+    LAG(client_ts) OVER (
+      PARTITION BY install_id ORDER BY client_ts
+    ) AS prev_ts
+  FROM silver.heartbeat
+)
+SELECT
+  install_id,
+  client_ts,
+  SUM(CASE
+        WHEN prev_ts IS NULL
+          OR client_ts - prev_ts > INTERVAL 30 MINUTE
+        THEN 1 ELSE 0
+      END) OVER (
+    PARTITION BY install_id ORDER BY client_ts
+  ) AS session_number
+FROM beats;
+```
+
+Every heartbeat gets a session number, and a session's length is the
+time from its first heartbeat to its last. Any other event can be placed
+in a session by its timestamp. The 30-minute threshold is a convention,
+not a law, and as @fig-heartbeat-sessions shows, the choice moves the
+session count.
+Because sessions come from data rather than from the client, changing the
+definition later means rerunning a query, not shipping a new build.
+
+![Sessions derived from heartbeats. A: one install's heartbeats over a day, grouped into five sessions by a 30-minute gap. A 16-minute gap stays inside session 2, and a 40-minute gap splits sessions 3 and 4. B: the session count for the same day as the gap changes. Illustrative data.](../assets/heartbeat-sessions.png){#fig-heartbeat-sessions fig-alt="Two panels. Panel A is a timeline from 6:00 to 24:00 showing one install's heartbeats as dense blue bars in six bursts of play, around 7:15, 12:30, 13:00, 18:00, 19:00, and 22:15. Shaded bands group them into five sessions numbered 1 to 5. Gaps are labeled 16 min between the two midday bursts, which share session 2, and 40 min between the evening bursts, which are sessions 3 and 4. Panel B is a step chart of the number of sessions against the gap that starts a new session, from 0 to 120 minutes. It is 6 sessions up to a 16-minute gap, 5 up to 40 minutes, and 4 beyond that, with points marked at 15 minutes, 6 sessions; 30 minutes, 5 sessions; and 60 minutes, 4 sessions. The figure is labeled illustrative data."}
+
+<!-- Ben: confirm the heartbeat interval for Gem Garden. A draft default
+is one heartbeat a minute while the tab is visible. -->
+
+## Standard Events Across Many Games
+
+For a single game, the events only need to make sense for that game. For a
+publisher with a portfolio, there's a second goal, which is to compute
+the same business metrics the same way for every game. I saw publishers work toward
+this at Microsoft Studios, Electronic Arts, and Zynga, and the solution
+usually took the form of three tiers of events:
+
+1. **Tier 1, standard events for every game.** Installs, sessions,
+   payments, and a few events nearly every game has, such as starting a
+   level or a match. These are enough for the metrics that run the
+   business, and they're identical across games.
+2. **Tier 2, genre events.** Events common to a genre, defined once for
+   it. In match-3 games, these include using a booster and the board
+   reshuffling when no valid moves are left.
+3. **Tier 3, game-specific events.** Everything else, defined by each
+   game.
+
+Tier 1 is the easy part to agree on. Tiers 2 and 3 are harder to define,
+and the boundary between them moves. The bigger difference is timing. A
+standard is much easier to adopt when it's built into the client and
+server SDKs that a new game starts with than when games that have been
+live for years have to bolt it on. Older games rarely get rewritten to a
+new event standard, so publishers end up building mappings on the backend
+that translate each game's events into the standard tiers, which works but
+has to be maintained for every game.
+
+Gem Garden's contracts carry their tier, so the pipeline can treat the
+tier 1 events as the standard set. In @tbl-gem-garden-events, `install`,
+`attribution`, `heartbeat`, `level_start`, `level_end`, and `purchase`
+are tier 1, `booster_used` and `extra_moves_offered` are tier 2, and the
+rest are tier 3.
+
+## What You Learned
+
+- Most telemetry failures come from the gap between the people who write
+  a game's code and the people who analyze its data: unknown events,
+  missing events and fields, deltas without totals, asymmetric events,
+  dictionaries kept elsewhere, and dropped values.
+- Player data comes from an MMP, a managed platform, a custom backend,
+  or a mix of them. Use the MMP as the source of truth for installs and revenue, and a
+  custom backend for the fidelity models need. Share an install ID across
+  them from the start.
+- The server logs what it's the authority for, especially anything
+  involving money. Client events need unique IDs, two timestamps, and
+  sequence numbers to defend against duplicates, bad clocks, and loss.
+- A single generic events table is easy to start and hard to use. Land raw
+  events cheaply, and generate typed, named tables from a description of
+  the events.
+- Summaries at the end of a level or session answer most analytics
+  questions. Keep move-level detail for replays and playtests.
+- Event contracts describe each event in one place, and generate client
+  and server code, validation, the event dictionary, and typed tables.
+- Derive sessions from heartbeats in the pipeline instead of trusting the
+  client.
+- Publishers standardize events in tiers, and the standard is far easier
+  to build into new games than to retrofit.
 
 ## Hands-On
 
-Write YAML contracts for the game's events, validate the client against them, and generate the event dictionary for the repo docs.
+<!-- Ben: the paths and ports below are the plan from our discussion. Update
+them when the game server lands. -->
+
+The game server adds a collector to the Docker stack. Start it with the
+web game:
+
+```bash
+docker compose up --build
+```
+
+The game runs at <http://localhost:8080>, and the collector at
+<http://localhost:8081>, where a file browser shows the raw event files as
+they're written. Play a level, and watch its `level_start`, `heartbeat`,
+and `level_end` events appear.
+
+Then work with the contracts in `events/contracts/`:
+
+1. Read the `level_end` contract, and find the matching fields in a raw
+   event file.
+2. Send an event with a wrong type, using the collector's test page, and
+   find it in quarantine with the reason it failed.
+3. Add an optional field to a contract, regenerate the client code and the
+   event dictionary, and check that old events still validate.
+4. Write the heartbeat sessions query above against the raw files with
+   DuckDB, and compare the session count at 15, 30, and 60 minutes.
 
 ## Builds On
 
@@ -29,23 +679,41 @@ My earlier work that this chapter draws on:
 
 - [Data Science for Startups: Tracking Data](https://medium.com/p/4087b66952a1)
 - [GameAnalytics: a lightweight GCP game analytics architecture](https://github.com/bgweber/GameAnalytics)
-- [Weber, John, Mateas, and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011](https://ojs.aaai.org/index.php/AAAI/article/view/18864). Streamed versus session telemetry.
-
-## Sources
-
-Sources this chapter will draw on:
-
-- Kendall Willets, "The Zynga Analytics System, Part 2: ZTrack and Semi-Structured Data". Structured calls plus a generic count with a Kingdom-to-Genus taxonomy. <!-- https://medium.com/@kendallwillets/the-zynga-analytics-system-part-2-ztrack-and-semi-structured-data-d2a0f81445cc -->
-- Yaroslav Tkachenko, "Building Scalable and Extendable Data Pipelines for Call of Duty Games" (slides). Topic naming and a mandatory schema registry. <!-- https://events19.linuxfoundation.org/wp-content/uploads/2017/11/Building-Scalable-and-Extendable-Data-Pipelines-For-Call-Of-Duty-Games-Lessons-Learned-Yaroslav-Tkachenko.pdf -->
-- Riot Games, "How Riot Games processes 20 TB of analytics data daily on AWS," re:Invent 2022 (slides). JSON Schema for telemetry payloads and regional collection. <!-- https://d1.awsstatic.com/events/Summits/reinvent2022/ANT341_How-Riot-Games-processes-20-TB-of-analytics-data-daily-on-AWS.pdf -->
-- Georg Zoeller (BioWare), "Development Telemetry in Video Games Projects," GDC 2010 (slides). <!-- https://sites.google.com/a/gulbsoft.org/gdcgdc/2010-gdc-talk -->
-- Tom Mathews (343 Industries), identifying useful data for Halo, GDC 2016. Free video. <!-- https://gamedeveloper.com/programming/video-identifying-useful-data-for-i-halo-i- -->
-- Kim, Gunn, Schuh, Phillips, Pagulayan, and Wixon (Microsoft Game Studios), "Tracking Real-Time User Experience (TRUE): A Comprehensive Instrumentation Solution for Complex Systems," CHI 2008. Telemetry combined with video and attitudinal questions in the playtest lab; the Halo-era foundation of mixed methods in games. <!-- https://doi.org/10.1145/1357054.1357126 -->
-- Matthew White (Deep Silver Volition), "Methods in Telemetry and Research at Volition," #gamesUR 2016. The telemetry hooks Volition uses and how they inform lab research. Free video. <!-- https://www.youtube.com/watch?v=U0NKpYabm6I -->
-- Twitch, "Twitch Data Analysis, Part 1 of 3: The Twitch Statistics Pipeline," 2014. Moving from Mixpanel to an in-house pipeline: client, edge server, processor, ingest coordinator, and storage. <!-- https://blog.twitch.tv/en/2014/04/04/twitch-data-analysis-part-1-of-3-the-twitch-statistics-pipeline-51556a14c961 -->
-- Ian Thomas (Epic Games), "Gameplay Data Analysis: Asking the Right Questions," GDC. The data pipeline behind Gears of War 3 and Infinity Blade 2, and how Epic chose what to collect, how often, and at what granularity. <!-- https://gdcvault.com/play/1015482/Gameplay-Data-Analysis-Asking-the -->
-- Maurizio De Pascale (Ubisoft Montreal), "Unified Telemetry: Building an Infrastructure for Big Data in Games Development," GDC. One telemetry system for gameplay events, performance captures, and per-frame samples across a large publisher. <!-- https://gdcvault.com/play/1022929 -->
+- [Weber, John, Mateas, and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011](https://ojs.aaai.org/index.php/AAAI/article/view/18864). Game summaries as a source of behavioral data.
+- [Portfolio-Scale Machine Learning at Zynga](https://www.gamedeveloper.com/programming/portfolio-scale-machine-learning-at-zynga). Features from events whose taxonomies differ by game.
 
 ## Portfolio Project
 
-Design the event contracts for a feature you'd add to the game, including how you would version them.
+Design the events for a feature you'd add to Gem Garden, such as daily
+rewards or a weekly leaderboard. Write a tracking plan that lists the
+questions the feature's team will ask, then write a contract for each
+event, mark its tier, and explain how you would version it if the feature
+changed after launch.
+
+[^c05-appsflyer-events]: AppsFlyer, "In-app events," developer documentation. Event values are key-value pairs, and custom event parameters must not exceed 1,000 characters. <!-- https://dev.appsflyer.com/docs/in-app-events-sdk -->
+
+[^c05-willets]: Kendall Willets, "The Zynga Analytics System, Part 2: ZTrack and Semi-Structured Data," Medium. <!-- https://medium.com/@kendallwillets/the-zynga-analytics-system-part-2-ztrack-and-semi-structured-data-d2a0f81445cc -->
+
+[^c05-willets-2]: Willets, "The Zynga Analytics System, Part 2." <!-- https://medium.com/@kendallwillets/the-zynga-analytics-system-part-2-ztrack-and-semi-structured-data-d2a0f81445cc -->
+
+[^c05-anandaram]: Bharath Anandaram (Zynga) and Gena Gizzi (AWS), "How Zynga Modernized Mobile Analytics with Amazon Redshift RA3," AWS re:Invent, 2020 (slides). <!-- https://d1.awsstatic.com/events/reinvent/2020/How_Zynga_modernized_mobile_analytics_with_Amazon_Redshift_RA3_GAM301.pdf -->
+
+[^c05-portfolio-ml]: Ben Weber, "Portfolio-Scale Machine Learning at Zynga," Game Developer. <!-- https://www.gamedeveloper.com/programming/portfolio-scale-machine-learning-at-zynga -->
+
+[^c05-cosmos]: Ronnie Chaiken, Bob Jenkins, Per-Åke Larson, Bill Ramsey, Darren Shakib, Simon Weaver, and Jingren Zhou (Microsoft), "SCOPE: Easy and Efficient Parallel Processing of Massive Data Sets," VLDB, 2008. <!-- https://doi.org/10.14778/1454159.1454166 -->
+
+[^c05-cosmos-scale]: Hiren Patel, Alekh Jindal, and Clemens Szyperski (Microsoft), "Big Data Processing at Microsoft: Hyper Scale, Massive Complexity, and Minimal Cost," ACM Symposium on Cloud Computing. <!-- https://www.microsoft.com/en-us/research/?p=723757 TODO: confirm year (2019?) -->
+
+[^c05-twitch]: Twitch, "Twitch Data Analysis, Part 1 of 3: The Twitch Statistics Pipeline," Twitch blog, 2014. <!-- https://blog.twitch.tv/en/2014/04/04/twitch-data-analysis-part-1-of-3-the-twitch-statistics-pipeline-51556a14c961 -->
+
+[^c05-twitch-2]: Twitch, "The Twitch Statistics Pipeline." <!-- https://blog.twitch.tv/en/2014/04/04/twitch-data-analysis-part-1-of-3-the-twitch-statistics-pipeline-51556a14c961 -->
+
+[^c05-madden]: Ben Weber, Michael John, Michael Mateas, and Arnav Jhala, "Modeling Player Retention in Madden NFL 11," IAAI, 2011. <!-- https://ojs.aaai.org/index.php/AAAI/article/view/18864 -->
+
+[^c05-bungie-net]: Halopedia, "Bungie.net." Bungie.net was the statistical database for Halo 2, Halo 3, Halo 3: ODST, and Halo: Reach until 2012. <!-- https://www.halopedia.org/Bungie.net TODO: find a Bungie or press source -->
+
+[^c05-reach-files]: Annette Gonzalez, "Bungie Reports First Week Gameplay Stats for Reach," Game Informer, 2010. More than 2 million files uploaded to File Shares in the first week. <!-- https://www.gameinformer.com/b/news/archive/2010/09/23/reach-by-the-numbers-week-one.aspx -->
+
+[^c05-halo-theater]: Halopedia, "Theater." Theater records the button inputs of players and non-playable characters and plays them back with a free camera. <!-- https://www.halopedia.org/Theater -->
+
+[^c05-mcc-films]: Halo Support, Halo Waypoint support article on title updates and saved data in *Halo: The Master Chief Collection*. <!-- https://support.halowaypoint.com/hc/en-us/articles/360049568292 TODO: confirm the article's title -->

@@ -1,0 +1,37 @@
+event: install
+version: 1
+tier: 1
+source: client
+owner: game-analytics
+description: >
+  The game ran for the first time on this device or browser, and
+  created its install_id. Sent once per install_id. A reinstall,
+  a second device, or cleared browser storage creates a new
+  install_id and a new install event.
+fields:
+  locale:
+    type: string
+    required: true
+    description: Device locale, such as en-US.
+  os_version:
+    type: string
+    required: false
+    description: OS or browser version string.
+  device_model:
+    type: string
+    required: false
+    description: Device model, if the platform reports one.
+  referrer:
+    type: string
+    required: false
+    description: >
+      Web only. The referring URL's host, without path or query,
+      so no personal data is stored.
+  campaign_params:
+    type: map
+    values: string
+    required: false
+    description: >
+      Web only. utm_* parameters from the landing URL, keyed by
+      parameter name. Mobile installs get campaign data from the
+      attribution event instead.

@@ -1,0 +1,50 @@
+event: level_start
+version: 1
+tier: 1
+source: client
+owner: game-analytics
+description: >
+  A level attempt began. Every level_start should have exactly one
+  level_end with the same attempt_id. A start with no end is an
+  abandoned attempt, such as a closed tab or a crash.
+fields:
+  level_id:
+    type: int
+    required: true
+    min: 1
+  level_config_version:
+    type: int
+    required: true
+    min: 1
+    description: Version of the level's layout and goals.
+  attempt_id:
+    type: string
+    required: true
+    description: Unique per attempt; shared with level_end.
+  attempt_number:
+    type: int
+    required: true
+    min: 1
+    description: >
+      This install's nth attempt at this level, counting all
+      results. 1 is the first try.
+  seed:
+    type: int
+    required: true
+    min: 0
+    description: >
+      RNG seed for the attempt. With the moves, it reproduces the
+      game exactly (see the replay format, not this event).
+  moves_allowed:
+    type: int
+    required: true
+    min: 1
+    description: Move limit before any extra moves.
+  entry_point:
+    type: enum
+    required: true
+    values:
+      next_level: Continued from the previous level's win.
+      retry: Retried this level after a loss or quit.
+      level_select: Chosen from the title or level-select screen.
+      replay_link: Opened from a shared replay.

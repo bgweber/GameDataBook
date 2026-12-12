@@ -1,0 +1,56 @@
+event: purchase
+version: 1
+tier: 1
+source: server
+owner: game-analytics
+description: >
+  A store purchase completed and was verified by the server. The
+  coins it granted appear as coins_changed with reason purchase
+  and the same transaction_id. Gem Garden's store uses a test
+  payment provider; no real money changes hands.
+fields:
+  transaction_id:
+    type: string
+    required: true
+    description: Unique per purchase; shared with coins_changed.
+  product_id:
+    type: string
+    required: true
+  price_local:
+    type: float
+    required: true
+    min: 0
+    description: Price charged, in the player's currency.
+  currency_local:
+    type: string
+    required: true
+    pattern: '^[A-Z]{3}$'
+    description: ISO 4217 code.
+  price_usd_gross:
+    type: float
+    required: true
+    min: 0
+    description: >
+      Price in USD before store fees and taxes. Net revenue, which
+      the book uses for ROAS, is computed in the pipeline.
+  coins_granted:
+    type: int
+    required: true
+    min: 0
+  payment_provider:
+    type: enum
+    required: true
+    values:
+      test: Gem Garden's simulated store.
+      app_store: Apple App Store (simulated devices only).
+      google_play: Google Play (simulated devices only).
+  is_first_purchase:
+    type: bool
+    required: true
+    description: True for this install's first purchase.
+  store_entry_point:
+    type: string
+    required: false
+    description: >
+      entry_point of the store_viewed that led here, if any, so
+      store funnels don't need a session join.

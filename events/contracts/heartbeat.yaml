@@ -1,0 +1,30 @@
+event: heartbeat
+version: 1
+tier: 1
+source: client
+owner: game-analytics
+description: >
+  The game is open and in the foreground. Sent every
+  interval_s seconds while the tab or app is visible, and not
+  while it is hidden. Sessions are derived from gaps between
+  heartbeats in the pipeline.
+fields:
+  interval_s:
+    type: int
+    required: true
+    min: 1
+    description: >
+      Seconds between heartbeats, sent so the pipeline doesn't
+      assume it. Draft default 60.
+  screen:
+    type: enum
+    required: true
+    values:
+      title: Title or level-select screen.
+      level: Playing a level.
+      store: The store.
+      other: Anything else, such as settings or sign-in.
+  level_id:
+    type: int
+    required: false
+    description: Present when screen is level.

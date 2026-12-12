@@ -1,0 +1,63 @@
+event: level_end
+version: 1
+tier: 1
+source: client
+owner: game-analytics
+description: >
+  A level attempt ended. Sent once per level_start, with the same
+  attempt_id. The main event for difficulty, progression, and
+  funnel analysis.
+fields:
+  level_id:
+    type: int
+    required: true
+    min: 1
+  level_config_version:
+    type: int
+    required: true
+    min: 1
+  attempt_id:
+    type: string
+    required: true
+  result:
+    type: enum
+    required: true
+    values:
+      win: All goals met before moves ran out.
+      out_of_moves: Moves ran out with goals left.
+      quit: The player left the level early.
+  moves_used:
+    type: int
+    required: true
+    min: 0
+  moves_remaining:
+    type: int
+    required: true
+    min: 0
+  score:
+    type: int
+    required: true
+    min: 0
+  goals_remaining:
+    type: map
+    values: int
+    required: true
+    description: >
+      Goal type to amount left, such as {"jelly": 3}. All zeros
+      on a win.
+  hammers_used:
+    type: int
+    required: true
+    min: 0
+  extra_moves_bought:
+    type: int
+    required: true
+    min: 0
+    description: Number of extra-move offers accepted this attempt.
+  duration_ms:
+    type: int
+    required: true
+    min: 0
+    description: >
+      Foreground time from level_start to level_end. Time with the
+      tab hidden is excluded.
