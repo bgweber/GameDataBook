@@ -1,12 +1,25 @@
+/* A sunny backyard: sky, mowed lawn, wooden signs and chunky green buttons.
+ * The greens are standard CMYK ink mixes so screenshots print true in the
+ * color edition; avoid screen-only neon greens. */
 :root {
-  --bg: #12201a;
-  --panel: #1b2a20;
-  --text: #eef3ee;
-  --muted: #a8b8ab;
-  --accent: #f5c518;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sky: #b5e2f7;
+  --lawn: #8dc63f; /* CMYK 50/0/100/0 */
+  --lawn-dark: #7cb83a;
+  --wood: #d19a5b;
+  --wood-light: #e3b57a;
+  --wood-edge: #6e4420;
+  --text: #3a230f;
+  --muted: #6b4a2a;
+  --leaf: #3fae49; /* CMYK 75/0/100/0 */
+  --leaf-dark: #2f7d32; /* CMYK 85/25/100/15 */
+  --sun: #ffd23f;
+  --accent: #2f7d32;
+  font-family: "Trebuchet MS", "Segoe UI Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
   color: var(--text);
-  background: radial-gradient(circle at 30% 10%, #24402e, var(--bg) 70%);
+  background:
+    linear-gradient(180deg, var(--sky) 0, #e3f4fb 150px, transparent 150px),
+    repeating-linear-gradient(90deg, var(--lawn) 0 60px, var(--lawn-dark) 60px 120px);
+  background-color: var(--lawn);
   min-height: 100vh;
 }
 
@@ -27,8 +40,12 @@ header {
 
 h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 30px;
+  font-weight: 900;
   letter-spacing: 0.5px;
+  color: var(--leaf);
+  -webkit-text-stroke: 1.5px var(--leaf-dark);
+  text-shadow: 0 3px 0 #fff;
 }
 
 h2 {
@@ -44,27 +61,49 @@ h2 {
   gap: 8px;
 }
 
+/* Chunky green buttons that press down. */
 select,
 button {
   font: inherit;
   font-size: 14px;
-  color: var(--text);
-  background: #2c4434;
-  border: 1px solid #44624f;
-  border-radius: 8px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, var(--lawn), var(--leaf));
+  border: 2px solid var(--leaf-dark);
+  border-radius: 10px;
   padding: 7px 12px;
+  box-shadow: 0 3px 0 var(--leaf-dark);
   cursor: pointer;
 }
 
-button:hover,
+select {
+  color: var(--text);
+  text-shadow: none;
+  background: #fff8e8;
+  border-color: var(--wood-edge);
+  box-shadow: 0 3px 0 var(--wood-edge);
+}
+
+button:hover {
+  background: linear-gradient(180deg, #9dce55, #52b54f);
+}
+
 select:hover {
-  background: #36523f;
+  background: #fffdf5;
+}
+
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--leaf-dark);
 }
 
 button.active {
-  background: var(--accent);
-  color: #222;
-  border-color: var(--accent);
+  background: var(--sun);
+  color: var(--text);
+  text-shadow: none;
+  border-color: #b8860b;
+  box-shadow: 0 3px 0 #b8860b;
 }
 
 main {
@@ -83,19 +122,28 @@ main {
   height: auto !important;
   touch-action: none;
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 0 rgba(44, 90, 20, 0.45);
 }
 
 body.hammer-mode #stage canvas {
   cursor: crosshair;
 }
 
+/* Wooden sign panels. */
+aside,
+.card,
+.title-card {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 46px, rgba(110, 68, 32, 0.14) 46px 48px),
+    linear-gradient(180deg, var(--wood-light), var(--wood));
+  border: 4px solid var(--wood-edge);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 8px 0 rgba(60, 35, 12, 0.35);
+}
+
 aside {
   width: 300px;
-  background: var(--panel);
   border-radius: 16px;
   padding: 16px 18px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 
 .stats {
@@ -111,11 +159,12 @@ aside {
 .label {
   color: var(--muted);
   font-size: 13px;
+  font-weight: 700;
 }
 
 .big {
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 
@@ -130,10 +179,11 @@ aside {
   align-items: center;
   gap: 6px;
   padding: 4px 0;
+  font-weight: 700;
 }
 
 #goals li.met {
-  color: #8fe3a9;
+  color: var(--leaf-dark);
 }
 
 .buttons {
@@ -155,6 +205,7 @@ aside {
 
 a {
   color: var(--accent);
+  font-weight: 700;
 }
 
 details {
@@ -165,12 +216,15 @@ details {
 summary {
   cursor: pointer;
   color: var(--muted);
+  font-weight: 700;
 }
 
 pre {
   max-height: 260px;
   overflow: auto;
-  background: #0e1813;
+  color: var(--text);
+  background: #fff8e8;
+  border: 2px solid var(--wood-edge);
   border-radius: 8px;
   padding: 8px;
   font-size: 11px;
@@ -185,7 +239,7 @@ pre {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(30, 60, 15, 0.45);
 }
 
 #overlay[hidden] {
@@ -193,16 +247,15 @@ pre {
 }
 
 .card {
-  background: var(--panel);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 24px 28px;
   text-align: center;
   min-width: 280px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 }
 
 .card h2 {
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 900;
   color: var(--text);
   text-transform: none;
   letter-spacing: 0;
@@ -234,11 +287,8 @@ pre {
   z-index: 1;
   width: min(560px, 100%);
   text-align: center;
-  background: rgba(27, 42, 32, 0.88);
-  backdrop-filter: blur(6px);
   border-radius: 24px;
   padding: 28px 28px 22px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
 
 .logo-gems {
@@ -258,34 +308,36 @@ pre {
 }
 
 h1.logo {
-  font-size: clamp(42px, 9vw, 64px);
+  font-size: clamp(44px, 9vw, 68px);
+  font-weight: 900;
   margin: 10px 0 4px;
   letter-spacing: 1px;
-  background: linear-gradient(180deg, #fff6c8, #f5c518 60%, #e0a800);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: 0 4px 24px rgba(245, 197, 24, 0.25);
+  color: var(--lawn);
+  -webkit-text-stroke: 3px var(--leaf-dark);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--wood-edge);
 }
 
 .tagline {
-  color: var(--muted);
+  color: var(--text);
+  font-weight: 700;
   margin: 0 0 20px;
 }
 
 button.primary {
-  font-size: 20px;
-  font-weight: 700;
-  padding: 12px 40px;
+  font-size: 22px;
+  font-weight: 900;
+  padding: 12px 44px;
   border-radius: 999px;
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #1d1d1d;
-  box-shadow: 0 6px 18px rgba(245, 197, 24, 0.35);
+  background: var(--sun);
+  border: 3px solid #b8860b;
+  color: var(--text);
+  text-shadow: none;
+  box-shadow: 0 5px 0 #b8860b;
 }
 
 button.primary:hover {
-  background: #ffd84a;
+  background: #ffe066;
 }
 
 .title-start {
@@ -307,12 +359,13 @@ button.primary:hover {
 }
 
 .how ul {
-  color: var(--muted);
+  color: var(--text);
   font-size: 13px;
   line-height: 1.5;
   padding-left: 20px;
 }
 
+/* Leaves drifting down past the title sign. */
 .floaters {
   position: fixed;
   inset: 0;
@@ -322,14 +375,15 @@ button.primary:hover {
 
 .floaters span {
   position: absolute;
-  bottom: -60px;
-  opacity: 0.35;
-  animation: float-up linear infinite;
+  top: -60px;
+  opacity: 0.8;
+  animation: drift-down linear infinite;
 }
 
-@keyframes float-up {
-  from { transform: translateY(0) rotate(0deg); }
-  to { transform: translateY(-115vh) rotate(240deg); }
+@keyframes drift-down {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(40px, 60vh) rotate(160deg); }
+  100% { transform: translate(-20px, 115vh) rotate(320deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -354,7 +408,7 @@ button.primary:hover {
 }
 
 .avatar.guest {
-  background: #4a5f50;
+  background: #8a6a45;
 }
 
 .account-chip {
@@ -421,8 +475,14 @@ button.primary:hover {
   font: inherit;
   font-size: 14px;
   color: var(--text);
-  background: #0e1813;
-  border: 1px solid #44624f;
+  background: #fff8e8;
+  border: 2px solid var(--wood-edge);
   border-radius: 8px;
   padding: 7px 10px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
 }

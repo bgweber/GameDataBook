@@ -4,7 +4,7 @@
   "cols": 9,
   "colors": 4,
   "spawn_weights": [3, 3, 3, 2],
-  "moves": 15,
+  "moves": 26,
   "layout": [
     "...#.#...",
     ".........",

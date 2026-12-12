@@ -28,7 +28,16 @@ pub struct Level {
     pub moves: u32,
     pub layout: Vec<String>,
     pub goals: Vec<Goal>,
+    /// Hammers the player has at the start of the level. `None` means
+    /// DEFAULT_HAMMERS. A player inventory can set this when it exists.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hammers: Option<u32>,
+    /// A test board: no goals, unlimited moves and hammers, never ends.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sandbox: bool,
 }
+
+pub const DEFAULT_HAMMERS: u32 = 3;
 
 impl Level {
     pub fn from_json(json: &str) -> Result<Level, String> {
@@ -67,10 +76,10 @@ impl Level {
                 return Err("spawn_weights sum is too large".into());
             }
         }
-        if self.moves == 0 {
+        if self.moves == 0 && !self.sandbox {
             return Err("moves must be positive".into());
         }
-        if self.goals.is_empty() {
+        if self.goals.is_empty() && !self.sandbox {
             return Err("a level needs at least one goal".into());
         }
         for g in &self.goals {

@@ -1,4 +1,4 @@
-# Game rules (rules version 3)
+# Game rules (rules version 5)
 
 This is the specification of **Gem Garden**, the book's match-3 game. The Rust engine in
 `engine/core` implements it, the web game and the simulator both call that
@@ -25,14 +25,15 @@ wrong and bump `RULES_VERSION` if the behavior changes.
   | 3     | Yellow | Diamond (rotated square) |
 
   The engine accepts 3 to 6 colors, for experiments; colors 4 and 5 are
-  reserved for later. Specials are:
-  - **Line (row)**: when activated, clears its whole row.
-  - **Line (column)**: when activated, clears its whole column.
-  - **Bomb**: has no color. When activated, clears the 3 x 3 square around
-    it.
-  - **Rainbow**: has no color. When activated, clears every tile of one color.
-  - **Propeller**: has no color. When activated, clears itself and its four
-    neighbors (a plus shape), then flies to a target cell and clears it.
+  reserved for later.
+- **Power-ups** (called specials in the engine and its events) have **no
+  color**. They never match, and they break runs of gems. There are four:
+  - **Garden Hose** (`line_row`, `line_col`): sprays its whole row (left to
+    right) or column (top to bottom), clearing it.
+  - **Sprinkler** (`bomb`): clears the 3 x 3 square around it.
+  - **Daisy** (`propeller`): clears itself and its four neighbors (a plus
+    shape), then flies to a target cell and clears it.
+  - **Rainbow** (`rainbow`): clears every gem of one color.
 - **Jelly** has strength 0, 1 or 2. Clearing the tile above a jelly cell
   reduces its strength by 1. Jelly doesn't move.
 
@@ -40,14 +41,17 @@ wrong and bump `RULES_VERSION` if the behavior changes.
 
 A move is one of:
 
-- **Swap** two orthogonally adjacent tiles. A swap is legal if, after
-  swapping, at least one of the two tiles is part of a match, or at least one
-  of the two tiles is a bomb, rainbow or propeller (they have no color, so
-  they go off when swapped), or both tiles are specials.
-- **Hammer** (a booster) on one tile: clears that tile and activates it if it's
-  special. Always legal on a cell that holds a tile.
+- **Swap** two orthogonally adjacent tiles. A swap of two gems is legal if,
+  after swapping, at least one of them is part of a match. A swap involving
+  a power-up is always legal: the power-up fires from the cell it moved
+  into.
+- **Tap** a power-up: it fires where it sits. Legal on any power-up.
+- **Hammer** (a premium booster) on one tile: clears that tile and activates
+  it if it's a power-up. Legal on a cell that holds a tile while the player
+  has a hammer left. A level starts with `hammers` hammers (default 3).
 
-Every legal move uses one move from the level's move limit.
+A swap or a tap uses one move from the level's move limit. A hammer uses a
+hammer, not a move.
 
 ## Resolving a move
 
@@ -55,26 +59,11 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
 **cascade**; the first pass is cascade 1.
 
 1. **Swap.** Exchange the two tiles.
-2. **Combinations.** If the swap involved a colorless special or two specials,
-   resolve it instead of looking for matches in cascade 1. "The center" is
-   the cell the first tile moved into.
-   - **Rainbow + rainbow:** every tile on the board is cleared.
-   - **Rainbow + anything else:** the rainbow is activated targeting the
-     other tile's color (or the most common color, if the other tile is a
-     bomb). Both swapped tiles are cleared; another special is used up and
-     doesn't activate.
-   - **Propeller + another special:** the propeller carries the other
-     special: it clears its plus shape, flies, and the carried line or bomb
-     goes off at the target. A carried propeller means two flights to two
-     targets.
-   - **Propeller + normal tile:** the propeller goes off where it lands.
-   - **Bomb + bomb:** the 5 x 5 square around the center is cleared.
-   - **Bomb + line:** the three rows and three columns through the center
-     are cleared.
-   - **Line + line:** the row and the column through the center are cleared.
-   - **Bomb + normal tile:** the bomb goes off where it lands.
-   In the bomb and line combinations, both specials are used up and don't
-   activate again. Then continue at step 5.
+2. **Power-ups in the move.** Each power-up the move touched fires: a tapped
+   power-up where it sits, a swapped one from the cell it moved into. A
+   rainbow swapped with a gem targets that gem's color. Two power-ups
+   swapped together make a **combo** instead (below). Gems matched by the
+   swap clear in the same cascade.
 3. **Find matches.** A match is a horizontal or vertical run of 3 or more
    tiles of the same color (bombs and rainbows have no color and never
    match). Runs are found on the whole board, scanning rows top to bottom,
@@ -83,21 +72,24 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
    rows top to bottom. Runs and squares that share a cell form one
    **shape**: a horizontal and a vertical run crossing make a T, an L or a
    plus.
-4. **Create specials.** Each shape creates at most one special:
-   - a run of 5 or more anywhere in the shape makes a **rainbow**;
-   - otherwise, a T, L or plus shape makes a **bomb**;
-   - otherwise, a run of exactly 4 makes a **line** that clears in the
-     direction of the run (a horizontal run makes a row line);
-   - otherwise, a shape with a 2 x 2 square makes a **propeller**.
-   A run of 3 on its own makes nothing. The special replaces one tile of the
+4. **Create power-ups.** Each shape creates at most one power-up, by this
+   priority:
+   - a run of 5 or more anywhere in the shape makes a **rainbow** (one per
+     shape, however long the run);
+   - otherwise, a horizontal and a vertical run that cross (a T, L or plus)
+     make a **Sprinkler**;
+   - otherwise, a shape with a 2 x 2 square makes a **Daisy** (so a run of 4
+     with a square on it makes a Daisy);
+   - otherwise, a run of exactly 4 makes a **Garden Hose** that sprays across the
+     run: a horizontal 4 makes a column hose, a vertical 4 a row hose.
+   A run of 3 on its own makes nothing. The power-up replaces one gem of the
    shape, which is then not cleared:
-   - in cascade 1, the swapped tile that is part of the shape, if any;
-   - otherwise, for a bomb, the cell where the runs cross (the first
-     crossing found); for a propeller, the top-left cell of the first
-     square; for a rainbow or line, the tile at index
-     `(length - 1) / 2` of the longest run (ties: the first run found),
-     counted from the top or left.
-   New specials aren't cleared or activated in the cascade that creates
+   - on the player's swap, the swapped gem that is part of the shape;
+   - otherwise (a cascade, or after a tap or hammer), a gem that just fell or
+     spawned into the shape; if several did, the one nearest the middle of
+     the shape (its average cell position), and if none did, the shape's
+     gem nearest the middle. Ties go to the first cell in row order.
+   New power-ups aren't cleared or activated in the cascade that creates
    them.
 5. **Clear.** Every matched tile not turned into a special is cleared.
    Clearing a special activates it, which adds more tiles to clear:
@@ -109,7 +101,7 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
      score highest (strength 2 above strength 1); then tiles of a color a
      collect goal still needs; then any tile. Ties are broken by drawing from
      the game's random number generator;
-   - a rainbow clears every tile of the most common color on the board
+   - a rainbow clears every gem of the most common color on the board
      (ties: the lowest color index), unless step 2 set its target color.
    Activation repeats until no new specials are hit.
 6. **Jelly.** Each cleared cell with jelly loses 1 strength.
@@ -123,23 +115,45 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
 9. **Shuffle.** If the board has no legal swap, its tiles are shuffled
    (specials and jelly stay in place, normal tiles move) until it has a legal
    swap and no matches.
-10. **End of move.** Moves left goes down by 1. The game is **won** when all
+10. **End of move.** Moves left goes down by 1 (not for a hammer). The game is **won** when all
     goals are met, and **lost** when no moves are left and a goal is still
     unmet. A game that is won or lost accepts no more moves.
+
+## Combos
+
+Only a swap of two power-ups makes a combo; a tap, a hammer or a blast fires
+a power-up on its own. Every combo starts at the **swap cell**, where the
+moved piece landed. Blasts are clipped at the board's edges and holes.
+Power-ups caught in a combo's blast fire on their own.
+
+| Swap | Result |
+|---|---|
+| Daisy + Daisy | Clears itself and its 4 neighbors, then 3 Daisies fly to 3 different targets |
+| Daisy + Hose or Sprinkler | Clears around, flies to a target carrying the other, which fires there (a hose in its own direction) |
+| Hose + Hose | The whole row and column through the swap cell, whichever way the hoses face |
+| Hose + Sprinkler | 3 rows and 3 columns centered on the swap cell |
+| Sprinkler + Sprinkler | 5x5 centered on the swap cell |
+| Rainbow + Daisy, Hose or Sprinkler | Every gem of the most common color (ties at random) becomes that power-up (converted hoses point at random), then they all fire, and so does the one swapped in. Converted gems keep their color, so they count toward collect goals |
+| Rainbow + Rainbow | Clears every tile on the board; jelly takes one hit |
+
+## Sandbox levels
+
+A level with `"sandbox": true` is a test board: it needs no goals, moves and
+hammers never run out, and the game never ends.
 
 ## Goals
 
 A level has one or more goals, all of which must be met:
 
 - **Clear jelly:** every jelly cell reaches strength 0.
-- **Collect color:** clear at least `count` tiles of `color`. Tiles cleared by
-  any means count, including specials, which count as their color.
+- **Collect color:** clear at least `count` gems of `color`. Gems cleared by
+  any means count. Power-ups have no color and don't count.
 - **Score:** reach at least `score` points.
 
 ## Score
 
 Each cleared tile scores `10 x cascade`, so a tile cleared in cascade 3 is worth
-30 points. Each special created scores 50.
+30 points. Each power-up created scores 50.
 
 ## Random numbers
 
@@ -162,7 +176,7 @@ level, seed and moves give the same result on every platform.
 
 `step` returns the events of a move in the order they happened, so the web
 game can animate them and the telemetry can log them. The event types are
-`swapped`, `hammered`, `matched`, `special_created`, `special_activated`,
+`swapped`, `tapped`, `combined`, `hammered`, `matched`, `special_created`, `special_activated`,
 `propeller_launched`, `cleared`, `jelly_hit`, `fell`, `spawned`,
 `cascade_end`, `shuffled` and `move_end`. The renderer only animates events; it never computes rules.
 

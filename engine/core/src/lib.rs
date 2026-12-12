@@ -7,5 +7,5 @@ pub mod level;
 pub mod rng;
 
 pub use game::{Event, Game, Move, Special, Status, Tile, NO_COLOR, RULES_VERSION};
-pub use level::{Goal, Level};
+pub use level::{Goal, Level, DEFAULT_HAMMERS};
 pub use rng::Pcg32;
