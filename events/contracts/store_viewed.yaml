@@ -1,0 +1,29 @@
+event: store_viewed
+version: 1
+tier: 3
+source: client
+owner: game-analytics
+description: >
+  The store was opened. With purchase, gives the store's funnel
+  and which entry points lead to buying.
+fields:
+  entry_point:
+    type: enum
+    required: true
+    values:
+      title: The store button on the title screen.
+      coins_button: The coin balance during a level.
+      out_of_moves: The extra-moves offer, without enough coins.
+      hammer: Tried to use a hammer without enough coins.
+  product_ids:
+    type: list
+    items: string
+    required: true
+    description: Products shown, in display order.
+  level_id:
+    type: int
+    required: false
+    description: Present when opened from inside a level.
+  attempt_id:
+    type: string
+    required: false

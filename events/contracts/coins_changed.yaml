@@ -1,0 +1,45 @@
+event: coins_changed
+version: 1
+tier: 3
+source: server
+owner: game-analytics
+description: >
+  A player's coin balance changed. Sent by the server, which holds
+  the balance, with both the change and the balance after it, so a
+  lost event never corrupts later balances.
+fields:
+  currency:
+    type: enum
+    required: true
+    values:
+      coins: The only currency in v1.
+  delta:
+    type: int
+    required: true
+    description: Positive for coins earned, negative for spent.
+  balance_after:
+    type: int
+    required: true
+    min: 0
+  reason:
+    type: enum
+    required: true
+    values:
+      level_reward: Earned by winning a level.
+      hammer: Spent on a hammer.
+      extra_moves: Spent on extra moves.
+      purchase: Bought in the store with money.
+      starting_grant: Coins every new player starts with.
+      support_grant: Granted by support or live ops.
+      refund: A purchase was refunded.
+  ref_id:
+    type: string
+    required: false
+    description: >
+      What caused the change: an attempt_id for level rewards,
+      hammers, and extra moves; a transaction_id for purchases
+      and refunds.
+  level_id:
+    type: int
+    required: false
+    min: 1

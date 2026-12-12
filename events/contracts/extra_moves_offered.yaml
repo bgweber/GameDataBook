@@ -1,0 +1,49 @@
+event: extra_moves_offered
+version: 1
+tier: 2
+source: client
+owner: game-analytics
+description: >
+  The player ran out of moves with goals left, and the game offered
+  extra moves for coins. Logs the offer and the response. A
+  purchase also appears as coins_changed from the server.
+fields:
+  level_id:
+    type: int
+    required: true
+    min: 1
+  attempt_id:
+    type: string
+    required: true
+  offer_number:
+    type: int
+    required: true
+    min: 1
+    description: 1 for the first offer in this attempt, 2 for the next.
+  moves_offered:
+    type: int
+    required: true
+    min: 1
+  price_coins:
+    type: int
+    required: true
+    min: 0
+  coins_balance:
+    type: int
+    required: true
+    min: 0
+    description: >
+      Balance shown to the player when offered (the client's copy;
+      the server's balance is authoritative).
+  goals_remaining:
+    type: map
+    values: int
+    required: true
+  response:
+    type: enum
+    required: true
+    values:
+      accepted: Bought the extra moves.
+      declined: Ended the level instead.
+      to_store: Didn't have enough coins and opened the store.
+# TODO(Ben): confirm the moves offered and price ladder in v1.

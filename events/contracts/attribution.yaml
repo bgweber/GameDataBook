@@ -1,0 +1,56 @@
+event: attribution
+version: 1
+tier: 1
+source: server
+owner: game-analytics
+description: >
+  The MMP's decision about what drove an install, received by the
+  game server as a callback and logged once per install_id. Joins
+  to install on install_id, which the game sends to the MMP as the
+  customer user ID. Gem Garden's web build has no MMP; the
+  simulator sends these callbacks for the installs it simulates.
+fields:
+  mmp:
+    type: string
+    required: true
+    description: Which MMP sent the callback.
+  mmp_device_id:
+    type: string
+    required: true
+    description: The MMP's own ID for the install.
+  is_organic:
+    type: bool
+    required: true
+    description: True if no paid touch was credited.
+  media_source:
+    type: string
+    required: false
+    description: Network credited with the install. Absent if organic.
+  campaign_id:
+    type: string
+    required: false
+  campaign_name:
+    type: string
+    required: false
+  adset_id:
+    type: string
+    required: false
+  creative_id:
+    type: string
+    required: false
+  touch_type:
+    type: enum
+    required: false
+    values:
+      click: Credited to an ad click.
+      impression: Credited to an ad view.
+  touch_ts:
+    type: timestamp
+    required: false
+    description: When the credited click or view happened.
+  mmp_install_ts:
+    type: timestamp
+    required: true
+    description: >
+      The install time by the MMP's clock. Can differ from the
+      game's install event; report from one or the other, not both.

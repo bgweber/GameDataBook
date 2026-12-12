@@ -42,6 +42,7 @@ reference for every style and build question).
 | Preface | First full draft | Items for Ben to confirm are in comments |
 | Ch 1, Data Science for Games | First draft | Several placeholder figures (below) |
 | Ch 3, Determinism, Headless Play, and Replays | First draft | Real engine drift experiment |
+| Ch 5, Telemetry Design | First draft | Contracts in `events/`; figures from `ch05_figures.py` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Hands-On, Builds On, Sources, Portfolio Project |
@@ -51,8 +52,8 @@ server, simulator, or pipeline code yet. The web edition publishes from
 `main` so readers can give feedback as chapters land.
 
 Good next chapters that don't depend on the simulator: 31 and 32 (team and
-function), 5 and 6 (telemetry, identity), 10 (governance), 24 (experiments,
-with stand-in data). Ch 2 and 4 wait on the game server and simulator.
+function), 6 (identity), 10 (governance), 24 (experiments, with stand-in
+data). Ch 2 and 4 wait on the game server and simulator.
 
 ## Decisions made
 
@@ -81,15 +82,33 @@ with stand-in data). Ch 2 and 4 wait on the game server and simulator.
   with tests and a `RULES_VERSION` bump if replays change.
 - **Two simulation speeds:** move-level bots for design chapters,
   attempt-level outcomes (calibrated from move level) for big populations.
-- **Events:** a shared envelope, typed events plus a ZTrack-style generic
-  count call with a five-level taxonomy, YAML contracts that generate the
-  event dictionary. Ad events (requests, impressions, rewarded completions)
-  are in scope.
-- **Ad monetization:** rewarded ads as an economy faucet and their
-  cannibalization of purchases (ch 23), hybrid ad and IAP tests (ch 24),
-  separate IAP and IAA LTV models (ch 27). Needs a rewarded-ad hook in the
-  game and ad behavior in the simulator. Keep the demand side (bidding,
-  DSPs) out; point to the AdtechBook.
+- **Events:** typed events only, each described by a YAML contract in
+  `events/contracts/` with a shared `_envelope.yaml`. No generic count
+  call: Ch 5 presents the ZTrack-style single table as the approach to
+  avoid, and its fix (contracts plus named tables) as the design. The
+  contracts generate client and server code, collector validation, the
+  event dictionary, and typed silver tables. `events/README.md` has the
+  format and the change rules. Game server and simulator build against
+  the contracts.
+- **v1 economy:** coins, the in-level hammer, buying extra moves, and a
+  store. No lives (maybe later, mainly for the simulator) and no rewarded
+  ads. Kept simple and focused on difficulty tuning. Ch 23, 24, and 27
+  plans that assumed rewarded ads (ads as a faucet, hybrid ad and IAP
+  tests, separate IAA LTV models) are on hold. Keep the demand side
+  (bidding, DSPs) out; point to the AdtechBook.
+- **Telemetry design calls (Ch 5):** the server logs anything it's the
+  authority for (money, coins, sign-in, experiments); sessions are derived
+  from `heartbeat` gaps in the pipeline, not reported by the client;
+  analytics events are per-attempt summaries (`level_end`), not per move;
+  experiment exposure is its own event; three tiers (standard, genre,
+  game-specific) on every contract.
+- **Replays:** seed plus moves stay with playtesting and bots. A share
+  feature will save a compact binary `.replay` file (for example
+  protobuf) as its own artifact; analytics only logs `replay_shared`.
+- **MMP data vs. custom telemetry:** a recurring thread. Publishing
+  analytics tends to use MMP data, studio analytics custom telemetry. The
+  web build has no MMP; the simulator sends attribution callbacks, logged
+  as `attribution` and joined on `install_id`.
 - **Privacy** sits in the governance chapter. Statutes and platform changes
   go in dated sidebars; teach principles.
 - **Pricing:** personalize offers (which bundle, when), not the price of the
@@ -180,6 +199,11 @@ with stand-in data). Ch 2 and 4 wait on the game server and simulator.
   figure itself. Every figure gets a caption and `fig-alt` text.
 - Screenshots at 300 dpi at printed width (about 1,700 px full width);
   watch large dark areas, which print heavy.
+- Full-width figures are drawn at 6.6 in and printed at the 5.375 in text
+  width, about 81%. Draw text at 8.6 pt or larger so it prints at 7 pt or
+  more (`ch05_figures.py` uses 8.6 to 12 pt).
+- Diagram arrows start and end on box edges (no gap); labels a diagram
+  points to go in a box.
 - Code in the book: lines of 67 characters or fewer, or they overflow the
   print page.
 - To do: redraw `simulated-data-flow.svg` (Fig 1.1) and
@@ -280,6 +304,15 @@ with stand-in data). Ch 2 and 4 wait on the game server and simulator.
 - Ch 10, 17, 23: what to include about Zynga data governance, what the
   legacy simulator measured per level, and what the Zynga Markov-chain
   simulation modeled.
+- Ch 5: the v1 prices behind `booster_used.coins_cost` and
+  `extra_moves_offered.price_coins` (whether the hammer costs coins, the
+  extra-moves ladder), the heartbeat interval (draft 60 s), the Hands-On
+  ports and paths (8080 game, 8081 collector with a file browser), the
+  Halo Waypoint support article's title, the year of the SoCC paper on
+  Cosmos, and a better source than Halopedia for Bungie.net stats.
+- Preface: it says chapters end with "references," but chapters use
+  footnotes and Appendix B. Its conventions section also says "Today,"
+  which breaks the write-to-last rule.
 - Sources with `TODO` comments: CausalImpact (Brodersen et al.), "Models as
   Web Endpoints," Hopson's 2001 "Behavioral Game Design," and the
   GamesIndustry.biz Luke Dicken interview.

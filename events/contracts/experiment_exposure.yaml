@@ -1,0 +1,33 @@
+event: experiment_exposure
+version: 1
+tier: 3
+source: server
+owner: game-analytics
+description: >
+  A player was exposed to an experiment's variant: the variant
+  changed something they saw or played. Sent once per unit and
+  experiment, on first exposure. Assignment alone isn't exposure.
+fields:
+  experiment_id:
+    type: string
+    required: true
+  variant:
+    type: string
+    required: true
+    description: Variant name, such as control or treatment_a.
+  unit:
+    type: enum
+    required: true
+    values:
+      install: Randomized by install_id.
+      account: Randomized by account_id.
+  assigned_ts:
+    type: timestamp
+    required: true
+    description: When the unit was assigned, which can be earlier.
+  surface:
+    type: string
+    required: true
+    description: >
+      Where the variant showed up, such as level_12, store, or
+      extra_moves_offer.

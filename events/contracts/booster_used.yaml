@@ -1,0 +1,43 @@
+event: booster_used
+version: 1
+tier: 2
+source: client
+owner: game-analytics
+description: >
+  The player used a booster during a level. In v1 the only booster
+  is the hammer, which clears one tile.
+fields:
+  level_id:
+    type: int
+    required: true
+    min: 1
+  attempt_id:
+    type: string
+    required: true
+  booster:
+    type: enum
+    required: true
+    values:
+      hammer: Clears the chosen tile.
+  move_number:
+    type: int
+    required: true
+    min: 0
+    description: Moves made in the attempt before the booster.
+  target_row:
+    type: int
+    required: false
+    min: 0
+  target_col:
+    type: int
+    required: false
+    min: 0
+  coins_cost:
+    type: int
+    required: true
+    min: 0
+    description: >
+      Coins charged for this use; 0 if free. The coin change itself
+      is logged by the server as coins_changed.
+# TODO(Ben): confirm with the v1 mechanics whether the hammer costs
+# coins per use, comes from an inventory, or both.

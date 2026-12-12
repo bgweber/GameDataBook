@@ -1,0 +1,50 @@
+event: replay_shared
+version: 1
+tier: 3
+source: server
+owner: game-analytics
+description: >
+  A player shared a .replay file of a level attempt. The file
+  itself is stored separately, as a compact binary artifact; this
+  event records only that it was shared. Watching a shared replay
+  starts with level_start entry_point replay_link.
+fields:
+  replay_id:
+    type: string
+    required: true
+  level_id:
+    type: int
+    required: true
+    min: 1
+  level_config_version:
+    type: int
+    required: true
+    min: 1
+  attempt_id:
+    type: string
+    required: true
+    description: The attempt the replay records.
+  replay_rules_version:
+    type: int
+    required: true
+    min: 1
+    description: >
+      Engine rules version the replay was recorded on. Replays only
+      play back correctly on the same rules.
+  result:
+    type: enum
+    required: true
+    values:
+      win: The recorded attempt was a win.
+      out_of_moves: The recorded attempt ran out of moves.
+      quit: The recorded attempt was left early.
+  replay_bytes:
+    type: int
+    required: true
+    min: 1
+  channel:
+    type: enum
+    required: true
+    values:
+      link: Shared as a link.
+      file: Downloaded as a file.
