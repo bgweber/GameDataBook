@@ -1,0 +1,19 @@
+{
+  "id": 2,
+  "rows": 8,
+  "cols": 9,
+  "colors": 4,
+  "moves": 30,
+  "tier": "hard",
+  "layout": [
+    "..JJJJJ..",
+    ".JJJJJJJ.",
+    ".JJJJJJJ.",
+    "JJJKJJJJJ",
+    "1J11211J1",
+    "JJJJJJJJJ",
+    "1J12121J1",
+    "..JJJJJ.."
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}]
+}

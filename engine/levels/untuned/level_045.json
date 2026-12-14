@@ -1,0 +1,23 @@
+{
+  "id": 45,
+  "rows": 10,
+  "cols": 9,
+  "colors": 5,
+  "moves": 20,
+  "tier": "super_hard",
+  "storm_moves": 12,
+  "acorn_drops": 2,
+  "layout": [
+    "....A....",
+    ".S.H.H.S.",
+    ".........",
+    "777PPP777",
+    "7.JPPPK.7",
+    "8.J7.7J.8",
+    "7.PP7PP.7",
+    "8.PPKPP.8",
+    "8..7.7..8",
+    "8778.8778"
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}, {"type": "collect_acorns", "count": 3}, {"type": "catch_hummingbirds", "count": 2}]
+}

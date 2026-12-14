@@ -12,8 +12,11 @@ RUN apt-get update \
  && rustup target add wasm32-unknown-unknown
 WORKDIR /src/engine
 # The wasm-bindgen CLI must match the library version in Cargo.lock exactly.
+# tr strips Windows line endings (a Windows checkout has them), which would
+# otherwise stop the pattern from matching.
 COPY engine/Cargo.lock ./
-RUN WBG=$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock) \
+RUN WBG=$(tr -d '\r' < Cargo.lock | sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}') \
+ && test -n "$WBG" \
  && echo "wasm-bindgen $WBG" \
  && cargo install wasm-bindgen-cli --version "$WBG" --locked
 COPY engine/ ./

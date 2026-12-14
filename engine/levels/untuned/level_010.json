@@ -1,0 +1,20 @@
+{
+  "id": 10,
+  "rows": 9,
+  "cols": 9,
+  "colors": 5,
+  "moves": 26,
+  "tier": "super_hard",
+  "layout": [
+    ".........",
+    ".........",
+    "...H.H...",
+    ".........",
+    "3.1.3.1.3",
+    ".2.....2.",
+    "1.2.1.2.1",
+    ".........",
+    "2...2...2"
+  ],
+  "goals": [{"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 2}]
+}

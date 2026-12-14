@@ -217,7 +217,8 @@ def attempt_events():
     ax.plot([tx(-6), tx(220)], [0, 0], color=INK2, lw=1.0)
     for t in (0, 60, 120, 180, 214):
         ax.plot([tx(t)] * 2, [-0.07, 0.07], color=INK2, lw=1.0)
-        ax.text(tx(t), -0.18, f"{t} s", ha="center", va="top",
+        ax.text(tx(t), -0.18, f"{t} s", ha="center", va="top", zorder=5,
+                bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none"),
                 fontsize=8.4, color=INK2)
     ax.text(0.1, 1.0, "Client", fontsize=10.8, fontweight="bold",
             color=BLUE, va="center")
@@ -248,15 +249,17 @@ def attempt_events():
     event(203, 1.5, "extra_moves_offered", "response: declined", BLUE,
           ha="right")
     event(214, 0.75, "level_end", "out_of_moves", BLUE, ha="left")
-    event(95, -1.0, "coins_changed",
-          "reason: hammer, with the\nnew balance", ORANGE)
+    event(214, -1.0, "lives_changed",
+          "reason: level_lost,\n4 lives left", ORANGE, ha="right")
+    event(95, -1.0, "inventory_changed",
+          "reason: used, with the\nhammers left", ORANGE)
     for t in (60, 120, 180):
         ax.plot([tx(t)], [0.32], marker="v", ms=5, color=BLUE)
     ax.text(tx(150), 0.55, "heartbeat every 60 s", ha="center",
             va="bottom", fontsize=8.6, color=INK2)
     ax.text(6.6, -3.1, "The attempt's events share its attempt_id "
-            "(as ref_id in coins_changed),\nso the attempt joins back "
-            "together exactly.", ha="center",
+            "(as ref_id in the server's events),\nso the attempt joins back "
+            "together exactly. Only a lost or quit attempt costs a life.", ha="center",
             va="bottom", fontsize=9.1, color=INK)
     save(fig, "attempt-events")
 

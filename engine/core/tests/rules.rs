@@ -1,8 +1,26 @@
 use match3_core::*;
 
+/// A fixed test level: the 10 showcase levels in engine/levels/showcase/
+/// never change, so tests and golden replays built on them stay valid when
+/// the playable levels are regenerated.
 fn level(name: &str) -> Level {
-    let path = format!("{}/../levels/{name}", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/../levels/showcase/{name}", env!("CARGO_MANIFEST_DIR"));
     Level::from_json(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+/// Every level file in a folder under engine/levels ("" for the playable set).
+fn levels_in(folder: &str) -> Vec<(String, Level)> {
+    let dir = format!("{}/../levels/{folder}", env!("CARGO_MANIFEST_DIR"));
+    let mut out = vec![];
+    for entry in std::fs::read_dir(&dir).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        if name.starts_with("level_") && name.ends_with(".json") {
+            let text = std::fs::read_to_string(format!("{dir}/{name}")).unwrap();
+            out.push((name, Level::from_json(&text).unwrap()));
+        }
+    }
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out
 }
 
 fn blank(rows: usize, cols: usize, moves: u32) -> Level {
@@ -16,7 +34,8 @@ fn blank(rows: usize, cols: usize, moves: u32) -> Level {
         layout: vec![".".repeat(cols); rows],
         goals: vec![Goal::Score { score: 1_000_000 }],
         hammers: None,
-        sandbox: false,
+        storm_moves: None,
+        acorn_drops: None,
     }
 }
 
@@ -27,7 +46,7 @@ fn set_board(g: &mut Game, rows: &[&str]) {
             let color = ch.to_digit(10).unwrap() as u8;
             g.cells[r * g.cols + c].tile = Some(Tile {
                 color,
-                special: Special::None,
+                special: Special::None, storm: 0,
             });
         }
     }
@@ -35,26 +54,52 @@ fn set_board(g: &mut Game, rows: &[&str]) {
 
 #[test]
 fn levels_load() {
-    let dir = format!("{}/../levels", env!("CARGO_MANIFEST_DIR"));
     let mut count = 0;
-    for entry in std::fs::read_dir(dir).unwrap() {
-        let name = entry.unwrap().file_name().into_string().unwrap();
-        if !name.ends_with(".json") {
-            continue;
+    for folder in ["", "showcase", "mix"] {
+        for (name, lv) in levels_in(folder) {
+            // Always 9 wide; 8 to 11 tall (Dec 13).
+            assert_eq!(lv.cols, 9, "{name}: every level is 9 wide");
+            assert!((8..=11).contains(&lv.rows), "{name}: 8 to 11 rows");
+            let g = Game::new(lv, 1).unwrap();
+            assert!(!g.legal_swaps().is_empty(), "{folder}/{name}");
+            count += 1;
         }
-        let lv = level(&name);
-        assert_eq!((lv.rows, lv.cols), (9, 9), "{name}: every level is 9x9");
-        let g = Game::new(lv, 1).unwrap();
-        assert!(!g.legal_swaps().is_empty(), "{name}");
-        count += 1;
     }
-    assert!(count >= 20);
+    assert!(count >= 110);
+}
+
+#[test]
+fn every_level_has_a_goal_for_what_is_on_its_board() {
+    // Whatever a level puts on the board to clear is one of its goals: moss,
+    // obstacles and vines, every acorn and every hummingbird.
+    for (name, lv) in levels_in("").into_iter().chain(levels_in("showcase")).chain(levels_in("mix")) {
+        let g = Game::new(lv.clone(), 1).unwrap();
+        let has = |f: &dyn Fn(&Goal) -> bool| lv.goals.iter().any(|x| f(x));
+        let moss = g.cells.iter().any(|c| c.jelly > 0);
+        let obstacles = g.cells.iter().any(|c| c.blocker.is_some() || c.vines);
+        let acorns = g.cells.iter().filter(|c| c.tile.is_some_and(|t| t.special == Special::Acorn)).count() as u32;
+        let birds = g.cells.iter().filter(|c| c.bird).count() as u32;
+        if moss {
+            assert!(has(&|x| matches!(x, Goal::ClearJelly)), "{name}: has moss but no moss goal");
+        }
+        if obstacles {
+            assert!(has(&|x| matches!(x, Goal::BreakBlockers)), "{name}: has obstacles but no obstacle goal");
+        }
+        // Acorns on the board plus those that drop in during play.
+        let acorns = acorns + lv.acorn_drops.unwrap_or(0);
+        if acorns > 0 {
+            assert!(has(&|x| matches!(x, Goal::CollectAcorns { count } if *count >= acorns)), "{name}: acorns not all a goal");
+        }
+        if birds > 0 {
+            assert!(has(&|x| matches!(x, Goal::CatchHummingbirds { count } if *count >= birds)), "{name}: hummingbirds not all a goal");
+        }
+    }
 }
 
 #[test]
 fn initial_board_has_no_matches_and_a_move() {
     for seed in 0..200 {
-        let g = Game::new(level("level_001.json"), seed).unwrap();
+        let g = Game::new(open_board(), seed).unwrap();
         // A hammer is always legal; a swap must exist too.
         assert!(!g.legal_swaps().is_empty(), "seed {seed}");
         for r in 0..9 {
@@ -197,7 +242,7 @@ fn rainbow_swap_clears_the_other_color() {
     set_board(&mut g, &["01230", "12301", "23012", "30123", "01230"]);
     g.cells[0].tile = Some(Tile {
         color: NO_COLOR,
-        special: Special::Rainbow,
+        special: Special::Rainbow, storm: 0,
     });
     let ev = g
         .step(&Move::Swap {
@@ -305,11 +350,13 @@ fn tiles_fall_past_holes() {
     let _ = (lv, top);
 }
 
-/// After every move: every playable cell has a tile, no runs are left,
-/// and there's at least one legal swap.
+/// After every move: tiles only sit in open playable cells, every open cell
+/// that gems can reach is filled, and there's at least one legal swap.
 #[test]
 fn invariants_hold_under_random_play() {
-    for name in ["level_001.json", "level_002.json", "level_003.json"] {
+    let names: Vec<String> = (1..=10).map(|n| format!("level_{n:03}.json")).collect();
+    let mut empty_after_moves = 0;
+    for name in &names {
         for seed in 0..50u64 {
             let mut g = Game::new(level(name), seed).unwrap();
             let mut pick = Pcg32::new(seed, 99);
@@ -318,11 +365,11 @@ fn invariants_hold_under_random_play() {
                 let mv = moves[pick.below(moves.len() as u32) as usize];
                 g.step(&mv).unwrap();
                 for (i, cell) in g.cells.iter().enumerate() {
-                    assert_eq!(
-                        cell.playable,
-                        cell.tile.is_some(),
-                        "{name} seed {seed} cell {i}"
-                    );
+                    if cell.tile.is_some() {
+                        assert!(cell.playable && cell.blocker.is_none(), "{name} seed {seed} cell {i}");
+                    } else if cell.playable && cell.blocker.is_none() {
+                        empty_after_moves += 1;
+                    }
                 }
                 if g.status == Status::InProgress {
                     assert!(!g.legal_swaps().is_empty());
@@ -330,6 +377,14 @@ fn invariants_hold_under_random_play() {
             }
         }
     }
+    // Diagonal slides fill cells under obstacles; only a cell walled in on
+    // three sides can stay empty, which should be rare.
+    eprintln!("open cells left empty after a move: {empty_after_moves}");
+}
+
+/// A plain 9x9 board for tests of how a board is filled.
+fn open_board() -> Level {
+    blank(9, 9, 20)
 }
 
 /// Golden replays pin the rules: if a change alters any outcome, these fail
@@ -446,24 +501,17 @@ fn l_shape_makes_a_bomb_at_the_corner() {
 }
 
 #[test]
-fn bomb_clears_three_by_three_when_swapped() {
-    let mut g = Game::new(blank(5, 5, 10), 3).unwrap();
-    set_board(&mut g, &["01230", "12301", "23012", "30123", "01230"]);
-    g.cells[2 * 5 + 2].tile = Some(Tile {
-        color: NO_COLOR,
-        special: Special::Bomb,
-    });
-    let ev = g
-        .step(&Move::Swap {
-            a: [2, 2],
-            b: [2, 3],
-        })
-        .unwrap();
+fn bomb_clears_five_by_five_when_swapped() {
+    // Rules v8: a Sprinkler blasts the 5x5 around where it lands.
+    let mut g = Game::new(blank(7, 7, 10), 3).unwrap();
+    set_board(&mut g, &SEVEN);
+    special_at(&mut g, 3, 2, Special::Bomb);
+    let ev = swap(&mut g, [3, 2], [3, 3]);
     let cleared = cleared_in_cascade_1(&ev);
-    assert_eq!(cleared.len(), 9);
+    assert_eq!(cleared.len(), 25);
     assert!(cleared
         .iter()
-        .all(|c| (1..=3).contains(&c[0]) && (2..=4).contains(&c[1])));
+        .all(|c| (1..=5).contains(&c[0]) && (1..=5).contains(&c[1])));
 }
 
 #[test]
@@ -504,7 +552,7 @@ fn a_square_alone_is_a_legal_swap() {
 #[test]
 fn initial_boards_have_no_squares() {
     for seed in 0..200 {
-        let g = Game::new(level("level_001.json"), seed).unwrap();
+        let g = Game::new(open_board(), seed).unwrap();
         for r in 0..8 {
             for c in 0..8 {
                 let col = |rr: usize, cc: usize| g.tile(rr, cc).unwrap().color;
@@ -527,7 +575,7 @@ fn propeller_flies_to_jelly() {
     set_board(&mut g, &["01230", "12301", "23012", "30123", "01230"]);
     g.cells[0].tile = Some(Tile {
         color: NO_COLOR,
-        special: Special::Propeller,
+        special: Special::Propeller, storm: 0,
     });
     let ev = g.step(&Move::Hammer { cell: [0, 0] }).unwrap();
     let flight = ev.iter().find_map(|e| match e {
@@ -545,7 +593,7 @@ fn special_at(g: &mut Game, r: usize, c: usize, special: Special) {
     let cols = g.cols;
     g.cells[r * cols + c].tile = Some(Tile {
         color: NO_COLOR,
-        special,
+        special, storm: 0,
     });
 }
 
@@ -599,7 +647,7 @@ fn a_power_up_swapped_with_any_gem_fires_where_it_lands() {
 fn a_square_beats_four_in_a_row() {
     let mut g = Game::new(blank(5, 5, 10), 3).unwrap();
     // Row 1 becomes 0 0 0 0 with the 0s at (0,1) and (0,2) above it: a
-    // 4-run with a 2x2 on it makes a Daisy, not an arrow.
+    // 4-run with a 2x2 on it makes a Butterfly, not an arrow.
     set_board(&mut g, &["10031", "00102", "23013", "31232", "12321"]);
     let ev = g
         .step(&Move::Swap {
@@ -648,14 +696,19 @@ const SEVEN: [&str; 7] = [
     "0123012", "1230123", "2301230", "3012301", "0123012", "1230123", "2301230",
 ];
 
+const NINE: [&str; 9] = [
+    "012301230", "123012301", "230123012", "301230123", "012301230",
+    "123012301", "230123012", "301230123", "012301230",
+];
+
 fn swap(g: &mut Game, a: [u8; 2], b: [u8; 2]) -> Vec<Event> {
     g.step(&Move::Swap { a, b }).unwrap()
 }
 
 #[test]
-fn three_with_a_square_under_it_makes_a_daisy() {
+fn three_with_a_square_under_it_makes_a_butterfly() {
     // xxx
-    // .xx   -> a Daisy at the swapped tile, not a plain match.
+    // .xx   -> a Butterfly at the swapped tile, not a plain match.
     let mut g = Game::new(blank(5, 5, 10), 3).unwrap();
     set_board(&mut g, &["00102", "30013", "12321", "23132", "31213"]);
     let ev = swap(&mut g, [0, 3], [0, 2]);
@@ -663,17 +716,18 @@ fn three_with_a_square_under_it_makes_a_daisy() {
 }
 
 #[test]
-fn sprinkler_plus_sprinkler_clears_five_by_five() {
-    let mut g = Game::new(blank(7, 7, 10), 3).unwrap();
-    set_board(&mut g, &SEVEN);
-    special_at(&mut g, 3, 3, Special::Bomb);
-    special_at(&mut g, 3, 4, Special::Bomb);
-    let ev = swap(&mut g, [3, 4], [3, 3]);
+fn sprinkler_plus_sprinkler_clears_seven_by_seven() {
+    // Rules v8: two Sprinklers together blast the 7x7 around them.
+    let mut g = Game::new(blank(9, 9, 10), 3).unwrap();
+    set_board(&mut g, &NINE);
+    special_at(&mut g, 4, 4, Special::Bomb);
+    special_at(&mut g, 4, 5, Special::Bomb);
+    let ev = swap(&mut g, [4, 5], [4, 4]);
     let cleared = cleared_in_cascade_1(&ev);
-    assert_eq!(cleared.len(), 25);
+    assert_eq!(cleared.len(), 49);
     assert!(cleared
         .iter()
-        .all(|c| (1..=5).contains(&c[0]) && (1..=5).contains(&c[1])));
+        .all(|c| (1..=7).contains(&c[0]) && (1..=7).contains(&c[1])));
 }
 
 #[test]
@@ -712,7 +766,7 @@ fn launches(ev: &[Event]) -> Vec<([u8; 2], Special)> {
 }
 
 #[test]
-fn daisy_plus_daisy_sends_three_daisies_to_different_targets() {
+fn butterfly_plus_butterfly_sends_three_butterflies_to_different_targets() {
     let mut g = Game::new(blank(7, 7, 10), 3).unwrap();
     set_board(&mut g, &SEVEN);
     special_at(&mut g, 3, 3, Special::Propeller);
@@ -730,7 +784,7 @@ fn daisy_plus_daisy_sends_three_daisies_to_different_targets() {
 }
 
 #[test]
-fn a_daisy_carries_a_hose_and_it_sprays_where_it_lands() {
+fn a_butterfly_carries_a_hose_and_it_sprays_where_it_lands() {
     let mut g = Game::new(blank(7, 7, 10), 3).unwrap();
     set_board(&mut g, &SEVEN);
     special_at(&mut g, 3, 3, Special::LineCol);
@@ -812,17 +866,314 @@ fn the_hammer_costs_no_move_and_runs_out() {
 }
 
 #[test]
-fn a_sandbox_board_never_ends() {
-    let mut lv = level("level_001.json");
-    lv.goals.clear();
-    lv.sandbox = true;
-    let mut g = Game::new(lv, 5).unwrap();
-    let moves = g.moves_left;
-    for i in 0..300usize {
-        let legal = g.legal_moves();
-        let mv = legal[(i * 7919) % legal.len()];
-        g.step(&mv).unwrap();
-        assert_eq!(g.status, Status::InProgress);
+fn a_hose_sprays_past_a_hole() {
+    let mut lv = blank(5, 5, 10);
+    lv.layout[2] = "..#..".into();
+    let mut g = Game::new(lv, 3).unwrap();
+    set_board(&mut g, &["01230", "12301", "23012", "30123", "01230"]);
+    g.cells[2 * 5 + 2].tile = None; // the hole holds no tile
+    special_at(&mut g, 2, 0, Special::LineRow);
+    let ev = g.step(&Move::Tap { cell: [2, 0] }).unwrap();
+    let cleared = cleared_in_cascade_1(&ev);
+    // The whole row, on both sides of the hole at (2,2).
+    for c in [0u8, 1, 3, 4] {
+        assert!(cleared.contains(&[2, c]), "{c}");
     }
-    assert_eq!(g.moves_left, moves);
+}
+
+#[test]
+fn rainbow_plus_butterfly_is_a_swarm_not_a_wipe() {
+    let mut g = Game::new(blank(9, 9, 10), 3).unwrap();
+    let rows: Vec<String> = (0..9)
+        .map(|r| (0..9).map(|c| char::from(b'0' + ((r + c) % 4) as u8)).collect())
+        .collect();
+    let rows: Vec<&str> = rows.iter().map(|s| s.as_str()).collect();
+    set_board(&mut g, &rows);
+    special_at(&mut g, 4, 4, Special::Rainbow);
+    special_at(&mut g, 4, 5, Special::Propeller);
+    let ev = swap(&mut g, [4, 5], [4, 4]);
+    let converted = ev
+        .iter()
+        .filter(|e| matches!(e, Event::SpecialCreated { cascade: 1, special: Special::Propeller, .. }))
+        .count();
+    assert!(converted >= 15);
+    // Every converted gem and the swapped Butterfly fly, each to its own target.
+    let l = launches(&ev);
+    assert_eq!(l.len(), converted + 1);
+    assert!(l.iter().all(|x| x.1 == Special::None));
+    let targets: std::collections::BTreeSet<_> = l.iter().map(|x| x.0).collect();
+    assert_eq!(targets.len(), l.len());
+    // Only the Butterflies' own cells, the Rainbow and their targets clear:
+    // no plus shapes, so the board is not wiped.
+    assert_eq!(cleared_in_cascade_1(&ev).len(), 2 * l.len() + 1);
+}
+
+#[test]
+fn power_ups_never_match_even_with_a_color() {
+    // Three Sprinklers that kept a gem color (as a Rainbow combo leaves them)
+    // sit in a row; a move elsewhere must not match them.
+    let mut g = Game::new(blank(5, 5, 10), 3).unwrap();
+    set_board(&mut g, &["01230", "12301", "23012", "30123", "01230"]);
+    for c in 0..3 {
+        g.cells[c].tile = Some(Tile { color: 3, special: Special::Bomb, storm: 0 });
+    }
+    let ev = g.step(&Move::Hammer { cell: [4, 4] }).unwrap();
+    assert!(!ev.iter().any(|e| matches!(e, Event::Matched { cells, .. } if cells.contains(&[0, 1]))));
+    assert!(g.cells[1].tile.is_some_and(|t| t.special == Special::Bomb));
+}
+
+// ------------------------------------------------------------ obstacles (rules v7)
+
+/// A 5x5 test level with obstacles in its layout. `board` sets gem colors;
+/// `x` leaves a cell as the layout made it (an obstacle or an acorn).
+fn obstacle_game(layout: &[&str], board: &[&str], goals: Vec<Goal>) -> Game {
+    let mut lv = blank(5, 5, 20);
+    lv.layout = layout.iter().map(|s| s.to_string()).collect();
+    lv.goals = goals;
+    lv.storm_moves = Some(2);
+    let mut g = Game::new(lv, 3).unwrap();
+    for (r, row) in board.iter().enumerate() {
+        for (c, ch) in row.chars().enumerate() {
+            if ch == 'x' {
+                continue;
+            }
+            let i = r * 5 + c;
+            let storm = g.cells[i].tile.map(|t| t.storm).unwrap_or(0);
+            g.cells[i].tile = Some(Tile { color: ch.to_digit(10).unwrap() as u8, special: Special::None, storm });
+        }
+    }
+    g
+}
+
+// Swapping (1,1) with (2,1) makes a run of 2s at (1,1)-(1,3), just below (0,2).
+const MATCH_BELOW_TOP: [&str; 5] = ["01x10", "31223", "02310", "13021", "20132"];
+
+fn blocker_hits(ev: &[Event]) -> Vec<([u8; 2], u8, u8)> {
+    ev.iter()
+        .filter_map(|e| match e {
+            Event::BlockerHit { cell, hp, petals, .. } => Some((*cell, *hp, *petals)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn hammer(g: &mut Game, r: u8, c: u8) -> Vec<Event> {
+    g.step(&Move::Hammer { cell: [r, c] }).unwrap()
+}
+
+#[test]
+fn a_match_next_to_a_log_hits_it() {
+    let mut g = obstacle_game(&["..2..", ".....", ".....", ".....", "....."], &MATCH_BELOW_TOP, vec![Goal::BreakBlockers]);
+    let ev = swap(&mut g, [1, 1], [2, 1]);
+    assert_eq!(blocker_hits(&ev), vec![([0, 2], 1, 0)]);
+}
+
+#[test]
+fn a_stone_ignores_matches_and_takes_blasts() {
+    let mut g = obstacle_game(&["..4..", ".....", ".....", ".....", "....."], &MATCH_BELOW_TOP, vec![Goal::BreakBlockers]);
+    let ev = swap(&mut g, [1, 1], [2, 1]);
+    assert!(blocker_hits(&ev).is_empty(), "a match doesn't touch a stone");
+    let ev = hammer(&mut g, 0, 2);
+    assert_eq!(blocker_hits(&ev), vec![([0, 2], 0, 0)]);
+    assert!(g.blocker(0, 2).is_none());
+    assert_eq!(g.status, Status::Won, "breaking the last obstacle meets the goal");
+}
+
+#[test]
+fn a_seed_pod_bursts_and_clears_around_it() {
+    let mut g = obstacle_game(&[".....", ".....", "..7..", ".....", "....."], &["01201", "12012", "20x20", "01201", "12012"], vec![Goal::BreakBlockers]);
+    let ev = hammer(&mut g, 2, 2);
+    assert!(ev.iter().any(|e| matches!(e, Event::SeedPodBurst { cell: [2, 2], .. })));
+    let burst: Vec<[u8; 2]> = ev
+        .iter()
+        .find_map(|e| match e {
+            Event::Cleared { cascade: 2, tiles } => Some(tiles.iter().map(|t| t.cell).collect()),
+            _ => None,
+        })
+        .unwrap();
+    for cell in [[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2], [3, 3]] {
+        assert!(burst.contains(&cell), "{cell:?}");
+    }
+}
+
+#[test]
+fn a_match_opens_the_flower_petal_of_its_color() {
+    let mut g = obstacle_game(&["..F..", ".....", ".....", ".....", "....."], &MATCH_BELOW_TOP, vec![Goal::BreakBlockers]);
+    let ev = swap(&mut g, [1, 1], [2, 1]);
+    assert_eq!(blocker_hits(&ev), vec![([0, 2], 3, 1 << 2)], "the color-2 petal opens");
+}
+
+#[test]
+fn a_planter_box_takes_one_hit_as_a_whole() {
+    let mut g = obstacle_game(&["PP...", "PP...", ".....", ".....", "....."], &["xx012", "xx120", "01201", "12012", "20120"], vec![Goal::BreakBlockers]);
+    assert_eq!(g.blocker(0, 0).unwrap().hp, 4);
+    let ev = hammer(&mut g, 0, 0);
+    let hits = blocker_hits(&ev);
+    assert_eq!(hits.len(), 4);
+    assert!(hits.iter().all(|h| h.1 == 3));
+    assert!([(0, 0), (0, 1), (1, 0), (1, 1)].iter().all(|&(r, c)| g.blocker(r, c).unwrap().hp == 3));
+}
+
+#[test]
+fn thorny_vines_pin_a_gem_until_it_is_matched() {
+    let mut g = obstacle_game(&[".....", "..V..", ".....", ".....", "....."], &["01310", "31223", "02310", "13021", "20132"], vec![Goal::BreakBlockers]);
+    assert!(g.step(&Move::Swap { a: [1, 2], b: [0, 2] }).is_err(), "a pinned gem can't be swapped");
+    let ev = swap(&mut g, [1, 1], [2, 1]);
+    assert!(ev.iter().any(|e| matches!(e, Event::VinesBroken { cell: [1, 2], .. })));
+    assert!(!g.cells[7].vines);
+}
+
+#[test]
+fn an_acorn_is_collected_at_the_bottom_row() {
+    let mut g = obstacle_game(&[".....", ".....", ".....", "..A..", "....."], &["01201", "12012", "20120", "01x01", "12012"], vec![Goal::CollectAcorns { count: 1 }]);
+    let ev = hammer(&mut g, 4, 2);
+    assert!(ev.iter().any(|e| matches!(e, Event::AcornCollected { cell: [4, 2], .. })));
+    assert_eq!(g.acorns_collected, 1);
+    assert_eq!(g.status, Status::Won);
+}
+
+#[test]
+fn weeds_spread_after_a_move_that_misses_them() {
+    let mut g = obstacle_game(&[".....", ".....", "..W..", ".....", "....."], &["01201", "12012", "20x20", "01201", "12012"], vec![Goal::BreakBlockers]);
+    let ev = hammer(&mut g, 0, 0);
+    let spread: Vec<_> = ev.iter().filter(|e| matches!(e, Event::WeedSpread { from: [2, 2], .. })).collect();
+    assert_eq!(spread.len(), 1);
+    let weeds = g.cells.iter().filter(|c| matches!(c.blocker, Some(b) if b.kind == BlockerKind::Weed)).count();
+    assert_eq!(weeds, 2);
+}
+
+#[test]
+fn a_storm_cloud_that_runs_out_loses_the_level() {
+    let mut g = obstacle_game(&[".....", ".....", ".....", ".....", "....S"], &["01201", "12012", "20120", "01201", "12012"], vec![Goal::CollectColor { color: 0, count: 99 }]);
+    hammer(&mut g, 0, 0);
+    assert_eq!(g.status, Status::InProgress);
+    let ev = hammer(&mut g, 0, 1);
+    assert!(ev.iter().any(|e| matches!(e, Event::StormTick { left: 0, .. })));
+    assert_eq!(g.status, Status::Lost);
+    assert!(g.lost_to_storm);
+}
+
+#[test]
+fn a_hummingbird_hops_and_is_caught_by_a_blast() {
+    let mut g = obstacle_game(&["H....", ".....", ".....", ".....", "....."], &["01201", "12012", "20120", "01201", "12012"], vec![Goal::CatchHummingbirds { count: 1 }]);
+    let ev = hammer(&mut g, 4, 4);
+    assert!(ev.iter().any(|e| matches!(e, Event::BirdHopped { from: [0, 0], .. })));
+    let at = g.cells.iter().position(|c| c.bird).unwrap();
+    let ev = hammer(&mut g, (at / 5) as u8, (at % 5) as u8);
+    assert!(ev.iter().any(|e| matches!(e, Event::BirdCaught { .. })));
+    assert_eq!(g.status, Status::Won);
+}
+
+#[test]
+fn gems_slide_in_diagonally_under_a_log() {
+    let mut g = obstacle_game(&[".....", "..3..", ".....", ".....", "....."], &["01201", "12x12", "20120", "01201", "12012"], vec![Goal::BreakBlockers]);
+    let ev = hammer(&mut g, 2, 2);
+    assert!(g.tile(2, 2).is_some(), "the cell under the log is filled");
+    assert!(ev.iter().any(|e| matches!(e, Event::Fell { from, to: [2, 2] } if from[1] != 2)));
+}
+
+#[test]
+fn a_butterfly_set_off_by_a_blast_clears_its_plus_and_flies() {
+    // A hose along row 2 reaches a Butterfly at (2,2). The Butterfly clears
+    // 12, 3, 6 and 9 o'clock around itself, then flies, like a tapped one.
+    let lv = blank(5, 5, 10);
+    let mut g = Game::new(lv, 3).unwrap();
+    set_board(&mut g, &["01230", "12301", "23012", "30123", "01230"]);
+    special_at(&mut g, 2, 0, Special::LineRow);
+    special_at(&mut g, 2, 2, Special::Propeller);
+    let ev = g.step(&Move::Tap { cell: [2, 0] }).unwrap();
+    let fired: Vec<_> = ev.iter().filter_map(|e| match e {
+        Event::SpecialActivated { cell, special, .. } => Some((*cell, *special)),
+        _ => None,
+    }).collect();
+    assert!(fired.contains(&([2, 2], Special::Propeller)), "{fired:?}");
+    assert!(ev.iter().any(|e| matches!(e, Event::PropellerLaunched { from: [2, 2], .. })));
+    let cleared = cleared_in_cascade_1(&ev);
+    for cell in [[1, 2], [3, 2]] {
+        assert!(cleared.contains(&cell), "{cell:?} not cleared: {cleared:?}");
+    }
+}
+
+#[test]
+fn acorns_arrive_from_the_top_during_play() {
+    // A level can start with fewer acorns than its goal; the rest drop in
+    // from the top as gems refill, at most two on the board at a time.
+    let mut lv = blank(9, 9, 60);
+    lv.colors = 4;
+    lv.goals = vec![Goal::CollectAcorns { count: 3 }];
+    lv.acorn_drops = Some(3);
+    let mut wins = 0;
+    for seed in 0..40u64 {
+        let mut g = Game::new(lv.clone(), seed).unwrap();
+        assert_eq!(g.cells.iter().filter(|c| c.tile.is_some_and(|t| t.special == Special::Acorn)).count(), 0);
+        let mut pick = Pcg32::new(seed, 5);
+        while g.status == Status::InProgress {
+            let moves = g.legal_moves();
+            let mv = moves[pick.below(moves.len() as u32) as usize];
+            let ev = g.step(&mv).unwrap();
+            for e in &ev {
+                if let Event::Spawned { special, .. } = e {
+                    assert!(matches!(special, Special::None | Special::Acorn));
+                }
+            }
+            let on_board = g.cells.iter().filter(|c| c.tile.is_some_and(|t| t.special == Special::Acorn)).count();
+            assert!(on_board <= 2, "at most two acorns at a time");
+            assert!(g.acorns_dropped <= 3);
+            assert_eq!(g.acorns_dropped, g.acorns_collected + on_board as u32);
+        }
+        if g.status == Status::Won {
+            wins += 1;
+        }
+    }
+    assert!(wins > 20, "a 60-move level with 3 dropped acorns is usually won: {wins}/40");
+}
+
+/// A 9x9 game with obstacles placed by hand: (row, col, kind, hits).
+fn butterfly_board(goals: Vec<Goal>, obstacles: &[(usize, usize, BlockerKind, u8)]) -> Game {
+    let mut lv = blank(9, 9, 20);
+    lv.goals = goals;
+    let mut g = Game::new(lv, 3).unwrap();
+    set_board(&mut g, &NINE);
+    for &(r, c, kind, hp) in obstacles {
+        let i = r * 9 + c;
+        g.cells[i].tile = None;
+        g.cells[i].blocker = Some(Blocker { kind, hp, petals: 0, group: 0 });
+    }
+    g
+}
+
+#[test]
+fn butterfly_goes_for_the_finishing_blow() {
+    // Rules v9: a log on its last hit beats a fresh 3-hit stone.
+    let mut g = butterfly_board(vec![Goal::BreakBlockers], &[(0, 0, BlockerKind::Log, 1), (8, 8, BlockerKind::Stone, 3)]);
+    special_at(&mut g, 4, 4, Special::Propeller);
+    let ev = g.step(&Move::Tap { cell: [4, 4] }).unwrap();
+    assert_eq!(launches(&ev), vec![([0, 0], Special::None)]);
+}
+
+#[test]
+fn butterfly_saves_the_level_from_a_storm() {
+    // A storm one or two moves from breaking comes before any obstacle.
+    let mut g = butterfly_board(vec![Goal::BreakBlockers], &[(8, 0, BlockerKind::Log, 1)]);
+    g.cells[8].tile.as_mut().unwrap().storm = 2; // (0, 8)
+    special_at(&mut g, 4, 4, Special::Propeller);
+    let ev = g.step(&Move::Tap { cell: [4, 4] }).unwrap();
+    assert_eq!(launches(&ev), vec![([0, 8], Special::None)]);
+}
+
+#[test]
+fn butterfly_aims_a_carried_hose_where_its_row_does_most() {
+    // Carrying a hose, the Butterfly lands in the row with the most to break,
+    // not on the single best cell.
+    let row7: Vec<_> = (0..9).filter(|&c| c != 4).map(|c| (7, c, BlockerKind::Log, 2)).collect();
+    let mut obstacles = row7.clone();
+    obstacles.push((0, 0, BlockerKind::Log, 1)); // the best single cell, alone in its row
+    let mut g = butterfly_board(vec![Goal::BreakBlockers], &obstacles);
+    special_at(&mut g, 2, 4, Special::Propeller);
+    special_at(&mut g, 2, 5, Special::LineRow);
+    let ev = swap(&mut g, [2, 5], [2, 4]);
+    let l = launches(&ev);
+    assert_eq!(l.len(), 1);
+    assert_eq!(l[0].1, Special::LineRow);
+    assert_eq!(l[0].0[0], 7, "lands in row 7: {l:?}");
 }

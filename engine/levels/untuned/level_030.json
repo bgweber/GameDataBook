@@ -1,0 +1,22 @@
+{
+  "id": 30,
+  "rows": 10,
+  "cols": 9,
+  "colors": 5,
+  "moves": 22,
+  "tier": "super_hard",
+  "acorn_drops": 1,
+  "layout": [
+    "A.......A",
+    "....V....",
+    ".........",
+    ".HFF.FFH.",
+    "FV.....VF",
+    "F..F.F..F",
+    "F.FFFFF.F",
+    "F..F.F..F",
+    "F..V.V..F",
+    ".FFFFFFF."
+  ],
+  "goals": [{"type": "break_blockers"}, {"type": "collect_acorns", "count": 3}, {"type": "catch_hummingbirds", "count": 2}]
+}

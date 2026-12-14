@@ -1,0 +1,20 @@
+{
+  "id": 1,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 40,
+  "tier": "normal",
+  "layout": [
+    ".........",
+    "..2...2..",
+    ".1J1.1J1.",
+    "..JJ.JJ..",
+    "3J..J..J3",
+    "..JJ.JJ..",
+    ".1J1.1J1.",
+    "..2...2..",
+    "........."
+  ],
+  "goals": [{"type": "break_blockers"}, {"type": "clear_jelly"}]
+}

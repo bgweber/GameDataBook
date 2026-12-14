@@ -1,0 +1,20 @@
+{
+  "id": 7,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 40,
+  "tier": "normal",
+  "layout": [
+    ".........",
+    ".A.A.A.A.",
+    ".........",
+    "..1...1..",
+    ".V.2.2.V.",
+    "..1...1..",
+    ".........",
+    ".........",
+    "........."
+  ],
+  "goals": [{"type": "collect_acorns", "count": 4}, {"type": "break_blockers"}]
+}

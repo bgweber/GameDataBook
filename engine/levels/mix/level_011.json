@@ -1,0 +1,19 @@
+{
+  "id": 11,
+  "rows": 8,
+  "cols": 9,
+  "colors": 4,
+  "moves": 22,
+  "tier": "hard",
+  "layout": [
+    ".........",
+    "..V.V.V..",
+    "V.......V",
+    "2..1.1..2",
+    ".F..1..F.",
+    "....V....",
+    "F11.1.11F",
+    "........."
+  ],
+  "goals": [{"type": "collect_color", "color": 3, "count": 20}, {"type": "break_blockers"}]
+}

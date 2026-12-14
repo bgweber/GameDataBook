@@ -1,0 +1,58 @@
+event: lives_changed
+version: 1
+tier: 3
+source: server
+owner: game-analytics
+description: >
+  A player's lives changed. The server holds the lives, as it holds
+  the coin balance, and sends the change and the count after it.
+  Playing a level is free; losing it, or quitting it after the first
+  move (a restart, another level, the menu, or closing the game
+  mid-level), costs a life. Leaving before the first move is free. So
+  every level_lost or level_quit pairs with the level_end of the same
+  attempt, and a win never touches lives.
+fields:
+  delta:
+    type: int
+    required: true
+    description: >
+      -1 for a lost or quit attempt; +1 for a life that came back with
+      time; up to +5 for a refill.
+  lives_after:
+    type: int
+    required: true
+    min: 0
+    description: Lives after the change, from 0 up to lives_max.
+  lives_max:
+    type: int
+    required: true
+    min: 1
+    description: The cap (5 in v1), so a later change to it needs no join.
+  reason:
+    type: enum
+    required: true
+    values:
+      level_lost: Taken when an attempt was lost (out of moves, a storm, or nothing left to play).
+      level_quit: Taken when the player left an attempt after its first move, including closing the game mid-level (charged when the game next opens).
+      regenerated: Came back with time (one every 30 minutes in v1).
+      refill: Refilled to the cap with coins.
+      starting_grant: Lives every new player starts with.
+      support_grant: Granted by support or live ops.
+  ref_id:
+    type: string
+    required: false
+    description: >
+      What caused the change: the attempt_id for level_lost and
+      level_quit; for a refill, the same ref_id as the coins_changed
+      that paid for it.
+  seconds_to_next_life:
+    type: int
+    required: false
+    min: 0
+    description: >
+      When below the cap, how long until the next life comes back,
+      by the server's clock. Absent when lives are full.
+  level_id:
+    type: int
+    required: false
+    min: 1

@@ -1,19 +1,19 @@
 {
   "id": 18,
-  "rows": 9,
+  "rows": 8,
   "cols": 9,
   "colors": 4,
-  "moves": 25,
+  "moves": 22,
+  "tier": "hard",
   "layout": [
     ".........",
-    ".KKK.KKK.",
-    ".KKK.KKK.",
-    ".KKK.KKK.",
-    ".........",
-    ".KKK.KKK.",
-    ".KKK.KKK.",
-    ".KKK.KKK.",
-    "........."
+    ".JJKJJJK.",
+    ".K.....J.",
+    "#7371737#",
+    "#J.....K#",
+    "#J.8.8.J#",
+    ".3232323.",
+    "2KK2K2JJ2"
   ],
-  "goals": [{"type": "clear_jelly"}]
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}]
 }

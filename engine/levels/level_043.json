@@ -1,0 +1,22 @@
+{
+  "id": 43,
+  "rows": 10,
+  "cols": 9,
+  "colors": 4,
+  "moves": 26,
+  "tier": "hard",
+  "storm_moves": 16,
+  "layout": [
+    ".........",
+    "....H....",
+    "#..SJS..#",
+    "...4K4...",
+    "##KJJKJ##",
+    "..J4K4J..",
+    "###K4J###",
+    "1...J...1",
+    "4.......4",
+    "W.......W"
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 1}]
+}

@@ -1,0 +1,23 @@
+{
+  "id": 48,
+  "rows": 11,
+  "cols": 9,
+  "colors": 5,
+  "moves": 20,
+  "tier": "super_hard",
+  "acorn_drops": 2,
+  "layout": [
+    ".A.....A.",
+    ".........",
+    ".........",
+    ".53PPP35.",
+    "5..PPP..5",
+    ".........",
+    "3..4.4..3",
+    "...3.3...",
+    "...1.1...",
+    "..45454..",
+    "5.W...W.5"
+  ],
+  "goals": [{"type": "break_blockers"}, {"type": "collect_acorns", "count": 4}]
+}

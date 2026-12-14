@@ -7,12 +7,39 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><polygon points='10,1 19,10 10,19 1,10' fill='%23f5c518'/></svg>" />
   </head>
   <body>
+  <!-- One bar: wallet, then the level controls (in a level), then the
+       music and sound buttons. -->
+  <div id="topbar">
+  <div id="wallet" aria-live="polite">
+    <span id="lives" title="Lives: losing or quitting a level takes one">❤ 5</span>
+    <span id="life-timer" class="small" title="Time to the next life"></span>
+    <span id="coins" title="Coins">0</span>
+    <button id="store-open">Store</button>
+  </div>
+  <header>
+    <h1>Gem Garden</h1>
+    <div class="controls">
+      <button id="menu" title="Back to the title screen">☰ Menu</button>
+      <button id="account-chip" class="account-chip" title="Sign in or switch account"></button>
+      <select id="level" aria-label="Level"></select>
+      <span id="tier-badge" class="tier-badge"></span>
+      <button id="new" title="Same level, new random board">New board</button>
+    </div>
+  </header>
+  <div id="audio-toggles">
+    <button id="jukebox" class="icon-btn" title="Next song" aria-label="Next song"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button id="music-toggle" class="icon-btn" title="Music on/off" aria-label="Music"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17" r="2.6" fill="currentColor"/><circle cx="16.5" cy="15" r="2.6" fill="currentColor"/><line class="slash" x1="3" y1="21" x2="21" y2="3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <button id="sfx-toggle" class="icon-btn" title="Sound effects on/off" aria-label="Sound effects"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="slash" x1="3" y1="21" x2="21" y2="3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div id="now-playing" aria-live="polite" hidden></div>
+  </div>
+  </div>
+
     <section id="title" hidden>
       <div class="floaters" aria-hidden="true"></div>
       <div class="title-card">
         <div class="logo-gems" aria-hidden="true"></div>
         <h1 class="logo">Gem Garden</h1>
-        <p class="tagline">Match gems. Clear the jelly. Grow your garden.</p>
+        <p class="tagline">Match gems. Clear the moss. Grow your garden.</p>
         <div class="title-start">
           <select id="title-level" aria-label="Level"></select>
           <button id="play" class="primary">Play</button>
@@ -24,13 +51,23 @@
             <li>Drag a gem onto a neighbor, or click one and then the other, to swap them.</li>
             <li>Line up 3 or more of the same gem to clear them.</li>
             <li>4 in a row makes a Garden Hose that sprays the column or row across it, a 2x2 square
-              makes a Daisy that flies to a target, a T, L or plus makes a Sprinkler that soaks a
+              makes a Butterfly that flies to a target, a T, L or plus makes a Sprinkler that soaks a
               3x3 area, and 5 in a row makes a rainbow that clears a whole color.</li>
             <li>Tap a power-up to use it, or swap it with any gem to use it there.</li>
             <li>Swap two power-ups together for a combo. A rainbow with any power-up turns a whole
               color into that power-up.</li>
-            <li>The hammer clears any tile without using a move, but you only get a few.</li>
-            <li>Clear gems on jelly to break it. Pink jelly takes two hits.</li>
+            <li>The hammer clears any tile without using a move. Your hammers carry over between
+              levels, and each level's first win earns one.</li>
+            <li>Obstacles block the garden until you clear them: logs and seed pods break to matches
+              beside them, stones only to power-ups, flowers open a petal for each color matched
+              beside them, and planter boxes take hits as one piece. Seed pods burst when they break.</li>
+            <li>Thorny vines pin a gem in place, weeds spread if you leave them alone, acorns must reach
+              the bottom row, storm clouds end the level when their count hits zero, and hummingbirds
+              hop each turn until a match beside them catches one.</li>
+            <li>You have 5 lives. Playing is free; losing a level, or quitting one after your
+              first move, costs a life. Lives come back every 30 minutes, or refill them with coins
+              in the store.</li>
+            <li>Clear gems on moss to break it. Thick moss takes two hits.</li>
             <li>Meet every goal before you run out of moves.</li>
           </ul>
         </details>
@@ -38,57 +75,104 @@
     </section>
 
     <div id="game">
-    <header>
-      <h1>Gem Garden</h1>
-      <div class="controls">
-        <button id="menu" title="Back to the title screen">☰ Menu</button>
-        <button id="account-chip" class="account-chip" title="Sign in or switch account"></button>
-        <select id="level" aria-label="Level"></select>
-        <button id="new" title="Same level, new random board">New board</button>
-      </div>
-    </header>
 
     <main>
-      <div id="stage"></div>
+      <div id="stage"><div id="praise" class="praise" aria-live="polite" hidden></div><div id="banner" class="banner" hidden></div></div>
 
       <aside>
-        <div class="stats">
-          <div><span class="label">Moves</span><span id="moves" class="big">0</span></div>
-          <div><span class="label">Score</span><span id="score" class="big">0</span></div>
+        <div class="hud-top">
+          <div class="moves-badge"><span class="label">Moves</span><span id="moves" class="big">0</span></div>
+          <div class="score-box"><span class="label">Score</span><span id="score">0</span></div>
         </div>
         <h2>Goals</h2>
-        <ul id="goals"></ul>
-        <div class="buttons">
-          <button id="hammer" title="Clear any one tile. Free, but you only get a few per level">🔨 Hammer</button>
-          <button id="hint">Hint</button>
+        <ul id="goals" class="goal-cards"></ul>
+        <div class="buttons boosters">
+          <button id="hammer" class="booster" title="Clear any one tile without using a move. Hammers carry over between levels; win a level for the first time to earn one">Hammer</button>
         </div>
-        <p class="help">Swap two neighboring tiles by dragging, or by clicking one and then the other. Line up 3 or more.
-          4 in a row makes a Garden Hose, a 2x2 square a Daisy, a T, L or plus a Sprinkler, 5 a rainbow. Tap a power-up to use it, or swap two together for a combo.</p>
-        <label class="small"><input id="fast" type="checkbox" /> Fast animations</label>
-        <details>
-          <summary id="events-summary">Last move's events</summary>
-          <pre id="events">Play a move to see the events the engine returns.</pre>
+        <details class="how-mini">
+          <summary>How to play</summary>
+          <p class="help">Swap two neighboring tiles by dragging, or by clicking one and then the other. Line up 3 or more.
+            4 in a row makes a Garden Hose, a 2x2 square a Butterfly, a T, L or plus a Sprinkler, 5 a rainbow. Tap a power-up to use it, or swap two together for a combo.</p>
         </details>
-        <details id="identity-panel">
-          <summary>Identity</summary>
-          <p class="small">What the game knows about who's playing. All of it stays in this browser.</p>
-          <pre id="identity"></pre>
-          <button id="clear-identity" title="Like clearing cookies: a new browser ID, signed out, guest progress gone">Clear browser ID</button>
+        <details class="dev">
+          <summary>Settings and developer tools</summary>
+          <label class="small"><input id="fast" type="checkbox" /> Fast animations</label>
+          <p class="small"><button id="reset-tips" class="link-button">Show the mechanic tips again</button></p>
+          <details>
+            <summary id="events-summary">Last move's events</summary>
+            <pre id="events">Play a move to see the events the engine returns.</pre>
+          </details>
+          <details id="identity-panel">
+            <summary>Identity</summary>
+            <p class="small">What the game knows about who's playing. All of it stays in this browser.</p>
+            <pre id="identity"></pre>
+            <button id="clear-identity" title="Like clearing cookies: a new browser ID, signed out, guest progress gone">Clear browser ID</button>
+          </details>
+          <p class="small">Seed <code id="seed"></code> · <span id="rules"></span> ·
+            <a href="#" id="share" title="A link that replays this exact board">link to this board</a> ·
+            <a href="#" id="download" onclick="return false">download replay</a></p>
         </details>
-        <p class="small">Seed <code id="seed"></code> · <span id="rules"></span> ·
-          <a href="#" id="share" title="A link that replays this exact board">link to this board</a> ·
-          <a href="#" id="download" onclick="return false">download replay</a></p>
       </aside>
     </main>
     </div>
 
     <div id="overlay" hidden>
-      <div class="card">
-        <h2 id="overlay-title"></h2>
+      <div class="rays" aria-hidden="true"></div>
+      <div class="confetti" aria-hidden="true"></div>
+      <div class="card result-card">
+        <div class="ribbon"><h2 id="overlay-title"></h2></div>
+        <ul id="overlay-goals" class="result-goals"></ul>
         <p id="overlay-text"></p>
-        <button id="again">Play again</button>
-        <button id="next">Next level</button>
-        <button id="to-menu">Menu</button>
+        <div class="result-buttons">
+          <button id="next" class="primary">Next level</button>
+          <button id="again">Play again</button>
+          <button id="to-menu">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="store" class="modal" hidden>
+      <div class="card store-card">
+        <h2>Store</h2>
+        <p id="store-balance" class="small"></p>
+        <h3>Lives</h3>
+        <button id="buy-refill"></button>
+        <h3>Hammers</h3>
+        <p class="small"><span id="store-hammers-owned"></span> Hammers carry over between levels.</p>
+        <button id="buy-hammers"></button>
+        <p id="hammer-note" class="small" hidden>Buy hammers between levels.</p>
+        <h3>Coins</h3>
+        <div id="coin-packs" class="coin-packs"></div>
+        <p class="small">Demo store: no payment is taken. In the real game the app store
+          handles the payment and the game server adds the coins.</p>
+        <button id="store-close">Close</button>
+      </div>
+    </div>
+
+    <div id="no-lives" class="modal" hidden>
+      <div class="card">
+        <h2>Out of lives</h2>
+        <p>Your next life comes back in <b id="no-lives-timer"></b>.</p>
+        <button id="no-lives-refill"></button>
+        <button id="no-lives-store">Store</button>
+        <button id="no-lives-close">Wait</button>
+      </div>
+    </div>
+
+    <div id="tip" class="modal" hidden>
+      <div class="card result-card tip-card">
+        <div class="ribbon"><h2>New in this level</h2></div>
+        <ul id="tip-list" class="tip-list"></ul>
+        <button id="tip-ok" class="primary">Got it</button>
+      </div>
+    </div>
+
+    <div id="quit" class="modal" hidden>
+      <div class="card">
+        <h2>Leave this level?</h2>
+        <p id="quit-text"></p>
+        <button id="quit-yes">Leave</button>
+        <button id="quit-no">Keep playing</button>
       </div>
     </div>
 

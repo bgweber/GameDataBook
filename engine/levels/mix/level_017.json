@@ -1,0 +1,23 @@
+{
+  "id": 17,
+  "rows": 11,
+  "cols": 9,
+  "colors": 4,
+  "moves": 27,
+  "tier": "hard",
+  "storm_moves": 9,
+  "layout": [
+    ".........",
+    ".........",
+    "...V.V...",
+    "V.VV.VV.V",
+    "...PPP...",
+    "V..PPP..V",
+    "...V.V...",
+    ".V.S.S.V.",
+    "...###...",
+    "...###...",
+    "V..###..V"
+  ],
+  "goals": [{"type": "collect_color", "color": 1, "count": 35}, {"type": "break_blockers"}]
+}

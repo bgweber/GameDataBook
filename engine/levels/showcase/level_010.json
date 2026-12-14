@@ -1,0 +1,21 @@
+{
+  "id": 10,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 55,
+  "tier": "super_hard",
+  "storm_moves": 20,
+  "layout": [
+    "H...A...H",
+    ".F.....F.",
+    "..PP.7...",
+    "..PP.4.V.",
+    "J1J.S.J1J",
+    "JKJ...JKJ",
+    ".V..W..V.",
+    "..2...2..",
+    "........."
+  ],
+  "goals": [{"type": "catch_hummingbirds", "count": 2}, {"type": "collect_acorns", "count": 1}, {"type": "break_blockers"}, {"type": "clear_jelly"}]
+}

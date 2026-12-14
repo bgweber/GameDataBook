@@ -1,19 +1,22 @@
 {
   "id": 20,
-  "rows": 9,
+  "rows": 11,
   "cols": 9,
-  "colors": 4,
-  "moves": 35,
+  "colors": 5,
+  "moves": 30,
+  "tier": "super_hard",
   "layout": [
-    "K.......K",
-    ".J.#.#.J.",
-    "..J...J..",
-    ".#.KKK.#.",
-    "...K#K...",
-    ".#.KKK.#.",
-    "..J...J..",
-    ".J.#.#.J.",
-    "K.......K"
+    ".........",
+    ".........",
+    "#..J.J..#",
+    ".........",
+    "##KJ1JJ##",
+    ".........",
+    "###.1.###",
+    "....K....",
+    "11..J..11",
+    "W..KJK..W",
+    ".11J.J11."
   ],
-  "goals": [{"type": "clear_jelly"}, {"type": "collect_color", "color": 2, "count": 30}]
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}]
 }

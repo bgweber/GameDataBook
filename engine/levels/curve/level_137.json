@@ -1,0 +1,20 @@
+{
+  "id": 137,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 29,
+  "tier": "normal",
+  "layout": [
+    ".........",
+    ".KKKJJJK.",
+    ".J#...#J.",
+    "##.....##",
+    "##.....##",
+    "##.....##",
+    ".J#...#J.",
+    ".KJKKKJK.",
+    "........."
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "collect_color", "color": 1, "count": 30}]
+}

@@ -16,6 +16,9 @@ fields:
   product_id:
     type: string
     required: true
+    description: >
+      A coin pack: coins_1000, coins_5500 or coins_12000 in v1. Real
+      money only buys coins; coins buy lives and hammers.
   price_local:
     type: float
     required: true

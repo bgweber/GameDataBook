@@ -1,0 +1,21 @@
+{
+  "id": 29,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 24,
+  "tier": "hard",
+  "storm_moves": 14,
+  "layout": [
+    ".........",
+    "S.......S",
+    ".H.....H.",
+    ".........",
+    ".4.PPP.4.",
+    "...PPP...",
+    "4.5.4.5.4",
+    ".........",
+    "5.55555.5"
+  ],
+  "goals": [{"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 2}]
+}

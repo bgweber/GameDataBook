@@ -9,12 +9,15 @@ import { BoardView } from "./board";
 import { Engine, loadEngine, type GameEvent, type Move, type Pos, type View } from "./engine";
 import { COLORS, shapeSvg } from "./tiles";
 import * as identity from "./identity";
+import { TIPS, mechanicsOn, type Mechanic } from "./tips";
+import * as audio from "./audio";
+import * as economy from "./economy";
 import { setSpeed, startTweens } from "./tween";
 import "./style.css";
 
 interface LevelFile {
   id: number;
-  sandbox?: boolean;
+  tier: string;
   json: string;
   moves: number;
   goals: { type: string; color?: number; count?: number; score?: number }[];
@@ -25,21 +28,29 @@ const LEVELS: LevelFile[] = Object.values(files)
   .map((raw) => {
     const json = raw as string;
     const obj = JSON.parse(json);
-    return { id: obj.id, json, moves: obj.moves, goals: obj.goals };
+    return { id: obj.id, tier: obj.tier ?? "normal", json, moves: obj.moves, goals: obj.goals };
   })
   .sort((a, b) => a.id - b.id);
 
-// The Sandbox: level 1's board with no goals and unlimited moves and
-// hammers, for trying out the rules. Listed last, as level id 0.
-{
-  const first = JSON.parse(LEVELS[0].json);
-  const sandbox = { ...first, id: 0, goals: [], sandbox: true };
-  LEVELS.push({ id: 0, sandbox: true, json: JSON.stringify(sandbox), moves: first.moves, goals: [] });
+const TIER_NAME: Record<string, string> = { hard: "Hard", super_hard: "Super hard" };
+
+/** A small drawn coin (Windows fonts have no coin emoji). */
+const COIN = '<span class="coin-icon" aria-label="coins"></span>';
+
+/** Short goal names for the level menus, e.g. "Moss, 30 blue, obstacles". */
+function shortGoal(g: LevelFile["goals"][number]): string {
+  if (g.type === "clear_jelly") return "Moss";
+  if (g.type === "collect_color") return `${g.count} ${COLORS[g.color ?? 0].name.toLowerCase()}`;
+  if (g.type === "break_blockers") return "Obstacles";
+  if (g.type === "collect_acorns") return `${g.count} acorns`;
+  if (g.type === "catch_hummingbirds") return `${g.count} birds`;
+  const s = g.score ?? 0;
+  return s >= 1000 ? `${s / 1000}k pts` : `${s} pts`;
 }
 
 function levelLabel(l: LevelFile): string {
-  if (l.sandbox) return "Sandbox: level 1 board, no goals, unlimited moves";
-  return `Level ${l.id}: ${l.goals.map(goalText).join(" + ").replace(/<[^>]+>/g, "").trim()}`;
+  const tier = TIER_NAME[l.tier] ? ` · ${TIER_NAME[l.tier]}` : "";
+  return `Level ${l.id}${tier} · ${l.goals.map(shortGoal).join(", ")}`;
 }
 
 const CELL = 64;
@@ -63,40 +74,91 @@ function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0];
 }
 
-function goalText(g: LevelFile["goals"][number]): string {
-  if (g.type === "clear_jelly") return "Clear the jelly";
-  if (g.type === "collect_color") {
-    const st = COLORS[g.color ?? 0];
-    return `Collect ${g.count} ${st.name.toLowerCase()} ${st.shape}s`;
-  }
-  return `Score ${g.score}`;
-}
-
 // ------------------------------------------------------------ game flow
+
+/** Sizes the board to the space it has: beside the side panel on wide
+ * screens (and short enough for the window), the full width on phones. The
+ * board draws at full size; only its on-screen size changes, and Pixi maps
+ * pointer positions through the scale. */
+function fitBoard(): void {
+  if (!board) return;
+  const W = board.pixelWidth;
+  const H = board.pixelHeight;
+  const phone = window.innerWidth <= 700;
+  const maxW = phone ? window.innerWidth - 16 : Math.min(W, Math.min(980, window.innerWidth - 48) - 324);
+  // Leave the board's own top offset (the bar above it) and a margin below.
+  const top = document.getElementById("stage")?.getBoundingClientRect().top ?? 0;
+  const maxH = phone ? Infinity : window.innerHeight - (top > 0 ? top + window.scrollY : 90) - 24;
+  const k = Math.max(0.4, Math.min(1, maxW / W, maxH / H));
+  app.canvas.style.width = `${Math.round(W * k)}px`;
+  app.canvas.style.height = `${Math.round(H * k)}px`;
+}
+window.addEventListener("resize", fitBoard);
+
+/** The board's opening animation; a move waits for it to finish. */
+let introDone: Promise<void> = Promise.resolve();
+// While the gems rain in at a level's start, input waits: grabbing a gem
+// mid-fall used to freeze it above its cell.
+let introRunning = false;
 
 function newGame(index: number, seed = randomSeed()): void {
   levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
   engine?.free();
-  engine = new Engine(LEVELS[levelIndex].json, seed);
+  // A level starts with the hammers the player owns.
+  const lv = LEVELS[levelIndex];
+  const json = JSON.stringify({ ...JSON.parse(lv.json), hammers: identity.loadHammers() });
+  engine = new Engine(json, seed);
   view = engine.view();
   board.build(view);
   app.renderer.resize(board.pixelWidth, board.pixelHeight);
+  fitBoard();
+  const left = obstaclesLeft();
+  obstacleKinds = OBSTACLE_ORDER.filter((k) => (left[k] ?? 0) > 0);
+  introRunning = true;
+  introDone = board.intro().finally(() => (introRunning = false));
   selected = null;
   dragFrom = null;
   pendingTap = null;
   log.length = 0;
+  goalsMet = new Set();
   setHammer(false);
   $("overlay").hidden = true;
   $<HTMLSelectElement>("level").value = String(levelIndex);
   $("seed").textContent = String(engine.seed);
+  $("tier-badge").textContent = TIER_NAME[lv.tier] ?? "";
+  $("tier-badge").className = `tier-badge ${lv.tier}`;
   const url = new URL(location.href);
   url.search = `?level=${LEVELS[levelIndex].id}&seed=${engine.seed}`;
   $<HTMLAnchorElement>("share").href = url.toString();
   updateHud();
+  levelIntro();
+  // Tips for anything new on this board, once the level banner has gone.
+  window.clearTimeout(tipTimer);
+  tipTimer = window.setTimeout(showTips, 1800);
+  restartHintTimer();
+}
+
+let tipTimer: number | undefined;
+
+/** A card explaining the mechanics on this board the player hasn't seen yet. */
+function showTips(): void {
+  if (!$("game").offsetParent) return;
+  const seen = new Set(identity.loadOwned<string[]>("tips_seen", []));
+  const fresh = mechanicsOn(view).filter((m) => !seen.has(m));
+  if (fresh.length === 0) return;
+  $("tip-list").innerHTML = fresh
+    .map((m) => `<li>${TIPS[m].icon}<div><b>${TIPS[m].name}</b><span>${TIPS[m].text}</span></div></li>`)
+    .join("");
+  $("tip").hidden = false;
+  identity.saveOwned("tips_seen", [...seen, ...fresh]);
 }
 
 async function play(move: Move): Promise<void> {
-  if (!engine || busy || view.status !== "in_progress") return;
+  if (!engine || busy || view.status !== "in_progress") {
+    // Not played: a previewed swap's gems were left leaning, send them back.
+    if (move.type === "swap") board.home([move.a, move.b]);
+    return;
+  }
   busy = true;
   selected = null;
   board.select(null);
@@ -105,19 +167,52 @@ async function play(move: Move): Promise<void> {
     try {
       events = engine.step(move);
     } catch {
-      if (move.type === "swap") await board.bump(move.a, move.b);
+      if (move.type === "swap") {
+        audio.sfx.invalid();
+        await board.bump(move.a, move.b);
+      }
       return;
     }
     log.push({ move, events });
-    await board.play(events);
+    economy.attemptStarted();
+    // The move counter drops the moment the move is made.
+    const after = engine.view();
+    bumpText("moves", String(after.moves_left));
+    if (after.status === "in_progress" && after.moves_left === 5 && view.moves_left === 6) {
+      banner(`<div class="banner-title">5 moves left!</div>`, "warn", 1100);
+    }
+    await introDone;
+    // The engine has already applied the move; the animation only shows it.
+    // If an animation ever fails or hangs, the board snaps to the engine's
+    // state instead of freezing.
+    try {
+      const cascades = events.filter((e) => e.type === "cascade_end").length;
+      await Promise.race([board.play(events), new Promise((r) => setTimeout(r, 15000 + 4000 * cascades))]);
+    } catch (err) {
+      console.error("board animation failed", err);
+    }
     view = engine.view();
     board.reconcile(view);
     updateHud();
     showEvents(move, events);
-    if (view.status === "won") identity.saveWin(LEVELS[levelIndex].id, view.score);
+    identity.saveHammers(view.hammers_left);
+    if (view.status === "won") {
+      const lv = LEVELS[levelIndex];
+      const first = !identity.loadProgress()[lv.id];
+      if (first) identity.saveHammers(view.hammers_left + identity.FIRST_WIN_HAMMERS);
+      lastPaid = economy.wonLevel(lv.tier, first);
+      identity.saveWin(lv.id, view.score);
+      updateWallet();
+    } else if (view.status !== "in_progress") {
+      economy.endAttempt();
+      updateWallet();
+    }
+    if (view.status === "won") await board.celebrate();
+    else if (view.status === "lost") await new Promise((r) => setTimeout(r, 450));
     if (view.status !== "in_progress") showOverlay();
   } finally {
     busy = false;
+    restartHintTimer();
   }
 }
 
@@ -141,7 +236,7 @@ function showTitle(): void {
     return `<option value="${i}">${levelLabel(l)}${done ? ` ✓ best ${done.best.toLocaleString()}` : ""}</option>`;
   }).join("");
   // Start on the first level not yet won.
-  const next = LEVELS.findIndex((l) => !l.sandbox && !progress[l.id]);
+  const next = LEVELS.findIndex((l) => !progress[l.id]);
   select.value = String(next >= 0 ? next : levelIndex);
   $("overlay").hidden = true;
   $("game").hidden = true;
@@ -187,6 +282,7 @@ function renderIdentityPanel(): void {
 }
 
 function afterIdentityChange(): void {
+  economy.settleAbandoned();
   if (!$("title").hidden) showTitle();
   else renderAccount();
 }
@@ -234,10 +330,105 @@ async function finishSignIn(persona: Omit<identity.Account, "token">): Promise<v
   afterIdentityChange();
 }
 
+/** Leaving now would quit a level under way. */
+function quitting(): boolean {
+  return inLevel() && economy.inAttempt();
+}
+
+let onQuit: (() => void) | null = null;
+
+function confirmQuit(then: () => void): void {
+  const w = economy.wallet();
+  $("quit-text").textContent = `You'll lose a life: ❤ ${w.lives} → ${Math.max(0, w.lives - 1)}.`;
+  onQuit = then;
+  $("quit").hidden = false;
+}
+
+function leaveToMenu(): void {
+  if (busy) return;
+  if (quitting()) confirmQuit(leaveToMenu);
+  else showTitle();
+}
+
 function startLevel(index: number, seed?: number): void {
+  if (!economy.canStartLevel()) {
+    showNoLives();
+    return;
+  }
   $("title").hidden = true;
   $("game").hidden = false;
+  tryNewGame(index, seed);
+}
+
+/** Starting a level is free but needs a life. Leaving one under way is a
+ * quit and costs a life, so ask first. */
+function tryNewGame(index: number, seed?: number): boolean {
+  if (quitting()) {
+    confirmQuit(() => tryNewGame(index, seed));
+    return false;
+  }
+  if (!economy.canStartLevel()) {
+    showNoLives();
+    return false;
+  }
+  lastPaid = 0;
   newGame(index, seed);
+  updateWallet();
+  return true;
+}
+
+// ------------------------------------------------------------ lives, coins, store
+
+let lastPaid = 0;
+
+function clock(ms: number): string {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function updateWallet(): void {
+  const w = economy.wallet();
+  const next = economy.msToNextLife();
+  $("lives").textContent = `❤ ${w.lives}`;
+  $("life-timer").textContent = next === null ? "full" : clock(next);
+  $("coins").innerHTML = `${COIN}${w.coins.toLocaleString()}`;
+  if (!$("no-lives").hidden) {
+    $("no-lives-timer").textContent = next === null ? "now" : clock(next);
+    if (w.lives > 0) $("no-lives").hidden = true;
+  }
+  if (!$("store").hidden) renderStore();
+}
+
+function inLevel(): boolean {
+  return !$("game").hidden && !!engine && view?.status === "in_progress";
+}
+
+function renderStore(): void {
+  const w = economy.wallet();
+  const refill = $<HTMLButtonElement>("buy-refill");
+  refill.disabled = w.lives >= economy.MAX_LIVES || w.coins < economy.REFILL_COINS;
+  refill.innerHTML = w.lives >= economy.MAX_LIVES ? "Lives are full" : `Refill ❤ to ${economy.MAX_LIVES} · ${COIN}${economy.REFILL_COINS}`;
+  const hammers = $<HTMLButtonElement>("buy-hammers");
+  hammers.disabled = w.coins < economy.HAMMER_PACK.coins || inLevel();
+  hammers.innerHTML = `${economy.HAMMER_PACK.hammers} 🔨 hammers · ${COIN}${economy.HAMMER_PACK.coins}`;
+  $("hammer-note").hidden = !inLevel();
+  $("store-hammers-owned").textContent = `You have ${identity.loadHammers()}.`;
+  $("store-balance").innerHTML = `You have ${COIN}${w.coins.toLocaleString()} and ❤ ${w.lives}.`;
+}
+
+function openStore(): void {
+  $("no-lives").hidden = true;
+  renderStore();
+  $("store").hidden = false;
+}
+
+function showNoLives(): void {
+  updateWallet();
+  const w = economy.wallet();
+  $<HTMLButtonElement>("no-lives-refill").disabled = w.coins < economy.REFILL_COINS;
+  $("no-lives-refill").innerHTML = `Refill ❤ to ${economy.MAX_LIVES} · ${COIN}${economy.REFILL_COINS}`;
+  $("no-lives").hidden = false;
+  updateWallet();
 }
 
 /** A simple leaf for the title screen's drifting background. */
@@ -266,8 +457,34 @@ function decorateTitle(): void {
 
 // ------------------------------------------------------------ input
 
+// A swap only happens when the pointer is released. While dragging, the two
+// tiles lean toward each other; dragging back (or releasing off the board)
+// undoes it. That matters most on phones, where players test a swap before
+// committing to it.
+
+let dragTarget: Pos | null = null;
+/** The pointer left the tile it was pressed on (so this press isn't a tap). */
+let leftTile = false;
+/** The press began on the tile that was already selected: a tap there
+ * deselects it (Ben, Dec 13: a way to change your mind when you play by
+ * clicking one tile, then a neighbor). */
+let unselectOnTap = false;
+/** A click-click swap waiting for its second click to be released. */
+let pendingSwap: [Pos, Pos] | null = null;
+
+/** Nothing selected: after a played move, and after any press that wasn't a
+ * plain tap. A selection left behind by a cancelled drag would turn the next
+ * tap on a neighbor into a swap the player never meant (with two power-ups,
+ * a combo out of nowhere). */
+function clearSelection(): void {
+  selected = null;
+  board.select(null);
+}
+
 function onDown(x: number, y: number): void {
-  if (busy) return;
+  if (busy || introRunning) return;
+  restartHintTimer();
+  board.showHint(null);
   const p = board.cellAt(x, y);
   if (!p) return;
   if (hammer) {
@@ -275,61 +492,422 @@ function onDown(x: number, y: number): void {
     void play({ type: "hammer", cell: p });
     return;
   }
-  if (selected && adjacent(selected, p)) {
-    const from = selected;
-    void play({ type: "swap", a: from, b: p });
+  if (selected && adjacent(selected, p) && view.board[p[0]][p[1]].tile?.special === "none" && !view.board[p[0]][p[1]].blocker) {
+    // A press on a gem next to the selection: if it's released as a tap,
+    // it's the second click of a click-click swap. If the pointer moves
+    // off it first, it's a drag from this gem instead (see onMove), so
+    // the selected tile never gets swapped by someone else's drag.
+    // (A tap on a power-up always fires it; swap one in by dragging.)
+    pendingSwap = [selected, p];
+    board.preview(selected, p);
+    dragFrom = p;
+    dragTarget = null;
+    pendingTap = null;
+    leftTile = false;
+    unselectOnTap = false;
+    dragStart = { x, y };
     return;
   }
   const t = view.board[p[0]][p[1]].tile;
-  pendingTap = t && t.special !== "none" ? p : null;
+  unselectOnTap = !!selected && selected[0] === p[0] && selected[1] === p[1];
+  pendingTap = t && t.special !== "none" && t.special !== "acorn" ? p : null;
   selected = p;
   board.select(p);
   dragFrom = p;
+  dragTarget = null;
+  leftTile = false;
   dragStart = { x, y };
 }
 
-function onUp(): void {
-  dragFrom = null;
-  const p = pendingTap;
-  pendingTap = null;
-  if (p && !busy) void play({ type: "tap", cell: p });
-}
-
-function onMove(x: number, y: number): void {
+function onMove(x: number, y: number, mouseUp = false): void {
+  // A mouse moving with no button held can't be dragging: the release was
+  // missed (say, let go outside the window), so drop the drag.
+  if (dragFrom && mouseUp) {
+    onCancel();
+    return;
+  }
+  if (!dragFrom && !busy && engine && view.status === "in_progress") board.hoverAt(board.cellAt(x, y));
   if (!dragFrom || busy) return;
+  board.hoverAt(null);
+  if (pendingSwap) {
+    const under0 = board.cellAt(x, y);
+    if (under0 && under0.join() === dragFrom.join()) return; // still a click
+    // Moved off: this is a drag from the pressed gem, not the second click.
+    pendingSwap = null;
+    board.preview(null, null);
+    selected = dragFrom;
+    board.select(dragFrom);
+  }
   const dx = x - dragStart.x;
   const dy = y - dragStart.y;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < CELL * 0.4) return;
-  const to: Pos =
-    Math.abs(dx) > Math.abs(dy)
-      ? [dragFrom[0], dragFrom[1] + Math.sign(dx)]
-      : [dragFrom[0] + Math.sign(dy), dragFrom[1]];
+  const dist = Math.max(Math.abs(dx), Math.abs(dy));
+  // The target is the neighbor under the pointer, or else the neighbor in
+  // the direction of the drag once it's far enough. Back near the starting
+  // tile, there's no target (undo).
+  let to: Pos | null = null;
+  const under = board.cellAt(x, y);
+  // Only a gem can be swapped with: never an obstacle's cell.
+  const swappable = (p: Pos) => !!view.board[p[0]][p[1]].tile && !view.board[p[0]][p[1]].blocker;
+  if (under && adjacent(dragFrom, under) && swappable(under)) {
+    to = under;
+  } else if (dist >= CELL * 0.35) {
+    const cand: Pos =
+      Math.abs(dx) > Math.abs(dy)
+        ? [dragFrom[0], dragFrom[1] + Math.sign(dx)]
+        : [dragFrom[0] + Math.sign(dy), dragFrom[1]];
+    const onBoard = cand[0] >= 0 && cand[1] >= 0 && cand[0] < board.rows && cand[1] < board.cols;
+    if (onBoard && swappable(cand)) to = cand;
+  }
+  // A tap is a press and release on the same tile. Leaving the tile or
+  // pulling toward a neighbor makes it a drag, so a power-up being dragged
+  // never fires on release (jitter inside the tile still counts as a tap).
+  if (to || !under || under.join() !== dragFrom.join()) pendingTap = null;
+  if (!under || under.join() !== dragFrom.join()) leftTile = true;
+  if ((to?.join() ?? "") !== (dragTarget?.join() ?? "")) {
+    dragTarget = to;
+    board.preview(to ? dragFrom : null, to);
+  }
+}
+
+function onUp(): void {
   const from = dragFrom;
+  const to = dragTarget;
+  const tap = pendingTap;
+  const wasDrag = leftTile;
+  const unselect = unselectOnTap;
+  const second = pendingSwap;
+  pendingSwap = null;
   dragFrom = null;
+  dragTarget = null;
   pendingTap = null;
-  if (to[0] < 0 || to[1] < 0 || to[0] >= board.rows || to[1] >= board.cols) return;
-  void play({ type: "swap", a: from, b: to });
+  leftTile = false;
+  unselectOnTap = false;
+  if (busy) {
+    board.preview(null, null);
+    return;
+  }
+  if (second && !wasDrag) {
+    board.commitPreview();
+    void play({ type: "swap", a: second[0], b: second[1] });
+  } else if (from && to) {
+    board.commitPreview();
+    void play({ type: "swap", a: from, b: to });
+  } else if (tap) {
+    void play({ type: "tap", cell: tap });
+  } else if (from && (wasDrag || unselect)) {
+    // A drag that ended without a swap selects nothing, and a tap on the
+    // selected tile deselects it.
+    clearSelection();
+  }
+}
+
+/** Released off the board, or the drag was lost: undo it, select nothing. */
+function onCancel(): void {
+  if (dragTarget || pendingSwap) board.preview(null, null);
+  pendingSwap = null;
+  dragFrom = null;
+  dragTarget = null;
+  pendingTap = null;
+  leftTile = false;
+  unselectOnTap = false;
+  clearSelection();
+}
+
+// ------------------------------------------------------------ hints
+
+// After a few seconds without a move, the game points out a swap, as most
+// match-3 games do. Any input resets the timer.
+const IDLE_HINT_MS = 6000;
+let hintTimer: number | undefined;
+
+function showHintNow(): void {
+  if (!engine || busy || view.status !== "in_progress") return;
+  const swaps = engine.legalSwaps().filter((m) => m.type === "swap");
+  const m = swaps[Math.floor(Math.random() * swaps.length)];
+  if (m && m.type === "swap") board.showHint([m.a, m.b]);
+}
+
+function restartHintTimer(): void {
+  window.clearTimeout(hintTimer);
+  hintTimer = window.setTimeout(() => {
+    if (!$("game").hidden && !dragFrom) showHintNow();
+  }, IDLE_HINT_MS);
 }
 
 // ------------------------------------------------------------ HUD
 
-function updateHud(): void {
-  $("moves").textContent = view.sandbox ? "∞" : String(view.moves_left);
-  const hammers = view.sandbox ? "∞" : String(view.hammers_left);
-  $("hammer").textContent = `🔨 Hammer ×${hammers}`;
-  $<HTMLButtonElement>("hammer").disabled = !view.sandbox && view.hammers_left === 0;
-  if (!view.sandbox && view.hammers_left === 0 && hammer) setHammer(false);
-  $("score").textContent = view.score.toLocaleString();
-  $("goals").innerHTML = view.goals
+let goalsMet = new Set<number>();
+
+// Small goal icons, drawn to match the board's art.
+const ICON = {
+  moss: `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="3" width="24" height="24" rx="6" fill="#e8b84a" stroke="#9a6a10" stroke-width="2"/><circle cx="10" cy="10" r="2" fill="#fff0b8"/><circle cx="20" cy="9" r="1.7" fill="#fff0b8"/><circle cx="14" cy="17" r="2.2" fill="#fff0b8"/><circle cx="21" cy="21" r="1.8" fill="#fff0b8"/><circle cx="8" cy="22" r="1.6" fill="#fff0b8"/></svg>`,
+  obstacles: `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="9" width="24" height="12" rx="6" fill="#a66a35" stroke="#5a3416" stroke-width="2"/><ellipse cx="24" cy="15" rx="4.5" ry="6" fill="#e2b77a" stroke="#5a3416" stroke-width="2"/><ellipse cx="24" cy="15" rx="2" ry="2.8" fill="none" stroke="#a66a35" stroke-width="1.4"/><line x1="6" y1="13" x2="15" y2="13" stroke="#7a4a20" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  acorn: `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 13h14v3a7 8 0 0 1-14 0z" fill="#d9a45c" stroke="#6e4420" stroke-width="2"/><path d="M6 13a9 6 0 0 1 18 0z" fill="#7a4a20" stroke="#4a2a10" stroke-width="2"/><line x1="15" y1="7" x2="16" y2="3" stroke="#4a2a10" stroke-width="2" stroke-linecap="round"/></svg>`,
+  bird: `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="14" cy="17" rx="8" ry="5.5" fill="#2fa36b" stroke="#14532f" stroke-width="2"/><circle cx="20" cy="13" r="4" fill="#2fa36b" stroke="#14532f" stroke-width="2"/><line x1="23.5" y1="12" x2="29" y2="10" stroke="#3a2a1a" stroke-width="1.8" stroke-linecap="round"/><path d="M10 15l-6-7 9 4z" fill="#7fd1a8" stroke="#14532f" stroke-width="1.5"/><circle cx="20.5" cy="12" r="1" fill="#111"/></svg>`,
+  hammer: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="12" height="7" rx="2" fill="#d9dee3" stroke="#3a3f45" stroke-width="1.8" transform="rotate(-30 9 7.5)"/><line x1="11" y1="11" x2="19" y2="21" stroke="#8a5a2b" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+  bulb: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" fill="#ffe27a" stroke="#8a6a00" stroke-width="1.8"/><rect x="9" y="17.5" width="6" height="3" rx="1" fill="#d9dee3" stroke="#3a3f45" stroke-width="1.4"/></svg>`,
+};
+
+// ------------------------------------------------------------ juice
+
+const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/** A point on the board, in page coordinates. */
+function boardToPage(x: number, y: number): [number, number] {
+  const r = app.canvas.getBoundingClientRect();
+  const k = r.width / board.pixelWidth;
+  return [r.left + x * k, r.top + y * k];
+}
+
+let flyers = 0;
+
+/** A collected piece arcs from the board to its goal card; the card's
+ * count ticks down and bumps as it lands. */
+function flyToGoal(key: string, icon: string, x: number, y: number): void {
+  const card = $("goals").querySelector<HTMLElement>(`li[data-key="${key}"]`);
+  if (!card) return;
+  const land = () => {
+    const count = card.querySelector(".gcount");
+    if (count && /^\d+$/.test(count.textContent ?? "")) count.textContent = String(Math.max(0, Number(count.textContent) - 1));
+    card.classList.remove("bump");
+    void card.offsetWidth;
+    card.classList.add("bump");
+    audio.sfx.collect();
+  };
+  if (flyers > 36 || reducedMotion) {
+    window.setTimeout(land, 300);
+    return;
+  }
+  const [sx, sy] = boardToPage(x, y);
+  const target = (card.querySelector(".gicon") ?? card).getBoundingClientRect();
+  const dx = target.left + target.width / 2 - sx;
+  const dy = target.top + target.height / 2 - sy;
+  const el = document.createElement("div");
+  el.className = "flyer";
+  el.innerHTML = icon;
+  el.style.left = `${sx + window.scrollX}px`;
+  el.style.top = `${sy + window.scrollY}px`;
+  document.body.appendChild(el);
+  flyers++;
+  const lift = -50 - Math.random() * 40;
+  const anim = el.animate(
+    [
+      { transform: "translate(-50%, -50%) scale(1)" },
+      { transform: `translate(calc(-50% + ${dx * 0.3}px), calc(-50% + ${dy * 0.3 + lift}px)) scale(1.4)`, offset: 0.35 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.85)` },
+    ],
+    { duration: 560 + Math.random() * 160, delay: Math.random() * 80, easing: "cubic-bezier(0.45, 0, 0.6, 1)", fill: "both" },
+  );
+  anim.onfinish = () => {
+    el.remove();
+    flyers--;
+    land();
+  };
+}
+
+// Big cascades get a word of praise over the board.
+const PRAISE = ["", "", "Sweet!", "Lovely!", "Blooming!", "Garden party!"];
+
+function praise(cascade: number): void {
+  // Past the top word, every further cascade adds an exclamation point.
+  const extra = Math.max(0, cascade - (PRAISE.length - 1));
+  const word = PRAISE[Math.min(cascade, PRAISE.length - 1)] + "!".repeat(Math.min(extra, 12));
+  const el = $("praise");
+  el.textContent = word;
+  el.className = `praise level-${Math.min(cascade, 5)}`;
+  el.hidden = false;
+  void el.offsetWidth;
+  el.classList.add("show");
+  audio.sfx.praise(cascade - 2);
+  window.clearTimeout(praiseTimer);
+  praiseTimer = window.setTimeout(() => (el.hidden = true), 1100);
+}
+let praiseTimer: number | undefined;
+
+/** A banner over the board for a moment: the level and its goals, or a warning. */
+function banner(html: string, kind: "intro" | "warn", ms: number): void {
+  const el = $("banner");
+  el.innerHTML = html;
+  el.className = `banner ${kind}`;
+  el.hidden = false;
+  void el.offsetWidth;
+  el.classList.add("show");
+  window.clearTimeout(bannerTimer);
+  bannerTimer = window.setTimeout(() => {
+    el.classList.remove("show");
+    el.classList.add("leave");
+    bannerTimer = window.setTimeout(() => (el.hidden = true), 400);
+  }, ms);
+}
+let bannerTimer: number | undefined;
+
+function levelIntro(): void {
+  const lv = LEVELS[levelIndex];
+  banner(
+    `<div class="banner-title">Level ${lv.id}</div><ul class="result-goals">${goalCards()}</ul>`,
+    "intro",
+    1500,
+  );
+}
+
+/** The score rolls up to its new value instead of jumping. */
+let shownScore = 0;
+let scoreFrame = 0;
+function countUp(to: number): void {
+  const el = $("score");
+  cancelAnimationFrame(scoreFrame);
+  const from = to < shownScore || reducedMotion ? to : shownScore;
+  if (from === to) {
+    shownScore = to;
+    el.textContent = to.toLocaleString();
+    return;
+  }
+  const start = performance.now();
+  const ms = Math.min(900, 250 + (to - from) / 8);
+  el.classList.remove("bump");
+  void el.offsetWidth;
+  el.classList.add("bump");
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / ms);
+    shownScore = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    el.textContent = shownScore.toLocaleString();
+    if (t < 1) scoreFrame = requestAnimationFrame(step);
+  };
+  scoreFrame = requestAnimationFrame(step);
+}
+
+/** Sets a counter's text and bumps it when the value changes. */
+function bumpText(id: string, text: string): void {
+  const el = $(id);
+  if (el.textContent === text) return;
+  const had = el.textContent !== "" && el.textContent !== "0";
+  el.textContent = text;
+  if (!had) return;
+  el.classList.remove("bump");
+  void el.offsetWidth;
+  el.classList.add("bump");
+}
+
+/** The goals as cards: an icon and how many are left, ticked when done. */
+function goalCards(): string {
+  return goalList()
     .map((g) => {
-      let label = "";
-      if (g.type === "clear_jelly") label = `Jelly left: <b>${g.jelly_left}</b>`;
-      else if (g.type === "collect_color")
-        label = `${shapeSvg(g.color)} <b>${Math.min(g.collected, g.count)}</b> / ${g.count}`;
-      else label = `Score <b>${view.score.toLocaleString()}</b> / ${g.score.toLocaleString()}`;
-      return `<li class="${g.met ? "met" : ""}">${label}${g.met ? " ✓" : ""}</li>`;
+      const how = goalHow(g.key);
+      const head = g.left === 0 ? `All ${g.what.replace(/ to .*$/, "")} done` : `${g.left} ${g.what}`;
+      return (
+        `<li class="goal${g.left === 0 ? " met" : ""}" data-key="${g.key}" tabindex="0" aria-label="${head}. ${how}">` +
+        `<span class="gicon">${g.icon}</span><span class="gcount">${g.left === 0 ? "✓" : g.left}</span>` +
+        `<span class="gtip" aria-hidden="true"><b>${head}</b>${how}</span></li>`
+      );
     })
     .join("");
+}
+
+/** The how-to line for a goal card's key (obstacle-log, color-2, moss, ...). */
+function goalHow(key: string): string {
+  if (key.startsWith("obstacle-")) return GOAL_HOW[key.slice(9)] ?? "";
+  if (key.startsWith("color-")) return GOAL_HOW.color;
+  return GOAL_HOW[key] ?? "";
+}
+
+// How to meet each goal, shown when the pointer rests on its card. Keyed by
+// obstacle kind, or moss / color / acorns / birds.
+const GOAL_HOW: Record<string, string> = {
+  log: "Match beside it, or use a power-up.",
+  stone: "Broken only by power-ups or the hammer.",
+  seed_pod: "Match beside it. Bursts when broken.",
+  flower: "Match beside it in each petal's color.",
+  planter: "Match beside it. Takes several hits.",
+  weed: "Match beside it. Spreads if left alone.",
+  vines: "Match or blast the gem underneath.",
+  moss: "Clear the gem on top. Rust-colored takes two.",
+  color: "Match gems of this color.",
+  acorns: "Clear the gems below to drop it down.",
+  birds: "Match beside it before it hops away.",
+};
+
+// The obstacle kinds on the board when the level started, in a fixed order,
+// so each keeps its goal card (ticked) once it's all cleared.
+const OBSTACLE_ORDER: Mechanic[] = ["log", "stone", "seed_pod", "flower", "planter", "weed", "vines"];
+const OBSTACLE_WHAT: Record<string, string> = {
+  log: "logs to break",
+  stone: "stones to break",
+  seed_pod: "seed pods to break",
+  flower: "flowers to open",
+  planter: "planter boxes to break",
+  weed: "weeds to clear",
+  vines: "vines to cut",
+};
+let obstacleKinds: Mechanic[] = [];
+
+/** How many of each obstacle kind are on the board (a planter box counts once). */
+function obstaclesLeft(): Record<string, number> {
+  const n: Record<string, number> = {};
+  const boxes = new Set<number>();
+  for (const row of view.board) {
+    for (const cell of row) {
+      if (cell.vines) n.vines = (n.vines ?? 0) + 1;
+      const k = cell.blocker?.kind;
+      if (!k) continue;
+      if (k === "planter") {
+        if (boxes.has(cell.blocker!.group)) continue;
+        boxes.add(cell.blocker!.group);
+      }
+      n[k] = (n[k] ?? 0) + 1;
+    }
+  }
+  return n;
+}
+
+const smallIcon = (m: Mechanic) => TIPS[m].icon.replace('width="44" height="44"', 'width="30" height="30"');
+
+/** Every goal card: what it's for, its drawing, and how many are left. The
+ * engine's single "clear the obstacles" goal shows as a card per obstacle kind,
+ * each drawn like the board. */
+function goalList(): { key: string; icon: string; left: number; what: string }[] {
+  const out: { key: string; icon: string; left: number; what: string }[] = [];
+  for (const g of view.goals) {
+    if (g.type === "clear_jelly") out.push({ key: "moss", icon: ICON.moss, left: g.jelly_left, what: "moss to clear" });
+    else if (g.type === "collect_color")
+      out.push({ key: `color-${g.color}`, icon: shapeSvg(g.color, 30), left: Math.max(0, g.count - g.collected), what: `${COLORS[g.color]?.name.toLowerCase() ?? ""} gems to collect` });
+    else if (g.type === "break_blockers") {
+      const left = obstaclesLeft();
+      for (const k of obstacleKinds) out.push({ key: `obstacle-${k}`, icon: smallIcon(k), left: left[k] ?? 0, what: OBSTACLE_WHAT[k] });
+      if (obstacleKinds.length === 0) out.push({ key: "obstacle-log", icon: ICON.obstacles, left: g.left, what: "obstacles to clear" });
+    } else if (g.type === "collect_acorns")
+      out.push({ key: "acorns", icon: ICON.acorn, left: Math.max(0, g.count - g.collected), what: "acorns to bring down" });
+    else if (g.type === "catch_hummingbirds")
+      out.push({ key: "birds", icon: ICON.bird, left: Math.max(0, g.count - g.caught), what: "hummingbirds to catch" });
+    else out.push({ key: "score", icon: "★", left: Math.max(0, g.score - view.score), what: "points to score" });
+  }
+  return out;
+}
+
+/** The storm warning under the goals: moves until the nearest cloud breaks. */
+function stormLine(): string {
+  let least = Infinity;
+  for (const row of view.board) for (const cell of row) if (cell.tile?.storm) least = Math.min(least, cell.tile.storm);
+  if (!Number.isFinite(least)) return "";
+  const when = least === 1 ? "breaks after this move" : `breaks in <b>${least}</b> moves`;
+  return `<li class="storm${least <= 3 ? " danger" : ""}">⚡ Storm ${when}</li>`;
+}
+
+function updateHud(): void {
+  bumpText("moves", String(view.moves_left));
+  $("moves").classList.toggle("low", view.status === "in_progress" && view.moves_left <= 5);
+  $("hammer").innerHTML = `${ICON.hammer}<span>Hammer</span><b class="count">${view.hammers_left}</b>`;
+  $<HTMLButtonElement>("hammer").disabled = view.hammers_left === 0;
+  if (view.hammers_left === 0 && hammer) setHammer(false);
+  countUp(view.score);
+  const newlyMet = view.goals.map((g, i) => (g.met && !goalsMet.has(i) ? i : -1)).filter((i) => i >= 0);
+  view.goals.forEach((g, i) => g.met && goalsMet.add(i));
+  const before = [...$("goals").querySelectorAll(".gcount")].map((e) => e.textContent);
+  $("goals").innerHTML = goalCards() + stormLine();
+  // A goal whose count just changed gives a little bump.
+  $("goals").querySelectorAll(".gcount").forEach((e, i) => {
+    if (before[i] !== undefined && before[i] !== e.textContent) e.parentElement?.classList.add("bump");
+  });
+  for (const i of newlyMet) $("goals").children[i]?.classList.add("just-met");
 }
 
 function showEvents(move: Move, events: GameEvent[]): void {
@@ -340,12 +918,34 @@ function showEvents(move: Move, events: GameEvent[]): void {
 
 function showOverlay(): void {
   const won = view.status === "won";
-  $("overlay-title").textContent = won ? "Level complete!" : "Out of moves";
-  $("overlay-text").textContent = won
-    ? `Score ${view.score.toLocaleString()} with ${view.moves_left} moves to spare.`
-    : `Score ${view.score.toLocaleString()}. Try again with a new board?`;
-  $("next").hidden = !won || levelIndex >= LEVELS.length - 1 || !!LEVELS[levelIndex + 1].sandbox;
+  $("overlay").classList.toggle("won", won);
+  $("overlay").classList.toggle("lost", !won);
+  $("overlay-goals").innerHTML = goalCards();
+  // Confetti for a win: pieces in the gem colors, each with its own fall.
+  const conf = $("overlay").querySelector<HTMLElement>(".confetti")!;
+  conf.innerHTML = won
+    ? Array.from({ length: 60 }, (_, i) => {
+        const c = ["#e5484d", "#3e7bfa", "#30a46c", "#f5c518", "#ffffff", "#f7853b"][i % 6];
+        const left = Math.random() * 100;
+        const delay = Math.random() * 0.6;
+        const dur = 1.8 + Math.random() * 1.4;
+        const spin = Math.random() < 0.5 ? -1 : 1;
+        return `<i style="left:${left}%;background:${c};animation-delay:${delay}s;animation-duration:${dur}s;--spin:${spin}"></i>`;
+      }).join("")
+    : "";
+  $("overlay-title").textContent = won ? "Level complete!" : view.lost_to_storm ? "The storm broke" : view.stuck ? "The garden is overgrown" : "Out of moves";
+  const w = economy.wallet();
+  $("overlay-text").innerHTML = won
+    ? `Score ${view.score.toLocaleString()} with ${view.moves_left} moves to spare.` +
+      (lastPaid ? ` First win: +${COIN}${lastPaid}.` : "")
+    : `Score ${view.score.toLocaleString()}. You lost a life: ❤ ${w.lives} left.`;
+  $("next").hidden = !won || levelIndex >= LEVELS.length - 1;
+  // After a loss, trying again is the main choice.
+  $("again").classList.toggle("primary", !won);
+  $("again").textContent = won ? "Play again" : "Try again";
   $("overlay").hidden = false;
+  if (won) audio.sfx.win();
+  else audio.sfx.lose();
 }
 
 function downloadLog(): void {
@@ -376,6 +976,19 @@ async function main(): Promise<void> {
   $("stage").appendChild(app.canvas);
   startTweens(app.ticker);
   board = new BoardView(CELL);
+  board.hooks = {
+    cleared: (t, x, y) => {
+      if (t.special === "none") flyToGoal(`color-${t.color}`, shapeSvg(t.color, 30), x, y);
+    },
+    moss: (x, y) => flyToGoal("moss", ICON.moss, x, y),
+    obstacle: (kind, x, y) => {
+      const k = (kind in TIPS ? kind : "log") as Mechanic;
+      flyToGoal(`obstacle-${k}`, smallIcon(k), x, y);
+    },
+    acorn: (x, y) => flyToGoal("acorns", ICON.acorn, x, y),
+    bird: (x, y) => flyToGoal("birds", ICON.bird, x, y),
+    cascade: (n) => praise(n),
+  };
   app.stage.addChild(board);
 
   board.on("pointerdown", (e) => {
@@ -384,20 +997,25 @@ async function main(): Promise<void> {
   });
   board.on("globalpointermove", (e) => {
     const p = e.getLocalPosition(board);
-    onMove(p.x, p.y);
+    onMove(p.x, p.y, e.pointerType === "mouse" && e.buttons === 0);
   });
   board.on("pointerup", onUp);
-  board.on("pointerupoutside", () => {
-    dragFrom = null;
-    pendingTap = null;
-  });
+  board.on("pointerupoutside", onCancel);
+  // Switching windows or apps mid-drag, or the browser taking the pointer
+  // (a scroll, a system gesture), drops the drag too.
+  window.addEventListener("blur", () => dragFrom && onCancel());
+  window.addEventListener("pointercancel", () => dragFrom && onCancel());
 
   const select = $<HTMLSelectElement>("level");
   select.innerHTML = LEVELS.map(
     (l, i) => `<option value="${i}">${levelLabel(l)}</option>`,
   ).join("");
-  select.addEventListener("change", () => newGame(Number(select.value)));
-  $("new").addEventListener("click", () => newGame(levelIndex));
+  select.addEventListener("change", () => {
+    const want = Number(select.value);
+    select.value = String(levelIndex);
+    tryNewGame(want);
+  });
+  $("new").addEventListener("click", () => !busy && tryNewGame(levelIndex));
   $("account-chip").addEventListener("click", openSignIn);
   $("signin-cancel").addEventListener("click", () => ($("signin").hidden = true));
   $("new-persona").addEventListener("submit", (e) => {
@@ -409,18 +1027,99 @@ async function main(): Promise<void> {
     identity.clearBrowserIdentity();
     afterIdentityChange();
   });
-  $("play").addEventListener("click", () => startLevel(Number($<HTMLSelectElement>("title-level").value)));
-  $("menu").addEventListener("click", () => !busy && showTitle());
-  $("to-menu").addEventListener("click", showTitle);
-  $("again").addEventListener("click", () => newGame(levelIndex));
-  $("next").addEventListener("click", () => newGame(levelIndex + 1));
-  $("hammer").addEventListener("click", () => !busy && setHammer(!hammer));
-  $("hint").addEventListener("click", () => {
-    if (!engine || busy) return;
-    const swaps = engine.legalSwaps().filter((m) => m.type === "swap");
-    const m = swaps[Math.floor(Math.random() * swaps.length)];
-    if (m && m.type === "swap") board.showHint([m.a, m.b]);
+  // Sound: browsers allow audio only after the first click or tap.
+  document.addEventListener("pointerdown", () => audio.unlock(), { capture: true });
+  const syncAudio = () => {
+    $("music-toggle").classList.toggle("off", !audio.settings.music);
+    $("sfx-toggle").classList.toggle("off", !audio.settings.sfx);
+    $("music-toggle").setAttribute("aria-pressed", String(audio.settings.music));
+    $("music-toggle").title = `Music ${audio.settings.music ? "on" : "off"}: “${audio.trackName()}”`;
+    $("jukebox").title = `Next song (now playing “${audio.trackName()}”)`;
+    $("sfx-toggle").setAttribute("aria-pressed", String(audio.settings.sfx));
+  };
+  syncAudio();
+  // The jukebox: the next song, in order.
+  let nowPlayingTimer: number | undefined;
+  $("jukebox").addEventListener("click", () => {
+    audio.unlock();
+    const name = audio.nextTrack();
+    syncAudio();
+    const tag = $("now-playing");
+    tag.textContent = `♪ ${name}`;
+    tag.hidden = false;
+    tag.style.animation = "none";
+    void tag.offsetWidth; // restart the fade
+    tag.style.animation = "";
+    window.clearTimeout(nowPlayingTimer);
+    nowPlayingTimer = window.setTimeout(() => (tag.hidden = true), 2400);
   });
+  $("music-toggle").addEventListener("click", () => {
+    audio.setMusic(!audio.settings.music);
+    syncAudio();
+  });
+  $("sfx-toggle").addEventListener("click", () => {
+    audio.setSfx(!audio.settings.sfx);
+    syncAudio();
+  });
+  $("play").addEventListener("click", () => startLevel(Number($<HTMLSelectElement>("title-level").value)));
+  $("menu").addEventListener("click", leaveToMenu);
+  $("tip-ok").addEventListener("click", () => {
+    $("tip").hidden = true;
+    restartHintTimer();
+  });
+  $("reset-tips").addEventListener("click", () => {
+    identity.saveOwned("tips_seen", []);
+    showTips();
+  });
+  $("quit-yes").addEventListener("click", () => {
+    $("quit").hidden = true;
+    economy.endAttempt();
+    updateWallet();
+    const then = onQuit;
+    onQuit = null;
+    then?.();
+  });
+  $("quit-no").addEventListener("click", () => {
+    $("quit").hidden = true;
+    onQuit = null;
+  });
+  $("to-menu").addEventListener("click", showTitle);
+  $("again").addEventListener("click", () => tryNewGame(levelIndex));
+  $("next").addEventListener("click", () => tryNewGame(levelIndex + 1));
+  $("store-open").addEventListener("click", openStore);
+  $("store-close").addEventListener("click", () => ($("store").hidden = true));
+  $("buy-refill").addEventListener("click", () => {
+    if (economy.refillLives()) audio.sfx.created();
+    updateWallet();
+  });
+  $("buy-hammers").addEventListener("click", () => {
+    if (economy.buyHammers()) audio.sfx.created();
+    updateWallet();
+  });
+  $("coin-packs").innerHTML = economy.COIN_PACKS.map(
+    (p) => `<button class="coin-pack" data-pack="${p.id}">${COIN}${p.coins.toLocaleString()}<br><b>${p.price}</b></button>`,
+  ).join("");
+  $("coin-packs")
+    .querySelectorAll<HTMLButtonElement>(".coin-pack")
+    .forEach((btn) =>
+      btn.addEventListener("click", () => {
+        if (economy.buyCoinsDemo(btn.dataset.pack!)) audio.sfx.win();
+        updateWallet();
+      }),
+    );
+  $("no-lives-refill").addEventListener("click", () => {
+    if (economy.refillLives()) {
+      audio.sfx.created();
+      $("no-lives").hidden = true;
+    }
+    updateWallet();
+  });
+  $("no-lives-store").addEventListener("click", openStore);
+  $("no-lives-close").addEventListener("click", () => ($("no-lives").hidden = true));
+  economy.settleAbandoned();
+  updateWallet();
+  window.setInterval(updateWallet, 1000);
+  $("hammer").addEventListener("click", () => !busy && setHammer(!hammer));
   $("download").addEventListener("click", downloadLog);
   $<HTMLInputElement>("fast").addEventListener("change", (e) =>
     setSpeed((e.target as HTMLInputElement).checked ? 0.35 : 1),
@@ -446,7 +1145,11 @@ async function main(): Promise<void> {
   }
 
   // For automated tests and curious readers: window.gemGarden.
-  Object.assign(window, { gemGarden: { play, startLevel, showTitle, identity, view: () => view, engine: () => engine, board: () => board } });
+  Object.assign(window, { gemGarden: { play, startLevel, showTitle, identity, view: () => view, engine: () => engine, board: () => board, busy: () => busy, speed: setSpeed } });
+  // Safety net for stuck gems (see Board.tidy).
+  window.setInterval(() => {
+    if (!busy && !dragFrom && !introRunning && engine) board.tidy();
+  }, 1000);
 }
 
 main().catch((err) => {

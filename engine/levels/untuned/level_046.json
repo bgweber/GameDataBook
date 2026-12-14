@@ -1,0 +1,23 @@
+{
+  "id": 46,
+  "rows": 11,
+  "cols": 9,
+  "colors": 5,
+  "moves": 21,
+  "tier": "super_hard",
+  "storm_moves": 13,
+  "layout": [
+    ".........",
+    "....H....",
+    "S.......S",
+    ".HVF7FVH.",
+    "....V....",
+    "8.VFFFV.8",
+    ".........",
+    "...7F7...",
+    ".........",
+    "7.77F77.7",
+    "........."
+  ],
+  "goals": [{"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 3}]
+}
