@@ -42,6 +42,10 @@ pub struct Level {
     /// Moves a storm cloud gives the player before the level is lost.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub storm_moves: Option<u32>,
+    /// Acorns that arrive from the top during play, on top of any placed in
+    /// the layout. The acorn goal counts both.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acorn_drops: Option<u32>,
 }
 
 pub const DEFAULT_HAMMERS: u32 = 3;

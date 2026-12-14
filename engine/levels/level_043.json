@@ -1,21 +1,22 @@
 {
   "id": 43,
-  "rows": 9,
+  "rows": 10,
   "cols": 9,
   "colors": 4,
-  "moves": 20,
-  "tier": "super_hard",
-  "storm_moves": 9,
+  "moves": 26,
+  "tier": "hard",
+  "storm_moves": 16,
   "layout": [
     ".........",
-    "JJJJJJKKJ",
-    "VVVV7VVVV",
-    "KKJKJJKJK",
-    "VV98W89VV",
-    "799V7V997",
-    "KKJJJJJJK",
-    "77WWVWW77",
-    "VWVVVVVWV"
+    "....H....",
+    "#..SJS..#",
+    "...4K4...",
+    "##KJJKJ##",
+    "..J4K4J..",
+    "###K4J###",
+    "1...J...1",
+    "4.......4",
+    "W.......W"
   ],
-  "goals": [{"type": "collect_color", "color": 0, "count": 135}, {"type": "clear_jelly"}, {"type": "break_blockers"}]
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 1}]
 }

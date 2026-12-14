@@ -3,11 +3,11 @@
 // say, then checks itself against the engine's view.
 
 import { Container, Graphics, Rectangle, Text } from "pixi.js";
-import type { CellView, ClearedTile, GameEvent, Pos, Tile, View } from "./engine";
+import type { CellView, ClearedTile, GameEvent, Pos, Special, Tile, View } from "./engine";
 import { COLORS, makeButterfly, makeTile } from "./tiles";
 import { makeBird, makeExit, makeObstacle, makePlanter, makeVines } from "./obstacles";
 import { sfx } from "./audio";
-import { animate, easeInQuad, easeOutBack, easeOutCubic, stopTweens, tween, wait, easeFall } from "./tween";
+import { animate, easeInQuad, easeOutBack, easeOutCubic, isTweening, stopTweens, tween, wait, easeFall } from "./tween";
 
 const PAD = 10;
 const MOSS_THIN = 0xe8b84a; // gold
@@ -43,8 +43,6 @@ export class BoardView extends Container {
   private cells: CellView[][] = [];
   private bg = new Graphics();
   private jelly = new Graphics();
-  /** Cells no gem can reach until something above them is cleared. */
-  private gaps = new Graphics();
   private tiles = new Container();
   private fx = new Container();
   private mask_ = new Graphics();
@@ -60,7 +58,7 @@ export class BoardView extends Container {
   constructor(cell: number) {
     super();
     this.cell = cell;
-    this.addChild(this.bg, this.jelly, this.gaps, this.obstLayer, this.hover, this.selection, this.hint, this.tiles, this.overLayer, this.fx, this.mask_);
+    this.addChild(this.bg, this.jelly, this.obstLayer, this.hover, this.selection, this.tiles, this.hint, this.overLayer, this.fx, this.mask_);
     this.tiles.mask = this.mask_;
     this.eventMode = "static";
     // Now and then a resting gem catches the light.
@@ -68,7 +66,9 @@ export class BoardView extends Container {
   }
 
   private playing = false;
-  /** Long chains speed up as they go, so a 10-cascade move doesn't drag. */
+  /** Fall speed multiplier. Stays at 1: long chains used to speed up after
+      the second cascade, but Ben found it broke the flow (Dec 14), and big
+      clears should take their time. */
   private pace = 1;
 
   /** A quick four-point glint on a random gem, while the board is at rest. */
@@ -201,40 +201,6 @@ export class BoardView extends Container {
     }
     this.select(null);
     this.showHint(null);
-    this.drawGaps();
-  }
-
-  /** Empty cells after a move settles: a shaded, hatched cell with a small
-   * arrow up to whatever is in the way, so a gap never looks like a bug. */
-  private drawGaps(): void {
-    const s = this.cell;
-    this.gaps.clear();
-    for (let r = 0; r < this.rows; r++) {
-      for (let c = 0; c < this.cols; c++) {
-        const cell = this.cells[r][c];
-        if (!cell.playable || cell.blocker || this.sprites.has(key([r, c]))) continue;
-        const x = PAD + c * s + 3;
-        const y = PAD + r * s + 3;
-        const w = s - 6;
-        this.gaps.roundRect(x, y, w, w, 9).fill({ color: 0x5e3a1a, alpha: 0.3 });
-        // Diagonal hatching: lines x + y = t across the cell.
-        for (let t = 10; t < 2 * w; t += 10) {
-          this.gaps
-            .moveTo(x + Math.max(0, t - w), y + Math.min(t, w))
-            .lineTo(x + Math.min(t, w), y + Math.max(0, t - w))
-            .stroke({ width: 2, color: 0x5e3a1a, alpha: 0.2 });
-        }
-        // An arrow up: something above is in the way.
-        const cx = x + w / 2;
-        const cy = y + w / 2;
-        this.gaps.circle(cx, cy, w * 0.22).fill({ color: 0xfff8e8, alpha: 0.75 });
-        this.gaps
-          .moveTo(cx - 6, cy + 3)
-          .lineTo(cx, cy - 4)
-          .lineTo(cx + 6, cy + 3)
-          .stroke({ width: 3, color: 0x6e4420, alpha: 0.85, cap: "round", join: "round" });
-      }
-    }
   }
 
   private drawJelly(): void {
@@ -337,7 +303,7 @@ export class BoardView extends Container {
   select(p: Pos | null): void {
     this.selection.clear();
     if (this.lifted && !this.lifted.destroyed) {
-      stopTweens(this.lifted);
+      stopTweens(this.lifted, ["scale"]);
       void tween(this.lifted, { scale: 1 }, 90);
     }
     this.lifted = null;
@@ -350,7 +316,7 @@ export class BoardView extends Container {
     const sp = this.sprites.get(key(p));
     if (sp) {
       this.lifted = sp;
-      stopTweens(sp);
+      stopTweens(sp, ["scale"]);
       void tween(sp, { scale: 1.12 }, 110, easeOutBack);
     }
   }
@@ -363,13 +329,51 @@ export class BoardView extends Container {
     this.hover.roundRect(PAD + p[1] * s + 2, PAD + p[0] * s + 2, s - 4, s - 4, 10).fill({ color: 0xffffff, alpha: 0.28 });
   }
 
+  private hintCells: Pos[] = [];
+  private hintFrame = 0;
+
+  /** Point out a swap: a pulsing white ring around both gems, drawn above
+      them, and the two gems nudging toward each other so it's clear which
+      pair to swap. null puts the gems back and clears it. */
   showHint(cells: Pos[] | null): void {
-    this.hint.clear();
-    if (!cells) return;
-    const s = this.cell;
-    for (const p of cells) {
-      this.hint.roundRect(PAD + p[1] * s + 4, PAD + p[0] * s + 4, s - 8, s - 8, 10).fill({ color: 0x14401a, alpha: 0.22 });
+    cancelAnimationFrame(this.hintFrame);
+    for (const p of this.hintCells) {
+      const sp = this.sprites.get(key(p));
+      if (sp && !sp.destroyed) {
+        sp.x = this.cx(p[1]);
+        sp.y = this.cy(p[0]);
+      }
     }
+    this.hintCells = [];
+    this.hint.clear();
+    if (!cells || cells.length !== 2) return;
+    this.hintCells = cells;
+    const s = this.cell;
+    const [a, b] = cells;
+    for (const p of cells) {
+      const x = PAD + p[1] * s + 3, y = PAD + p[0] * s + 3;
+      // White with a dark green edge: stands out on grass, gold moss and wood.
+      this.hint.roundRect(x, y, s - 6, s - 6, 12).stroke({ color: 0x14401a, width: 8, alignment: 1 });
+      this.hint.roundRect(x + 2, y + 2, s - 10, s - 10, 10).stroke({ color: 0xffffff, width: 4, alignment: 1 });
+    }
+    const start = performance.now();
+    const step = (now: number) => {
+      const sa = this.sprites.get(key(a)), sb = this.sprites.get(key(b));
+      if (!sa || !sb || sa.destroyed || sb.destroyed) return this.showHint(null);
+      const t = (now - start) / 1000;
+      // The ring breathes; the gems give two quick nudges, then rest.
+      this.hint.alpha = 0.7 + 0.3 * Math.sin(t * Math.PI * 2);
+      const phase = (t % 1.4) / 1.4;
+      const bump = phase < 0.4 ? Math.abs(Math.sin((phase / 0.4) * 2 * Math.PI)) : 0;
+      const d = 0.14 * s * bump;
+      const dx = Math.sign(b[1] - a[1]), dy = Math.sign(b[0] - a[0]);
+      sa.x = this.cx(a[1]) + dx * d;
+      sa.y = this.cy(a[0]) + dy * d;
+      sb.x = this.cx(b[1]) - dx * d;
+      sb.y = this.cy(b[0]) - dy * d;
+      this.hintFrame = requestAnimationFrame(step);
+    };
+    this.hintFrame = requestAnimationFrame(step);
   }
 
   /** The center of a cell, in board coordinates. */
@@ -386,7 +390,7 @@ export class BoardView extends Container {
     for (const p of this.previewed) {
       const sp = this.sprites.get(key(p));
       if (!sp) continue;
-      stopTweens(sp);
+      stopTweens(sp, ["x", "y"]);
       void tween(sp, { x: this.cx(p[1]), y: this.cy(p[0]) }, 90);
     }
     this.previewed = [];
@@ -398,7 +402,7 @@ export class BoardView extends Container {
     ]) {
       const sp = this.sprites.get(key(p));
       if (!sp) continue;
-      stopTweens(sp);
+      stopTweens(sp, ["x", "y"]);
       void tween(
         sp,
         {
@@ -416,22 +420,66 @@ export class BoardView extends Container {
   commitPreview(): void {
     for (const p of this.previewed) {
       const sp = this.sprites.get(key(p));
-      if (sp) stopTweens(sp);
+      if (sp) stopTweens(sp, ["x", "y"]);
     }
     this.previewed = [];
   }
 
+  /** Send the gems in these cells home (a previewed swap that won't play). */
+  home(cells: Pos[]): void {
+    for (const p of cells) {
+      const sp = this.sprites.get(key(p));
+      if (!sp || sp.destroyed) continue;
+      stopTweens(sp, ["x", "y", "scale"]);
+      void tween(sp, { x: this.cx(p[1]), y: this.cy(p[0]), scale: sp === this.lifted ? 1.12 : 1 }, 120);
+    }
+  }
+
+  /** Gems resting away from their cell while nothing is moving them. */
+  strays(): TileSprite[] {
+    if (this.playing || this.hintCells.length > 0 || this.previewed.length > 0) return [];
+    const out: TileSprite[] = [];
+    for (const [k, sp] of this.sprites) {
+      if (sp.destroyed || isTweening(sp)) continue;
+      const [r, c] = k.split(",").map(Number);
+      const scale = sp === this.lifted ? 1.12 : 1;
+      if (Math.abs(sp.x - this.cx(c)) > 0.5 || Math.abs(sp.y - this.cy(r)) > 0.5 || Math.abs(sp.scale.x - scale) > 0.01 || sp.alpha < 0.99)
+        out.push(sp);
+    }
+    return out;
+  }
+
+  /** Safety net, run while the game is idle: any gem left away from its cell
+      goes back. Should never fire; the count is logged so a bug shows. */
+  tidied = 0;
+  tidy(): void {
+    const stray = this.strays();
+    if (stray.length === 0) return;
+    for (const [k, sp] of this.sprites) {
+      if (!stray.includes(sp)) continue;
+      const [r, c] = k.split(",").map(Number);
+      void tween(sp, { x: this.cx(c), y: this.cy(r), scale: sp === this.lifted ? 1.12 : 1, alpha: 1 }, 150);
+    }
+    this.tidied += stray.length;
+    console.warn(`board: put back ${stray.length} gem(s) left away from their cell`);
+  }
+
   /** A rejected swap: the two tiles nudge toward each other and back. */
   async bump(a: Pos, b: Pos): Promise<void> {
+    // Either cell may hold no gem (an obstacle): nudge what's there, and
+    // always end with both back home, wherever a drag left them leaning.
     const sa = this.sprites.get(key(a));
     const sb = this.sprites.get(key(b));
-    if (!sa || !sb) return;
+    for (const sp of [sa, sb]) if (sp) stopTweens(sp, ["x", "y"]);
     const dx = (this.cx(b[1]) - this.cx(a[1])) * 0.25;
     const dy = (this.cy(b[0]) - this.cy(a[0])) * 0.25;
-    await Promise.all([tween(sa, { x: sa.x + dx, y: sa.y + dy }, 90), tween(sb, { x: sb.x - dx, y: sb.y - dy }, 90)]);
     await Promise.all([
-      tween(sa, { x: this.cx(a[1]), y: this.cy(a[0]) }, 140),
-      tween(sb, { x: this.cx(b[1]), y: this.cy(b[0]) }, 140),
+      sa ? tween(sa, { x: this.cx(a[1]) + dx, y: this.cy(a[0]) + dy }, 90) : Promise.resolve(),
+      sb ? tween(sb, { x: this.cx(b[1]) - dx, y: this.cy(b[0]) - dy }, 90) : Promise.resolve(),
+    ]);
+    await Promise.all([
+      sa ? tween(sa, { x: this.cx(a[1]), y: this.cy(a[0]) }, 140) : Promise.resolve(),
+      sb ? tween(sb, { x: this.cx(b[1]), y: this.cy(b[0]) }, 140) : Promise.resolve(),
     ]);
   }
 
@@ -440,7 +488,6 @@ export class BoardView extends Container {
   async play(events: GameEvent[]): Promise<void> {
     this.playing = true;
     this.pace = 1;
-    this.gaps.clear();
     try {
       await this.playEvents(events);
     } finally {
@@ -456,7 +503,7 @@ export class BoardView extends Container {
     // chains ripple outward. Obstacles take their hits the same way.
     let effects: Promise<void>[] = [];
     let falls: { from: Pos; to: Pos }[] = [];
-    let spawns: { cell: Pos; color: number }[] = [];
+    let spawns: { cell: Pos; color: number; special?: Special }[] = [];
     let converting = false;
     let inCombo = false;
     let swarm = false;
@@ -471,6 +518,10 @@ export class BoardView extends Container {
     for (const ev of events) {
       if (ev.type === "cleared") clearedBy.set(ev.cascade, new Map(ev.tiles.map((t) => [key(t.cell), t])));
     }
+    // Matches that make a power-up: their gems slide together into the cell
+    // where it appears, and it pops in once they've merged.
+    const createdAt = events.filter((ev) => ev.type === "special_created") as { cascade: number; cell: Pos }[];
+    const merged = new Map<string, Promise<void>>();
     // Cells some effect of this cascade will reach, and the ones reached so far.
     let covered = new Set<string>();
     let reached = new Set<string>();
@@ -532,7 +583,14 @@ export class BoardView extends Container {
           matchedCascade = e.cascade;
           const cl = clearedBy.get(e.cascade);
           const tiles = e.cells.map((c) => cl?.get(key(c))).filter((t): t is ClearedTile => !!t && t.special === "none");
-          effects.push(this.animClear(tiles));
+          const made = createdAt.find((s) => s.cascade === e.cascade && e.cells.some((c) => key(c) === key(s.cell)));
+          if (made) {
+            const done = this.animMerge(tiles, made.cell);
+            merged.set(key(made.cell), Promise.all([merged.get(key(made.cell)), done]).then(() => undefined));
+            effects.push(done);
+          } else {
+            effects.push(this.animClear(tiles));
+          }
           for (const [r, c] of e.cells) {
             for (const q of [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]] as Pos[]) nearMatch.add(key(q));
           }
@@ -682,9 +740,11 @@ export class BoardView extends Container {
         }
         case "special_created": {
           const sp = this.addTile(e.cell, { color: e.color, special: e.special });
-          sp.scale.set(0.2);
-          void tween(sp, { scale: 1 }, 320, easeOutBack);
-          if (!inCombo) {
+          const combo = inCombo;
+          const appear = () => {
+            sp.scale.set(0.2);
+            void tween(sp, { scale: 1 }, 320, easeOutBack);
+            if (combo) return;
             // A new power-up: a ring of light and a few sparkles.
             const ring = new Graphics().circle(0, 0, this.cell * 0.45).stroke({ width: 4, color: 0xfff3b0 });
             ring.x = sp.x;
@@ -693,8 +753,16 @@ export class BoardView extends Container {
             this.fx.addChild(ring);
             void Promise.all([tween(ring, { scale: 1.5 }, 380, easeOutCubic), tween(ring, { alpha: 0 }, 380, easeInQuad)]).then(() => ring.destroy());
             this.burst(sp.x, sp.y, [0xffffff, 0xfff3b0, 0xffd23f], 8, this.cell * 0.8);
+            sfx.created();
+          };
+          const waitFor = merged.get(key(e.cell));
+          if (waitFor) {
+            // Hidden until the match's gems have slid in.
+            sp.scale.set(0);
+            effects.push(waitFor.then(appear));
+          } else {
+            appear();
           }
-          if (!inCombo) sfx.created();
           if (inCombo) converting = true;
           break;
         }
@@ -707,7 +775,6 @@ export class BoardView extends Container {
         case "cascade_end":
           await Promise.all(effects);
           effects = [];
-          this.pace = Math.max(0.45, 1 - 0.12 * Math.max(0, e.cascade - 2));
           await this.animFall(falls, spawns);
           falls = [];
           spawns = [];
@@ -736,7 +803,7 @@ export class BoardView extends Container {
     } else if (special === "line_col") {
       for (let r = 0; r < this.rows; r++) if (r !== r0) out.push({ cell: [r, c0], t: Math.abs(r - r0) * HOSE_MS });
     } else if (special === "bomb") {
-      const rad = big ? 2 : 1;
+      const rad = big ? 3 : 2; // 7x7 for two Sprinklers, else 5x5 (rules v8)
       for (let r = r0 - rad; r <= r0 + rad; r++) {
         for (let c = c0 - rad; c <= c0 + rad; c++) {
           if (r < 0 || c < 0 || r >= this.rows || c >= this.cols || (r === r0 && c === c0)) continue;
@@ -812,7 +879,6 @@ export class BoardView extends Container {
     }
     this.drawJelly();
     this.drawObstacles();
-    this.drawGaps();
     if (fixed > 0) console.warn(`board: reconciled ${fixed} cells with the engine view`);
     return fixed;
   }
@@ -934,7 +1000,7 @@ export class BoardView extends Container {
       // A splash: water fills the 3x3, a ring spreads, and drops fly out.
       g.x = this.cx(p[1]);
       g.y = this.cy(p[0]);
-      const half = (big ? 2.5 : 1.5) * s;
+      const half = (big ? 3.5 : 2.5) * s;
       g.roundRect(-half, -half, half * 2, half * 2, s * 0.35).fill({ color: 0x5bc0f8, alpha: 0.55 });
       g.scale.set(0.3);
       this.fx.addChild(g);
@@ -944,10 +1010,10 @@ export class BoardView extends Container {
       ring.circle(0, 0, s * 0.8).stroke({ width: 5, color: 0xdff4ff, alpha: 0.95 });
       ring.scale.set(0.4);
       this.fx.addChild(ring);
-      this.burst(g.x, g.y, [0x5bc0f8, 0xdff4ff, 0x9fdcff], big ? 16 : 10, s * (big ? 2.6 : 1.6));
+      this.burst(g.x, g.y, [0x5bc0f8, 0xdff4ff, 0x9fdcff], big ? 20 : 14, s * (big ? 3.6 : 2.6));
       await Promise.all([
-        tween(g, { scale: 1 }, SPLASH_MS + (big ? 2 : 1) * SPLASH_RING_MS, easeOutCubic),
-        tween(ring, { scale: big ? 3.3 : 2.1 }, 320, easeOutCubic),
+        tween(g, { scale: 1 }, SPLASH_MS + (big ? 3 : 2) * SPLASH_RING_MS, easeOutCubic),
+        tween(ring, { scale: big ? 4.6 : 3.3 }, 360, easeOutCubic),
         tween(ring, { alpha: 0 }, 320, easeInQuad),
       ]);
       await tween(g, { alpha: 0 }, 160, easeInQuad);
@@ -1044,6 +1110,44 @@ export class BoardView extends Container {
     await Promise.all(anims);
   }
 
+  /** A match that makes a power-up: its gems slide into the cell where the
+   * power-up will appear, shrinking as they go, and merge with a flash. */
+  private async animMerge(tiles: ClearedTile[], at: Pos): Promise<void> {
+    const x = this.cx(at[1]);
+    const y = this.cy(at[0]);
+    const anims: Promise<void>[] = [];
+    for (const t of tiles) {
+      const sp = this.sprites.get(key(t.cell));
+      if (!sp) continue;
+      this.sprites.delete(key(t.cell));
+      if (sp === this.lifted) this.lifted = null;
+      this.hooks.cleared?.(t, sp.x, sp.y);
+      const home = key(t.cell) === key(at);
+      // Draw the sliding gems above the rest, the farthest ones a touch later.
+      this.tiles.addChild(sp);
+      const far = Math.abs(t.cell[0] - at[0]) + Math.abs(t.cell[1] - at[1]);
+      anims.push(
+        (async () => {
+          stopTweens(sp);
+          if (home) {
+            await tween(sp, { scale: 1.18 }, 120, easeOutCubic);
+            await wait(90);
+          } else {
+            await tween(sp, { scale: 1.08 }, 60, easeOutCubic);
+            await Promise.all([
+              tween(sp, { x, y }, 150 + 25 * far, easeInQuad),
+              tween(sp, { scale: 0.55 }, 150 + 25 * far, easeInQuad),
+            ]);
+          }
+          sp.destroy();
+        })(),
+      );
+    }
+    await Promise.all(anims);
+    const color = tiles[0] && COLORS[tiles[0].color] ? COLORS[tiles[0].color].fill : 0xffe066;
+    this.burst(x, y, [color, 0xffffff], 6, this.cell * 0.6);
+  }
+
   /** Small sparks flying out from a point and fading. Not awaited. */
   private burst(x: number, y: number, colors: number[], n: number, reach: number): void {
     for (let i = 0; i < n; i++) {
@@ -1099,7 +1203,7 @@ export class BoardView extends Container {
     canvas.style.transform = "";
   }
 
-  private async animFall(falls: { from: Pos; to: Pos }[], spawns: { cell: Pos; color: number }[]): Promise<void> {
+  private async animFall(falls: { from: Pos; to: Pos }[], spawns: { cell: Pos; color: number; special?: Special }[]): Promise<void> {
     const anims: Promise<void>[] = [];
     // Slow enough to watch: a big clear should take a moment to rain down.
     // Lower gems start first, so each column pours in from the bottom up.
@@ -1120,7 +1224,7 @@ export class BoardView extends Container {
     for (const s of spawns) perCol.set(s.cell[1], (perCol.get(s.cell[1]) ?? 0) + 1);
     for (const s of spawns) {
       const drop = perCol.get(s.cell[1])!;
-      const sp = this.addTile(s.cell, { color: s.color, special: "none" }, this.cy(s.cell[0] - drop));
+      const sp = this.addTile(s.cell, { color: s.color, special: s.special ?? "none" }, this.cy(s.cell[0] - drop));
       anims.push(fall(sp, { y: this.cy(s.cell[0]) }, drop, s.cell[0]));
     }
     await Promise.all(anims);

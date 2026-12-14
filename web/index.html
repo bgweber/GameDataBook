@@ -7,17 +7,31 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><polygon points='10,1 19,10 10,19 1,10' fill='%23f5c518'/></svg>" />
   </head>
   <body>
+  <!-- One bar: wallet, then the level controls (in a level), then the
+       music and sound buttons. -->
+  <div id="topbar">
   <div id="wallet" aria-live="polite">
     <span id="lives" title="Lives: losing or quitting a level takes one">❤ 5</span>
     <span id="life-timer" class="small" title="Time to the next life"></span>
     <span id="coins" title="Coins">0</span>
     <button id="store-open">Store</button>
   </div>
+  <header>
+    <h1>Gem Garden</h1>
+    <div class="controls">
+      <button id="menu" title="Back to the title screen">☰ Menu</button>
+      <button id="account-chip" class="account-chip" title="Sign in or switch account"></button>
+      <select id="level" aria-label="Level"></select>
+      <span id="tier-badge" class="tier-badge"></span>
+      <button id="new" title="Same level, new random board">New board</button>
+    </div>
+  </header>
   <div id="audio-toggles">
     <button id="jukebox" class="icon-btn" title="Next song" aria-label="Next song"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     <button id="music-toggle" class="icon-btn" title="Music on/off" aria-label="Music"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17" r="2.6" fill="currentColor"/><circle cx="16.5" cy="15" r="2.6" fill="currentColor"/><line class="slash" x1="3" y1="21" x2="21" y2="3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <button id="sfx-toggle" class="icon-btn" title="Sound effects on/off" aria-label="Sound effects"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="slash" x1="3" y1="21" x2="21" y2="3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <div id="now-playing" aria-live="polite" hidden></div>
+  </div>
   </div>
 
     <section id="title" hidden>
@@ -61,16 +75,6 @@
     </section>
 
     <div id="game">
-    <header>
-      <h1>Gem Garden</h1>
-      <div class="controls">
-        <button id="menu" title="Back to the title screen">☰ Menu</button>
-        <button id="account-chip" class="account-chip" title="Sign in or switch account"></button>
-        <select id="level" aria-label="Level"></select>
-        <span id="tier-badge" class="tier-badge"></span>
-        <button id="new" title="Same level, new random board">New board</button>
-      </div>
-    </header>
 
     <main>
       <div id="stage"><div id="praise" class="praise" aria-live="polite" hidden></div><div id="banner" class="banner" hidden></div></div>
@@ -84,7 +88,6 @@
         <ul id="goals" class="goal-cards"></ul>
         <div class="buttons boosters">
           <button id="hammer" class="booster" title="Clear any one tile without using a move. Hammers carry over between levels; win a level for the first time to earn one">Hammer</button>
-          <button id="hint" class="booster">Hint</button>
         </div>
         <details class="how-mini">
           <summary>How to play</summary>

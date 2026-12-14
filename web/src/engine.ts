@@ -81,7 +81,7 @@ export type GameEvent =
   | { type: "cleared"; cascade: number; tiles: ClearedTile[] }
   | { type: "jelly_hit"; cell: Pos; strength: number }
   | { type: "fell"; from: Pos; to: Pos }
-  | { type: "spawned"; cell: Pos; color: number }
+  | { type: "spawned"; cell: Pos; color: number; special?: Special }
   | { type: "cascade_end"; cascade: number }
   | { type: "shuffled"; tiles: ClearedTile[] }
   | { type: "blocker_hit"; cascade: number; cell: Pos; kind: BlockerKind; hp: number; petals: number }

@@ -1,7 +1,7 @@
 {
   "final": {
-    "moves_left": 34,
-    "score": 5060,
+    "moves_left": 37,
+    "score": 4650,
     "status": "won"
   },
   "level": "level_003.json",
@@ -40,47 +40,19 @@
       "type": "swap"
     },
     {
-      "a": [
+      "cell": [
         5,
-        6
+        5
       ],
-      "b": [
-        6,
-        6
-      ],
-      "type": "swap"
-    },
-    {
-      "a": [
-        5,
-        7
-      ],
-      "b": [
-        5,
-        8
-      ],
-      "type": "swap"
-    },
-    {
-      "a": [
-        1,
-        2
-      ],
-      "b": [
-        2,
-        2
-      ],
-      "type": "swap"
+      "type": "hammer"
     }
   ],
-  "rules_version": 7,
+  "rules_version": 9,
   "seed": 3,
   "state_hashes": [
-    "82f4961edbd29bf8",
-    "1cb34e55aa961573",
-    "2e98accbe8b771fd",
-    "fa12389bc2511389",
-    "4b3e29f3968dffb4",
-    "acfbedb7d8fcabca"
+    "3cea9dc6f9fe068a",
+    "7806ec13769334bc",
+    "e1e6bca1c4e56be3",
+    "74095ba8c073f714"
   ]
 }

@@ -6,6 +6,6 @@ pub mod game;
 pub mod level;
 pub mod rng;
 
-pub use game::{Event, Game, Move, Special, Status, Tile, NO_COLOR, RULES_VERSION};
+pub use game::{Blocker, Event, Game, Move, Special, Status, Tile, NO_COLOR, RULES_VERSION};
 pub use level::{BlockerKind, Goal, Level, DEFAULT_HAMMERS};
 pub use rng::Pcg32;

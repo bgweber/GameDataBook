@@ -1,0 +1,22 @@
+{
+  "id": 45,
+  "rows": 9,
+  "cols": 9,
+  "colors": 5,
+  "moves": 38,
+  "tier": "super_hard",
+  "storm_moves": 23,
+  "acorn_drops": 1,
+  "layout": [
+    "...A.A...",
+    ".........",
+    "..KJJJJ..",
+    "##J3S3J##",
+    "##JW.WJ##",
+    "##J...J##",
+    ".3JJ.JJ3.",
+    "..1.1.1..",
+    "........."
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}, {"type": "collect_acorns", "count": 3}]
+}

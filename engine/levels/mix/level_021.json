@@ -1,0 +1,21 @@
+{
+  "id": 21,
+  "rows": 10,
+  "cols": 9,
+  "colors": 4,
+  "moves": 22,
+  "tier": "hard",
+  "layout": [
+    ".........",
+    "...###...",
+    "...###...",
+    "....#....",
+    ".........",
+    "W.H.W.H.W",
+    "..WPPPW..",
+    "..WPPPW..",
+    "W.H...H.W",
+    "........."
+  ],
+  "goals": [{"type": "collect_color", "color": 0, "count": 40}, {"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 4}]
+}

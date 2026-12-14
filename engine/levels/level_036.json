@@ -1,20 +1,21 @@
 {
   "id": 36,
-  "rows": 9,
+  "rows": 10,
   "cols": 9,
   "colors": 4,
-  "moves": 41,
+  "moves": 20,
   "tier": "hard",
   "layout": [
     ".........",
-    "...#.#...",
-    ".1..F..1.",
-    "###.1.###",
-    "..8...8..",
-    "###.9.###",
-    "F...1...F",
-    ".19#.#91.",
-    "........."
+    ".........",
+    ".JKKJJJK.",
+    "F4.....4F",
+    "#J.....J#",
+    "#4..4..4#",
+    "#J.....J#",
+    "4K.....J4",
+    ".JJJKJJJ.",
+    "W.4...4.W"
   ],
-  "goals": [{"type": "collect_color", "color": 1, "count": 30}, {"type": "break_blockers"}]
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}]
 }

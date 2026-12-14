@@ -25,17 +25,40 @@
 
 body {
   margin: 0;
-  padding: 16px 24px 32px;
+  padding: 10px 16px 32px;
 }
 
-header {
+/* One bar across the top: the wallet on the left, the level controls in
+   the middle (only during a level), the music and sound buttons on the
+   right. Each part sits above the title screen (a fixed layer); the
+   wallet and sound buttons also stay above dialogs, the level controls
+   go under them. */
+#topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  max-width: 980px;
-  margin: 0 auto 16px;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+header {
+  position: relative;
+  z-index: 5;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+body:has(#game[hidden]) #topbar header {
+  visibility: hidden;
+}
+
+header h1 {
+  font-size: 26px;
+  white-space: nowrap;
 }
 
 h1 {
@@ -58,7 +81,28 @@ h2 {
 
 .controls {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+/* Narrower windows: drop the game's name from the bar (the title screen
+   and the tab carry it), then move the level controls to a second row. */
+@media (max-width: 1360px) {
+  header h1 {
+    display: none;
+  }
+}
+@media (max-width: 1060px) {
+  #topbar {
+    flex-wrap: wrap;
+  }
+  header {
+    order: 3;
+    flex-basis: 100%;
+  }
+  body:has(#game[hidden]) #topbar header {
+    display: none;
+  }
 }
 
 /* Chunky green buttons that press down. */
@@ -119,6 +163,7 @@ main {
 #stage canvas {
   display: block;
   max-width: 100%;
+  /* Its on-screen size is set by fitBoard() in main.ts. */
   height: auto !important;
   touch-action: none;
   border-radius: 16px;
@@ -504,13 +549,12 @@ button:disabled {
   transform: none;
 }
 
-/* Music and sound-effect switches, always in the top-right corner. */
+/* Music and sound-effect switches, at the right end of the top bar. */
 #audio-toggles {
-  position: fixed;
-  align-items: flex-start;
-  top: 10px;
-  right: 12px;
+  position: relative;
   z-index: 20;
+  flex: none;
+  align-items: flex-start;
   display: flex;
   gap: 6px;
 }
@@ -544,16 +588,11 @@ button:disabled {
   display: none;
 }
 
-header {
-  padding-right: 142px;
-}
-
-/* Lives and coins, always in the top-left corner. */
+/* Lives and coins, at the left end of the top bar. */
 #wallet {
-  position: fixed;
-  top: 10px;
-  left: 12px;
+  position: relative;
   z-index: 20;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -572,10 +611,6 @@ header {
 #wallet button {
   padding: 4px 12px;
   border-radius: 999px;
-}
-
-body {
-  padding-top: 64px;
 }
 
 .tier-badge:empty {
@@ -770,6 +805,40 @@ button:active:not(:disabled) {
   border: 3px solid var(--wood-edge);
   box-shadow: 0 3px 0 rgba(60, 35, 12, 0.3);
   transform-origin: center !important;
+}
+/* Resting the pointer on a goal card (or tapping it) says how to meet it. */
+.goal-cards li.goal {
+  position: relative;
+  cursor: help;
+}
+.gtip {
+  display: none;
+}
+#goals li.goal .gtip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 8;
+  width: 230px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #3c2810;
+  color: #fff8e8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+#goals li.goal .gtip b {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 900;
+  color: #ffd98a;
+}
+#goals li.goal:hover .gtip,
+#goals li.goal:focus .gtip {
+  display: block;
 }
 .goal-cards li.goal .gicon {
   display: grid;
@@ -1117,18 +1186,14 @@ details.dev {
     padding-left: 8px;
     padding-right: 8px;
   }
-  /* The wallet and the sound buttons sit in the corners; the header wraps
-     below them. */
-  header {
-    padding: 52px 0 0;
-    justify-content: center;
+  /* The wallet and the sound buttons share the first row; the level
+     controls wrap below them. */
+  #topbar {
     gap: 8px;
     margin-bottom: 10px;
   }
-  header h1 {
-    flex-basis: 100%;
-    text-align: center;
-    font-size: 26px;
+  header {
+    gap: 8px;
   }
   header .controls {
     flex-wrap: wrap;

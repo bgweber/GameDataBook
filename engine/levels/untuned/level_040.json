@@ -1,0 +1,21 @@
+{
+  "id": 40,
+  "rows": 10,
+  "cols": 9,
+  "colors": 5,
+  "moves": 20,
+  "tier": "super_hard",
+  "layout": [
+    ".........",
+    "...HJH...",
+    "...JJJ...",
+    "5.4K4J4.5",
+    ".J4JJK4J.",
+    ".KJJKKJJ.",
+    "..JKKJK..",
+    "...J5K...",
+    "....5....",
+    "....5...."
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 2}]
+}

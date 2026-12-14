@@ -3,18 +3,18 @@
   "rows": 9,
   "cols": 9,
   "colors": 4,
-  "moves": 28,
-  "tier": "super_hard",
+  "moves": 22,
+  "tier": "hard",
   "layout": [
+    "###...###",
+    "##V...V##",
+    "#..V.V..#",
+    "2333.3332",
+    "V.......V",
+    "233.2.332",
     ".........",
-    "..#.J.#..",
-    "..#KJJ#..",
-    "4.KJJJJ.4",
-    ".JJJJJJJ.",
-    "..KJJKK..",
-    "..#.J.#..",
-    ".4#444#4.",
-    "........."
+    ".3323233.",
+    "V.......V"
   ],
-  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}]
+  "goals": [{"type": "break_blockers"}]
 }

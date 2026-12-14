@@ -1,21 +1,22 @@
 {
   "id": 30,
-  "rows": 9,
+  "rows": 10,
   "cols": 9,
-  "colors": 4,
-  "moves": 17,
+  "colors": 5,
+  "moves": 29,
   "tier": "super_hard",
-  "storm_moves": 9,
+  "acorn_drops": 2,
   "layout": [
+    "....A....",
+    "VVH...HVV",
+    ".........",
+    ".FF.V.FF.",
     ".........",
     ".........",
-    "7.8S7S8.7",
-    "#9H.7.H9#",
-    "#.W7.7W.#",
-    "#97W8W79#",
-    "8.7.W.7.8",
-    "9..WHW..9",
+    "...F.F...",
+    ".........",
+    ".........",
     "........."
   ],
-  "goals": [{"type": "collect_color", "color": 3, "count": 135}, {"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 3}]
+  "goals": [{"type": "break_blockers"}, {"type": "collect_acorns", "count": 3}, {"type": "catch_hummingbirds", "count": 2}]
 }

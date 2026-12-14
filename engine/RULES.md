@@ -1,4 +1,4 @@
-# Game rules (rules version 7)
+# Game rules (rules version 9)
 
 This is the specification of **Gem Garden**, the book's match-3 game. The Rust engine in
 `engine/core` implements it, the web game and the simulator both call that
@@ -30,7 +30,7 @@ wrong and bump `RULES_VERSION` if the behavior changes.
   color**. They never match, and they break runs of gems. There are four:
   - **Garden Hose** (`line_row`, `line_col`): sprays its whole row (left to
     right) or column (top to bottom), clearing it.
-  - **Sprinkler** (`bomb`): clears the 3 x 3 square around it.
+  - **Sprinkler** (`bomb`): clears the 5 x 5 square around it (3 x 3 through rules v7).
   - **Butterfly** (`propeller`): clears itself and its four neighbors (a plus
     shape), then flies to a target cell and clears it.
   - **Rainbow** (`rainbow`): clears every gem of one color.
@@ -132,13 +132,21 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
 5. **Clear.** Every matched tile not turned into a special is cleared.
    Clearing a special activates it, which adds more tiles to clear:
    - a line clears every tile in its row or column;
-   - a bomb clears the 3 x 3 square around it;
+   - a bomb clears the 5 x 5 square around it (3 x 3 through v7);
    - a propeller clears itself and its four neighbors, then flies to a
-     target and clears that tile. The target is chosen from tiles not
-     already being cleared: while the level has a jelly goal, jelly cells
-     score highest (strength 2 above strength 1); then tiles of a color a
-     collect goal still needs; then any tile. Ties are broken by drawing from
-     the game's random number generator;
+     target and clears that tile (rules v9). It picks, among cells not
+     already being cleared this move, the one where its hit helps most. A
+     cell's value: a storm gem with 3 moves or fewer left, 41; a later
+     storm, 13; a hummingbird still to catch, +20; an obstacle on its last
+     hit, 14 (a seed pod +5 for its burst), an obstacle with hits to spare,
+     6, with +3 for a stone (only blasts break it), +4 for a weed (before
+     it spreads) and +2 for a planter box (all a third as much when no goal
+     needs obstacles); vines, +12 (+4 without that goal); moss while moss
+     is a goal, +8; a gem of a color still to collect, +5; the gem under an
+     acorn still to bring down, +6; any gem, 1. Carrying a hose or a
+     Sprinkler, it adds up the values over the cells that blast would
+     reach (a planter box once) and lands where the total is highest.
+     Ties are broken by drawing from the game's random number generator;
    - a rainbow clears every gem of the most common color on the board
      (ties: the lowest color index), unless step 2 set its target color.
    Activation repeats until no new specials are hit.
@@ -182,7 +190,7 @@ Power-ups caught in a combo's blast fire on their own.
 | Butterfly + Hose or Sprinkler | Clears around, flies to a target carrying the other, which fires there (a hose in its own direction) |
 | Hose + Hose | The whole row and column through the swap cell, whichever way the hoses face |
 | Hose + Sprinkler | 3 rows and 3 columns centered on the swap cell |
-| Sprinkler + Sprinkler | 5x5 centered on the swap cell |
+| Sprinkler + Sprinkler | 7x7 centered on the swap cell (5x5 through v7) |
 | Rainbow + Hose or Sprinkler | Every gem of the most common color (ties at random) becomes that power-up (converted hoses point at random), then they all fire, and so does the one swapped in. Converted gems keep their color, so they count toward collect goals, but as power-ups they never match |
 | Rainbow + Butterfly | A swarm: every gem of the most common color becomes a Butterfly, and every Butterfly (the converted ones and the one swapped in) flies straight to its own target without clearing around itself first |
 | Rainbow + Rainbow | Clears every tile on the board; jelly takes one hit |
@@ -196,7 +204,11 @@ A level has one or more goals, all of which must be met:
   any means count. Power-ups have no color and don't count.
 - **Clear obstacles** (`break_blockers`): no logs, stones, seed pods,
   flowers, planter boxes, weeds or vines are left.
-- **Collect acorns:** bring `count` acorns to the bottom row.
+- **Collect acorns:** bring `count` acorns to the bottom row. They needn't
+  all be on the board at the start: a level's `acorn_drops` acorns arrive
+  from the top during play. While some are still to come and fewer than two
+  are on the board, each new tile at the top has a 1 in 8 chance (from the
+  game's RNG) of being an acorn; `spawned` reports it with `special: acorn`.
 - **Catch hummingbirds:** catch `count` birds.
 - **Score:** reach at least `score` points. (The engine supports it; no
   level uses it.)

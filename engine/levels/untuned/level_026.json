@@ -1,0 +1,23 @@
+{
+  "id": 26,
+  "rows": 11,
+  "cols": 9,
+  "colors": 4,
+  "moves": 25,
+  "tier": "hard",
+  "storm_moves": 15,
+  "layout": [
+    ".........",
+    "HJKJHJJJH",
+    "#KJJKJJJ#",
+    "8K88788K8",
+    "##JJKKJ##",
+    ".7877787.",
+    "###JKJ###",
+    "J7877787J",
+    "JKJJJKJKJ",
+    "K8877788J",
+    "JKJJKJJJK"
+  ],
+  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 3}]
+}

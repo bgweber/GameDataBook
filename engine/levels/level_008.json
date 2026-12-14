@@ -1,20 +1,22 @@
 {
   "id": 8,
-  "rows": 9,
+  "rows": 10,
   "cols": 9,
   "colors": 4,
-  "moves": 19,
+  "moves": 22,
   "tier": "hard",
+  "acorn_drops": 2,
   "layout": [
+    "..A...A..",
     ".........",
     ".........",
-    "..2...2..",
     ".........",
+    "...2.2...",
     ".........",
-    "W.21.12.W",
+    "3213.3123",
     ".........",
-    ".2W...W2.",
+    "12.212.21",
     "........."
   ],
-  "goals": [{"type": "break_blockers"}]
+  "goals": [{"type": "break_blockers"}, {"type": "collect_acorns", "count": 4}]
 }

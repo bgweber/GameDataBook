@@ -1,20 +1,22 @@
 {
   "id": 21,
-  "rows": 9,
+  "rows": 10,
   "cols": 9,
   "colors": 4,
-  "moves": 31,
+  "moves": 24,
   "tier": "hard",
+  "storm_moves": 14,
   "layout": [
+    "###...###",
+    "##.S.S.##",
     "#.......#",
-    "#..#.#..#",
-    "..H...H..",
+    "728.8.827",
     ".........",
-    ".W.PPP.W.",
-    "...PPP...",
-    "...W.W...",
-    "#..#.#..#",
-    "#W.....W#"
+    ".8.121.8.",
+    ".........",
+    "22.333.22",
+    ".........",
+    "33.232.33"
   ],
-  "goals": [{"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 2}]
+  "goals": [{"type": "break_blockers"}]
 }

@@ -80,7 +80,7 @@ export const TIPS: Record<Mechanic, { name: string; text: string; icon: string }
   },
   acorn: {
     name: "Acorns",
-    text: "They don't match. Clear the gems under them to bring them down; one reaching the bottom row is collected.",
+    text: "They don't match. Clear the gems under them to bring them down; one reaching the bottom row is collected. More may drop in from the top.",
     icon: svg(
       `<rect x="2" y="2" width="40" height="40" rx="9" fill="#b4e09a"/><path d="M12 19h20v5a10 11 0 0 1-20 0z" fill="#d9a45c" stroke="#6e4420" stroke-width="2"/><path d="M9 19a13 8 0 0 1 26 0z" fill="#7a4a20" stroke="#4a2a10" stroke-width="2"/><line x1="22" y1="11" x2="23" y2="6" stroke="#4a2a10" stroke-width="2.4" stroke-linecap="round"/>`,
     ),

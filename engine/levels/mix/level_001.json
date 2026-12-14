@@ -1,0 +1,22 @@
+{
+  "id": 1,
+  "rows": 10,
+  "cols": 9,
+  "colors": 5,
+  "moves": 32,
+  "tier": "hard",
+  "storm_moves": 9,
+  "layout": [
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    "...S.S...",
+    "...H.H...",
+    ".........",
+    ".........",
+    ".H.....H.",
+    "........."
+  ],
+  "goals": [{"type": "collect_color", "color": 2, "count": 50}, {"type": "catch_hummingbirds", "count": 4}]
+}

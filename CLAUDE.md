@@ -260,13 +260,196 @@ Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
     mechanic the player hasn't seen, a "New in this level" card explains
     it in one line with a drawing; seen tips are kept per player, and
     "Show the mechanic tips again" in Settings resets them.
-  - An empty cell nothing can reach yet is shaded, hatched and marked
-    with an up arrow (drawn when a move settles), so it doesn't read as a
-    bug.
+  - (A shaded, hatched cue on empty cells nothing can reach was tried and
+    removed at Ben's call: keep it minimal, players will understand.)
   - Phones: the board scales to the screen (touch input maps through the
     scale), the header wraps under the corner buttons, pop-up cards fit,
     and very small phones get a tighter wallet. Checked at 360, 390, 768
     and 1280 px wide with no sideways scrolling.
+
+- **Sprinkler 5x5, rules v8 (Ben, Dec 13):** a Sprinkler clears the 5x5
+  around it (3x3 through v7), and Sprinkler + Sprinkler the 7x7 around
+  the cell the Sprinkler is dragged into (5x5 through v7), so the combo
+  stays a step above a single one and below the Rainbow combos. Tests
+  rewritten, golden replays regenerated, RULES.md and the board's splash
+  sizes updated, Chapter 5's example event says rules_version 8.
+- **Variable board heights (Ben, Dec 13):** levels are always 9 wide and
+  8 to 11 tall. The generator picks a height from the level's mechanics:
+  acorns, weeds and storms lean tall (room to work, longer drops), stones
+  and vines short and tight, the rest mostly 9. The 50 came out 6 at 8
+  rows, 21 at 9, 12 at 10, 11 at 11 (`rows` column in difficulty.csv).
+  Eight new mirrored hole designs use the space (twin ponds, funnel, arch,
+  ledges, columns, keyhole, diamond, steps), alongside the older ones made
+  height-aware; the showcase and curve sets still build exactly as before.
+  Re-tuned: 48 of 50 within 6 points of target (level 4 at 55% vs 44%,
+  level 10 at the 15-move floor). The engine test now requires 9 wide and
+  8 to 11 tall. The web board shrinks to fit the window's height as well
+  as its width.
+
+- **Goal cards per obstacle kind (Ben, Dec 13):** the engine keeps one
+  "clear the obstacles" goal, but the game shows a card for each kind on
+  the board at the start (logs, stones, seed pods, flowers, planter boxes,
+  weeds, vines), drawn like the board, with how many are left (a planter
+  box counts once); collected pieces fly to their own card. Telemetry's
+  `goals_remaining` uses the same per-kind keys.
+- **Board size is set in code (`fitBoard` in main.ts):** beside the panel
+  on wide screens and short enough for the window, full width on phones.
+  The CSS fit from Dec 13 broke on high-DPI and scaled screens (the panel
+  dropped below the board), so it's gone.
+
+- **Input bugs fixed (Ben's "combo chain without touching", Dec 13):** a
+  drag that ended without a swap (released off the board, dragged back, or
+  a release the browser never reported) left its tile selected, so the
+  next tap on a neighbor played a swap, and with two power-ups a combo.
+  Now only a plain tap on a gem leaves it selected; any other ending
+  clears the selection; a mouse moving with no button held, a window blur
+  or a pointer cancel drops a stuck drag. A tap on a power-up always fires
+  it (no click-click swap into one; drag instead). A press next to the
+  selection is the second click only if released without moving; if it
+  moves, it's a drag from that gem. Tapping the selected gem again
+  deselects it (Ben: he plays by clicking one tile, then a neighbor).
+  Checked with 11 scripted mouse tests (the old code failed 4, including
+  Ben's exact case) and about 200 random clicks and drags compared
+  against a model of these rules, with no mismatch. The engine itself never
+  combines without a swap (0 in 5,457 simulated moves).
+- **Why long chains still happen:** with 4 colors, most power-ups come
+  from chain reactions, not the player's match (1.29 vs 0.17 a move on
+  level 6). Ben keeps 4 colors on hard levels; super-hard levels, and any
+  level still too easy with a full collect goal, use 5 (0.42 a move).
+  Collect goals are capped at 50.
+- **Acorns drop in during play (Ben, Dec 13):** a level's `acorn_drops`
+  acorns arrive from the top as gems refill (while some are left to come
+  and fewer than two are on the board, a new tile is an acorn 1 time in
+  8, from the game's RNG); the goal counts placed plus dropped. Acorn
+  levels now place 1 or 2 and drop 1 to 3. `Spawned` gains `special` (only
+  for an acorn); levels without drops play and hash exactly as before, so
+  golden replays didn't change. Test: `acorns_arrive_from_the_top_during_play`.
+- Levels re-tuned: 49 of 50 within 6 points of target (level 41 is the
+  hardest, 10% vs 25% at the 60-move cap); 20 levels use 5 colors.
+
+- **The 50 walled levels (Ben, Dec 13: "more blockers ... constrained and
+  then open up ... combines most mechanics ... 20 to 30 moves ... tune
+  later"):** the playable set is now `make_levels.py` (default, `walls()`).
+  Each board has an open band of 3 or 4 rows at the top where gems arrive,
+  then a field of obstacles in bands, 2x2 chambers, pillars or a
+  checkerboard, with gem pockets among them, so there's always a match
+  beside a wall and breaking walls opens the board up (median 29% of cells
+  start as obstacles, before moss, vines and other pieces). Levels 1-11
+  each feature one mechanic on a base of logs (logs, moss, stones, seed
+  pods, vines, planters, flowers, acorns, weeds, hummingbirds, storms),
+  12-25 pair them, 26-40 use 3 or 4, 41-50 five or six. Move limits run 30
+  down to 20 (two fewer every 5th level). Sizing is deliberately loose: a
+  level thins a little only if the random bot almost never wins in the
+  limit, and grows denser if the bot wins most games; 11 levels are ones
+  the bot almost never wins at 20-22 moves. Tune with playtests. 5 colors on
+  every 10th level and 45-50. `difficulty.csv` records rows, moves, the bot's
+  win rate at the limit and the share of cells blocked.
+- The previous 50 (variable heights, mixed mechanics) are kept in
+  `engine/levels/mix/` (`make_levels.py --mix`), checked by the engine tests
+  like the showcase set. New example `level_check` confirms each level can
+  deal an opening board with a legal swap.
+
+- **Smarter Butterfly, rules v9 (Ben, Dec 13: "the AI of the butterfly
+  ... not too helpful"):** the old targeting preferred the toughest
+  obstacles (score rose with hits left), aimed a carried hose or Sprinkler
+  as a single hit, and ignored storms and acorns. Now each cell has a value
+  for one hit there (`butterfly_value` in game.rs; the table is in
+  RULES.md): a storm about to break first, then hummingbirds, finishing
+  blows on obstacles (seed pods and stones extra, weeds before they
+  spread), vines, moss, the collect color, the gem under an acorn. A
+  carried hose or Sprinkler lands where its whole blast is worth most.
+  Tests: finishing blow beats a fresh stone, a near storm beats an
+  obstacle, a carried hose lands in the row with most to break. On the 50
+  walled levels 84% of lone Butterflies land on something a goal counts;
+  the random bot's average win rate rose from 32% to 35%. Golden replays
+  regenerated; Chapter 5's example says rules_version 9.
+- **Board size limit (Ben):** always 9 columns, 8 to 11 rows (already
+  enforced by `levels_load`; every set complies).
+- **The levels are deliberately untuned (Ben, Dec 13):** the walled 50 are
+  the book's "before". Difficulty tuning is a large part of the book (bots,
+  then playtest and telemetry data), so don't tighten levels by feel.
+
+- **One top bar (Ben, Dec 13: "collapse the top row ... not two rows"):**
+  wallet, level controls and the music/sound buttons share one row
+  (`#topbar` in index.html; the header moved out of `#game`). On the
+  title screen the level controls are hidden. Below 1360px wide the
+  "Gem Garden" name drops out of the bar; below 1060px the controls wrap
+  to a second row. The wallet and sound buttons stay above dialogs; the
+  level controls stay under them. `fitBoard` now measures the board's top
+  instead of assuming 150px.
+
+- **First tuning pass (Ben, Dec 13: "50 levels with all of the mechanics
+  ... 20 to 30 moves ... completion rate 50-70% in aggregate ... we aren't
+  locking mechanics or levels yet"; no automated playtester yet):**
+  - The untuned walled 50 are kept in `engine/levels/untuned/` (with their
+    csv) as the book's "before".
+  - Stand-in for a person: the random bot made `SKILL = 1.6` times as
+    efficient (a person with L moves ~ the bot with 1.6 L; storm timers
+    are stretched the same way when measuring). A guess, to be replaced
+    by a value fitted to playtests and telemetry.
+  - Plan per level: win rate 0.75 falling to 0.63 on regular levels, 0.45
+    on super-hard; move limit 22 rising to 28 (+2 on super-hard). The
+    generator resizes each level (density, then hits per piece, then moss
+    thickness) until the limit for its planned rate is within 2 moves of
+    plan, keeps the closest of up to 14 tries, then sets the limit (20-30).
+  - Generator fixes found on the way: seed pods in a wall chain-burst the
+    whole wall in one move, so pods stand apart, at most 6 a level; a
+    flower costs about four logs, so flowers go in a quarter as often.
+  - Result (`difficulty.csv`, new columns planned_win, predicted_win,
+    predicted_median_moves, scale): predicted completion 67% overall (74%
+    regular, 41% super-hard), limits 20-30 (mean 24.5), 45 of 50 levels
+    with a predicted median of 15-30 moves. Off plan: 12, 19, 33 too easy
+    (limit already at 20); 20 (weed+moss) and 48 (weeds) too hard even at
+    the smallest size: weeds are the first mechanic to look at.
+
+- **Clearer hint (Ben, Dec 14: "barely visible ... unclear which piece"):**
+  the hint was a faint dark tint under the gems. Now both gems get a
+  pulsing white ring with a dark green edge, drawn above the pieces (it
+  shows on grass, gold moss and wood), and the two gems nudge toward each
+  other twice every 1.4 s. Any press clears it and puts the gems back
+  (`Board.showHint`).
+
+- **No speed-up on long chains (Ben, Dec 14: "the speed up ruins the flow
+  of the game"):** falls used to get 12% faster per cascade from the third
+  (down to 45%). Every cascade now falls at full speed. The move watchdog
+  (15 s + 4 s a cascade) still leaves plenty of room.
+
+- **No Hint button; goal tips (Ben, Dec 14):** the hint shows by itself
+  after 6 s without a move, so the button is gone. Resting the pointer on
+  a goal card (or tapping it, which focuses it) shows a short tip: how
+  many are left, and how to clear that piece (`GOAL_HOW` in main.ts; it
+  follows RULES.md; one short line each, Ben: "more concise"). Tips show only in the side
+  panel, not on the level banner or the results screen.
+
+- **Gem stuck leaning into a log (Ben, Dec 14, screenshot):** dragging a
+  gem toward an obstacle previewed a swap with it; the engine rejected it,
+  and `Board.bump` returned early because the obstacle cell has no gem
+  sprite, so the gem was never put back. Fixed both ends: drags and
+  click-click swaps only target gems without an obstacle, and `bump`
+  nudges whichever sprites exist and always ends with both home.
+
+- **Stuck-gem sweep (Ben, Dec 14: "check for other possible stuck gem
+  states"):** a gesture fuzzer in the scene harness (taps, drags into
+  obstacles, partial drags, releases off the board or outside the window,
+  window blur, pokes during the level intro) found gems left half-lifted
+  (scale 1.12, nothing selected) after 15 of 150 gestures. Cause: starting
+  any tween stopped all of a sprite's tweens, so a move home killed a
+  running scale-back (and a lift killed a move home). Fixes:
+  - tweens are per property: a new tween takes over only the properties
+    it animates; `stopTweens(obj, props)` stops just those;
+  - no input while the gems rain in at a level's start (grabbing one
+    mid-fall froze it above its cell);
+  - a swap that can't be played (level just ended) sends both gems home;
+    a release while busy undoes the drag preview;
+  - safety net: once a second while idle, `Board.tidy` puts back any gem
+    resting off its cell and logs a warning (should never fire).
+  After: 0 stuck gems and 0 safety-net fires in 160 fuzzed gestures.
+  `window.gemGarden.speed(k)` slows animations k times (for screenshots).
+- **Power-ups form from their match (Ben, Dec 14):** a match that makes a
+  power-up no longer pops in place: its gems slide into the cell where the
+  power-up appears, shrinking as they go (farther gems take a little
+  longer), then the power-up pops in with its ring and sparkles
+  (`Board.animMerge`). Power-ups made by a Rainbow combo appear as before.
 
 Next: Ben playtests the 50 levels; then rebuild the 200-level curve with
 the obstacles mixed in (the old curve's late levels were mostly jelly),

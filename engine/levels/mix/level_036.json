@@ -1,0 +1,20 @@
+{
+  "id": 36,
+  "rows": 9,
+  "cols": 9,
+  "colors": 4,
+  "moves": 26,
+  "tier": "hard",
+  "layout": [
+    ".........",
+    "..#...#..",
+    "..#...#..",
+    ".7..1..7.",
+    ".FFPPPFF.",
+    "..7PPP7..",
+    "..#2.2#..",
+    ".1#383#1.",
+    "........."
+  ],
+  "goals": [{"type": "collect_color", "color": 0, "count": 20}, {"type": "break_blockers"}]
+}

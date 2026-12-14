@@ -45,11 +45,12 @@ fields:
     values: int
     required: true
     description: >
-      Goal to amount left, such as {"moss": 3, "obstacles": 2}. Keys:
-      moss (layers left), obstacles (obstacles and vines left), acorns,
-      hummingbirds, and a gem color to collect by name (red, blue,
-      green, yellow). Only the level's own goals appear. All zeros on
-      a win.
+      Goal to amount left, such as {"moss": 3, "logs": 2}. Keys: moss
+      (layers left); one per obstacle kind on the board, as the game
+      shows them: logs, stones, seed_pods, flowers, planters (a box
+      counts once), weeds, vines; acorns; hummingbirds; and a gem color
+      to collect by name (red, blue, green, yellow). Only the level's own
+      goals appear. All zeros on a win.
   hammers_used:
     type: int
     required: true

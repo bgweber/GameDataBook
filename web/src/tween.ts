@@ -92,19 +92,37 @@ export function tween(obj: Container | undefined | null, to: Props, ms: number, 
     for (const p of Object.keys(to) as Prop[]) set(obj, p, to[p]!);
     return Promise.resolve();
   }
+  // A new tween takes over only the properties it animates: a move doesn't
+  // cancel a running scale-back, and the reverse (that left gems stuck
+  // half-lifted or half-moved, Dec 14).
+  stopTweens(obj, Object.keys(to) as Prop[]);
   const from: Props = {};
   for (const p of Object.keys(to) as Prop[]) from[p] = get(obj, p);
   return new Promise((resolve) => active.push({ obj, from, to, elapsed: 0, duration, ease, resolve }));
 }
 
-/** Stops any tweens running on `obj` where they are (their promises resolve). */
-export function stopTweens(obj: Container): void {
+/** Stops tweens running on `obj` where they are, for the given properties
+ * (all when none are given). A tween left with nothing to animate ends and
+ * its promise resolves. */
+export function stopTweens(obj: Container, props?: Prop[]): void {
   for (let i = active.length - 1; i >= 0; i--) {
-    if (active[i].obj === obj) {
-      const [tw] = active.splice(i, 1);
-      tw.resolve();
+    const tw = active[i];
+    if (tw.obj !== obj) continue;
+    if (props) {
+      for (const p of props) {
+        delete tw.to[p];
+        delete tw.from[p];
+      }
+      if (Object.keys(tw.to).length > 0) continue;
     }
+    active.splice(i, 1);
+    tw.resolve();
   }
+}
+
+/** Whether `obj` has a tween running. */
+export function isTweening(obj: Container): boolean {
+  return active.some((tw) => tw.obj === obj);
 }
 
 export function wait(ms: number): Promise<void> {

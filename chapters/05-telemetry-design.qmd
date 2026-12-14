@@ -343,7 +343,7 @@ common fields, with the event's own fields in a payload. Here is a
   "account_id": null,
   "client_session_id": "c1-0412",
   "app_version": "1.0.3",
-  "rules_version": 7,
+  "rules_version": 9,
   "platform": "web",
   "consent": {"analytics": true},
   "payload": {

@@ -3,18 +3,19 @@
   "rows": 9,
   "cols": 9,
   "colors": 4,
-  "moves": 46,
+  "moves": 27,
   "tier": "hard",
+  "storm_moves": 16,
   "layout": [
     ".........",
-    "VV#VKV#VV",
-    ".1#KKK#1.",
-    "..JJJJJ..",
-    ".KJJJKKK.",
-    "..KJKJK..",
-    ".1#WJW#1.",
-    ".1#...#1.",
-    ".VW...WV."
+    ".SH...HS.",
+    ".........",
+    ".........",
+    ".4.PPP.4.",
+    "...PPP...",
+    "4.5.4.5.4",
+    ".........",
+    "5.5.4.5.5"
   ],
-  "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}]
+  "goals": [{"type": "break_blockers"}, {"type": "catch_hummingbirds", "count": 2}]
 }

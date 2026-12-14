@@ -9,7 +9,7 @@ import { BoardView } from "./board";
 import { Engine, loadEngine, type GameEvent, type Move, type Pos, type View } from "./engine";
 import { COLORS, shapeSvg } from "./tiles";
 import * as identity from "./identity";
-import { TIPS, mechanicsOn } from "./tips";
+import { TIPS, mechanicsOn, type Mechanic } from "./tips";
 import * as audio from "./audio";
 import * as economy from "./economy";
 import { setSpeed, startTweens } from "./tween";
@@ -76,8 +76,30 @@ function randomSeed(): number {
 
 // ------------------------------------------------------------ game flow
 
+/** Sizes the board to the space it has: beside the side panel on wide
+ * screens (and short enough for the window), the full width on phones. The
+ * board draws at full size; only its on-screen size changes, and Pixi maps
+ * pointer positions through the scale. */
+function fitBoard(): void {
+  if (!board) return;
+  const W = board.pixelWidth;
+  const H = board.pixelHeight;
+  const phone = window.innerWidth <= 700;
+  const maxW = phone ? window.innerWidth - 16 : Math.min(W, Math.min(980, window.innerWidth - 48) - 324);
+  // Leave the board's own top offset (the bar above it) and a margin below.
+  const top = document.getElementById("stage")?.getBoundingClientRect().top ?? 0;
+  const maxH = phone ? Infinity : window.innerHeight - (top > 0 ? top + window.scrollY : 90) - 24;
+  const k = Math.max(0.4, Math.min(1, maxW / W, maxH / H));
+  app.canvas.style.width = `${Math.round(W * k)}px`;
+  app.canvas.style.height = `${Math.round(H * k)}px`;
+}
+window.addEventListener("resize", fitBoard);
+
 /** The board's opening animation; a move waits for it to finish. */
 let introDone: Promise<void> = Promise.resolve();
+// While the gems rain in at a level's start, input waits: grabbing a gem
+// mid-fall used to freeze it above its cell.
+let introRunning = false;
 
 function newGame(index: number, seed = randomSeed()): void {
   levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
@@ -89,7 +111,11 @@ function newGame(index: number, seed = randomSeed()): void {
   view = engine.view();
   board.build(view);
   app.renderer.resize(board.pixelWidth, board.pixelHeight);
-  introDone = board.intro();
+  fitBoard();
+  const left = obstaclesLeft();
+  obstacleKinds = OBSTACLE_ORDER.filter((k) => (left[k] ?? 0) > 0);
+  introRunning = true;
+  introDone = board.intro().finally(() => (introRunning = false));
   selected = null;
   dragFrom = null;
   pendingTap = null;
@@ -128,7 +154,11 @@ function showTips(): void {
 }
 
 async function play(move: Move): Promise<void> {
-  if (!engine || busy || view.status !== "in_progress") return;
+  if (!engine || busy || view.status !== "in_progress") {
+    // Not played: a previewed swap's gems were left leaning, send them back.
+    if (move.type === "swap") board.home([move.a, move.b]);
+    return;
+  }
   busy = true;
   selected = null;
   board.select(null);
@@ -433,9 +463,26 @@ function decorateTitle(): void {
 // committing to it.
 
 let dragTarget: Pos | null = null;
+/** The pointer left the tile it was pressed on (so this press isn't a tap). */
+let leftTile = false;
+/** The press began on the tile that was already selected: a tap there
+ * deselects it (Ben, Dec 13: a way to change your mind when you play by
+ * clicking one tile, then a neighbor). */
+let unselectOnTap = false;
+/** A click-click swap waiting for its second click to be released. */
+let pendingSwap: [Pos, Pos] | null = null;
+
+/** Nothing selected: after a played move, and after any press that wasn't a
+ * plain tap. A selection left behind by a cancelled drag would turn the next
+ * tap on a neighbor into a swap the player never meant (with two power-ups,
+ * a combo out of nowhere). */
+function clearSelection(): void {
+  selected = null;
+  board.select(null);
+}
 
 function onDown(x: number, y: number): void {
-  if (busy) return;
+  if (busy || introRunning) return;
   restartHintTimer();
   board.showHint(null);
   const p = board.cellAt(x, y);
@@ -445,28 +492,52 @@ function onDown(x: number, y: number): void {
     void play({ type: "hammer", cell: p });
     return;
   }
-  if (selected && adjacent(selected, p) && view.board[p[0]][p[1]].tile) {
-    // Second tap on a neighbor: show the swap, play it on release.
-    dragFrom = selected;
-    dragTarget = p;
-    pendingTap = null;
-    dragStart = board.centerOf(selected);
+  if (selected && adjacent(selected, p) && view.board[p[0]][p[1]].tile?.special === "none" && !view.board[p[0]][p[1]].blocker) {
+    // A press on a gem next to the selection: if it's released as a tap,
+    // it's the second click of a click-click swap. If the pointer moves
+    // off it first, it's a drag from this gem instead (see onMove), so
+    // the selected tile never gets swapped by someone else's drag.
+    // (A tap on a power-up always fires it; swap one in by dragging.)
+    pendingSwap = [selected, p];
     board.preview(selected, p);
+    dragFrom = p;
+    dragTarget = null;
+    pendingTap = null;
+    leftTile = false;
+    unselectOnTap = false;
+    dragStart = { x, y };
     return;
   }
   const t = view.board[p[0]][p[1]].tile;
+  unselectOnTap = !!selected && selected[0] === p[0] && selected[1] === p[1];
   pendingTap = t && t.special !== "none" && t.special !== "acorn" ? p : null;
   selected = p;
   board.select(p);
   dragFrom = p;
   dragTarget = null;
+  leftTile = false;
   dragStart = { x, y };
 }
 
-function onMove(x: number, y: number): void {
+function onMove(x: number, y: number, mouseUp = false): void {
+  // A mouse moving with no button held can't be dragging: the release was
+  // missed (say, let go outside the window), so drop the drag.
+  if (dragFrom && mouseUp) {
+    onCancel();
+    return;
+  }
   if (!dragFrom && !busy && engine && view.status === "in_progress") board.hoverAt(board.cellAt(x, y));
   if (!dragFrom || busy) return;
   board.hoverAt(null);
+  if (pendingSwap) {
+    const under0 = board.cellAt(x, y);
+    if (under0 && under0.join() === dragFrom.join()) return; // still a click
+    // Moved off: this is a drag from the pressed gem, not the second click.
+    pendingSwap = null;
+    board.preview(null, null);
+    selected = dragFrom;
+    board.select(dragFrom);
+  }
   const dx = x - dragStart.x;
   const dy = y - dragStart.y;
   const dist = Math.max(Math.abs(dx), Math.abs(dy));
@@ -475,7 +546,9 @@ function onMove(x: number, y: number): void {
   // tile, there's no target (undo).
   let to: Pos | null = null;
   const under = board.cellAt(x, y);
-  if (under && adjacent(dragFrom, under) && view.board[under[0]][under[1]].tile) {
+  // Only a gem can be swapped with: never an obstacle's cell.
+  const swappable = (p: Pos) => !!view.board[p[0]][p[1]].tile && !view.board[p[0]][p[1]].blocker;
+  if (under && adjacent(dragFrom, under) && swappable(under)) {
     to = under;
   } else if (dist >= CELL * 0.35) {
     const cand: Pos =
@@ -483,12 +556,13 @@ function onMove(x: number, y: number): void {
         ? [dragFrom[0], dragFrom[1] + Math.sign(dx)]
         : [dragFrom[0] + Math.sign(dy), dragFrom[1]];
     const onBoard = cand[0] >= 0 && cand[1] >= 0 && cand[0] < board.rows && cand[1] < board.cols;
-    if (onBoard && view.board[cand[0]][cand[1]].tile) to = cand;
+    if (onBoard && swappable(cand)) to = cand;
   }
   // A tap is a press and release on the same tile. Leaving the tile or
   // pulling toward a neighbor makes it a drag, so a power-up being dragged
   // never fires on release (jitter inside the tile still counts as a tap).
   if (to || !under || under.join() !== dragFrom.join()) pendingTap = null;
+  if (!under || under.join() !== dragFrom.join()) leftTile = true;
   if ((to?.join() ?? "") !== (dragTarget?.join() ?? "")) {
     dragTarget = to;
     board.preview(to ? dragFrom : null, to);
@@ -499,24 +573,44 @@ function onUp(): void {
   const from = dragFrom;
   const to = dragTarget;
   const tap = pendingTap;
+  const wasDrag = leftTile;
+  const unselect = unselectOnTap;
+  const second = pendingSwap;
+  pendingSwap = null;
   dragFrom = null;
   dragTarget = null;
   pendingTap = null;
-  if (busy) return;
-  if (from && to) {
+  leftTile = false;
+  unselectOnTap = false;
+  if (busy) {
+    board.preview(null, null);
+    return;
+  }
+  if (second && !wasDrag) {
+    board.commitPreview();
+    void play({ type: "swap", a: second[0], b: second[1] });
+  } else if (from && to) {
     board.commitPreview();
     void play({ type: "swap", a: from, b: to });
   } else if (tap) {
     void play({ type: "tap", cell: tap });
+  } else if (from && (wasDrag || unselect)) {
+    // A drag that ended without a swap selects nothing, and a tap on the
+    // selected tile deselects it.
+    clearSelection();
   }
 }
 
-/** Released off the board: undo whatever was being dragged. */
+/** Released off the board, or the drag was lost: undo it, select nothing. */
 function onCancel(): void {
-  if (dragTarget) board.preview(null, null);
+  if (dragTarget || pendingSwap) board.preview(null, null);
+  pendingSwap = null;
   dragFrom = null;
   dragTarget = null;
   pendingTap = null;
+  leftTile = false;
+  unselectOnTap = false;
+  clearSelection();
 }
 
 // ------------------------------------------------------------ hints
@@ -567,15 +661,10 @@ function boardToPage(x: number, y: number): [number, number] {
 
 let flyers = 0;
 
-function flyToGoalOf(type: string, icon: string, x: number, y: number): void {
-  const i = view.goals.findIndex((g) => g.type === type);
-  if (i >= 0) flyToGoal(i, icon, x, y);
-}
-
 /** A collected piece arcs from the board to its goal card; the card's
  * count ticks down and bumps as it lands. */
-function flyToGoal(goal: number, icon: string, x: number, y: number): void {
-  const card = $("goals").children[goal] as HTMLElement | undefined;
+function flyToGoal(key: string, icon: string, x: number, y: number): void {
+  const card = $("goals").querySelector<HTMLElement>(`li[data-key="${key}"]`);
   if (!card) return;
   const land = () => {
     const count = card.querySelector(".gcount");
@@ -701,21 +790,97 @@ function bumpText(id: string, text: string): void {
 
 /** The goals as cards: an icon and how many are left, ticked when done. */
 function goalCards(): string {
-  return view.goals
+  return goalList()
     .map((g) => {
-      let icon = "";
-      let left = 0;
-      let what = "";
-      if (g.type === "clear_jelly") [icon, left, what] = [ICON.moss, g.jelly_left, "moss to clear"];
-      else if (g.type === "collect_color")
-        [icon, left, what] = [shapeSvg(g.color, 30), Math.max(0, g.count - g.collected), `${COLORS[g.color]?.name.toLowerCase() ?? ""} gems to collect`];
-      else if (g.type === "break_blockers") [icon, left, what] = [ICON.obstacles, g.left, "obstacles to clear"];
-      else if (g.type === "collect_acorns") [icon, left, what] = [ICON.acorn, Math.max(0, g.count - g.collected), "acorns to bring down"];
-      else if (g.type === "catch_hummingbirds") [icon, left, what] = [ICON.bird, Math.max(0, g.count - g.caught), "hummingbirds to catch"];
-      else [icon, left, what] = ["★", Math.max(0, g.score - view.score), "points to score"];
-      return `<li class="goal${g.met ? " met" : ""}" title="${left} ${what}"><span class="gicon">${icon}</span><span class="gcount">${g.met ? "✓" : left}</span></li>`;
+      const how = goalHow(g.key);
+      const head = g.left === 0 ? `All ${g.what.replace(/ to .*$/, "")} done` : `${g.left} ${g.what}`;
+      return (
+        `<li class="goal${g.left === 0 ? " met" : ""}" data-key="${g.key}" tabindex="0" aria-label="${head}. ${how}">` +
+        `<span class="gicon">${g.icon}</span><span class="gcount">${g.left === 0 ? "✓" : g.left}</span>` +
+        `<span class="gtip" aria-hidden="true"><b>${head}</b>${how}</span></li>`
+      );
     })
     .join("");
+}
+
+/** The how-to line for a goal card's key (obstacle-log, color-2, moss, ...). */
+function goalHow(key: string): string {
+  if (key.startsWith("obstacle-")) return GOAL_HOW[key.slice(9)] ?? "";
+  if (key.startsWith("color-")) return GOAL_HOW.color;
+  return GOAL_HOW[key] ?? "";
+}
+
+// How to meet each goal, shown when the pointer rests on its card. Keyed by
+// obstacle kind, or moss / color / acorns / birds.
+const GOAL_HOW: Record<string, string> = {
+  log: "Match beside it, or use a power-up.",
+  stone: "Broken only by power-ups or the hammer.",
+  seed_pod: "Match beside it. Bursts when broken.",
+  flower: "Match beside it in each petal's color.",
+  planter: "Match beside it. Takes several hits.",
+  weed: "Match beside it. Spreads if left alone.",
+  vines: "Match or blast the gem underneath.",
+  moss: "Clear the gem on top. Rust-colored takes two.",
+  color: "Match gems of this color.",
+  acorns: "Clear the gems below to drop it down.",
+  birds: "Match beside it before it hops away.",
+};
+
+// The obstacle kinds on the board when the level started, in a fixed order,
+// so each keeps its goal card (ticked) once it's all cleared.
+const OBSTACLE_ORDER: Mechanic[] = ["log", "stone", "seed_pod", "flower", "planter", "weed", "vines"];
+const OBSTACLE_WHAT: Record<string, string> = {
+  log: "logs to break",
+  stone: "stones to break",
+  seed_pod: "seed pods to break",
+  flower: "flowers to open",
+  planter: "planter boxes to break",
+  weed: "weeds to clear",
+  vines: "vines to cut",
+};
+let obstacleKinds: Mechanic[] = [];
+
+/** How many of each obstacle kind are on the board (a planter box counts once). */
+function obstaclesLeft(): Record<string, number> {
+  const n: Record<string, number> = {};
+  const boxes = new Set<number>();
+  for (const row of view.board) {
+    for (const cell of row) {
+      if (cell.vines) n.vines = (n.vines ?? 0) + 1;
+      const k = cell.blocker?.kind;
+      if (!k) continue;
+      if (k === "planter") {
+        if (boxes.has(cell.blocker!.group)) continue;
+        boxes.add(cell.blocker!.group);
+      }
+      n[k] = (n[k] ?? 0) + 1;
+    }
+  }
+  return n;
+}
+
+const smallIcon = (m: Mechanic) => TIPS[m].icon.replace('width="44" height="44"', 'width="30" height="30"');
+
+/** Every goal card: what it's for, its drawing, and how many are left. The
+ * engine's single "clear the obstacles" goal shows as a card per obstacle kind,
+ * each drawn like the board. */
+function goalList(): { key: string; icon: string; left: number; what: string }[] {
+  const out: { key: string; icon: string; left: number; what: string }[] = [];
+  for (const g of view.goals) {
+    if (g.type === "clear_jelly") out.push({ key: "moss", icon: ICON.moss, left: g.jelly_left, what: "moss to clear" });
+    else if (g.type === "collect_color")
+      out.push({ key: `color-${g.color}`, icon: shapeSvg(g.color, 30), left: Math.max(0, g.count - g.collected), what: `${COLORS[g.color]?.name.toLowerCase() ?? ""} gems to collect` });
+    else if (g.type === "break_blockers") {
+      const left = obstaclesLeft();
+      for (const k of obstacleKinds) out.push({ key: `obstacle-${k}`, icon: smallIcon(k), left: left[k] ?? 0, what: OBSTACLE_WHAT[k] });
+      if (obstacleKinds.length === 0) out.push({ key: "obstacle-log", icon: ICON.obstacles, left: g.left, what: "obstacles to clear" });
+    } else if (g.type === "collect_acorns")
+      out.push({ key: "acorns", icon: ICON.acorn, left: Math.max(0, g.count - g.collected), what: "acorns to bring down" });
+    else if (g.type === "catch_hummingbirds")
+      out.push({ key: "birds", icon: ICON.bird, left: Math.max(0, g.count - g.caught), what: "hummingbirds to catch" });
+    else out.push({ key: "score", icon: "★", left: Math.max(0, g.score - view.score), what: "points to score" });
+  }
+  return out;
 }
 
 /** The storm warning under the goals: moves until the nearest cloud breaks. */
@@ -731,7 +896,6 @@ function updateHud(): void {
   bumpText("moves", String(view.moves_left));
   $("moves").classList.toggle("low", view.status === "in_progress" && view.moves_left <= 5);
   $("hammer").innerHTML = `${ICON.hammer}<span>Hammer</span><b class="count">${view.hammers_left}</b>`;
-  $("hint").innerHTML = `${ICON.bulb}<span>Hint</span>`;
   $<HTMLButtonElement>("hammer").disabled = view.hammers_left === 0;
   if (view.hammers_left === 0 && hammer) setHammer(false);
   countUp(view.score);
@@ -814,14 +978,15 @@ async function main(): Promise<void> {
   board = new BoardView(CELL);
   board.hooks = {
     cleared: (t, x, y) => {
-      if (t.special !== "none") return;
-      const i = view.goals.findIndex((g) => g.type === "collect_color" && g.color === t.color);
-      if (i >= 0) flyToGoal(i, shapeSvg(t.color, 30), x, y);
+      if (t.special === "none") flyToGoal(`color-${t.color}`, shapeSvg(t.color, 30), x, y);
     },
-    moss: (x, y) => flyToGoalOf("clear_jelly", ICON.moss, x, y),
-    obstacle: (_kind, x, y) => flyToGoalOf("break_blockers", ICON.obstacles, x, y),
-    acorn: (x, y) => flyToGoalOf("collect_acorns", ICON.acorn, x, y),
-    bird: (x, y) => flyToGoalOf("catch_hummingbirds", ICON.bird, x, y),
+    moss: (x, y) => flyToGoal("moss", ICON.moss, x, y),
+    obstacle: (kind, x, y) => {
+      const k = (kind in TIPS ? kind : "log") as Mechanic;
+      flyToGoal(`obstacle-${k}`, smallIcon(k), x, y);
+    },
+    acorn: (x, y) => flyToGoal("acorns", ICON.acorn, x, y),
+    bird: (x, y) => flyToGoal("birds", ICON.bird, x, y),
     cascade: (n) => praise(n),
   };
   app.stage.addChild(board);
@@ -832,10 +997,14 @@ async function main(): Promise<void> {
   });
   board.on("globalpointermove", (e) => {
     const p = e.getLocalPosition(board);
-    onMove(p.x, p.y);
+    onMove(p.x, p.y, e.pointerType === "mouse" && e.buttons === 0);
   });
   board.on("pointerup", onUp);
   board.on("pointerupoutside", onCancel);
+  // Switching windows or apps mid-drag, or the browser taking the pointer
+  // (a scroll, a system gesture), drops the drag too.
+  window.addEventListener("blur", () => dragFrom && onCancel());
+  window.addEventListener("pointercancel", () => dragFrom && onCancel());
 
   const select = $<HTMLSelectElement>("level");
   select.innerHTML = LEVELS.map(
@@ -951,7 +1120,6 @@ async function main(): Promise<void> {
   updateWallet();
   window.setInterval(updateWallet, 1000);
   $("hammer").addEventListener("click", () => !busy && setHammer(!hammer));
-  $("hint").addEventListener("click", showHintNow);
   $("download").addEventListener("click", downloadLog);
   $<HTMLInputElement>("fast").addEventListener("change", (e) =>
     setSpeed((e.target as HTMLInputElement).checked ? 0.35 : 1),
@@ -977,7 +1145,11 @@ async function main(): Promise<void> {
   }
 
   // For automated tests and curious readers: window.gemGarden.
-  Object.assign(window, { gemGarden: { play, startLevel, showTitle, identity, view: () => view, engine: () => engine, board: () => board } });
+  Object.assign(window, { gemGarden: { play, startLevel, showTitle, identity, view: () => view, engine: () => engine, board: () => board, busy: () => busy, speed: setSpeed } });
+  // Safety net for stuck gems (see Board.tidy).
+  window.setInterval(() => {
+    if (!busy && !dragFrom && !introRunning && engine) board.tidy();
+  }, 1000);
 }
 
 main().catch((err) => {

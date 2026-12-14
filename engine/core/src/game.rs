@@ -8,7 +8,7 @@ use crate::level::{BlockerKind, Goal, Level};
 use crate::rng::Pcg32;
 
 /// Bumped whenever a rule change can change the result of a replay.
-pub const RULES_VERSION: u32 = 7;
+pub const RULES_VERSION: u32 = 9;
 
 /// Color value of a power-up (special), which has no color.
 pub const NO_COLOR: u8 = 255;
@@ -18,13 +18,22 @@ const RNG_STREAM: u64 = 54;
 
 const MAX_CASCADES: u32 = 1000;
 
-/// A bomb clears the square of cells within this distance: 1 means 3x3.
-pub const BOMB_RADIUS: usize = 1;
-/// Sprinkler + Sprinkler blast radius (5x5).
-pub const BIG_BOMB_RADIUS: usize = 2;
+/// A bomb clears the square of cells within this distance: 2 means 5x5
+/// (rules v8; it was 3x3 through v7).
+pub const BOMB_RADIUS: usize = 2;
+/// Sprinkler + Sprinkler blast radius: 7x7 (v8; 5x5 through v7).
+pub const BIG_BOMB_RADIUS: usize = 3;
 const MAX_SHUFFLE_TRIES: u32 = 100;
 
 pub type Pos = [u8; 2]; // [row, col]
+
+fn no_special() -> Special {
+    Special::None
+}
+
+fn special_is_none(s: &Special) -> bool {
+    *s == Special::None
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -217,6 +226,9 @@ pub enum Event {
     Spawned {
         cell: Pos,
         color: u8,
+        /// Set only for an acorn arriving from the top.
+        #[serde(default = "no_special", skip_serializing_if = "special_is_none")]
+        special: Special,
     },
     /// A propeller flew from its cell to a target, carrying `payload` (a
     /// special swapped into it, or `none`).
@@ -265,6 +277,8 @@ pub struct Game {
     pub hammers_left: u32,
     #[serde(default)]
     pub acorns_collected: u32,
+    /// Acorns that have arrived from the top so far (of `acorn_drops`).
+    pub acorns_dropped: u32,
     #[serde(default)]
     pub birds_caught: u32,
     /// The level was lost because a storm cloud ran out.
@@ -309,6 +323,7 @@ impl Game {
             rules_version: RULES_VERSION,
             hammers_left: level.hammers.unwrap_or(crate::level::DEFAULT_HAMMERS),
             acorns_collected: 0,
+            acorns_dropped: 0,
             birds_caught: 0,
             lost_to_storm: false,
             stuck: false,
@@ -849,70 +864,99 @@ impl Game {
         }
     }
 
-    /// Where a propeller flies. Candidates are tiles not already being
-    /// cleared. Jelly scores highest (more for stronger jelly) while the
-    /// level has jelly left, then tiles of a color still to collect, then any
-    /// tile. Ties are broken with the game's random number generator.
-    fn propeller_target(&mut self, exclude: &BTreeSet<(usize, usize)>) -> Option<(usize, usize)> {
-        let jelly_goal = self
-            .level
-            .goals
-            .iter()
-            .any(|g| matches!(g, Goal::ClearJelly));
-        let collect: Vec<u8> = self
-            .level
-            .goals
-            .iter()
-            .filter_map(|g| match *g {
-                Goal::CollectColor { color, count } if self.collected[color as usize] < count => {
-                    Some(color)
-                }
-                _ => None,
-            })
-            .collect();
-        let blocker_goal = self.level.goals.iter().any(|g| matches!(g, Goal::BreakBlockers));
-        let bird_goal = self.level.goals.iter().any(|g| matches!(g, Goal::CatchHummingbirds { .. }));
+    /// How much one Butterfly hit at (r, c) helps, in points (rules v9). A
+    /// storm about to break is the top priority, then hummingbirds to catch;
+    /// then obstacles, most on a finishing blow (a seed pod's burst and a
+    /// stone, which matches can't touch, count extra; a weed, before it
+    /// spreads); then moss layers, a gem of a color still to collect, and
+    /// the gem under an acorn still to bring down. Goals already met add
+    /// nothing. Any gem is worth 1, so a Butterfly always has somewhere to go.
+    fn butterfly_value(&self, r: usize, c: usize) -> u32 {
+        let goals = &self.level.goals;
+        let blocker_goal = goals.iter().any(|g| matches!(g, Goal::BreakBlockers));
+        let cell = &self.cells[self.idx(r, c)];
+        if let Some(bl) = cell.blocker {
+            let finishing = bl.hp <= 1;
+            let mut v = if finishing { 14 } else { 6 };
+            match bl.kind {
+                BlockerKind::SeedPod if finishing => v += 5, // the burst clears 3x3
+                BlockerKind::Stone => v += 3,                // only blasts break it
+                BlockerKind::Weed => v += 4,                 // stop it spreading
+                BlockerKind::Planter => v += 2,              // any hit counts for the box
+                _ => {}
+            }
+            return if blocker_goal { v } else { v / 3 };
+        }
+        let Some(t) = cell.tile else { return 0 };
+        if t.is_acorn() {
+            return 0;
+        }
+        let mut v = 1;
+        if t.storm > 0 {
+            v += if t.storm <= 3 { 40 } else { 12 };
+        }
+        if cell.bird {
+            let left = goals.iter().any(|g| matches!(g, Goal::CatchHummingbirds { count } if self.birds_caught < *count));
+            if left {
+                v += 20;
+            }
+        }
+        if cell.vines {
+            v += if blocker_goal { 12 } else { 4 };
+        }
+        if cell.jelly > 0 && goals.iter().any(|g| matches!(g, Goal::ClearJelly)) {
+            v += 8;
+        }
+        let collect = goals.iter().any(|g| matches!(*g, Goal::CollectColor { color, count } if color == t.color && self.collected[color as usize] < count));
+        if collect && !t.is_special() {
+            v += 5;
+        }
+        let acorns_left = goals.iter().any(|g| matches!(g, Goal::CollectAcorns { count } if self.acorns_collected < *count));
+        if acorns_left && r > 0 && (0..r).rev().map(|rr| self.cells[self.idx(rr, c)].tile).take_while(|x| x.is_some()).any(|x| x.is_some_and(|t| t.is_acorn())) {
+            v += 6; // clearing it lets an acorn above fall
+        }
+        v
+    }
+
+    /// Where a Butterfly flies (rules v9): the cell where its hit, or the
+    /// blast of the hose or Sprinkler it carries, helps most, by
+    /// `butterfly_value` summed over the cells it would reach (a planter box
+    /// counts once). Cells already being cleared this move are skipped, so
+    /// several Butterflies spread out. Ties are broken with the game's RNG.
+    fn propeller_target(&mut self, exclude: &BTreeSet<(usize, usize)>, payload: Special) -> Option<(usize, usize)> {
         let mut best = 0u32;
         let mut candidates = Vec::new();
         for r in 0..self.rows {
             for c in 0..self.cols {
-                let cell = &self.cells[self.idx(r, c)];
                 if exclude.contains(&(r, c)) {
                     continue;
                 }
-                // Logs and stones are always worth hitting (they block the
-                // board), most when breaking them is a goal.
-                if let Some(bl) = cell.blocker {
-                    let score = if blocker_goal { 3 + bl.hp as u32 } else { 2 };
-                    if score > best {
-                        best = score;
-                        candidates.clear();
-                    }
-                    if score == best {
-                        candidates.push((r, c));
-                    }
+                let cell = &self.cells[self.idx(r, c)];
+                if cell.blocker.is_none() && !cell.tile.is_some_and(|t| !t.is_acorn()) {
                     continue;
                 }
-                let Some(t) = cell.tile else { continue };
-                if t.is_acorn() {
-                    continue;
-                }
-                let score = if bird_goal && cell.bird {
-                    6
-                } else if cell.vines || t.storm > 0 {
-                    3
-                } else if jelly_goal && cell.jelly > 0 {
-                    2 + cell.jelly as u32
-                } else if collect.contains(&t.color) {
-                    2
-                } else {
-                    1
+                let reach = match payload {
+                    Special::LineRow | Special::LineCol | Special::Bomb => self.effect_cells(payload, r, c),
+                    _ => vec![(r, c)],
                 };
+                let mut boxes = BTreeSet::new();
+                let mut score = 0;
+                for (rr, cc) in reach {
+                    if exclude.contains(&(rr, cc)) {
+                        continue;
+                    }
+                    if let Some(bl) = self.cells[self.idx(rr, cc)].blocker {
+                        if bl.kind == BlockerKind::Planter && !boxes.insert(bl.group) {
+                            continue;
+                        }
+                    }
+                    score += self.butterfly_value(rr, cc);
+                }
                 if score > best {
                     best = score;
                     candidates.clear();
                 }
-                if score == best {
+                if score == best && score > 0 {
                     candidates.push((r, c));
                 }
             }
@@ -1167,7 +1211,7 @@ impl Game {
                         let mut exclude: BTreeSet<_> = clear.iter().copied().collect();
                         exclude.extend(hits.iter().copied());
                         exclude.extend(protected.iter().copied());
-                        let Some(to) = self.propeller_target(&exclude) else {
+                        let Some(to) = self.propeller_target(&exclude, payload) else {
                             break;
                         };
                         later.push(Event::PropellerLaunched {
@@ -1560,6 +1604,12 @@ impl Game {
                 if let Some(low) = lowest {
                     for r in (0..=low).rev() {
                         if open(self, r, c) {
+                            if self.drop_acorn_now() {
+                                self.set_tile(r, c, Some(Tile { color: NO_COLOR, special: Special::Acorn, storm: 0 }));
+                                origin.insert((r, c), None);
+                                changed = true;
+                                continue;
+                            }
                             let color = self.draw_color();
                             self.set_tile(r, c, Some(Tile::normal(color)));
                             origin.insert((r, c), None);
@@ -1606,12 +1656,30 @@ impl Game {
                 None => {
                     moved.insert(to);
                     let t = self.tile(to.0, to.1).unwrap();
-                    events.push(Event::Spawned { cell: Self::pos(to.0, to.1), color: t.color });
+                    let special = if t.is_acorn() { Special::Acorn } else { Special::None };
+                    events.push(Event::Spawned { cell: Self::pos(to.0, to.1), color: t.color, special });
                 }
                 _ => {}
             }
         }
         moved
+    }
+
+    /// Whether the next new tile at the top is an acorn: while the level
+    /// still has acorns to drop and fewer than two are on the board, one new
+    /// tile in eight is an acorn. Levels without drops draw nothing extra
+    /// from the RNG, so their replays are unchanged.
+    fn drop_acorn_now(&mut self) -> bool {
+        let total = self.level.acorn_drops.unwrap_or(0);
+        if self.acorns_dropped >= total {
+            return false;
+        }
+        let on_board = self.cells.iter().filter(|c| c.tile.is_some_and(|t| t.is_acorn())).count();
+        if on_board >= 2 || self.rng.below(8) != 0 {
+            return false;
+        }
+        self.acorns_dropped += 1;
+        true
     }
 
     /// Shuffles normal tiles until the board has a legal swap and no
@@ -1862,6 +1930,10 @@ impl Game {
         feed(self.moves_left as u64);
         feed(self.hammers_left as u64);
         feed(self.acorns_collected as u64);
+        // Only when used, so replays from before acorn drops hash the same.
+        if self.acorns_dropped > 0 {
+            feed(0xac0e + self.acorns_dropped as u64);
+        }
         feed(self.birds_caught as u64);
         feed(self.lost_to_storm as u64);
         // Only when set, so every replay recorded before it existed hashes the same.
@@ -1914,7 +1986,8 @@ impl Game {
                 }
                 Goal::CollectAcorns { count } => {
                     serde_json::json!({"type": "collect_acorns", "count": count,
-                                       "collected": self.acorns_collected, "met": self.acorns_collected >= count})
+                                       "collected": self.acorns_collected, "met": self.acorns_collected >= count,
+                                       "to_come": self.level.acorn_drops.unwrap_or(0).saturating_sub(self.acorns_dropped)})
                 }
                 Goal::CatchHummingbirds { count } => {
                     serde_json::json!({"type": "catch_hummingbirds", "count": count,
