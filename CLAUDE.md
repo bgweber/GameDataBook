@@ -404,6 +404,34 @@ Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
   The CSS fit from Dec 13 broke on high-DPI and scaled screens (the panel
   dropped below the board), so it's gone.
 
+- **Drag to swap, reworked (Ben, Dec 15, screenshot):** the drag used to
+  stop with both gems leaning 40% toward each other, and a swap was
+  committed once the pointer moved about a third of a cell. Now the gem
+  follows the pointer along the drag's main axis all the way into the
+  neighbor's cell (`Board.drag(a, b, t)`, t from 0 to 1, the neighbor
+  sliding the other way), and nothing is decided until release: past
+  halfway (`SWAP_AT` 0.5) it's a swap, at halfway or less both gems glide
+  home and no move is used. Dragging back below halfway undoes it. A
+  release off the board uses the same rule; a lost drag (blur, pointer
+  cancel, a mouse moving with no button) still reverts. A swap past halfway
+  that makes no match still bounces back, with no move used. Click-click
+  swapping is unchanged (no revert: the second click plays it). Tested in
+  the cloud with the stand-in engine: 30%, 80% back to 30%, and 50%
+  releases revert; 55% and 80% swap; a drag clamps at one cell;
+  click-click swaps.
+  A revert on release plays an eraser scrub (`sfx.revert()`: three short
+  band-passed noise strokes, back and forth, over a faint 750 Hz rub);
+  silent for wiggles under 15% of a cell (Ben, Dec 15).
+  A legal swap (it matches, or it's a power-up swap, per
+  `engine.legalSwaps()`, read once per press) locks in at 75% of a cell
+  (`LOCK_AT`): both gems snap the rest of the way with a small pop (1.05x), a
+  thin, soft gold outline (2.5 px, 75% alpha; Ben asked for subtler) marks both cells (`Board.lockIn`), and `sfx.lock()` clicks.
+  Releasing plays the swap. Dragging back under 60% (`UNLOCK_AT`) or toward
+  another neighbor unlocks it and the gem follows the pointer again. Swaps
+  that make no match never lock (Ben, Dec 15). Tested with the stand-in
+  engine: 70% no lock; 78% snaps to 1.0 with the outline; 65% stays locked;
+  55% unlocks; 90% locks again and release plays 1 move; an illegal drag
+  at 85% doesn't lock.
 - **Input bugs fixed (Ben's "combo chain without touching", Dec 13):** a
   drag that ended without a swap (released off the board, dragged back, or
   a release the browser never reported) left its tile selected, so the

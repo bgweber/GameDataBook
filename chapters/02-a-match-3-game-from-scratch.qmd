@@ -20,39 +20,41 @@ analysis in later chapters has something real to find.
 I've worked on match-3 games before, from the data side. At Zynga, I worked
 on level generation for Crazy Cake Swap, which meant studying how the
 game's rules interacted closely enough to write them again for a separate
-simulator, so bots could test the levels our generator made.
-Building Gem Garden turned that around. We had to decide every rule, and most decisions came from playing. Over a week of playtests in December
-2026, I changed how lives work, slowed down falling gems, made the
-Sprinkler bigger, and made every obstacle on a board count toward the
-level's goals, each time after playing the version without the change.
+simulator, so bots could test the levels our generator made. Building Gem
+Garden turned that around. We had to decide every rule, and most decisions
+came from playing. Over a week of playtests in December 2026, I changed how
+lives work, slowed down falling gems, made the Sprinkler bigger, and made
+every obstacle on a board count toward the level's goals, each time after
+playing the version without the change.
 
-This chapter walks through the game those decisions produced. It covers
-why the book uses a match-3 game, how a board and a move work, the
-power-ups and the obstacles, the levels and the small economy around them,
-and the one design choice that matters most for the rest of the book,
-which is keeping the rules in an engine that knows nothing about drawing,
-so the web game only animates what the engine reports.
+This chapter walks through the game those decisions produced. It covers why
+the book uses a match-3 game, how a board and a move work, the power-ups
+and the obstacles, the levels and the small economy around them, and the
+one design choice that matters most for the rest of the book, which is
+keeping the rules in an engine that knows nothing about drawing, so the web
+game only animates what the engine reports.
 
 ## Why Match-3
 
 Match-3 is one of the biggest genres in mobile games, and its best-known
 title shows what a long-running one looks like. Candy Crush Saga has about
 20,000 levels, and its designers still add new blockers, rolling each one
-out gradually while they watch how it performs and how players react.[^c02-davies]
-A genre with that much live tuning is a good home for data science.
+out gradually while they watch how it performs and how players
+react.[^c02-davies] A genre with that much live tuning is a good home for
+data science.
 
-It's also a good fit for a book, for three reasons. First, the game is
-turn based. Nothing happens until the player moves, so a program can play
-it as fast as the rules can run, which is what bots and simulated players
-need (@sec-determinism-headless-play-and-replays). Second, it comes in
-levels. Each level is a small, self-contained problem with a goal and a
-move limit, and a level attempt is a natural unit for measuring
-difficulty, retention, and spend. Third, its difficulty can't be read off
-the board. Deciding whether a level can be won in a given number of moves
-is computationally hard, NP-hard for Candy Crush and for the wider
-match-3 family.[^c02-walsh][^c02-guala] Designers can't calculate how hard
-a level is, so they estimate it by playing it, many times, which is where
-bots and data come in.
+It's also a good fit for a book, for three reasons. First, the game is turn
+based. Nothing happens until the player moves, so a program can play it as
+fast as the rules can run, which is what bots and simulated players need
+(@sec-determinism-headless-play-and-replays). Second, it comes in levels.
+Each level is a small, self-contained problem with a goal and a move limit,
+and a level attempt is a natural unit for measuring difficulty, retention,
+and spend. Third, its difficulty can't be read off the board. Deciding
+whether a level can be won in a given number of moves is computationally
+hard, NP-hard for Candy Crush and for the wider match-3
+family.[^c02-walsh][^c02-guala] Designers can't calculate how hard a level
+is, so they estimate it by playing it, many times, which is where bots and
+data come in.
 
 ## The Board and a Move
 
@@ -64,24 +66,22 @@ purple triangles. The shapes make the game readable in the black-and-white
 print edition and for color-blind players.
 
 A move is a swap of two neighboring gems, and it's legal if the swap makes
-a match: three or more gems of one color in a row or a column, or four in
-a 2 x 2 square. A swap that moves a power-up is always legal, and sets it
-off. A swap that matches nothing bounces back and costs nothing.
-The player can also tap a power-up to set it off, which uses a move, or use
-a hammer, a booster that clears one tile without using a move.
+a match: three or more gems of one color in a row or a column, or four in a
+2 x 2 square. A swap that moves a power-up is always legal, and sets it
+off. A swap that matches nothing bounces back and costs nothing. The player
+can also tap a power-up to set it off, which uses a move, or use a hammer,
+a booster that clears one tile without using a move.
 
 What happens next follows a fixed order, which `engine/RULES.md` spells out
 step by step:
 
-1. **Swap**, and set off any power-up the move touched.
-2. **Find matches** on the whole board.
-3. **Create power-ups** from the matches that earn one.
+1. **Swap**, and set off any power-up the move touched. 2. **Find matches**
+on the whole board. 3. **Create power-ups** from the matches that earn one.
 4. **Clear** the matched gems, and set off any power-up caught in the
-   clear, which may clear more.
-5. **Hit moss and obstacles** next to or under what was cleared.
-6. **Fall and refill.** Gems fall into the gaps, and new gems enter at the
-   top of each column.
-7. **Repeat** from step 2 until a pass finds no matches.
+clear, which may clear more. 5. **Hit moss and obstacles** next to or under
+what was cleared. 6. **Fall and refill.** Gems fall into the gaps, and new
+gems enter at the top of each column. 7. **Repeat** from step 2 until a
+pass finds no matches.
 
 Each pass through steps 2 to 6 is a **cascade**. One good move can set off
 several, as falling gems line up into new matches, and long cascades are
@@ -98,7 +98,8 @@ is about.
 
 ## Power-Ups
 
-Bigger matches make power-ups. Gem Garden has four, all colorless, so they never match:
+Bigger matches make power-ups. Gem Garden has four, all colorless, so they
+never match:
 
 | Match | Power-up | What it does |
 |---|---|---|
@@ -113,10 +114,10 @@ Swapping two power-ups together makes a combo, and every combo starts at
 the swap cell, where the moved piece landed. Two Hoses clear the whole row
 and column through it, a Hose and a Sprinkler clear three rows and three
 columns, and two Sprinklers soak a 7 x 7 square. A Butterfly swapped with
-another power-up carries it to its target and sets it off there. A
-Rainbow swapped with a Hose or a Sprinkler turns every gem of the most
-common color into that power-up and sets them all off, and two Rainbows
-clear the whole board. @fig-power-up-combos shows what each one clears.
+another power-up carries it to its target and sets it off there. A Rainbow
+swapped with a Hose or a Sprinkler turns every gem of the most common color
+into that power-up and sets them all off, and two Rainbows clear the whole
+board. @fig-power-up-combos shows what each one clears.
 
 ![What each power-up and combo clears, on a 9 x 9 board. A Sprinkler clears 5 x 5 and two Sprinklers 7 x 7. Butterfly targets and Rainbow colors are illustrative: the engine picks them from the board.](../assets/power-up-combos.png){#fig-power-up-combos fig-alt="Eleven small 9 by 9 grids and a key. Power-ups are dark tiles lettered H for Garden Hose, S for Sprinkler, B for Butterfly, and R for Rainbow; cleared cells are shaded blue, and cells where a Butterfly lands are shaded aqua with a ring. Top row, one power-up each: a Garden Hose clears its whole row; a Sprinkler clears the 5 by 5 square around it; a Butterfly clears itself and its four neighbors in a plus, and an arrow shows it flying to one target cell; a Rainbow clears scattered cells marked with blue stars, all gems of one color. Middle row, combos centered on the swap cell: Hose plus Hose clears one full row and one full column; Hose plus Sprinkler clears three full rows and three full columns; Sprinkler plus Sprinkler clears a 7 by 7 square; Rainbow plus Rainbow clears the whole board. Bottom row: Butterfly plus Butterfly clears a plus and sends three arrows to three targets; Butterfly plus Sprinkler clears a plus, flies to one target, and clears the 5 by 5 square around it; Rainbow plus Hose turns seven scattered gems into hoses, each clearing a row or a column, which covers most of the board."}
 
@@ -148,7 +149,8 @@ A few rules we decided differently, on purpose:
   <!-- Ben: add the reason, e.g. that a T or L shape is harder to make
   than a row of four and should pay off more. -->
 
-Each of these changed the rules, so each bumped the engine's rules version (@sec-determinism-headless-play-and-replays).
+Each of these changed the rules, so each bumped the engine's rules version
+(@sec-determinism-headless-play-and-replays).
 
 ## Levels, Goals, and Obstacles
 
@@ -168,19 +170,20 @@ draw their boards as text, one character per cell:
 ]
 ```
 
-These are the first six rows of level 1. A `.` is a gem chosen at random,
-a `2` is a log that takes two hits, and a `1` a log that takes one. Other
-characters place the other pieces, and a `#` makes a hole.
-@fig-level-file shows a busier level, level 42, character by character
-next to the board the game draws from it.
+These are the first six rows of level 1. A `.` is a gem chosen at random, a
+`2` is a log that takes two hits, and a `1` a log that takes one. Other
+characters place the other pieces, and a `#` makes a hole. @fig-level-file
+shows a busier level, level 42, character by character next to the board
+the game draws from it.
 
 ![A level file's layout and the board it becomes, for level 42 with seed 11. Each character in the layout is one cell of the board. The seed picks the colors of the random gems.](../assets/level-file-to-board.png){#fig-level-file fig-alt="Two panels joined by an arrow. On the left, a 10 by 9 grid of characters, the layout from level_042.json: holes marked with a hash fill the top corners in a stepped shape, an A for an acorn sits in the middle of the top row, two S characters for storm clouds sit in the third row, a block of six P characters forms a planter box in the middle, F characters mark two flowers, digits 1 to 3 mark logs, and 7 and 8 mark seed pods, with dots for random gems everywhere else. On the right, the game's rendering of the same board: the same stepped shape on a dark soil background, an acorn at the top, two gems under dark storm clouds showing 17, a brown planter box, two four-petal flowers, stacked logs with one to three layers, green seed pods, and colored gems where the dots were. A key below lists each character and what it places."}
 
 Every level has goals, and the player wins by meeting all of them within
 the move limit. There are five kinds: clear the moss, collect gems of a
 color, clear the obstacles, bring acorns down to the bottom row, and catch
-hummingbirds. Early on, I made one rule about goals that shaped every level after it.
-Whatever obstacles are on a board are always part of its goal. The point of a level is to clear the board of obstacles.
+hummingbirds. Early on, I made one rule about goals that shaped every level
+after it. Whatever obstacles are on a board are always part of its goal.
+The point of a level is to clear the board of obstacles.
 
 The obstacles and pieces are where difficulty comes from, and each was
 chosen for a different kind of difficulty, so that later chapters have
@@ -213,8 +216,8 @@ last six, are super hard, with five colors instead of four.
 The levels in this draft have had one rough tuning pass. Each takes 20 to
 30 moves, and a model of a player built from a random bot predicts that
 about two thirds of attempts are won. That model is a guess, and
-@sec-measuring-difficulty and @sec-tuning-difficulty replace it with
-better ones. @sec-generating-levels covers how the levels themselves are
+@sec-measuring-difficulty and @sec-tuning-difficulty replace it with better
+ones. @sec-generating-levels covers how the levels themselves are
 generated.
 
 ## A Small Economy
@@ -233,12 +236,13 @@ Around the levels sits the smallest economy that later chapters need:
 - **The store.** Coins buy a refill of lives and packs of hammers. Real
   money only ever buys coins, and there are no ads.
 
-That's enough to ask the questions later chapters answer. Where players
-run out of lives is a difficulty question (@sec-tuning-difficulty). How
-coins flow in and out is an economy question (@sec-economy-design). Who
-buys coins, and when, drives offers (@sec-recommendations-and-personalized-offers)
-and lifetime value (@sec-predicting-ltv). The prices in the web game are
-placeholders until @sec-economy-design sets them.
+That's enough to ask the questions later chapters answer. Where players run
+out of lives is a difficulty question (@sec-tuning-difficulty). How coins
+flow in and out is an economy question (@sec-economy-design). Who buys
+coins, and when, drives offers
+(@sec-recommendations-and-personalized-offers) and lifetime value
+(@sec-predicting-ltv). The prices in the web game are placeholders until
+@sec-economy-design sets them.
 
 ## Rules Apart from Rendering
 
@@ -252,11 +256,11 @@ done, it checks every gem on screen against the engine's view of the board.
 
 That split has a cost. Every effect the player sees has to be described as
 an event, and the client has to turn a flat list of events into animations
-that feel connected: a hose that sprays outward cell by cell, tiles that pop
-the moment its spray reaches them, and gems that slide together into the
-power-up they make. But the split pays for itself quickly. The same engine
-compiles to WebAssembly for the browser and to a Python package for bots
-and the simulator, so there's one copy of the rules
+that feel connected: a hose that sprays outward cell by cell, tiles that
+pop the moment its spray reaches them, and gems that slide together into
+the power-up they make. But the split pays for itself quickly. The same
+engine compiles to WebAssembly for the browser and to a Python package for
+bots and the simulator, so there's one copy of the rules
 (@sec-determinism-headless-play-and-replays). And the two halves fail in
 different ways, which makes bugs easier to place. Other match-3 teams have
 reached the same structure, with a simulation that publishes events and a
@@ -349,30 +353,28 @@ rule test that checks the 5 x 5 blast, and the golden replays, which find
 the first difference at move 20 of the first recorded game. A real rule
 change would also bump the rules version and record new golden replays.
 
-*Status: runs today. Play online at
-<https://bgweber.github.io/GameDataBook/play/?dev>, with the developer tools shown. Changing
-levels and rules needs the game on your machine: start it with
-`docker compose up --build`, then open <http://localhost:8080>, and rebuild
-with the same command after editing a level. The engine's tests run with `cargo test` in `engine/` and need Rust
-installed.*
+*Status: runs today. From this chapter on, run the game on your own
+machine, so you can change it. Start it with `docker compose up --build`,
+then open <http://localhost:8080>, and rebuild with the same command after
+editing a level. The engine's tests run with `cargo test` in `engine/` and
+need Rust installed.*
 
 :::
 
 ## Conclusion
 
 In this chapter, we built the game the rest of the book plays. Gem Garden
-is a match-3 game because the genre is turn based, comes in levels, and
-has a difficulty that can't be calculated, only measured. A move follows a
+is a match-3 game because the genre is turn based, comes in levels, and has
+a difficulty that can't be calculated, only measured. A move follows a
 fixed order of swap, match, create, clear, hit, and fall, repeated as long
 as cascades keep coming. Four power-ups reward bigger matches, and a few
-deliberate rules, such as protecting new power-ups and aiming the
-Butterfly at the goal, make them feel fair. Eleven board pieces each add a
-different kind of difficulty, every obstacle on a board counts toward the
-goal, and 50 levels introduce them one at a time before mixing them. A
-small economy of lives, coins, and hammers gives the later chapters
-spending and churn to study. And the rules live in an engine that knows
-nothing about drawing, so the web game only animates what the engine
-reports.
+deliberate rules, such as protecting new power-ups and aiming the Butterfly
+at the goal, make them feel fair. Eleven board pieces each add a different
+kind of difficulty, every obstacle on a board counts toward the goal, and
+50 levels introduce them one at a time before mixing them. A small economy
+of lives, coins, and hammers gives the later chapters spending and churn to
+study. And the rules live in an engine that knows nothing about drawing, so
+the web game only animates what the engine reports.
 
 That engine is about to run far more games than anyone will play by hand.
 Next, we make sure every copy of it plays the same game.
