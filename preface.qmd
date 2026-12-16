@@ -48,9 +48,9 @@ service:
 Because the simulator knows the truth, each method is graded against it: a
 level's true difficulty, a player's true skill, an install's true lifetime
 value and an offer's true uplift. Where the field has moved past what we
-build, the modeling chapters point to the frontier methods worth knowing about,
-from transformers over player event sequences to agents that play like
-people, so you know where to look.
+build, the modeling chapters point to the frontier methods worth knowing
+about, from transformers over player event sequences to agents that play
+like people, so you know where to look.
 
 ## Who This Book Is For
 
@@ -70,19 +70,21 @@ mind:
 - **Students and job seekers** who want hands-on work that looks like the
   real job. Most chapters end with a way to try their ideas on Gem Garden.
 
-Much of it also applies to consumer apps outside games, which share the same
-funnels, retention curves, experiments, and lifetime value problems.
+Much of it also applies to consumer apps outside games, which share the
+same funnels, retention curves, experiments, and lifetime value problems.
 
 ## Prerequisites
 
-You should be comfortable with Python and SQL, and have trained a model with
-a library such as scikit-learn. Basic statistics, like confidence intervals and tests, will help with Parts III to V.
+You should be comfortable with Python and SQL, and have trained a model
+with a library such as scikit-learn. Basic statistics, like confidence
+intervals and tests, will help with Parts III to V.
 
 You don't need experience making games. The game engine is written in Rust
-and the browser client in TypeScript, but you won't need to change either to
-follow the book. You don't need a cloud account either. Everything runs on a
-laptop with Docker, and Google Cloud is the reference architecture for what
-the same design looks like in production.
+and the browser client in TypeScript, but you won't need to change either
+to follow the book. You don't need a cloud account either. The game runs in
+your browser at <https://bgweber.github.io/GameDataBook/play/>, everything
+else runs on a laptop with Docker, and Google Cloud is the reference
+architecture for what the same design looks like in production.
 
 ## How This Book Is Organized
 
@@ -110,34 +112,48 @@ read on its own, because the repository ships prebuilt gold tables
 chapters build. Pick the path that fits what you want to learn.
 
 **You want to build all of it**, from the game through the pipeline to the
-models. Read in order. By the end of Part II you'll have a game, a pipeline,
-and a dashboard. By the end of the book, a live-ops analytics stack.
+models. Read in order. By the end of Part II you'll have a game, a
+pipeline, and a dashboard. By the end of the book, a live-ops analytics
+stack.
 
 **You're a data scientist or ML engineer and want to get to the models.**
 Read @sec-data-science-for-games and @sec-simulating-players. You'll train
-your first model at the end of @sec-simulating-players. Skim @sec-telemetry-design and @sec-core-metrics-and-the-dashboard for the event and metric definitions, load the
-prebuilt gold tables, and turn to Part III. Continue through Parts IV and V,
-and read @sec-building-a-great-data-team on the team you'll work in.
+your first model at the end of @sec-simulating-players. Skim
+@sec-telemetry-design and @sec-core-metrics-and-the-dashboard for the event
+and metric definitions, load the prebuilt gold tables, and turn to Part
+III. Continue through Parts IV and V, and read
+@sec-building-a-great-data-team on the team you'll work in.
 
 **You're an analyst or data engineer and want the pipeline.** Read Parts I
-and II in order, then @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn, @sec-experiments, and finish with Part VI on live
+and II in order, then @sec-funnels-and-the-first-time-user-experience,
+@sec-retention-and-churn, @sec-experiments, and finish with Part VI on live
 ops and red alerts.
 
 **You're a designer or product manager and want to know what data can, and
-can't, tell you.** Read @sec-data-science-for-games, @sec-a-match-3-game-from-scratch, then @sec-funnels-and-the-first-time-user-experience, @sec-mixed-methods,
+can't, tell you.** Read @sec-data-science-for-games,
+@sec-a-match-3-game-from-scratch, then
+@sec-funnels-and-the-first-time-user-experience, @sec-mixed-methods,
 @sec-measuring-difficulty, @sec-tuning-difficulty, @sec-economy-design,
-@sec-live-ops and @sec-running-the-analytics-function. Skip the code blocks. Every chapter
-closes with a conclusion that sums it up.
+@sec-live-ops and @sec-running-the-analytics-function. Skip the code
+blocks. Every chapter closes with a conclusion that sums it up.
 
 **You want to build bots that play and levels that generate themselves.**
-Read @sec-a-match-3-game-from-scratch, @sec-determinism-headless-play-and-replays, @sec-simulating-players for the game and the simulator, @sec-measuring-difficulty, then @sec-playtesting-bots-i, @sec-playtesting-bots-ii, @sec-generating-levels, @sec-calibrating-the-simulator.
+Read @sec-a-match-3-game-from-scratch,
+@sec-determinism-headless-play-and-replays, @sec-simulating-players for the
+game and the simulator, @sec-measuring-difficulty, then
+@sec-playtesting-bots-i, @sec-playtesting-bots-ii, @sec-generating-levels,
+@sec-calibrating-the-simulator.
 
-**You're trying to get into games.** Read @sec-data-science-for-games, @sec-simulating-players, @sec-core-metrics-and-the-dashboard, @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn, @sec-experiments, @sec-predicting-ltv, try
-each chapter's ideas on Gem Garden as you go, and finish with @sec-building-a-great-data-team and @sec-running-the-analytics-function.
+**You're trying to get into games.** Read @sec-data-science-for-games,
+@sec-simulating-players, @sec-core-metrics-and-the-dashboard,
+@sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn,
+@sec-experiments, @sec-predicting-ltv, try each chapter's ideas on Gem
+Garden as you go, and finish with @sec-building-a-great-data-team and
+@sec-running-the-analytics-function.
 
 **You're not sure.** Play the game first, at
-<https://bgweber.github.io/GameDataBook/play/>. Clear five levels, then read
-@sec-data-science-for-games.
+<https://bgweber.github.io/GameDataBook/play/>. Clear five levels, then
+read @sec-data-science-for-games.
 
 ## Why I Wrote This Book
 
@@ -157,15 +173,16 @@ this book starts with a game you can play, and you instrument it yourself.
 knows a level's true difficulty, a player's true skill, an install's true
 lifetime value or an offer's true uplift. You ship your best estimate and
 move on. The simulator in this book knows all of them, so every dashboard,
-model and experiment you build can be graded against the truth. The idea goes back to a match-3 simulator I built at
-Zynga to generate and test levels.
+model and experiment you build can be graded against the truth. The idea
+goes back to a match-3 simulator I built at Zynga to generate and test
+levels.
 
 **The model is rarely the hard part.** Most of the failures I've seen came
 from somewhere else: a client release that changed an event, an identity
-join that double-counted players, a pipeline nobody owned, or a finding that
-never reached the designer who could act on it. So this book builds the
-whole stack, from the game server and the lake to dashboards, models, and
-alerts.
+join that double-counted players, a pipeline nobody owned, or a finding
+that never reached the designer who could act on it. So this book builds
+the whole stack, from the game server and the lake to dashboards, models,
+and alerts.
 
 **The knowledge is scattered, and the community that shared it has moved
 on.** Much of what game data teams know was shared in GDC talks, the Gaming
@@ -188,10 +205,10 @@ with telemetry to understand why players behave as they do.
 I then worked on e-commerce analytics at Sony Online Entertainment and
 Electronic Arts, on subscriptions, purchases, and the players who drive
 them, and on publishing analytics at Zynga, where the work spanned level
-design, user acquisition, and lifetime value across a
-portfolio of mobile games. My most recent work in games was in mobile ad
-tech, at Chartboost and Aarki, building the models that decide which
-players to acquire and how much to pay for them.
+design, user acquisition, and lifetime value across a portfolio of mobile
+games. My most recent work in games was in mobile ad tech, at Chartboost
+and Aarki, building the models that decide which players to acquire and how
+much to pay for them.
 
 Each of these roles saw the same game data from a different side: the
 researcher asking why, the analyst asking how much, the publisher asking
@@ -200,9 +217,9 @@ those views together.
 
 ## Recommended Reading
 
-Three books pair well with this one on the games side: one for the
-science of games, one for the business of games, and one for the analytics
-practice behind them.
+Three books pair well with this one on the games side: one for the science
+of games, one for the business of games, and one for the analytics practice
+behind them.
 
 - **The science of games:** John Hopson, *The Secret Science of Games*, 2023. <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
   Lessons from games research on Halo, Destiny, Age of Empires, and more,
@@ -221,8 +238,8 @@ practice behind them.
   view of free-to-play, and a good companion to the modeling and
   engineering in this book.
 
-On the systems side, these are the books I recommend for building data
-and ML systems in production. I return to them often:
+On the systems side, these are the books I recommend for building data and
+ML systems in production. I return to them often:
 
 - Chip Huyen, *Designing Machine Learning Systems*, O'Reilly Media, 2022. <!-- https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ -->
   The best overview of ML systems in production, from data engineering to deployment and monitoring.
@@ -244,8 +261,8 @@ and ML systems in production. I return to them often:
 
 ## Related Work
 
-A few books cover game data directly, and each takes a different angle
-from this one:
+A few books cover game data directly, and each takes a different angle from
+this one:
 
 - **Seif El-Nasr, Drachen, and Canossa (eds.), *Game Analytics: Maximizing the Value of Player Data*, Springer, 2013.** <!-- https://www.springer.com/in/book/9781447147688 -->
   The field's first reference volume, with chapters of case studies and
@@ -278,29 +295,31 @@ they produce, and it knows the ground truth behind each one. Figures built
 from simulated data say so.
 
 You can play Gem Garden in your browser at
-<https://bgweber.github.io/GameDataBook/play/>, with nothing to install. Everything else runs
-locally with Docker. Today, `docker compose up --build` starts the same
-game on your machine, where you can change its levels and rules. The game
-server, simulator, pipeline, and dashboard are added to the same command as
-their chapters are written.
-Google Cloud is the reference architecture, and the chapters on the
-pipeline show how each local piece maps to a managed service.
+<https://bgweber.github.io/GameDataBook/play/>, with nothing to install.
+Everything else runs locally with Docker. Today, `docker compose up
+--build` starts the same game on your machine, where you can change its
+levels and rules. The game server, simulator, pipeline, and dashboard are
+added to the same command as their chapters are written. Google Cloud is
+the reference architecture, and the chapters on the pipeline show how each
+local piece maps to a managed service.
 
-The code for every chapter is in the book's
-[GitHub repository](https://github.com/bgweber/GameDataBook), along with
-the event dictionary and the simulator reference, which stay in step with
-the code. The text and figures are licensed under CC BY-NC-SA 4.0, and the code under the MIT License, so you can use it in your projects.
+The code for every chapter is in the book's [GitHub
+repository](https://github.com/bgweber/GameDataBook), along with the event
+dictionary and the simulator reference, which stay in step with the code.
+The text and figures are licensed under CC BY-NC-SA 4.0, and the code under
+the MIT License, so you can use it in your projects.
 
-The book is available in three editions. The online edition and an EPUB
-for e-readers are free at <https://bgweber.github.io/GameDataBook/>. The
-print edition is in full color.
+The book is available in three editions. The online edition and an EPUB for
+e-readers are free at <https://bgweber.github.io/GameDataBook/>. The print
+edition is in full color.
 
 ## A Note on AI
 
 <!-- Draft, modeled on the note in Machine Learning in Mobile AdTech. Ben to
 confirm. -->
 
-Claude, Anthropic's AI model, drafted much of the text in this book, working with me. I set the direction: the topics, the structure, the
+Claude, Anthropic's AI model, drafted much of the text in this book,
+working with me. I set the direction: the topics, the structure, the
 technical choices and the points each chapter makes. Claude drafted text
 from my notes and prompts, and searched for sources, and I reviewed,
 corrected and refined it until it said what I wanted to say. The decisions,
@@ -325,8 +344,8 @@ and gave me room to follow the data wherever it led.
 
 Thank you to Michael John and Richard Hilleman for supporting my internship
 at Electronic Arts. The work we did on Madden NFL 11 was my first look at
-what player data could tell a game team, and the start of everything in this
-book.
+what player data could tell a game team, and the start of everything in
+this book.
 
 Thank you to Julian Togelius and Georgios Yannakakis, who did more than
 anyone to grow the academic community around games and AI, and to open it
@@ -339,9 +358,8 @@ StarCraft for open competitions, and for opening StarCraft II to research.
 That openness made AlphaStar possible. The work by Oriol Vinyals and his
 colleagues at DeepMind inspired me, and I was excited to see my own
 StarCraft research, on case-based reasoning for build orders and the AIIDE
-2010 StarCraft competition, cited in their
-*Nature* paper.[^alphastar] Few studios have
-done as much to make their game a platform for research.
+2010 StarCraft competition, cited in their *Nature* paper.[^alphastar] Few
+studios have done as much to make their game a platform for research.
 
 [^alphastar]: Oriol Vinyals et al., "Grandmaster Level in StarCraft II Using Multi-Agent Reinforcement Learning," *Nature*, 2019. <!-- https://doi.org/10.1038/s41586-019-1724-z -->
 
@@ -356,9 +374,9 @@ Analytics and Applied AI. Much of what this book teaches about running
 models in live games, I learned there.
 
 Finally, thank you to everyone who gave talks, ran conferences, and wrote
-articles about data science in games in the mid-2010s, when the field was in
-its heyday. You shared what you learned when you didn't have to, and this
-book is built on it.
+articles about data science in games in the mid-2010s, when the field was
+in its heyday. You shared what you learned when you didn't have to, and
+this book is built on it.
 
 ```{=latex}
 % Arabic page numbers start at Part I (see styles/preamble.tex).

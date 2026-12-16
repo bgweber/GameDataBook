@@ -847,6 +847,28 @@ export const sfx = {
     tone({ type: "triangle", freq: 520, to: 700, decay: 0.08, gain: 0.12 });
     noise({ decay: 0.08, gain: 0.05, filter: "bandpass", freq: 1500, to: 3000, q: 1.2 });
   },
+  /** A dragged swap locking in: a short, bright two-note click. */
+  lock(): void {
+    if (!allow("lock", 120)) return;
+    tone({ type: "triangle", freq: 1320, decay: 0.05, gain: 0.07 });
+    tone({ type: "triangle", freq: 1760, start: 0.045, decay: 0.09, gain: 0.08, reverb: 0.3 });
+    noise({ decay: 0.02, gain: 0.04, filter: "highpass", freq: 3500 });
+  },
+  /** A drag undone on release: a quick eraser scrub, three short strokes of
+   * rubber on paper (band-passed noise sweeping back and forth, each a bit
+   * softer), over a faint low rub. */
+  revert(): void {
+    if (!allow("revert", 120)) return;
+    const strokes = [
+      { start: 0, from: 1800, to: 2900, gain: 0.1 },
+      { start: 0.075, from: 2700, to: 1700, gain: 0.08 },
+      { start: 0.15, from: 1900, to: 2800, gain: 0.05 },
+    ];
+    for (const s of strokes) {
+      noise({ start: s.start, attack: 0.018, decay: 0.055, gain: s.gain, filter: "bandpass", freq: s.from, to: s.to, q: 2.4 });
+      noise({ start: s.start, attack: 0.018, decay: 0.05, gain: s.gain * 0.35, filter: "bandpass", freq: 750, q: 1.4 });
+    }
+  },
   invalid(): void {
     if (!allow("invalid", 80)) return;
     tone({ freq: 170, to: 95, decay: 0.18, gain: 0.25 });

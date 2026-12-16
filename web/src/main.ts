@@ -469,12 +469,39 @@ function decorateTitle(): void {
 
 // ------------------------------------------------------------ input
 
-// A swap only happens when the pointer is released. While dragging, the two
-// tiles lean toward each other; dragging back (or releasing off the board)
-// undoes it. That matters most on phones, where players test a swap before
-// committing to it.
+// A swap only happens when the pointer is released (Ben, Dec 15). While
+// dragging, the gem follows the pointer all the way into its neighbor's cell,
+// and the neighbor slides the other way. Released more than halfway across,
+// it's a swap; released at halfway or less, or dragged back, both gems go
+// home and no move is used. A click on a gem and then on a neighbor still
+// swaps at once.
 
 let dragTarget: Pos | null = null;
+/** How far the dragged gem is into its neighbor's cell, 0 to 1. */
+let dragProgress = 0;
+/** Released past this share of a cell, a drag is a swap. */
+const SWAP_AT = 0.5;
+/** A legal swap dragged this far locks in (snaps across, gold outline, a
+ * click), and unlocks if dragged back under UNLOCK_AT (the gap keeps it from
+ * flickering at the threshold). Ben, Dec 15. */
+const LOCK_AT = 0.75;
+const UNLOCK_AT = 0.6;
+let locked = false;
+/** This press's legal swaps, as "r,c|r,c" keys, read from the engine once. */
+let legalKeys: Set<string> | null = null;
+const swapKey = (a: Pos, b: Pos) => [a.join(), b.join()].sort().join("|");
+
+function isLegalSwap(a: Pos, b: Pos): boolean {
+  if (!engine) return false;
+  if (!legalKeys) {
+    legalKeys = new Set(
+      engine
+        .legalSwaps()
+        .flatMap((m) => (m.type === "swap" ? [swapKey(m.a, m.b)] : [])),
+    );
+  }
+  return legalKeys.has(swapKey(a, b));
+}
 /** The pointer left the tile it was pressed on (so this press isn't a tap). */
 let leftTile = false;
 /** The press began on the tile that was already selected: a tap there
@@ -495,6 +522,8 @@ function clearSelection(): void {
 
 function onDown(x: number, y: number): void {
   if (busy || introRunning) return;
+  locked = false;
+  legalKeys = null;
   restartHintTimer();
   board.showHint(null);
   const p = board.cellAt(x, y);
@@ -552,38 +581,57 @@ function onMove(x: number, y: number, mouseUp = false): void {
   }
   const dx = x - dragStart.x;
   const dy = y - dragStart.y;
-  const dist = Math.max(Math.abs(dx), Math.abs(dy));
-  // The target is the neighbor under the pointer, or else the neighbor in
-  // the direction of the drag once it's far enough. Back near the starting
-  // tile, there's no target (undo).
+  // The drag runs along one axis at a time, whichever the pointer has moved
+  // further along, toward the neighbor on that side. The gem follows the
+  // pointer along that axis, up to one full cell.
   let to: Pos | null = null;
+  let progress = 0;
   const under = board.cellAt(x, y);
   // Only a gem can be swapped with: never an obstacle's cell.
   const swappable = (p: Pos) => !!view.board[p[0]][p[1]].tile && !view.board[p[0]][p[1]].blocker;
-  if (under && adjacent(dragFrom, under) && swappable(under)) {
-    to = under;
-  } else if (dist >= CELL * 0.35) {
+  const along = Math.max(Math.abs(dx), Math.abs(dy));
+  if (along >= CELL * 0.08) {
     const cand: Pos =
-      Math.abs(dx) > Math.abs(dy)
+      Math.abs(dx) >= Math.abs(dy)
         ? [dragFrom[0], dragFrom[1] + Math.sign(dx)]
         : [dragFrom[0] + Math.sign(dy), dragFrom[1]];
     const onBoard = cand[0] >= 0 && cand[1] >= 0 && cand[0] < board.rows && cand[1] < board.cols;
-    if (onBoard && swappable(cand)) to = cand;
+    if (onBoard && swappable(cand)) {
+      to = cand;
+      progress = Math.min(1, along / CELL);
+    }
   }
   // A tap is a press and release on the same tile. Leaving the tile or
   // pulling toward a neighbor makes it a drag, so a power-up being dragged
   // never fires on release (jitter inside the tile still counts as a tap).
-  if (to || !under || under.join() !== dragFrom.join()) pendingTap = null;
-  if (!under || under.join() !== dragFrom.join()) leftTile = true;
-  if ((to?.join() ?? "") !== (dragTarget?.join() ?? "")) {
-    dragTarget = to;
-    board.preview(to ? dragFrom : null, to);
+  if (progress > 0.15 || !under || under.join() !== dragFrom.join()) pendingTap = null;
+  if (progress > 0.15 || !under || under.join() !== dragFrom.join()) leftTile = true;
+  const sameTarget = !!to && !!dragTarget && to.join() === dragTarget.join();
+  dragTarget = to;
+  dragProgress = progress;
+  if (locked && (!sameTarget || progress < UNLOCK_AT)) locked = false;
+  if (locked) return; // stays snapped across until dragged back
+  if (to && progress >= LOCK_AT && isLegalSwap(dragFrom, to)) {
+    locked = true;
+    board.lockIn(dragFrom, to);
+    audio.sfx.lock();
+    return;
   }
+  board.drag(to ? dragFrom : null, to, progress);
 }
 
 function onUp(): void {
   const from = dragFrom;
-  const to = dragTarget;
+  // A drag counts as a swap only past halfway; otherwise it's undone.
+  const to = dragProgress > SWAP_AT ? dragTarget : null;
+  locked = false;
+  legalKeys = null;
+  if (dragTarget && !to) {
+    board.preview(null, null);
+    // An eraser scrub for a swap taken back (not for a tiny wiggle).
+    if (dragProgress > 0.15) audio.sfx.revert();
+  }
+  dragProgress = 0;
   const tap = pendingTap;
   const wasDrag = leftTile;
   const unselect = unselectOnTap;
@@ -619,6 +667,9 @@ function onCancel(): void {
   pendingSwap = null;
   dragFrom = null;
   dragTarget = null;
+  dragProgress = 0;
+  locked = false;
+  legalKeys = null;
   pendingTap = null;
   leftTile = false;
   unselectOnTap = false;
@@ -1012,7 +1063,8 @@ async function main(): Promise<void> {
     onMove(p.x, p.y, e.pointerType === "mouse" && e.buttons === 0);
   });
   board.on("pointerup", onUp);
-  board.on("pointerupoutside", onCancel);
+  // Released off the board, the same rule decides: past halfway is a swap.
+  board.on("pointerupoutside", onUp);
   // Switching windows or apps mid-drag, or the browser taking the pointer
   // (a scroll, a system gesture), drops the drag too.
   window.addEventListener("blur", () => dragFrom && onCancel());

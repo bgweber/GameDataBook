@@ -21,8 +21,14 @@ level generation, economy design, experiments, LTV, live ops, and red
 alerts. The simulator knows the truth behind every player and every level,
 so you can check every answer.
 
+You can play the game now at
+<https://bgweber.github.io/GameDataBook/play/>, right in your browser, with
+nothing to install.
+
 ## Requirements
 
-The game server, the simulator, and the analysis code use Python, and the web
-client uses TypeScript. The quickest way to run them is Docker: `docker
-compose up` starts everything. Every exercise runs on a laptop.
+To play the game, you need only a web browser: it's online at
+<https://bgweber.github.io/GameDataBook/play/>. To change the game and run
+the rest of the code, you need a laptop. The game server, the simulator,
+and the analysis code use Python, and the web client uses TypeScript. The
+quickest way to run them is Docker: `docker compose up` starts everything.

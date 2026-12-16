@@ -49,6 +49,8 @@ export class BoardView extends Container {
   private selection = new Graphics();
   private hint = new Graphics();
   private hover = new Graphics();
+  /** The gold outline on a dragged swap that has locked in. */
+  private lockGlow = new Graphics();
   /** Obstacles, under the gems; vines, birds and exits, over them. */
   private obstLayer = new Container();
   private overLayer = new Container();
@@ -58,7 +60,7 @@ export class BoardView extends Container {
   constructor(cell: number) {
     super();
     this.cell = cell;
-    this.addChild(this.bg, this.jelly, this.obstLayer, this.hover, this.selection, this.tiles, this.hint, this.overLayer, this.fx, this.mask_);
+    this.addChild(this.bg, this.jelly, this.obstLayer, this.hover, this.selection, this.tiles, this.hint, this.lockGlow, this.overLayer, this.fx, this.mask_);
     this.tiles.mask = this.mask_;
     this.eventMode = "static";
     // Now and then a resting gem catches the light.
@@ -387,6 +389,7 @@ export class BoardView extends Container {
    * the swap, but nothing is played until the pointer is released. Pass
    * null to put them back (the drag was undone). */
   preview(a: Pos | null, b: Pos | null): void {
+    this.unlock();
     for (const p of this.previewed) {
       const sp = this.sprites.get(key(p));
       if (!sp) continue;
@@ -415,9 +418,77 @@ export class BoardView extends Container {
     this.previewed = [a, b];
   }
 
+  /** A swap being dragged: the gem at a sits t of the way into b's cell
+   * (0 at home, 1 all the way), and b's gem the same distance toward a, so
+   * the two trade places under the player's finger. Called on every pointer
+   * move; nothing is played until release. A different pair, or null, sends
+   * the previous pair home. */
+  drag(a: Pos | null, b: Pos | null, t: number): void {
+    this.unlock();
+    const same =
+      a && b && this.previewed.length === 2 && this.previewed[0].join() === a.join() && this.previewed[1].join() === b.join();
+    if (!same) this.preview(null, null);
+    if (!a || !b) return;
+    const k = Math.min(1, Math.max(0, t));
+    const sa = this.sprites.get(key(a));
+    const sb = this.sprites.get(key(b));
+    for (const [sp, p, q] of [
+      [sa, a, b],
+      [sb, b, a],
+    ] as const) {
+      if (!sp) continue;
+      stopTweens(sp, ["x", "y"]);
+      sp.x = this.cx(p[1]) + (this.cx(q[1]) - this.cx(p[1])) * k;
+      sp.y = this.cy(p[0]) + (this.cy(q[0]) - this.cy(p[0])) * k;
+    }
+    // The dragged gem passes over its neighbor, not under it.
+    if (sa && !same) this.tiles.addChild(sa);
+    this.previewed = [a, b];
+  }
+
+  /** A dragged swap far enough across, and legal, locks in: the two gems
+   * snap the rest of the way into each other's cells with a small pop, and a
+   * gold outline marks both cells, so the player knows that letting go now
+   * plays the swap. drag() or preview() releases the lock. */
+  lockIn(a: Pos, b: Pos): void {
+    this.previewed = [a, b];
+    for (const [p, q] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      const sp = this.sprites.get(key(p));
+      if (!sp || sp.destroyed) continue;
+      const s0 = sp === this.lifted ? 1.12 : 1;
+      stopTweens(sp, ["x", "y", "scale"]);
+      void tween(sp, { x: this.cx(q[1]), y: this.cy(q[0]) }, 110, easeOutBack).then(async () => {
+        if (sp.destroyed || this.previewed.length === 0) return;
+        await tween(sp, { scale: s0 * 1.05 }, 70);
+        if (!sp.destroyed) await tween(sp, { scale: s0 }, 120);
+      });
+    }
+    const s = this.cell;
+    const g = this.lockGlow;
+    g.clear();
+    for (const p of [a, b]) {
+      const x = PAD + p[1] * s + 3, y = PAD + p[0] * s + 3;
+      // A thin, soft gold line (Ben, Dec 15: subtler than the hint's outline).
+      g.roundRect(x + 1, y + 1, s - 8, s - 8, 11).stroke({ color: 0xf2c94c, width: 2.5, alignment: 1 });
+    }
+    stopTweens(g, ["alpha"]);
+    g.alpha = 0;
+    void tween(g, { alpha: 0.75 }, 90);
+  }
+
+  /** Takes the lock-in outline away (the drag fell back, or ended). */
+  unlock(): void {
+    stopTweens(this.lockGlow, ["alpha"]);
+    this.lockGlow.clear();
+  }
+
   /** The previewed swap is being played: leave the tiles where they lean and
    * let the swap animation take them from there. */
   commitPreview(): void {
+    this.unlock();
     for (const p of this.previewed) {
       const sp = this.sprites.get(key(p));
       if (sp) stopTweens(sp, ["x", "y"]);
