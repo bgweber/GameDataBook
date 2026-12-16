@@ -51,18 +51,18 @@ book:
         - chapters/14-retention-and-churn.qmd
         - chapters/15-segmentation-and-anomaly-detection.qmd
         - chapters/16-player-features-at-portfolio-scale.qmd
+        - chapters/17-experiments.qmd
     - part: parts/part-4-designing-with-data.qmd
       chapters:
-        - chapters/17-measuring-difficulty.qmd
-        - chapters/18-tuning-difficulty.qmd
-        - chapters/19-playtesting-bots-i.qmd
-        - chapters/20-playtesting-bots-ii.qmd
-        - chapters/21-generating-levels.qmd
-        - chapters/22-calibrating-the-simulator.qmd
-        - chapters/23-economy-design.qmd
+        - chapters/18-measuring-difficulty.qmd
+        - chapters/19-calibrating-the-simulator.qmd
+        - chapters/20-tuning-difficulty.qmd
+        - chapters/21-playtesting-bots-i.qmd
+        - chapters/22-playtesting-bots-ii.qmd
+        - chapters/23-generating-levels.qmd
+        - chapters/24-economy-design.qmd
     - part: parts/part-5-monetization-and-growth.qmd
       chapters:
-        - chapters/24-experiments.qmd
         - chapters/25-propensity-and-uplift.qmd
         - chapters/26-recommendations-and-personalized-offers.qmd
         - chapters/27-predicting-ltv.qmd

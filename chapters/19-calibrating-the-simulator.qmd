@@ -1,40 +1,39 @@
 # Calibrating the Simulator {#sec-calibrating-the-simulator}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: How do you fit a player model to real behavior, and how do you know when it's good enough?
+
+It will cover:
+
+- Simulator parameters as a model to be fit
+- Fitting player traits to recorded human play
+- Error functions from replays, and parameter search
+- Knowing what the simulator gets wrong
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** How do you fit a player model to real behavior, and how do you know when it's good enough?
-
-## What This Chapter Covers
+What it will cover:
 
 - Treating simulator parameters as a model to be fit.
 - Fitting player traits to recorded human play from the web game.
 - Error functions from replays, and parameter search.
 - Knowing what the simulator gets wrong.
 
-## Hands-On
+Try it on Gem Garden:
 
 Record your own play, fit a player profile to it, and compare simulated sessions with your real ones.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [A particle model for state estimation tuned against replays (dissertation, AIIDE 2011)](https://www.slideshare.net/slideshow/dissertation-defense-59136447/59136447)
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- A particle model for state estimation tuned against replays (dissertation, AIIDE 2011) <!-- https://www.slideshare.net/slideshow/dissertation-defense-59136447/59136447 -->
 - Roohi, Relas, Takatalo, Heiskanen, and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020. Deep RL agents estimate each level's difficulty in Angry Birds Dream Blast, and a simulated player population with skill, persistence, and boredom turns that into per-level pass and churn rates: the closest published work to this book's simulator. <!-- https://arxiv.org/abs/2008.12937 -->
 - Roohi et al. (Aalto University and Rovio), "Predicting Game Difficulty and Engagement Using AI Players," CHI PLAY 2021. Combining MCTS with deep RL improves pass and churn predictions across 168 match-3 levels, at far less compute than MCTS alone. <!-- https://arxiv.org/abs/2107.12061 -->
 - Kristensen, Valdivia, and Burelli (Tactile Games), "Estimating Player Completion Rate in Mobile Puzzle Games Using Reinforcement Learning," CoG 2020. In Lily's Garden, the agent's best ~5% of runs predict player completion rates better than its average. <!-- https://arxiv.org/abs/2306.14626 -->
-
-## Portfolio Project
-
-Calibrate a player profile to a friend's play and report the fit.

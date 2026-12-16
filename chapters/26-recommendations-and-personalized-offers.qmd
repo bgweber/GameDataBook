@@ -1,51 +1,48 @@
 # Recommendations and Personalized Offers {#sec-recommendations-and-personalized-offers}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: Which offer should each player see in the store?
+
+It will cover:
+
+- Content-based and collaborative filtering
+- Holdout evaluation for recommenders
+- Parameters and fallback logic the game team controls
+- Real-time personalization and its trade-offs
+- Dynamic pricing, and where personalized pricing is and isn't legal
+- Practical rules for personalized offers
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** Which offer should each player see in the store?
-
-## What This Chapter Covers
+What it will cover:
 
 - Content-based and collaborative filtering.
 - Holdout evaluation: remove a purchase and see if the recommender puts it back.
 - Exposing parameters and fallback logic to the game team.
 - Real-time personalization and its trade-offs.
+- Dynamic pricing, and where it's legal. Market-level pricing (regional price tiers, A/B price tests) is routine. Personalized pricing set from a player's own data, called surveillance pricing by the FTC, is where the law is moving. As of late 2026: New York requires a disclosure when an algorithm sets a price from personal data (in effect since November 2025) and has a broader ban pending; Connecticut bans it for retail sellers from July 2027 and requires disclosure elsewhere, with exceptions for discounts, loyalty programs, and retention offers; Maryland and New Jersey limit it for food and groceries; the FTC proposed an enforcement policy statement in August 2026 focused on disclosure; and the EU Digital Fairness Act proposal would bar harmful personalized pricing aimed at vulnerable consumers, minors included.
+- Practical rules for games: personalize discounts and offers rather than raising prices, price from in-game behavior rather than sensitive data, never target minors, disclose where required, and log every price shown so it can be audited. Not legal advice; check the law when drafting and before shipping.
 
-## Hands-On
+Try it on Gem Garden:
 
-Build a store recommender, evaluate it with holdouts, and A/B test it against a top-sellers list.
-
-## Frontier Methods
-
-Pointers to the state of the art:
-
-- **Two-tower retrieval, then ranking.** A player tower encodes the player's history (levels failed, boosters used, sessions, past purchases, and offer impressions); an offer tower encodes the bundle (contents, price tier, trigger such as out-of-moves or store visit, and time). The dot product narrows candidates, and a small calibrated model picks what to show and when.
-- **Sequence-aware ranking:** add a transformer encoding of recent behavior to an existing ranking model as an extra feature path, which is the practical first step many companies describe before moving to a fully sequence-based model.
-- **Foundation models for recommendation:** one transformer trained on all interactions, fine-tuned or used through embeddings for each surface (Netflix), and generative recommenders that scale with compute (Meta). Roblox describes sequence modeling and self-supervised representation learning for its recommendations.
-- **When it isn't worth it:** a match-3 shop has a dozen items, and a contextual bandit on good features may match a large model. The simulator's hidden offer preferences make it possible to measure the gap honestly.
-- **Keep the randomness that players value:** Second Dinner's shop personalization preserves a randomly generated shop while improving what players see.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- ["Building a Recommendation System for EverQuest Landmark's Marketplace," GDC 2015](https://www.gdcvault.com/play/1021850/Building-a-Recommendation-System-for)
-- [Prototyping a Recommendation System](https://medium.com/p/8e4dd4a50675)
-- [Twitch repo: recommendation code in R, Java, Scala, and SQL](https://github.com/bgweber/Twitch)
-- [Pretrained Deep Learning Intent Signals for Mobile DSPs](https://medium.com/p/2eb1834c62db). Two-tower retrieval and ranking borrowed from large recommendation systems.
-- [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41). Transformers over event sequences for next-install prediction.
-- [Using DNN Embedding Models in PySpark at AdTech Scale](https://medium.com/p/8f8fdd00fc17). Precomputing transformer embeddings and serving them by lookup.
+Build a store recommender, evaluate it with holdouts, and A/B test it against a top-sellers list. Then personalize a coin-pack discount with an uplift model (Ch 25), and use the truth to measure how much of the discount went to players who would have paid full price.
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- "Building a Recommendation System for EverQuest Landmark's Marketplace," GDC 2015 <!-- https://www.gdcvault.com/play/1021850/Building-a-Recommendation-System-for -->
+- Prototyping a Recommendation System <!-- https://medium.com/p/8e4dd4a50675 -->
+- Twitch repo: recommendation code in R, Java, Scala, and SQL <!-- https://github.com/bgweber/Twitch -->
+- Pretrained Deep Learning Intent Signals for Mobile DSPs. Two-tower retrieval and ranking borrowed from large recommendation systems. <!-- https://medium.com/p/2eb1834c62db -->
+- Transformers for Mobile User Acquisition. Transformers over event sequences for next-install prediction. <!-- https://medium.com/p/f3816d8b0c41 -->
+- Using DNN Embedding Models in PySpark at AdTech Scale. Precomputing transformer embeddings and serving them by lookup. <!-- https://medium.com/p/8f8fdd00fc17 -->
 - Databricks, Second Dinner customer story. From heuristics to one-to-one recommendations in Marvel Snap's shop. <!-- https://www.databricks.com/customers/second-dinner -->
 - "Powering Real-Time Gameplay with Databricks at Second Dinner". <!-- https://www.databricks.com/dataaisummit/session/powering-real-time-gameplay-databricks-second-dinner -->
 - Roblox, "Inside the Tech: Solving for Personalization," 2023. <!-- https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization -->
@@ -59,7 +56,7 @@ Sources this chapter will draw on:
 - Eugene Yan, notes on Zynga's RL personalization talk, Spark + AI Summit 2020. An outside practitioner's summary. <!-- https://eugeneyan.com/writing/notes-from-sparkai-summit-application-specific -->
 - Varelas, Bonan, Anderson, Englesson, Åhrling, and Chmielewski-Anders (King), "Development of an End-to-end Machine Learning System with Application to In-app Purchases," 2023. King's ML platform and a personalized in-app purchase model in production. <!-- https://arxiv.org/abs/2412.12390 -->
 - Katsarou et al. (King), "On a Scale-Invariant Approach to Bundle Recommendations in Candy Crush Saga," 2024. Recommending store bundles to players who spend at very different scales. <!-- https://arxiv.org/abs/2408.06799 -->
-
-## Portfolio Project
-
-Build a recommender for boosters and write up the A/B test.
+- Greenberg Traurig, "Algorithmic Pricing Under Fire: State Restrictions on Personalized and Surveillance Pricing," September 2026. State-by-state summary. <!-- https://www.gtlaw.com/en/insights/2026/9/algorithmic-pricing-under-fire-state-restrictions-on-personalized-and-surveillance-pricing -->
+- FTC, "Proposed Enforcement Policy Statement Regarding Personalized Pricing," August 19, 2026. <!-- https://www.ftc.gov/system/files/ftc_gov/pdf/p034101-ftc-enforcement-policy-statement-re-personalized-pricing-proposed-for-public-comment.pdf -->
+- Skadden, "New York Algorithmic Pricing Law Enacted as Other Jurisdictions Weigh Controls on Price-Setting Technologies," January 2026. <!-- https://www.skadden.com/insights/publications/2026/01/new-york-algorithmic-pricing-law -->
+- Lewis Silkin, "Come on now, play fair: What the Digital Fairness Act means for video games," November 2026. <!-- https://www.lewissilkin.com/insights/2026/11/12/come-on-now-play-fair-what-the-digital-fairness-act-means-for-video-games-102o9e6 -->

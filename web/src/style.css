@@ -899,6 +899,11 @@ details.dev {
   border-top: 2px dashed rgba(110, 68, 32, 0.3);
 }
 
+.book-link {
+  margin-top: 14px;
+  text-align: center;
+}
+
 /* ------------------------------------------------------------ level results */
 
 #overlay {

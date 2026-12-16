@@ -1,43 +1,64 @@
 # Live Ops {#sec-live-ops}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: How do you run events, seasons, sales, and content updates, and know what they did?
+
+It will cover:
+
+- Why live ops is the business, not an add-on
+- Empires & Puzzles: events and a season pass
+- Events, win streaks, leaderboards, passes, and sales, and the metrics that judge them
+- The live ops calendar as data
+- Content cadence against difficulty tuning, tested in the simulator
+- Measuring changes that can't be randomized
+- The flash-sale trap
+- Rules that touch streaks and daily rewards
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** How do you run events, sales, and content updates, and know what they did?
+The plan (Dec 15, after a reader review of another free-to-play book said
+live ops was underweighted): one chapter, with live ops threaded through the
+rest of the book (see "Threads" in OUTLINE.md). Gem Garden doesn't get a
+pass or events; the chapter discusses them with real games as examples and
+uses the simulator for what Gem Garden can show.
 
-## What This Chapter Covers
+What it will cover:
 
-- Event and sale calendars, and how to evaluate them.
+- Why live ops is the business, not an add-on: content cadence, events, and seasons keep a free-to-play game earning years after launch.
+- Empires & Puzzles as the case study: a steady calendar of themed and challenge events, and Path of Valor, a 50-day season with daily and tiered challenges and free and premium reward tracks, the premium track unlocked by the Valor Pass (from February 2020). (Ben: anything from Zynga's side of Empires & Puzzles you can share?)
+- The toolkit, discussed: limited-time events, win streaks and leaderboards, season passes, and sales. What each is for (coming back, spending, habit), and the metrics that judge it: participation, completion, pass conversion, cannibalization of other purchases, and the hangover after it ends.
+- The calendar as data: every event, sale, and content drop logged with its start, end, and config version (Ch 7), so later analysis can see it.
+- Content cadence against tuning: test, in the simulator, whether a steady flow of new levels matters more than getting the first levels right. Sweep content cadence (weekly, monthly, none past level 50) against the difficulty shifts from Chapter 4, and compare D30, D90, and revenue.
+- Changes that can't be randomized: CausalImpact and synthetic controls, checked against the simulator's truth.
 - The flash-sale trap: short-term revenue, long-term harm.
-- CausalImpact and synthetic controls for changes that can't be randomized.
-- Remote config as the live ops control panel.
+- Rules that touch live ops design: the EU Digital Fairness Act proposal would require an easy way to switch off features that reward regular play or penalize missed sessions, such as streaks and daily rewards.
+- Remote config as the control panel.
 
-## Hands-On
+Simulator work this chapter needs: a release schedule for levels past 50,
+with players who run out of content waiting for the next drop, and
+coin-pack sales on a calendar.
 
-Run a weekly flash sale in the simulator for two months, and measure the short- and long-term effects.
+Try it on Gem Garden:
 
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Twitch repo: CausalImpact analysis](https://github.com/bgweber/Twitch)
-- [Holding Effective Data Meetings: evaluating promotions](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348)
+Run the content-cadence sweep and a weekly flash sale in the simulator for 90 days, and measure the short- and long-term effects against the truth.
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Twitch repo: CausalImpact analysis <!-- https://github.com/bgweber/Twitch -->
+- Holding Effective Data Meetings: evaluating promotions <!-- https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348 -->
 - Amplitude, "Zynga Analytics at its Peak". Flash sales that trained players to wait. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
 - Brodersen et al., "Inferring causal impact using Bayesian structural time-series models," 2015. <!-- TODO: verify the source and add a link. -->
 - Frank Keienburg and Frank Yan (Supercell), "Brawl Stars: Learnings from the Removal of Loot Boxes," GDC 2024. Removing randomized rewards made the game less engaging; they came back as engagement-based rewards. (Mobilegamer.biz coverage) <!-- https://schedule.gdconf.com/session/brawl-stars-learnings-from-the-removal-of-loot-boxes/902677 https://mobilegamer.biz/supercell-explains-brawl-stars-big-comeback-from-an-all-time-low-to-8-8x-revenue/ -->
 - Mobilegamer.biz, "Supercell explains Clash Royale's big comeback". Coverage of Supercell's GDC 2026 talk on the live ops, monetization, and gameplay changes behind the comeback. <!-- https://mobilegamer.biz/supercell-explains-clash-royales-big-comeback/ -->
 - Justin Truman (Bungie), "From Box Products to Live Service: How Destiny 2 Transformed Bungie," GDC. Prioritization, organization, and decision-making for a live game. <!-- https://www.gdcvault.com/play/1027599 -->
-
-## Portfolio Project
-
-Plan a month of live ops events and the analysis for each.
+- Small Giant Games, Empires & Puzzles version 26 release notes, January 2020. Path of Valor: a 50-day event with daily and tiered challenges and free and premium rewards, the premium track unlocked by the Valor Pass. <!-- https://smallgiantgames.helpshift.com/hc/en/4-empires-puzzles/faq/507-version-26-release-notes-status/?l=en -->
+- Sensor Tower, "Empires & Puzzles Storms Past $500 Million in Lifetime Revenue," October 2019. <!-- https://sensortower.com/blog/empires-and-puzzles-revenue-500-million -->
+- Pinsent Masons, "Digital Fairness Act proposal puts video game monetisation models in focus," November 2026. <!-- https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus -->

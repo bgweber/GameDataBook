@@ -39,6 +39,46 @@ jobs:
       - name: Render HTML
         run: quarto render --to html
 
+      # The companion game, published with the book at /play/
+      # (https://bgweber.github.io/GameDataBook/play/). The public build
+      # hides the developer tools unless the URL has ?dev, links back to
+      # the book, and sends no telemetry.
+      - name: Install Rust for WebAssembly
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+
+      - name: Install the wasm-bindgen CLI (the version in Cargo.lock)
+        run: |
+          WBG=$(tr -d '\r' < engine/Cargo.lock | sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}')
+          test -n "$WBG"
+          echo "wasm-bindgen $WBG"
+          if ! wasm-bindgen --version 2>/dev/null | grep -q " $WBG\b"; then
+            cargo install wasm-bindgen-cli --version "$WBG" --locked
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build the game
+        working-directory: web
+        env:
+          VITE_PUBLIC_BUILD: "1"
+        run: |
+          npm ci
+          npm run wasm
+          npm run build
+
+      - name: Add the game to the site at /play/
+        run: cp -r web/dist _book/play
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

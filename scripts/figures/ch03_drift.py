@@ -24,10 +24,8 @@ GAMES_PER_LEVEL = 2000
 
 # One rule change per variant: (name, old text, new text) in core/src/game.rs.
 VARIANTS = {
-    "refill": ("            for r in (0..self.rows).rev() {\n                let i = self.idx(r, c);\n"
-               "                if self.cells[i].playable && self.cells[i].tile.is_none() {",
-               "            for r in 0..self.rows {\n                let i = self.idx(r, c);\n"
-               "                if self.cells[i].playable && self.cells[i].tile.is_none() {"),
+    "refill": ("                    for r in (0..=low).rev() {",
+               "                    for r in 0..=low {"),
     "propeller": ("        let k = self.rng.below(candidates.len() as u32) as usize;\n        Some(candidates[k])",
                   "        Some(candidates[0])"),
     "rainbow": ("counts.iter().position(|&n| n == best)", "counts.iter().rposition(|&n| n == best)"),
@@ -108,7 +106,7 @@ def plot(d: pd.DataFrame) -> None:
         "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
         "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False})
     labels = {"refill": ("Refill order reversed", ORANGE),
-              "propeller": ("Propeller ties: no random draw", BLUE),
+              "propeller": ("Butterfly ties: no random draw", BLUE),
               "rainbow": ("Rainbow ties: highest color", AQUA)}
     fig, (a, b) = plt.subplots(1, 2, figsize=(6.6, 3.5), dpi=200,
                                gridspec_kw={"width_ratios": [1.1, 1], "wspace": 0.5})

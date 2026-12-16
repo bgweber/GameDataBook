@@ -1,40 +1,42 @@
 # Identity {#sec-identity}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: Who is a player, when most players never log in and devices, reinstalls, and browsers keep splitting them into new IDs?
+
+It will cover:
+
+- Identifier layers: account, install, vendor, advertising, and web storage IDs
+- What App Tracking Transparency and browser storage limits mean for identity
+- The identity map: merging anonymous history into an account at login
+- Logged-in and logged-out players side by side, and how consent changes what the game may record
+- Device-level versus person-level metrics, and the bias split identities add
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** Who is a player, when most players never log in and devices, reinstalls, and browsers keep splitting them into new IDs?
-
-## What This Chapter Covers
+What it will cover:
 
 - Identifier layers: account IDs, install IDs, vendor-scoped IDs, advertising IDs, and web storage IDs.
 - What App Tracking Transparency and browser storage limits mean for identity.
 - The identity map: merging anonymous history into an account at login, with valid-from and valid-to dates.
 - Device-level versus person-level metrics, and the bias that split identities add to DAU, retention, and LTV.
+- Logged-in and logged-out players side by side. Gem Garden already has both states: what each can be linked to, what a login merges, and how consent changes what the game may record.
+- Privacy as a thread, not a default: this chapter sets up the states (logged in or not, consented or not) that later chapters measure against, from metrics (Ch 9) to attribution (Ch 28).
 
-## Hands-On
+Try it on Gem Garden:
 
-Turn up reinstalls, second devices, and wiped web storage in the simulator, measure how far device-level D30 retention drifts from the person-level truth, and how much identity resolution recovers.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Machine Learning in Mobile AdTech: measurement, MMPs, and iOS signals](https://bgweber.github.io/AdtechBook/)
+Turn up reinstalls, second devices, and wiped web storage in the simulator, measure how far device-level D30 retention drifts from the person-level truth, and how much identity resolution recovers. Then give each simulated player a login state and a consent choice, and measure how much of the truth each kind of metric still sees.
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Machine Learning in Mobile AdTech: measurement, MMPs, and iOS signals <!-- https://bgweber.github.io/AdtechBook/ -->
 - Apple, "User privacy and data use". ATT, the IDFA, and the rules for the IDFV. <!-- https://developer.apple.com/app-store/user-privacy-and-data-use/ -->
 - Apple, "Upcoming AppTrackingTransparency requirements". <!-- https://developer.apple.com/news/?id=ecvrtzt2 -->
 - WebKit, "Full Third-Party Cookie Blocking and More". The seven-day cap on script-writable storage. <!-- https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/ -->
-
-## Portfolio Project
-
-Build an identity map for the simulator's events and report DAU and D30 retention at both device and person level.

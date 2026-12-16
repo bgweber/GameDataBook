@@ -1,45 +1,388 @@
 # A Match-3 Game from Scratch {#sec-a-match-3-game-from-scratch}
 
-::: {.callout-note}
-## Draft outline
+<!-- Sourcing for this draft: Gem Garden's rules, mechanics, levels, and
+economy are described from the repository at rules v9 (engine/RULES.md,
+engine/MECHANICS.md, engine/levels, web/src/economy.ts) and from the design
+log in CLAUDE.md, which records Ben's calls from his December 2026
+playtests. The event list in "Following One Move" was produced by the real
+engine (level 1, seed 1). Candy Crush details are from two PocketGamer.biz
+articles; the complexity results are from the cited papers. -->
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+Every chapter in this book needs a game. A retention curve needs players
+who come back or don't, a difficulty model needs levels that some players
+pass and some don't, and an LTV model needs players who spend. Real games
+have all of that, but their data is private, and even with access to it you
+never learn the truth behind it: how hard a level really is, or what a
+player would have done without an offer. So this book builds its own game,
+Gem Garden, small enough to read in an afternoon and rich enough that the
+analysis in later chapters has something real to find.
+
+I've worked on match-3 games before, from the data side. At Zynga, I worked
+on level generation for Crazy Cake Swap, which meant studying how the
+game's rules interacted closely enough to write them again for a separate
+simulator, so bots could test the levels our generator made.
+Building Gem Garden turned that around. We had to decide every rule, and most decisions came from playing. Over a week of playtests in December
+2026, I changed how lives work, slowed down falling gems, made the
+Sprinkler bigger, and made every obstacle on a board count toward the
+level's goals, each time after playing the version without the change.
+
+This chapter walks through the game those decisions produced. It covers
+why the book uses a match-3 game, how a board and a move work, the
+power-ups and the obstacles, the levels and the small economy around them,
+and the one design choice that matters most for the rest of the book,
+which is keeping the rules in an engine that knows nothing about drawing,
+so the web game only animates what the engine reports.
+
+## Why Match-3
+
+Match-3 is one of the biggest genres in mobile games, and its best-known
+title shows what a long-running one looks like. Candy Crush Saga has about
+20,000 levels, and its designers still add new blockers, rolling each one
+out gradually while they watch how it performs and how players react.[^c02-davies]
+A genre with that much live tuning is a good home for data science.
+
+It's also a good fit for a book, for three reasons. First, the game is
+turn based. Nothing happens until the player moves, so a program can play
+it as fast as the rules can run, which is what bots and simulated players
+need (@sec-determinism-headless-play-and-replays). Second, it comes in
+levels. Each level is a small, self-contained problem with a goal and a
+move limit, and a level attempt is a natural unit for measuring
+difficulty, retention, and spend. Third, its difficulty can't be read off
+the board. Deciding whether a level can be won in a given number of moves
+is computationally hard, NP-hard for Candy Crush and for the wider
+match-3 family.[^c02-walsh][^c02-guala] Designers can't calculate how hard
+a level is, so they estimate it by playing it, many times, which is where
+bots and data come in.
+
+## The Board and a Move
+
+A Gem Garden board is 9 columns wide and 8 to 11 rows tall. Some cells are
+holes that never hold anything, which gives levels their shapes. The rest
+hold gems in four colors, five on the hardest levels, and every color has
+its own shape: red circles, blue stars, green squares, yellow diamonds, and
+purple triangles. The shapes make the game readable in the black-and-white
+print edition and for color-blind players.
+
+A move is a swap of two neighboring gems, and it's legal if the swap makes
+a match: three or more gems of one color in a row or a column, or four in
+a 2 x 2 square. A swap that moves a power-up is always legal, and sets it
+off. A swap that matches nothing bounces back and costs nothing.
+The player can also tap a power-up to set it off, which uses a move, or use
+a hammer, a booster that clears one tile without using a move.
+
+What happens next follows a fixed order, which `engine/RULES.md` spells out
+step by step:
+
+1. **Swap**, and set off any power-up the move touched.
+2. **Find matches** on the whole board.
+3. **Create power-ups** from the matches that earn one.
+4. **Clear** the matched gems, and set off any power-up caught in the
+   clear, which may clear more.
+5. **Hit moss and obstacles** next to or under what was cleared.
+6. **Fall and refill.** Gems fall into the gaps, and new gems enter at the
+   top of each column.
+7. **Repeat** from step 2 until a pass finds no matches.
+
+Each pass through steps 2 to 6 is a **cascade**. One good move can set off
+several, as falling gems line up into new matches, and long cascades are
+much of what makes the genre satisfying. When a move ends with no legal
+swap left, the board shuffles. If even a shuffle can't produce a playable
+board, the level is lost, a rule we added after weeds overgrew one test
+board until nothing could move.
+
+The order matters more than it seems. When two matches overlap, or a
+power-up's blast reaches another power-up, the result depends on which
+happens first. Writing the order down once, and making every copy of the
+game follow it, is most of what @sec-determinism-headless-play-and-replays
+is about.
+
+## Power-Ups
+
+Bigger matches make power-ups. Gem Garden has four, all colorless, so they never match:
+
+| Match | Power-up | What it does |
+|---|---|---|
+| 4 in a row | Garden Hose | Sprays its row or column |
+| T, L, or plus shape | Sprinkler | Soaks a 5 x 5 square |
+| 2 x 2 square | Butterfly | Clears itself and its four neighbors, then flies to a target and clears it |
+| 5 in a row | Rainbow | Clears every gem of one color |
+
+: Gem Garden's power-ups and the matches that make them. When a match fits several shapes, the Rainbow wins, then the Sprinkler, then the Butterfly, then the Garden Hose. {#tbl-power-ups}
+
+Swapping two power-ups together makes a combo, and every combo starts at
+the swap cell, where the moved piece landed. Two Hoses clear the whole row
+and column through it, a Hose and a Sprinkler clear three rows and three
+columns, and two Sprinklers soak a 7 x 7 square. A Butterfly swapped with
+another power-up carries it to its target and sets it off there. A
+Rainbow swapped with a Hose or a Sprinkler turns every gem of the most
+common color into that power-up and sets them all off, and two Rainbows
+clear the whole board. @fig-power-up-combos shows what each one clears.
+
+![What each power-up and combo clears, on a 9 x 9 board. A Sprinkler clears 5 x 5 and two Sprinklers 7 x 7. Butterfly targets and Rainbow colors are illustrative: the engine picks them from the board.](../assets/power-up-combos.png){#fig-power-up-combos fig-alt="Eleven small 9 by 9 grids and a key. Power-ups are dark tiles lettered H for Garden Hose, S for Sprinkler, B for Butterfly, and R for Rainbow; cleared cells are shaded blue, and cells where a Butterfly lands are shaded aqua with a ring. Top row, one power-up each: a Garden Hose clears its whole row; a Sprinkler clears the 5 by 5 square around it; a Butterfly clears itself and its four neighbors in a plus, and an arrow shows it flying to one target cell; a Rainbow clears scattered cells marked with blue stars, all gems of one color. Middle row, combos centered on the swap cell: Hose plus Hose clears one full row and one full column; Hose plus Sprinkler clears three full rows and three full columns; Sprinkler plus Sprinkler clears a 7 by 7 square; Rainbow plus Rainbow clears the whole board. Bottom row: Butterfly plus Butterfly clears a plus and sends three arrows to three targets; Butterfly plus Sprinkler clears a plus, flies to one target, and clears the 5 by 5 square around it; Rainbow plus Hose turns seven scattered gems into hoses, each clearing a row or a column, which covers most of the board."}
+
+The four shapes are standard for the genre, and where our own rules said
+nothing, we followed a reference game, mostly Royal Match.
+<!-- Ben: CLAUDE.md calls these Rule Sets A, B, and C. Confirm that A is
+Royal Match and name B and C if the chapter should. -->
+A few rules we decided differently, on purpose:
+
+- **Where a power-up appears.** On the player's own move, it appears on
+  the gem the player moved, so the player sees their move pay off where
+  they made it. On a cascade, it appears on a gem that just fell in to
+  complete the match.
+- **New power-ups are protected.** A power-up made in a cascade can't be
+  destroyed by a blast in that same cascade. Some games let a fresh
+  power-up get caught in the blast that came just after it, which wastes
+  the player's reward, and I find that frustrating to play.
+  <!-- Ben: confirm this is how Royal Match handles it. -->
+- **The Butterfly aims for the goal.** It doesn't fly to a random cell. It
+  scores each cell by how much a hit there would help the level's goals,
+  and a storm cloud about to break or an obstacle on its last hit scores
+  highest. Carrying a Hose or a Sprinkler from a combo, it lands where that
+  whole blast does the most. Candy Crush took the same direction in 2025,
+  when it added 2 x 2 square matches that make a Swedish Fish, then rebuilt
+  the Fish to aim for the tile closest to the level's goal.[^c02-fish]
+- **A bigger Sprinkler.** It started as a 3 x 3 blast, the usual size.
+  After a playtest, I made it 5 x 5, and two Sprinklers swapped together
+  went from 5 x 5 to 7 x 7.
+  <!-- Ben: add the reason, e.g. that a T or L shape is harder to make
+  than a row of four and should pay off more. -->
+
+Each of these changed the rules, so each bumped the engine's rules version (@sec-determinism-headless-play-and-replays).
+
+## Levels, Goals, and Obstacles
+
+A level is a JSON file: the board's shape, what starts on each cell, the
+number of colors, a move limit, and the goals. Gem Garden's level files
+draw their boards as text, one character per cell:
+
+```text
+"layout": [
+  ".........",
+  ".........",
+  ".........",
+  ".2.2.2.2.",
+  "2.1.1.1.2",
+  ".2.2.2.2.",
+  ...
+]
+```
+
+These are the first six rows of level 1. A `.` is a gem chosen at random,
+a `2` is a log that takes two hits, and a `1` a log that takes one. Other
+characters place the other pieces, and a `#` makes a hole.
+@fig-level-file shows a busier level, level 42, character by character
+next to the board the game draws from it.
+
+![A level file's layout and the board it becomes, for level 42 with seed 11. Each character in the layout is one cell of the board. The seed picks the colors of the random gems.](../assets/level-file-to-board.png){#fig-level-file fig-alt="Two panels joined by an arrow. On the left, a 10 by 9 grid of characters, the layout from level_042.json: holes marked with a hash fill the top corners in a stepped shape, an A for an acorn sits in the middle of the top row, two S characters for storm clouds sit in the third row, a block of six P characters forms a planter box in the middle, F characters mark two flowers, digits 1 to 3 mark logs, and 7 and 8 mark seed pods, with dots for random gems everywhere else. On the right, the game's rendering of the same board: the same stepped shape on a dark soil background, an acorn at the top, two gems under dark storm clouds showing 17, a brown planter box, two four-petal flowers, stacked logs with one to three layers, green seed pods, and colored gems where the dots were. A key below lists each character and what it places."}
+
+Every level has goals, and the player wins by meeting all of them within
+the move limit. There are five kinds: clear the moss, collect gems of a
+color, clear the obstacles, bring acorns down to the bottom row, and catch
+hummingbirds. Early on, I made one rule about goals that shaped every level after it.
+Whatever obstacles are on a board are always part of its goal. The point of a level is to clear the board of obstacles.
+
+The obstacles and pieces are where difficulty comes from, and each was
+chosen for a different kind of difficulty, so that later chapters have
+something to tell apart:
+
+| Piece | How it clears | The difficulty it adds |
+|---|---|---|
+| Moss | Clear the gem on top of it, one layer at a time | Covering the board |
+| Log | A match beside it, or a blast, 1 to 3 hits | Steady work |
+| Stone | Blasts only, 1 to 3 hits | Relying on power-ups |
+| Seed pod | Like a log, then bursts | Bursts that help or chain |
+| Thorny vines | Match or blast the pinned gem | Locked gems |
+| Planter box | One hit at a time, then the whole box clears | Relying on power-ups |
+| Flower | A match beside it in each of four colors | Planning |
+| Acorn | Reach the bottom row | Controlling a column |
+| Weed | One hit, but spreads after a move that misses it | Snowballing |
+| Storm cloud | Clear its gem before the countdown ends | A second way to lose |
+| Hummingbird | A match beside it or a blast; it hops every move | Luck |
+
+: Gem Garden's board pieces. Obstacles block falling gems, so clearing them makes room. {#tbl-board-pieces}
+
+Candy Crush's designers describe introducing their blockers on a
+"complexity staircase," with simple blockers for new players and harder
+ones for players further in, and new levels that mix recent blockers with
+established ones.[^c02-davies] Gem Garden's 50 levels follow the same idea
+in miniature. Levels 1 to 11 each bring in one new piece, starting with
+logs, and later levels mix two to six of them. Every tenth level, and the
+last six, are super hard, with five colors instead of four.
+
+The levels in this draft have had one rough tuning pass. Each takes 20 to
+30 moves, and a model of a player built from a random bot predicts that
+about two thirds of attempts are won. That model is a guess, and
+@sec-measuring-difficulty and @sec-tuning-difficulty replace it with
+better ones. @sec-generating-levels covers how the levels themselves are
+generated.
+
+## A Small Economy
+
+Around the levels sits the smallest economy that later chapters need:
+
+- **Lives.** A player has five. Losing a level, or quitting one after the
+  first move, costs a life, and lives come back one every 30 minutes.
+  Playing is free, so a player who wins never runs out. I first had a life
+  spent at the start of every level and given back on a win, and after
+  playing it, changed it so that only losing or quitting costs one.
+- **Coins.** A player earns coins by winning a level for the first time,
+  more for harder levels, and can buy more with real money.
+- **Hammers.** The one booster. A hammer clears any tile without using a
+  move, and hammers carry over from level to level.
+- **The store.** Coins buy a refill of lives and packs of hammers. Real
+  money only ever buys coins, and there are no ads.
+
+That's enough to ask the questions later chapters answer. Where players
+run out of lives is a difficulty question (@sec-tuning-difficulty). How
+coins flow in and out is an economy question (@sec-economy-design). Who
+buys coins, and when, drives offers (@sec-recommendations-and-personalized-offers)
+and lifetime value (@sec-predicting-ltv). The prices in the web game are
+placeholders until @sec-economy-design sets them.
+
+## Rules Apart from Rendering
+
+Gem Garden is two programs. The engine, written in Rust in `engine/core`,
+holds the rules and nothing else: no drawing, no sound, no clock. The web
+client, written in TypeScript with PixiJS in `web/`, holds the drawing and
+the input and none of the rules. They meet at one function. The client
+passes the engine a move, and the engine returns the list of events that
+the move caused, in order. The client animates those events, and when it's
+done, it checks every gem on screen against the engine's view of the board.
+
+That split has a cost. Every effect the player sees has to be described as
+an event, and the client has to turn a flat list of events into animations
+that feel connected: a hose that sprays outward cell by cell, tiles that pop
+the moment its spray reaches them, and gems that slide together into the
+power-up they make. But the split pays for itself quickly. The same engine
+compiles to WebAssembly for the browser and to a Python package for bots
+and the simulator, so there's one copy of the rules
+(@sec-determinism-headless-play-and-replays). And the two halves fail in
+different ways, which makes bugs easier to place. Other match-3 teams have
+reached the same structure, with a simulation that publishes events and a
+presentation layer that subscribes to them.[^c02-schevaev]
+
+Most of the bugs we found in December were on the client's side. In one
+playtest, a gem got stuck halfway between two cells after I dragged it
+toward a log. The engine had rejected the swap correctly. The client's
+animation for a rejected swap assumed both cells held a gem, and when one
+held a log, it gave up before putting the gem back. Because the rules lived
+elsewhere, the fix touched only the client, and no recorded game changed.
+
+## Following One Move Through Gem Garden
+
+Here is one real move, on level 1 with seed 1. Column 0 has blue stars in
+rows 0, 1, and 3, and the player swaps the gem in row 2 with the blue star
+beside it. That completes a vertical run of four, which makes a row hose.
+The engine returns 12 events:
+
+```json
+{"type": "swapped", "a": [2, 0], "b": [2, 1]}
+{"type": "matched", "cascade": 1, "color": 1,
+ "cells": [[0, 0], [1, 0], [2, 0], [3, 0]]}
+{"type": "blocker_hit", "cascade": 1, "cell": [3, 1],
+ "kind": "log", "hp": 1}
+{"type": "blocker_hit", "cascade": 1, "cell": [4, 0],
+ "kind": "log", "hp": 1}
+{"type": "cleared", "cascade": 1, "tiles": [
+ {"cell": [0, 0], "color": 1}, {"cell": [1, 0], "color": 1},
+ {"cell": [3, 0], "color": 1}]}
+{"type": "special_created", "cascade": 1, "cell": [2, 0],
+ "special": "line_row"}
+{"type": "spawned", "cell": [0, 0], "color": 1}
+{"type": "spawned", "cell": [1, 0], "color": 2}
+{"type": "spawned", "cell": [2, 0], "color": 3}
+{"type": "fell", "from": [2, 0], "to": [3, 0]}
+{"type": "cascade_end", "cascade": 1}
+{"type": "move_end", "moves_left": 20, "score": 120,
+ "status": "in_progress"}
+```
+
+The events read like the rules. The swap made one match of four blue stars.
+Two logs beside the match each took a hit, down to one hit left. Three of
+the stars cleared, and the fourth, the gem the player moved, became the
+hose (the engine calls it `line_row`). The hose fell one cell into the gap
+below it, three new gems entered at the top, and with no new matches, the
+move ended with 20 moves left. Some fields are trimmed here for space.
+
+The client turns this list into about a second of animation. The swap
+slides, the matched stars slide together into the cell where the hose will
+appear, the logs crack as the match lands, the hose pops in with a ring of
+light, and then everything falls. None of that timing is in the events,
+which only say what happened and in what order. How it looks is the
+client's business, and it can change without touching the rules or any
+recorded game. The events are also the raw material for telemetry, which
+@sec-telemetry-design builds from summaries of them, not from every one.
+
+## First-Time Pitfalls
+
+- **The client decides a rule.** It's tempting to let the front end check a
+  match or work out where a power-up lands, because it already knows where
+  everything is. Then there are two copies of the rule, and the first time
+  they disagree, the screen and the data tell different stories. Keep every
+  rule in the engine, and have the client ask.
+- **Animation state outlives the move.** Animations that interrupt each
+  other can leave a gem half-moved or half-lifted while the game carries
+  on. A random-gesture tester found this in Gem Garden after 15 of 150
+  gestures. The fix was to let a new animation take over only the
+  properties it changes, plus a check that puts any gem resting off its
+  cell back where the engine says it is.
+- **Mechanics combine in ways nobody planned.** Seed pods built into a
+  wall set each other off, so one burst cleared the whole wall in a single
+  move. Weeds left alone overgrew a board until no swap was possible. Play
+  every pair of mechanics together, and let a bot play many games of every
+  level before players do.
+- **Input has more states than it seems.** A drag that's cancelled, a
+  click on a gem next to a selected one, and a press that becomes a drag
+  each need a rule. A hidden selection left over from a cancelled drag once
+  let an ordinary tap play a swap the player never made. Write the rules
+  for input down, as you would for the game, and test them the same way.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Play the first eleven levels, which bring in one new piece each, and watch
+the events each move produces under "Last move's events" in the developer
+tools. Then change a level. Open `engine/levels/level_002.json`, edit its
+layout (add a few `2`s for logs, or a `#` for a hole), rebuild, and play it
+with the same seed by adding `?level=2&seed=7` to the URL. Finally, change a rule. Make the Sprinkler a 3 x 3 blast again by setting `BOMB_RADIUS` to
+1 in `engine/core/src/game.rs` and run the engine's tests. Two fail: the
+rule test that checks the 5 x 5 blast, and the golden replays, which find
+the first difference at move 20 of the first recorded game. A real rule
+change would also bump the rules version and record new golden replays.
+
+*Status: runs today. Play online at
+<https://bgweber.github.io/GameDataBook/play/?dev>, with the developer tools shown. Changing
+levels and rules needs the game on your machine: start it with
+`docker compose up --build`, then open <http://localhost:8080>, and rebuild
+with the same command after editing a level. The engine's tests run with `cargo test` in `engine/` and need Rust
+installed.*
+
 :::
 
+## Conclusion
 
-**The question:** What is the smallest match-3 game that still produces realistic data and interesting design problems?
+In this chapter, we built the game the rest of the book plays. Gem Garden
+is a match-3 game because the genre is turn based, comes in levels, and
+has a difficulty that can't be calculated, only measured. A move follows a
+fixed order of swap, match, create, clear, hit, and fall, repeated as long
+as cascades keep coming. Four power-ups reward bigger matches, and a few
+deliberate rules, such as protecting new power-ups and aiming the
+Butterfly at the goal, make them feel fair. Eleven board pieces each add a
+different kind of difficulty, every obstacle on a board counts toward the
+goal, and 50 levels introduce them one at a time before mixing them. A
+small economy of lives, coins, and hammers gives the later chapters
+spending and churn to study. And the rules live in an engine that knows
+nothing about drawing, so the web game only animates what the engine
+reports.
 
-## What This Chapter Covers
+That engine is about to run far more games than anyone will play by hand.
+Next, we make sure every copy of it plays the same game.
 
-- Board, tiles, swaps, matches, cascades, and refills, and the order in which they resolve.
-- Levels, goals, move limits, blockers, and special pieces: choosing a small set of mechanics on purpose.
-- Lives, coins, boosters, and in-app purchases: the minimal economy the later chapters need.
-- Separating rules from rendering: a pure `step(state, move)` function behind the web client.
-- The web client: a small TypeScript front end that anyone can play in a browser.
+[^c02-davies]: John Davies (King), interviewed in "Crafting Candy Crush's difficulty: Blockers, level design, AI and the 'complexity staircase'," PocketGamer.biz, January 16, 2026. <!-- https://www.pocketgamer.biz/crafting-candy-crushs-difficulty-blockers-level-design-ai-and-the-complexity-staircase -->
 
-## Hands-On
+[^c02-walsh]: Toby Walsh, "Candy Crush is NP-hard," 2014. <!-- https://arxiv.org/abs/1403.1911 -->
 
-Play the first ten levels, then edit a level file and see the change in the browser.
+[^c02-guala]: Luciano Gualà, Stefano Leucci, and Emanuele Natale, "Bejeweled, Candy Crush and other Match-Three Games are (NP-)Hard," 2014. <!-- https://arxiv.org/abs/1403.5830 -->
 
-## Builds On
+[^c02-fish]: Aaron Astle, "How player feedback, memes, and rebuilt architecture led to Candy Crush's 'Fish 3.0'," PocketGamer.biz, December 4, 2025, with Alena Rybik (King). <!-- https://www.pocketgamer.biz/how-player-feedback-memes-and-rebuilt-architecture-led-to-candy-crushs-fish-30 -->
 
-My earlier work that this chapter draws on:
-
-- Level generation work on a legacy match-3 game at Zynga: reimplementing a subset of a Unity match-3 game's rules as a simulator (my notes) <!-- Author's notes or a source to link. -->
-
-## Sources
-
-Sources this chapter will draw on:
-
-- Jeremy Kang (King), level design for casual games, GDC Europe 2016. How King designs levels: theory, thought, tools, and testing. Free video. <!-- https://gamedeveloper.com/design/video-king-s-guide-to-level-design-for-casual-games -->
-- Tommy Palm (King), "Candy Crush Saga Postmortem: Luck in the Right Places," GDC 2013. Free on the GDC Vault. <!-- https://gdcvault.com/play/1018053/Candy-Crush-Saga-Postmortem-Luck -->
-- PocketGamer.biz, "Crafting Candy Crush's difficulty: blockers, level design, AI and the complexity staircase". How blockers are layered into levels. <!-- https://www.pocketgamer.biz/crafting-candy-crushs-difficulty-blockers-level-design-ai-and-the-complexity-staircase -->
-- 80.lv, "Divide and Conquer: Deterministic and Scripted Match-3 Engine". Separating simulation from presentation in a production match-3 engine. <!-- https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/ -->
-- GamesBeat, "Why King is leaning into qualitative data to inform Candy Crush's live service evolution," 2026. Candy Crush Saga added the "fish," a 2x2 candy pattern, in February 2025: the same mechanic as Gem Garden's propeller. <!-- https://gamesbeat.com/why-king-is-leaning-into-qualitative-data-to-inform-candy-crushs-live-service-evolution/ -->
-- Toby Walsh, "Candy Crush is NP-hard," 2014. Reaching a target score in a fixed number of swaps is computationally hard, one reason bots and simulation are needed to evaluate levels. <!-- https://arxiv.org/abs/1403.1911 -->
-- Gualà, Leucci, and Natale, "Bejeweled, Candy Crush and other Match-Three Games are (NP-)Hard," 2014. The same result for the wider match-3 family. <!-- https://arxiv.org/abs/1403.5830 -->
-
-## Portfolio Project
-
-Add one new mechanic to the game, document its rules precisely, and write the tests that pin down how it interacts with cascades.
+[^c02-schevaev]: Pavel Schevaev (BIT.GAMES), "Divide and Conquer: Deterministic and Scripted Match-3 Engine," 80.lv, 2022. <!-- https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/ -->

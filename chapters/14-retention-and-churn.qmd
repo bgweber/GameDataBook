@@ -1,40 +1,45 @@
 # Retention and Churn {#sec-retention-and-churn}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: Why do players leave, and which parts of the game keep them?
+
+It will cover:
+
+- Retention curves and survival analysis
+- Churn models and how to evaluate them
+- Finding retention drivers, from the Madden method to SHAP
+- Why the observational answer can be wrong
+- Events as re-engagement, and the hangover after an event ends
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** Why do players leave, and which parts of the game keep them?
-
-## What This Chapter Covers
+What it will cover:
 
 - Retention curves and survival analysis.
 - Churn models and how to evaluate them.
 - Finding retention drivers: the Madden unique-effect method, then partial dependence and SHAP.
 - Correlation versus causation: why the observational answer can be wrong.
+- Live ops and retention: events as re-engagement, returning players around events, and the hangover after an event ends.
 
-## Hands-On
+Try it on Gem Garden:
 
 Reproduce a Madden-style retention driver analysis on simulated data, then compare it with the true causal effects.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Weber, John, Mateas, and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011](https://ojs.aaai.org/index.php/AAAI/article/view/18864).
-- [Mining the Madden Experience (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412)
-- [Productizing ML Models with Dataflow](https://medium.com/p/99a224ce9f19)
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
+
+- Weber, John, Mateas, and Jhala, "Modeling Player Retention in Madden NFL 11," IAAI 2011. <!-- https://ojs.aaai.org/index.php/AAAI/article/view/18864 -->
+- Mining the Madden Experience (slides) <!-- https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412 -->
+- Productizing ML Models with Dataflow <!-- https://medium.com/p/99a224ce9f19 -->
 
 <!-- Book-wide source (see the preface), cite in the text only: [Russell Ovans, *Game Analytics: Retention and Monetization in Free-to-Play Mobile Games*, 2023](https://play.google.com/books/reader?id=sv5gEQAAQBAJ). Retention curves fit as power functions, predicting DAU from them, churn as a Markov chain, and churn defined as "hasn't played in N days." -->
-
 - Zixiao Kang (NetEase), churn analysis in Naraka: Bladepoint, GDC 2022. Propensity matching, difference in differences, and survival analysis. <!-- https://gdcvault.com/play/1027557/All-Roads-Lead-to-Rome -->
 - Michael Lenz (InnoGames), "Beyond Spreadsheets," GDC Europe 2014. Churn prediction and anti-churn messages. <!-- https://gdcvault.com/play/1020883/Beyond-Spreadsheets-How-to-Generate -->
 - Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015". Includes Rovio's case study on reactivating lapsing Angry Birds players with rewards and messages personalized from behavior, feedback, and ratings. <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
@@ -48,7 +53,3 @@ Sources this chapter will draw on:
 - Drachen et al., "Rapid Prediction of Player Retention in Free-to-Play Mobile Games," AIIDE 2016. Retention prediction from the first session and day of 130,000 players of the match-3 Jelly Splash, where simple heuristics come close to ML models: baselines first. <!-- https://arxiv.org/abs/1607.03202 -->
 - Bauckhage, Kersting, Sifa, Thurau, Drachen, and Canossa, "How Players Lose Interest in Playing a Game: An Empirical Study Based on Distributions of Total Playing Times," CIG 2012. Total playtime follows a Weibull distribution across five games. <!-- https://doi.org/10.1109/CIG.2012.6374148 -->
 - Periáñez et al. (Silicon Studio), "Churn Prediction in Mobile Social Games: Towards a Complete Assessment Using Survival Ensembles". Churn for high-value players as a survival problem. <!-- https://arxiv.org/abs/1710.02264 -->
-
-## Portfolio Project
-
-Build a churn model and a driver analysis, and write a memo that separates what is causal from what isn't.

@@ -1,38 +1,45 @@
 # Governance: Lineage, Quality, and Privacy {#sec-governance-lineage-quality-and-privacy}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: How do you know where a number came from, whether it's right, and whether you're allowed to keep the data behind it?
+
+It will cover:
+
+- Catalogs and lineage, from SQL to OpenLineage
+- Data quality checks between layers
+- Device identifiers as personal data, consent, and children's privacy
+- Platform privacy changes over time, modeled as lost signal
+- Isolating personal data, retention limits, and deletion requests
+- Rules aimed at games, from virtual currency pricing to features for minors
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** How do you know where a number came from, whether it's right, and whether you're allowed to keep the data behind it?
-
-## What This Chapter Covers
+What it will cover:
 
 - Catalogs and lineage: parsing SQL for table and column lineage, and emitting OpenLineage events.
 - Data quality checks between layers.
 - Device identifiers as personal data, consent and opt-outs, and children's privacy.
 - Platform privacy changes over time, modeled as a loss of signal.
 - Isolating PII, retention limits per layer, and deletion requests carried through lineage.
+- Where the privacy thread comes together: the login and consent states from Chapter 6, what each layer may keep for each state, and deletion requests.
+- Regulation aimed at games: the EU CPC Network's key principles on in-game virtual currencies (March 2025), its coordinated action against nine games including Candy Crush Saga (September 2026), and the Digital Fairness Act proposal (November 2026), which covers prices shown in real money, paid random rewards, minors, and features that reward daily play. Check the status of each when drafting.
 
-## Hands-On
+Try it on Gem Garden:
 
 Generate a lineage graph for the lake, then process a deletion request and prove the player is gone from every layer and feature table.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Machine Learning in Mobile AdTech: measurement, privacy, and iOS signals](https://bgweber.github.io/AdtechBook/)
-- Data platform governance at Zynga (my notes) <!-- Ben: confirm what to include, e.g. job ownership, unused datasets, cost tagging. -->
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Machine Learning in Mobile AdTech: measurement, privacy, and iOS signals <!-- https://bgweber.github.io/AdtechBook/ -->
+- Data platform governance at Zynga (my notes) <!-- Ben: confirm what to include, e.g. job ownership, unused datasets, cost tagging. -->
 - OpenLineage documentation. An open standard for lineage collection. <!-- https://openlineage.io/docs/ -->
 - Marquez: <https://github.com/MarquezProject/marquez>. The reference implementation of OpenLineage.
 - Unity Catalog (open source): <https://github.com/unitycatalog/unitycatalog>. A sandbox project at LF AI & Data.
@@ -42,7 +49,5 @@ Sources this chapter will draw on:
 - Hogan Lovells, "CPRA countdown: The new concept of sharing". Cross-context behavioral advertising under California law. <!-- https://www.hoganlovells.com/en/publications/cpra-countdown-the-new-concept-of-sharing -->
 - Google, "Update on Plans for Privacy Sandbox Technologies," October 2025. <!-- https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies -->
 - Seif El-Nasr and Kleinman, "Data-Driven Game Development: Ethical Considerations," 2020. Bias in game data and player models, players missing from the data, and open problems in the ethics of game data science. <!-- https://arxiv.org/abs/2006.10808 -->
-
-## Portfolio Project
-
-Write a data retention policy for the game's lake and implement it as a job with tests.
+- European Commission, "Stakeholders' talks on the CPC Network's Key Principles on In-Game Virtual Currencies," June 2025. The principles adopted in March 2025. <!-- https://commission.europa.eu/news-and-media/news/european-commission-hosts-stakeholders-talks-application-cpc-networks-key-principles-games-virtual-2025-06-03_en -->
+- Pinsent Masons, "Digital Fairness Act proposal puts video game monetisation models in focus," November 2026. Includes the CPC Network's action against nine games. <!-- https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus -->

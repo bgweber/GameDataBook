@@ -6,8 +6,7 @@ science for games. It is a working draft: the chapters are outlines for now.
 :::
 
 ::: {.content-visible unless-format="html:js"}
-*Data Science in Games* is a hands-on guide to data science for games. A free online
-edition is available at:
+*Data Science in Games* is a hands-on guide to data science for games. Its free online edition is at:
 
 <https://bgweber.github.io/GameDataBook/>
 :::

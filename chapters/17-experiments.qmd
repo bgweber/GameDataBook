@@ -1,38 +1,44 @@
 # Experiments {#sec-experiments}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: How do you run A/B tests on a game, from a harder level to a new offer, when the metrics that matter are skewed and revenue comes from a handful of players?
+
+It will cover:
+
+- Assignment, exposure, and sample size
+- Heavy-tailed revenue, CUPED, and bootstrapped intervals
+- Sequential testing and peeking
+- Checking every estimate against the true lift
+- Monetization tests that weigh purchases, ads, and retention together
+- Testing live ops: novelty, holdouts, and events where players compete
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** How do you run A/B tests on a game when revenue is driven by a handful of players?
-
-## What This Chapter Covers
+What it will cover:
 
 - Assignment, exposure, and sample size.
 - Heavy-tailed revenue metrics, CUPED, and bootstrapped confidence intervals.
 - Sequential testing and peeking.
 - Checking every estimate against the true lift.
 - Hybrid monetization tests: ad frequency and placement, measured on purchase revenue, ad revenue, and retention together.
+- Testing live ops: novelty effects, long-running holdouts for recurring events, and events where players compete with each other, which breaks the independence between test groups.
 
-## Hands-On
+Try it on Gem Garden:
 
 Run an offer price test in the simulator and compare naive, CUPED, and bootstrap estimates with the true lift. Then test a change to rewarded-ad frequency and measure the tradeoff between ad revenue, purchase revenue, and retention.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [A/B Testing using Google's Staged Rollouts](https://medium.com/p/ea860727f8b2)
-- [Twitch repo: bootstrapped difference in differences](https://github.com/bgweber/Twitch)
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- A/B Testing using Google's Staged Rollouts <!-- https://medium.com/p/ea860727f8b2 -->
+- Twitch repo: bootstrapped difference in differences <!-- https://github.com/bgweber/Twitch -->
 - Anshul Dhawan (Zynga), "Evaluating Game Experiments: A More Robust Approach for Freemium Games," GDC 2016. Free. <!-- https://gdcvault.com/play/1022978/Evaluating-Game-Experiments-A-More -->
 - Emily Greer (Kongregate), "Effective Testing for Free-to-Play Games," GDC 2016. Free. <!-- https://www.gdcvault.com/play/1023234/Effective-Testing-for-Free-to -->
 - Erik Andersen, "Optimization of Online Games through Telemetry and Large-Scale Experimentation," GDC 2012. Free. <!-- https://gdcvault.com/play/1015462/Optimization-of-Online-Games-through -->
@@ -40,7 +46,3 @@ Sources this chapter will draw on:
 - KDnuggets, "Interview: Vince Darley, King.com on the Serious Analytics behind Casual Gaming," 2015. Machine learning at King and the main problems with A/B testing, with recommendations. <!-- TODO: link the interview itself. --> <!-- https://www.kdnuggets.com/tag/king-com -->
 - Jonathan Knopf, "Recap: Gaming Analytics Summit 2015". A critique of running conversion A/B tests without first asking players why. <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
 - Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level". From the GDC 2024 "Sugary Statistics" talk: changes to one level ripple through the whole progression, so King runs long A/B tests on them. <!-- https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/ -->
-
-## Portfolio Project
-
-Write an experiment plan and analysis for a change of your choice, including a power calculation.

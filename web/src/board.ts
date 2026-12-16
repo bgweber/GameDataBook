@@ -997,7 +997,7 @@ export class BoardView extends Container {
       g.destroy();
       return;
     } else if (special === "bomb") {
-      // A splash: water fills the 3x3, a ring spreads, and drops fly out.
+      // A splash: water fills the 5x5 (7x7 for two Sprinklers), a ring spreads, and drops fly out.
       g.x = this.cx(p[1]);
       g.y = this.cy(p[0]);
       const half = (big ? 3.5 : 2.5) * s;

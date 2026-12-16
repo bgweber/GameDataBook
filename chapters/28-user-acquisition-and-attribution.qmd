@@ -1,38 +1,38 @@
 # User Acquisition and Attribution {#sec-user-acquisition-and-attribution}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: Which channels bring players worth more than they cost?
+
+It will cover:
+
+- Attribution, postbacks, and ROAS by channel and cohort
+- Deterministic attribution and privacy-limited attribution side by side
+- Incrementality tests and media mix models where attribution stops
+- Loss of signal, modeled as settings and graded against the truth
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** Which channels bring players worth more than they cost?
-
-## What This Chapter Covers
+What it will cover:
 
 - MMP attribution and postbacks.
 - ROAS by channel and cohort.
 - Loss of attribution signal, modeled as adjustable settings.
+- Privacy as a thread through attribution, not an assumption either way: deterministic attribution where it's still allowed, aggregated and delayed postbacks where it isn't (SKAdNetwork and AdAttributionKit), and incrementality tests and media mix models where attribution stops. The simulator can produce both views of the same installs and grade each against the truth. Check each platform's current rules when drafting.
 
-## Hands-On
+Try it on Gem Garden:
 
-Compute ROAS by channel from MMP postbacks, then lower attribution coverage and see how the conclusions change.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Machine Learning in Mobile AdTech](https://bgweber.github.io/AdtechBook/)
-- [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41)
+Compute ROAS by channel from MMP postbacks, then lower attribution coverage and see how the conclusions change. Then produce privacy-limited postbacks for the same installs, and compare what each view says about which channels pay back.
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Machine Learning in Mobile AdTech <!-- https://bgweber.github.io/AdtechBook/ -->
+- Transformers for Mobile User Acquisition <!-- https://medium.com/p/f3816d8b0c41 -->
 - Mike Gordon (Iron Horse Games), "Paid Acquisition for Smartphone Games: A Scrappy, Practical Guide," GDC. UA budgets, networks, and attribution partners for a small publisher. <!-- https://gdcvault.com/play/1025709/Game-Discoverability-Day-Paid-Acquisition -->
-
-## Portfolio Project
-
-Build a ROAS report by channel and recommend a budget shift.

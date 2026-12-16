@@ -45,14 +45,16 @@
           <button id="play" class="primary">Play</button>
         </div>
         <div id="title-account" class="title-account"></div>
+        <p id="book-link" class="small book-link" hidden>The companion game to
+          <a href="../">Data Science in Games</a>, a free book.</p>
         <details class="how">
           <summary>How to play</summary>
           <ul>
             <li>Drag a gem onto a neighbor, or click one and then the other, to swap them.</li>
             <li>Line up 3 or more of the same gem to clear them.</li>
             <li>4 in a row makes a Garden Hose that sprays the column or row across it, a 2x2 square
-              makes a Butterfly that flies to a target, a T, L or plus makes a Sprinkler that soaks a
-              3x3 area, and 5 in a row makes a rainbow that clears a whole color.</li>
+              makes a Butterfly that flies to a target, a T, L or plus makes a Sprinkler that soaks the
+              5x5 area around it, and 5 in a row makes a rainbow that clears a whole color.</li>
             <li>Tap a power-up to use it, or swap it with any gem to use it there.</li>
             <li>Swap two power-ups together for a combo. A rainbow with any power-up turns a whole
               color into that power-up.</li>
@@ -95,9 +97,12 @@
             4 in a row makes a Garden Hose, a 2x2 square a Butterfly, a T, L or plus a Sprinkler, 5 a rainbow. Tap a power-up to use it, or swap two together for a combo.</p>
         </details>
         <details class="dev">
-          <summary>Settings and developer tools</summary>
+          <summary id="dev-summary">Settings and developer tools</summary>
           <label class="small"><input id="fast" type="checkbox" /> Fast animations</label>
           <p class="small"><button id="reset-tips" class="link-button">Show the mechanic tips again</button></p>
+          <!-- Developer tools: always in local and Docker builds; in the
+               public build only with ?dev in the URL. -->
+          <div id="dev-tools">
           <details>
             <summary id="events-summary">Last move's events</summary>
             <pre id="events">Play a move to see the events the engine returns.</pre>
@@ -111,6 +116,7 @@
           <p class="small">Seed <code id="seed"></code> · <span id="rules"></span> ·
             <a href="#" id="share" title="A link that replays this exact board">link to this board</a> ·
             <a href="#" id="download" onclick="return false">download replay</a></p>
+          </div>
         </details>
       </aside>
     </main>

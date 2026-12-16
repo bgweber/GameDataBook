@@ -1,0 +1,244 @@
+"""How a simulated player plays: days, sessions, level attempts, lives, coins,
+purchases, and the decision to quit.
+
+Attempts run at two speeds. Most draw their result from win rates that the
+engine's skill bot measured, by level and skill (`data/skill_rates.csv`, from
+engine/core/examples/skill_rates.rs). A small sample (`sample`, 1% by
+default) is played move by move by that same bot, through the real engine, at
+the player's skill, so those attempts have real seeds, scores, goal counts and
+replays, and they check that the table still matches the game. The economy follows the web game: 5 lives, one back every 30
+minutes, a loss costs a life, first wins pay coins, coins refill lives, and
+real money buys coin packs.
+
+Quitting is a hazard checked after every session. It rises with frustration
+(losses, running out of lives) beyond a player's patience and with boredom
+(easy first-try wins) beyond their tolerance, so a difficulty sweet spot
+emerges from play instead of being written into the model.
+"""
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .players import Player
+
+MAX_LIVES = 5
+LIFE_SECONDS = 30 * 60
+STARTING_COINS = 200
+REFILL_COINS = 500
+FIRST_WIN_COINS = {"hard": 80, "super_hard": 120, "normal": 50}
+COIN_PACKS = [("coins_1000", 1.99, 1000), ("coins_5500", 9.99, 5500), ("coins_12000", 19.99, 12000)]
+
+# The quit hazard, per session: the player's own base rate plus frustration
+# and boredom terms.
+FRUSTRATION_QUIT = 0.15
+BOREDOM_QUIT = 0.10
+
+# The book has 50 levels; a live game keeps adding more. Past level 50, a
+# player gets new levels that play like the hard half of the set (26 to 50),
+# as if the studio shipped a new batch every week.
+LATER_FROM = 26
+
+
+@dataclass
+class Levels:
+    """Per-level facts and the bot-measured win rates by skill."""
+    moves: dict
+    tier: dict
+    storm: dict
+    skills: np.ndarray                     # the skill grid the bots played at
+    win: dict                              # level -> win rate at each skill
+    moves_won: dict                        # level -> mean moves used in a win
+    left_lost: dict                        # level -> mean share of goals left in a loss
+    count: int = 0
+    text: dict = field(default_factory=dict)   # level -> level JSON, for attempts played move by move
+    start_goals: dict = field(default_factory=dict)
+
+    def base(self, level: int) -> int:
+        """The measured level a level plays like (itself, up to the last one)."""
+        if level <= self.count:
+            return level
+        start = min(LATER_FROM, self.count // 2 + 1)
+        span = self.count - start + 1
+        return start + (level - self.count - 1) % span
+
+    def p_win(self, level: int, skill: float) -> float:
+        return float(np.interp(min(max(skill, 0.0), 1.0), self.skills, self.win[self.base(level)]))
+
+    def play(self, base: int, skill: float, rng: np.random.Generator) -> dict:
+        """Plays one attempt move by move with the engine's skill bot."""
+        import match3
+        seed = int(rng.integers(0, 2**31))
+        r = match3.bot_play(self.text[base], seed, skill, bot_seed=seed)
+        if base not in self.start_goals:
+            self.start_goals[base] = sum(goal_amount(g) for g in match3.Game(self.text[base], seed).view()["goals"])
+        r["seed"] = seed
+        r["left_share"] = sum(goal_amount(g) for g in r["goals"]) / max(1, self.start_goals[base])
+        return r
+
+
+def goal_amount(g: dict) -> int:
+    """How much of one goal is still to do, from the engine's goal view."""
+    for key in ("left", "jelly_left"):
+        if key in g:
+            return g[key]
+    done = g.get("collected", g.get("caught", 0))
+    return max(0, g.get("count", 0) - done)
+
+
+@dataclass
+class Log:
+    """Everything that happened, as compact rows; lake.py turns it into events."""
+    sessions: list = field(default_factory=list)     # (player, start, end)
+    attempts: list = field(default_factory=list)     # (player, level, n, start, end, result, used, allowed, left, entry, lives_before, plays_like, seed, score)
+    played: list = field(default_factory=list)       # (attempt row, skill, table win rate, won, moves, state hash)
+    lives: list = field(default_factory=list)        # (player, ts, delta, after, reason, level)
+    coins: list = field(default_factory=list)        # (player, ts, delta, balance, reason, level)
+    purchases: list = field(default_factory=list)    # (player, ts, product, usd, coins, first)
+    truth: list = field(default_factory=list)        # one dict per player
+
+
+def sigmoid(x: float) -> float:
+    return 1.0 / (1.0 + math.exp(-x))
+
+
+def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
+                    rng: np.random.Generator, log: Log, sample: float = 0.0,
+                    trace: list | None = None) -> None:
+    """Plays one player from install to the end of the simulation or to quitting.
+
+    With `trace`, also records the player's hidden state as it changes (after
+    each attempt, each time they run out of lives, and each quit decision), for
+    following one player closely; the result is the same with or without it."""
+    end = days * 86400.0
+    lives, life_clock, coins = MAX_LIVES, None, STARTING_COINS
+    level, tries, total = 1, 0, 0
+    frustration = boredom = 0.0
+    sessions = 0
+    spent = 0.0
+    quit_ts, quit_reason = None, None
+    first_day = int(p.install_ts // 86400)
+
+    def regen(now: float) -> None:
+        nonlocal lives, life_clock
+        if lives < MAX_LIVES and life_clock is not None:
+            back = int((now - life_clock) // LIFE_SECONDS)
+            if back > 0:
+                gained = min(back, MAX_LIVES - lives)
+                lives += gained
+                life_clock = None if lives >= MAX_LIVES else life_clock + back * LIFE_SECONDS
+                log.lives.append((k, now, gained, lives, "regenerated", None))
+
+    for day in range(first_day, days):
+        if quit_ts is not None:
+            break
+        # The install day always has a session; later days only some of the time.
+        if day > first_day and rng.random() > p.play_days:
+            continue
+        n_sessions = max(1 if day == first_day else 0, rng.poisson(p.sessions_per_day))
+        t = max(p.install_ts, day * 86400 + (p.preferred_hour % 24) * 3600 + rng.normal(0, 1800))
+        for _ in range(n_sessions):
+            if t >= end or quit_ts is not None:
+                break
+            start = t
+            regen(t)
+            budget = 1 + rng.poisson(p.session_attempts - 1)
+            for _ in range(budget):
+                if lives == 0:
+                    if coins >= REFILL_COINS and rng.random() < 0.6:
+                        coins -= REFILL_COINS
+                        log.coins.append((k, t, -REFILL_COINS, coins, "lives_refill", None))
+                        log.lives.append((k, t, MAX_LIVES, MAX_LIVES, "refill", None))
+                        lives, life_clock = MAX_LIVES, None
+                    elif rng.random() < sigmoid(p.spend - 2.9 + 0.3 * frustration):
+                        pack = COIN_PACKS[0] if p.spend < 1.0 else COIN_PACKS[1] if p.spend < 2.5 else COIN_PACKS[2]
+                        log.purchases.append((k, t, pack[0], pack[1], pack[2], spent == 0.0))
+                        if trace is not None:
+                            trace.append({"kind": "purchase", "t": t, "usd": pack[1]})
+                        spent += pack[1]
+                        coins += pack[2]
+                        log.coins.append((k, t, pack[2], coins, "purchase", None))
+                        coins -= REFILL_COINS
+                        log.coins.append((k, t, -REFILL_COINS, coins, "lives_refill", None))
+                        log.lives.append((k, t, MAX_LIVES, MAX_LIVES, "refill", None))
+                        lives, life_clock = MAX_LIVES, None
+                    else:
+                        frustration += 1.5          # out of lives, and not paying to go on
+                        if trace is not None:
+                            trace.append({"kind": "stopped", "t": t, "frustration": frustration, "boredom": boredom})
+                        break
+                tries += 1
+                total += 1
+                skill = min(1.0, p.skill + p.learning * math.log1p(total)) - shift
+                base = lv.base(level)
+                allowed = lv.moves[base]
+                seed = score = None
+                if sample and rng.random() < sample:
+                    # The slow speed: the bot plays this attempt on the real engine.
+                    bot_skill = min(max(skill, 0.0), 1.0)
+                    r = lv.play(base, bot_skill, rng)
+                    won, used, seed, score = r["status"] == "won", r["moves_used"], r["seed"], r["score"]
+                    log.played.append((len(log.attempts), bot_skill, lv.p_win(level, skill), won,
+                                       r["moves"], r["state_hash"]))
+                    if won:
+                        result, left = "win", 0.0
+                    else:
+                        result, left = ("storm" if used < allowed else "out_of_moves"), r["left_share"]
+                else:
+                    # The fast speed: the result comes from the table.
+                    won = rng.random() < lv.p_win(level, skill)
+                    if won:
+                        used = int(np.clip(round(rng.normal(lv.moves_won[base], 3.0)), 3, allowed))
+                        result, left = "win", 0.0
+                    elif lv.storm[base] and rng.random() < 0.3:
+                        used = int(rng.integers(int(allowed * 0.5), allowed))
+                        result, left = "storm", float(np.clip(rng.normal(lv.left_lost[base], 0.08), 0.02, 1))
+                    else:
+                        used = allowed
+                        result, left = "out_of_moves", float(np.clip(rng.normal(lv.left_lost[base], 0.08), 0.02, 1))
+                duration = used * rng.uniform(3.0, 6.0) + 15.0
+                entry = "next_level" if tries == 1 else "retry"
+                log.attempts.append((k, level, tries, t, t + duration, result, used, allowed, left, entry, lives, base, seed, score))
+                t += duration
+                if won:
+                    reward = FIRST_WIN_COINS[lv.tier[base]]
+                    coins += reward
+                    log.coins.append((k, t, reward, coins, "level_reward", level))
+                    boredom = boredom + 1.0 if tries == 1 else boredom * 0.7
+                    frustration *= 0.6
+                    level, tries = level + 1, 0
+                else:
+                    lives -= 1
+                    if life_clock is None:
+                        life_clock = t
+                    log.lives.append((k, t, -1, lives, "level_lost", level))
+                    frustration += 1.0
+                    boredom *= 0.5
+                if trace is not None:
+                    trace.append({"kind": "attempt", "t": t, "level": level - won, "result": result,
+                                  "frustration": frustration, "boredom": boredom, "lives": lives})
+            log.sessions.append((k, start, t))
+            # The decision to quit, after each session.
+            sessions += 1
+            base_q = p.first_quit if sessions == 1 else p.base_quit
+            f = FRUSTRATION_QUIT * max(0.0, frustration - p.patience) / p.patience
+            b = BOREDOM_QUIT * max(0.0, boredom - p.boredom_tolerance) / p.boredom_tolerance
+            q = min(0.95, base_q + f + b)
+            if rng.random() < q:
+                quit_ts = t
+                quit_reason = ["drift", "frustration", "boredom"][int(rng.choice(3, p=np.array([base_q, f, b]) / (base_q + f + b)))]
+            if trace is not None:
+                trace.append({"kind": "session", "start": start, "t": t, "q": q, "q_base": base_q,
+                              "q_frustration": f, "q_boredom": b, "quit": quit_ts is not None})
+            t += rng.uniform(1.5, 6.0) * 3600       # the next session, later the same day
+
+    log.truth.append({
+        "install_id": p.install_id, "install_ts": p.install_ts, "source": p.source,
+        "platform": p.platform, "country_tier": p.country_tier, "skill": p.skill,
+        "learning": p.learning, "patience": p.patience, "boredom_tolerance": p.boredom_tolerance,
+        "sessions_per_day": p.sessions_per_day, "play_days": p.play_days,
+        "session_attempts": p.session_attempts, "spend": p.spend,
+        "first_quit": p.first_quit, "base_quit": p.base_quit,
+        "quit_ts": quit_ts, "quit_reason": quit_reason, "levels_cleared": level - 1,
+        "attempts": total, "revenue_usd": round(spent, 2),
+    })

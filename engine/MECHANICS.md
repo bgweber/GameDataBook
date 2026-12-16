@@ -50,7 +50,7 @@ makes room for more gems and more matches.
   power-up reliance (Stones, Planter Boxes), snowballing (Weeds), a second
   way to lose (Storm Cloud), column control (Acorns), planning (Flowers),
   and luck the player can't control (Hummingbird).
-- **Better bot material** for Chapters 19 and 20: a greedy matcher handles
+- **Better bot material** for Chapters 21 and 22: a greedy matcher handles
   Logs; Weeds, Storm Clouds and Flowers reward look-ahead.
 - **Goals:** clear moss, collect a color, break obstacles, collect acorns,
   catch hummingbirds. Each goal raises its targets in the Butterfly's
@@ -71,7 +71,7 @@ mechanics each, are in `engine/levels/showcase/`, and the earlier
 200-level difficulty curve is archived in `engine/levels/curve/`. Next
 curve: a new mechanic roughly every 10 levels, each introduced with 2 or 3
 easy levels and then mixed with earlier ones. Levels are tuned with bots
-(Chapters 17 to 21) so the difficulty curve and its walls are deliberate.
+(Chapters 18 to 23) so the difficulty curve and its walls are deliberate.
 
 ## Graphics and events
 

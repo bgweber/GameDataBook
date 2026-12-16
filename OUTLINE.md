@@ -20,8 +20,10 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 - **Every part stands alone.** Prebuilt, seeded gold tables in
   `data/gold/v1/` let readers start any part without running the pipeline.
   The preface has a choose-your-own-adventure reading guide.
-- **Every chapter** opens with the question it answers, ends with what was
-  learned, and closes with a portfolio project.
+- **Every chapter** follows the AdtechBook's shape: an opening that sets up
+  the problem, often with a story from the author's work, topic sections, a
+  way to try the ideas on Gem Garden, and a conclusion that leads into the
+  next chapter.
 - **Grounded in sources.** Claims come from the author's own work, cited
   talks, books and papers, or results readers reproduce in the simulator.
 
@@ -51,20 +53,20 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 14. **Retention and Churn.** Why do players leave, and which parts of the game keep them?
 15. **Segmentation and Anomaly Detection.** Who are your players, and which of them aren't playing fair?
 16. **Player Features at Portfolio Scale.** How do you build models for many games without hand-engineering features for each one?
+17. **Experiments.** How do you run A/B tests on a game, from a harder level to a new offer, when the metrics that matter are skewed and revenue comes from a handful of players?
 
 ### Part IV: Designing the Game with Data
 
-17. **Measuring Difficulty.** How hard is each level, for which players, and how do you tell difficulty from fun?
-18. **Tuning Difficulty.** What win rate keeps players playing, and how do you find out without fooling yourself?
-19. **Playtesting Bots I.** Can a bot tell you how hard a level is before any player sees it?
-20. **Playtesting Bots II.** How do you make bots that play like people?
-21. **Generating Levels.** Can you generate levels that hit a target difficulty curve, and check them without human playtesters?
-22. **Calibrating the Simulator.** How do you fit a player model to real behavior, and how do you know when it's good enough?
-23. **Economy Design.** How do coins, lives and boosters flow through the game, and what breaks when they don't balance?
+18. **Measuring Difficulty.** How hard is each level, for which players, and how do you tell difficulty from fun?
+19. **Calibrating the Simulator.** How do you fit a player model to real behavior, and how do you know when it's good enough?
+20. **Tuning Difficulty.** What win rate keeps players playing, and how do you find out without fooling yourself?
+21. **Playtesting Bots I.** Can a bot tell you how hard a level is before any player sees it?
+22. **Playtesting Bots II.** How do you build bots that play the way people do?
+23. **Generating Levels.** Can you generate levels that hit a target difficulty curve, and check them without human playtesters?
+24. **Economy Design.** How do coins, lives and boosters flow through the game, and what breaks when they don't balance?
 
 ### Part V: Monetization and Growth
 
-24. **Experiments.** How do you run A/B tests on a game when revenue is driven by a handful of players?
 25. **Propensity and Uplift.** Should you target the players most likely to buy, or the players most likely to be persuaded?
 26. **Recommendations and Personalized Offers.** Which offer should each player see in the store?
 27. **Predicting LTV.** How much is a new player worth, and how early can you tell?
@@ -72,7 +74,7 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 
 ### Part VI: Running a Live Game
 
-29. **Live Ops.** How do you run events, sales and content updates, and know what they did?
+29. **Live Ops.** How do you run events, seasons, sales and content updates, and know what they did?
 30. **Red Alerts.** DAU just dropped. Is it real, where is it, and what caused it?
 31. **Building a Great Data Team.** How do you structure, staff and sustain the team that does the work in this book?
 32. **Running the Analytics Function.** How do analytics teams turn findings into changes in the game?
@@ -80,6 +82,34 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 **Conclusion.** What you built, what the simulator can't teach, and the live version.
 
 **Appendices:** A. Glossary. B. Further reading, by part.
+
+## Threads
+
+Topics that run through several chapters instead of living in one. Planned
+Dec 15, 2026, after a reader review of another free-to-play analytics book
+marked it down for underweighting live ops, newer monetization models,
+privacy-limited attribution, and ML.
+
+- **Live ops.** One chapter (29), threaded through the rest: content
+  cadence in the simulator (4), the calendar served by remote config and
+  stamped on events (7), calendar annotations on the dashboard (9), events and retention (14), testing events (17), event currencies and passes in the economy (24), LTV under an event calendar (27), live ops incidents
+  (30). Gem Garden doesn't get a season pass or events. Chapters 24 and 29
+  discuss them with real games, led by Empires & Puzzles, and use the
+  simulator for what Gem Garden can show, such as content cadence against
+  difficulty tuning.
+- **Privacy.** Not the default framing, but present wherever it changes the
+  method: the logged-in and logged-out states and consent (6), the states
+  carried as columns (8), metrics with partial coverage (9), the rules
+  themselves, including EU rules aimed at games (10), personalized pricing
+  (26), and privacy-limited attribution next to deterministic attribution
+  (28).
+- **ML and AI.** Already the spine of Parts III to V. Additions: a dynamic
+  pricing section, with where personalized pricing is and isn't legal (26),
+  and LLM-written bots (21), which is how this book's own bots were built.
+- **Drafted chapters to revisit for the threads:** Chapter 1 (an Empires &
+  Puzzles line in "Games as a service"), Chapter 5 (a config-version or
+  event-context field, if the contract lacks one), and Chapter 27 (event-
+  driven spend in LTV).
 
 ## Source material by chapter
 
@@ -133,3 +163,8 @@ needed. *New*: little prior material; needs the most research.
 - Identity covers logged-in and anonymous players, and the web client.
 - Privacy is part of governance, alongside lineage and data quality.
 - Appendices are limited to the glossary and further reading.
+- Live ops stays one chapter, threaded through the book; Gem Garden doesn't
+  add a pass or events, and the book discusses them (Dec 15, 2026).
+- Privacy is a thread, not the default framing (Dec 15, 2026).
+- Chapter 26 adds a dynamic pricing section on what's legal; Chapter 21
+  adds LLM-written bots (Dec 15, 2026).

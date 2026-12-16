@@ -1,18 +1,9 @@
 # Predicting LTV {#sec-predicting-ltv}
 
-::: {.callout-note}
-## First draft
-
-This chapter is a first draft, written from my notes. The
-walkthrough runs on stand-in data until the simulator is built.
-:::
-
 <!-- Sourcing for this draft: the modeling choices, feature ideas, and
 use cases come from Ben's experience (Zynga, Chartboost, Aarki) unless a
 link is given. Validation advice is from AlgoLift's published posts. The
 UA decision rule is from King's CTO (UXDX 2023). -->
-
-**The question:** How much is a new player worth, and how early can you tell?
 
 A player installs your game today. A year from now, that player will have
 spent nothing, a few dollars, or a few thousand. Lifetime value (LTV) is the
@@ -40,7 +31,7 @@ can scale. If an install costs $6, it should be cut back.
 
 The catch is time. You can't wait a year to find out what a cohort was
 worth, because by then you've spent the budget. King's CTO has described
-this decision directly: the studio sets UA spend from what it expects
+this decision directly. The studio sets UA spend from what it expects
 players to spend over roughly 18 to 24 months, compares predicted LTV with
 acquisition cost, and doubles down on the channels, campaigns, and partners
 where the prediction comes out ahead. The goal is to make that decision in
@@ -99,8 +90,7 @@ side.
 The simplest model predicts total revenue in a window directly: from what
 we know at install, how much will this device spend by day 7? Revenue is a
 hard target, though. Most players spend nothing, and a few spend a great
-deal, so a single regression has to fit a spike at zero and a long tail at
-the same time.
+deal, so a single regression has to fit a spike at zero and a long tail at once.
 
 A common alternative, and the one I've used most, splits the
 prediction into two stages:
@@ -113,7 +103,7 @@ prediction into two stages:
 Multiplying the two gives the expected value for the window. Each stage is
 an easier problem, and each can be checked on its own.
 
-A practical trick for the second stage: even though it's a regression, a
+A practical trick helps with the second stage. Even though it's a regression, a
 logistic model can work better. Cap purchase amounts at a ceiling, say
 $1,000, and scale them to the range 0 to 1. A logistic regression (or any
 model with a sigmoid output) can then be fit to the scaled amount with a
@@ -142,7 +132,7 @@ for purchases and for ads. While I was there, *Words with Friends* was our
 main ad-monetized game, but more games now show ads as part of a hybrid
 strategy, so most LTV systems need both.
 <!-- Planned: expand into a short worked hybrid example on simulator data,
-once rewarded ads are in the game (ch23): separate IAP and IAA models,
+once rewarded ads are in the game (ch24): separate IAP and IAA models,
 summed, with ad revenue per impression varying by platform and country. -->
 
 ### Labels you can't wait for
@@ -194,8 +184,8 @@ match the first month closely. By day 365, the power curve predicts 4.8
 times the day-30 value, and the log curve predicts 2.1 times. A UA team
 using one would scale campaigns that the other would cut. The data from
 the first month can't tell the two apart, so the choice has to come from
-older cohorts, other games, or both. Here the simulator knows the answer:
-the true ratio is 4.4, so the power curve is close and the log curve is
+older cohorts, other games, or both. Here the simulator knows the answer.
+The true ratio is 4.4, so the power curve is close and the log curve is
 far too low. In a real game, you find out a year later.
 
 ![Extrapolating from day 30 to day 365. A power curve and a log curve fit the same 30 days of revenue, then diverge. The true curve is known only because the data is simulated.](../assets/ltv-extrapolation.png){#fig-ltv-extrapolation fig-alt="Chart of cumulative net revenue per install from day 0 to day 365. Dots show observed values for days 1 to 30, reaching about $0.37. A power fit and a log fit both pass through the dots, then continue as dashed lines. The power fit reaches 4.8 times the day-30 value, slightly above the true curve at 4.4 times, which ends near $1.63. The log fit flattens at 2.1 times the day-30 value."}
@@ -225,7 +215,7 @@ There are two ways to build an LTV model:
 Most of my work has been with device-level models, rolled up to
 cohorts for UA decisions. For the cohort-level approach in depth, including
 LTV built from retention and ARPDAU curves and ROAS predicted from a
-cohort's first week, see Ovans's *Game Analytics*.[^c27-russell-ovans] The two kinds also check each other: a cohort
+cohort's first week, see Ovans's *Game Analytics*.[^c27-russell-ovans] The two kinds also check each other. A cohort
 model is a useful reference for the sum of device-level predictions, a
 point AlgoLift makes in its writing on validation (below).
 
@@ -346,7 +336,7 @@ RECENT = (120, TODAY - 7)  # a week of data, no labels yet
 
 **Only use what has been observed by "today."** A purchase is visible only
 if it happened before the day the model is trained. A label exists only if
-its window has closed: an install that is 20 days old has no day-30 label
+its window has closed. An install that is 20 days old has no day-30 label
 yet, and treating its revenue so far as the label would teach the model
 that players spend less than they do.
 
@@ -396,7 +386,7 @@ value = ggf.conditional_expected_average_profit(
 
 The baseline's overall average is close, 8% above the truth. Its problem
 shows up one level down. In the stand-in data, 98.5% of installs make no
-purchase in their first week, and to BG/NBD they all look the same: every
+purchase in their first week, and to BG/NBD they all look the same. Every
 one gets the same prediction, $0.78. Yet those installs hold 47% of the
 year's true revenue. The baseline can't tell the engaged player who will
 start spending next month from the one who has already left. That's what
@@ -416,7 +406,7 @@ single = _fit(params, train[FEATURES], train["rev_d30"],
               valid[FEATURES], valid["rev_d30"])
 ```
 
-It ranks well, but it's biased: on the test installs, its day-30
+It ranks well, but it's biased. On the test installs, its day-30
 predictions average 17% below the truth. Trying other variance powers
 moves the bias without removing it. This is the kind of error the grading
 step exists to catch, and the reason to check calibration before anything
@@ -430,7 +420,7 @@ day 30. The second predicts how much, trained only on devices that did.
 For the amount, the model uses the trick from earlier in the chapter: cap
 the amount at $1,000, scale it to between 0 and 1, and fit it with a
 cross-entropy loss rather than squared error. LightGBM's `cross_entropy`
-objective accepts any label between 0 and 1, so this is a one-line change:
+objective takes labels from 0 to 1, so it's a one-line change:
 
 ```python
 clf = _fit(PARAMS | dict(objective="binary"),
@@ -453,7 +443,7 @@ pred_d30 = p_spend * amount
 The classifier separates future spenders well, with an AUC of 0.91. The
 product of the two stages averages 5% below the true day-30 value, a third
 of the single-stage model's bias. Splitting the problem helped here for the
-reason it usually does: each stage has an easier target.
+reason it usually does. Each stage has an easier target.
 
 Because the expected value is a product, the first stage's probabilities
 have to mean what they say. If the classifier says 10%, about 10% of those
@@ -473,7 +463,7 @@ day-365 to day-30 ratio, as described earlier.
 
 The curve is cumulative net revenue per install by days since install,
 pooled across every cohort old enough to have reached each age. Older ages
-come from fewer cohorts: by day 150, only the earliest installs have been
+come from fewer cohorts. By day 150, only the earliest installs have been
 around that long. So the fit weights each age by how many installs have
 reached it, and starts at day 7, after the install-day spike:
 
@@ -574,7 +564,7 @@ predictions compare with the truth as follows:
 with the section's figures and overflows the page. -->
 
 ```{=latex}
-\begin{table}[htbp]
+\begin{table}
 \centering
 \caption{Bias of day-365 predictions against true LTV.}\label{tbl-ltv-bias}
 \begin{tabular}{@{}lll@{}}
@@ -625,7 +615,7 @@ which is noise. It falls to about 19% at 1,000 installs, 11% at 3,000 and
 installs a day needs a week or more of installs before its prediction is
 worth acting on, at least in this data.
 
-![Median error of a cohort's predicted day-365 LTV against its realized revenue, by cohort size.](../assets/ltv-bootstrap.png){#fig-ltv-bootstrap fig-pos="htbp" fig-alt="Line chart of median error in percent against installs in the cohort on a log scale from 100 to 10,000. Both models fall from about 50 to 58% at 100 installs, to about 31% at 300, 17 to 19% at 1,000, 11% at 3,000, and 6 to 10% at 10,000. The two-stage model is lowest at 10,000."}
+![Median error of predicted day-365 LTV against realized revenue, by cohort size.](../assets/ltv-bootstrap.png){#fig-ltv-bootstrap fig-pos="htbp" fig-alt="Line chart of median error in percent against installs in the cohort on a log scale from 100 to 10,000. Both models fall from about 50 to 58% at 100 installs, to about 31% at 300, 17 to 19% at 1,000, 11% at 3,000, and 6 to 10% at 10,000. The two-stage model is lowest at 10,000."}
 
 ### The UA Report
 
@@ -670,8 +660,7 @@ called boosted labels: the DSP's 7-day label, replaced or scaled up by the
 studio's long-horizon prediction. The bidder then learns to find players
 who are valuable over a year, not only in their first week.
 
-Ad platforms offer versions of this too. One published example: a studio
-sent predicted LTV from its MMP to Facebook's value optimization campaigns,
+Ad platforms offer versions of this too. In one published example, a studio sent predicted LTV from its MMP to Facebook's value optimization campaigns,
 configured as ranges of value.[^c27-appsflyer-rocket]
 
 This raises the stakes. If the model is biased, every partner using its
@@ -702,49 +691,6 @@ player behavior.[^c27-dylan-rogerson] A vendor
 model is a good baseline to beat, which is how both of my in-housing
 projects started (@sec-building-a-great-data-team).
 
-## What You Learned
-
-- LTV sets how much a game can spend on UA, and UA is one of the main ways
-  a game grows. The decision has to be made early, long before labels
-  mature.
-- Splitting the prediction into "will they spend" and "how much" makes
-  each part easier. A logistic model on a capped, scaled amount is a
-  practical choice for the second part.
-- Long horizons are handled by predicting a nearer target at the device
-  level and extrapolating with a cohort curve, with priors from soft
-  launch or similar games.
-- Device-level models drive bids and ad decisions. Cohort-level models
-  drive budgets and check the device-level model.
-- Build the training table by the calendar: split by install date, and
-  use only purchases and labels that existed on the training day.
-- A purchase-only baseline like BG/NBD can't separate the players who
-  haven't spent yet, and in a free-to-play game that's nearly all of them.
-- Grade for bias and ranking, not R², and grade per campaign, because
-  that's where decisions are made. Close calls near break-even are where
-  error matters most. Treat prediction intervals with suspicion.
-- SHAP shows what a model relies on, but it explains the model, not the
-  game.
-- A shared LTV model is an outward-facing product, and its errors spread to
-  every partner that uses it.
-
-## Hands-On
-
-Run the walkthrough (`code/ltv/run_all.py`), then extend it:
-
-1. **Shorten the history.** Fit the cohort curve on days 7 to 21 instead of
-   7 to 90, and on the log curve instead of the power curve. How far does
-   the predicted ROAS of each campaign move, and how many scale or cut
-   calls change?
-2. **Try ZILN.** Replace the two LightGBM stages with a small network and a
-   zero-inflated lognormal loss. Is it better calibrated at day 30?
-3. **One model or two.** Train separate models for iOS and Android, and
-   compare their bias by platform with the single model's.
-4. **Predict earlier.** Build the features from the first three days
-   instead of seven. How much does the campaign ranking suffer, and how
-   much earlier could the UA team act?
-
-Grade every change against the true LTV, not only the realized revenue.
-
 ## Frontier Methods
 
 Pointers to the state of the art:
@@ -753,15 +699,66 @@ Pointers to the state of the art:
   (Chapter 16) summarizes the first day of
   play better than hand-picked counts, and feeds a ZILN head or a
   gradient-boosted model. King and KTH's player2vec learns this kind of
-  representation from players' event sequences.[^c27-player2vec]
+  representation from players' event sequences.[^c27-player2vec] I've
+  written about transformers for mobile user acquisition, where the same
+  idea predicts conversions from early sequences.[^c27-transformers-ua]
 - **Multi-task models:** one network predicting retention, payer
-  conversion, and spend together, sharing a player representation.
+  conversion, and spend together, sharing a player representation. I've
+  described running a multi-task conversion model on precomputed
+  transformer embeddings at ad-tech scale.[^c27-dnn-embeddings]
 - **Temporal difference targets:** training on a later model's prediction
   rather than waiting for the actual label, an approach Pocket Gems has
   described.[^c27-pocket-gems]
 - **The question to answer with the simulator:** how much earlier a
   sequence model can estimate LTV to a given accuracy, compared with the
   baselines, graded against true LTV.
+
+## First-Time Pitfalls
+
+- **Splitting players at random.** A random split lets the model learn
+  from players who installed after the ones it's tested on. Split by
+  install date, as the model will be used.
+- **Using what didn't exist yet.** Features and labels have to be built
+  from what had happened by the training day. A purchase from next week,
+  or a label that hadn't matured, makes the model look better offline than
+  it will be.
+- **Grading on R² over all players.** The number that matters is the bias
+  and ranking per campaign, because that's where money is spent, and the
+  close calls near break-even are where error costs the most.
+- **Trusting the intervals.** Prediction intervals from a model of
+  heavy-tailed spending can be far off. Check how often the truth falls
+  inside them before anyone sets a bid with them.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Run the walkthrough with `python code/ltv/run_all.py`, then change one
+decision at a time and grade every change against the true LTV, not only
+the realized revenue. Fit the cohort curve on days 7 to 21 instead of 7 to
+90, and count how many scale or cut calls change. Replace the two LightGBM
+stages with a small network and a zero-inflated lognormal loss, and check
+its calibration at day 30. Train separate models for iOS and Android.
+Build the features from the first three days instead of seven, and see how
+much the campaign ranking suffers for acting four days earlier.
+
+*Status: runs today on stand-in data (`code/ltv/`) until the simulator's players replace it.*
+
+:::
+
+## Conclusion
+
+In this chapter, we built an LTV model and graded it against the truth.
+The decision it serves, how much to spend on new players, has to be made
+long before the labels mature. Splitting the prediction into whether a
+player will spend and how much makes each part easier, and long horizons
+come from predicting a nearer target and extrapolating with a cohort curve.
+The training table is built by the calendar, so the model only sees what
+existed on the training day, and a purchase-only baseline can't tell apart
+the players who haven't spent yet, which is nearly all of them. Grading is
+for bias and ranking per campaign, where the money is spent, and the close
+calls near break-even matter most.
+
+The model says what a player is worth. Next, we use it to buy players:
+user acquisition, and how installs get credited to the campaigns that
+brought them.
 
 [^c27-steve-collins]: Steve Collins (King), "Integrating AI into the Game," UXDX 2023. <!-- https://uxdx.com/session/integrating-ai-into-the-game-king-games-journey-of-technological-transformation/ -->
 [^c27-wang-liu]: Wang, Liu, and Miao, "A Deep Probabilistic Model for Customer Lifetime Value Prediction" (ZILN), 2019. <!-- https://arxiv.org/abs/1912.07753 -->
@@ -780,17 +777,5 @@ Pointers to the state of the art:
 [^c27-dylan-rogerson]: Dylan Rogerson (Wizards of the Coast), "Lifetime Value in the Time of Covid," GDC 2021. <!-- https://www.gdcvault.com/play/1027112 -->
 [^c27-player2vec]: Wang et al. (King and KTH), "player2vec: A Language Modeling Approach to Understand Player Behavior in Games," 2024. <!-- https://arxiv.org/abs/2404.04234 -->
 [^c27-pocket-gems]: Pocket Gems, "How We Strengthened Our Approach to Predicting Lifetime Value," 2020. <!-- https://medium.com/pocket-gems/how-we-strengthened-our-approach-to-predicting-lifetime-value-960a8e35c158 -->
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Machine Learning in Mobile AdTech: value prediction](https://bgweber.github.io/AdtechBook/)
-- [Transformers for Mobile User Acquisition](https://medium.com/p/f3816d8b0c41).
-- [Using DNN Embedding Models in PySpark at AdTech Scale](https://medium.com/p/8f8fdd00fc17). A multi-task conversion model on precomputed transformer embeddings.
-
-## Portfolio Project
-
-Build an LTV model and a short report that a UA manager could use to set
-bids: predicted day-365 ROAS by campaign, how confident you are at each
-campaign size, and which campaigns to scale up or cut.
+[^c27-transformers-ua]: Ben Weber, "Transformers for Mobile User Acquisition," Medium. <!-- https://medium.com/p/f3816d8b0c41 -->
+[^c27-dnn-embeddings]: Ben Weber, "Using DNN Embedding Models in PySpark at AdTech Scale," Medium. <!-- https://medium.com/p/8f8fdd00fc17 -->

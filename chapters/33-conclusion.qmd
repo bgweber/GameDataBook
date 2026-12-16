@@ -1,11 +1,17 @@
 # Conclusion {#sec-conclusion}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It will cover:
+
+- What we built: a game, a simulator with ground truth, a pipeline, bots, a level generator, and the models that run a live game
+- What the simulator can't teach, and how to keep learning from real players
+- Where game data science is heading: live ops, privacy, and AI
+- Where Gem Garden goes next
 :::
+
+<!-- Planning notes, kept out of the rendered book:
 
 - What you have built: a game, a simulator with ground truth, an analytics
   pipeline, a dashboard, playtesting bots, a level generator, and the models
@@ -13,3 +19,4 @@ hands-on exercise, and the sources it will draw on.
 - What the simulator can't teach, and how to keep learning from real players.
 - Where the live version of the game goes next: a public fork of this
   repository that real people can play, with a read-only metrics dashboard.
+-->

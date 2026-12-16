@@ -15,7 +15,7 @@ fields:
     min: 1
     description: >
       Seconds between heartbeats, sent so the pipeline doesn't
-      assume it. Draft default 60.
+      assume it. Gem Garden sends one every 60 seconds.
   screen:
     type: enum
     required: true

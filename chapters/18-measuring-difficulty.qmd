@@ -1,37 +1,40 @@
 # Measuring Difficulty {#sec-measuring-difficulty}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: How hard is each level, for which players, and how do you tell difficulty from fun?
+
+It will cover:
+
+- Win rates, attempts per clear, and their distributions
+- Difficulty and skill on one scale with item response theory
+- Separating difficulty from fun
+- Candy Crush's level 65, and what a test showed about hard levels
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** How hard is each level, for which players, and how do you tell difficulty from fun?
-
-## What This Chapter Covers
+What it will cover:
 
 - Win rates, attempts per clear, and their distributions.
 - Difficulty and skill on one scale with item response theory.
 - Separating difficulty from fun.
 - Candy Crush's level 65, and what an A/B test showed about hard levels.
 
-## Hands-On
+Try it on Gem Garden:
 
 Fit an IRT model to simulated attempts and compare each level's estimated difficulty with its true difficulty.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Mining the Madden Experience (slides)](https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412). Win rates and retention in Madden NFL 11.
-- Level pass rates from the simulator for a legacy match-3 game at Zynga (my notes) <!-- Ben: confirm what the simulator measured per level. -->
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Mining the Madden Experience (slides). Win rates and retention in Madden NFL 11. <!-- https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412 -->
+- Level pass rates from the simulator for a legacy match-3 game at Zynga (my notes) <!-- Ben: confirm what the simulator measured per level. -->
 - "Statistical Modelling of Level Difficulty in Puzzle Games" (Lily's Garden, Tactile Games). Attempts per clear with a negative binomial model. <!-- https://arxiv.org/abs/2107.03305 -->
 - Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level". Level 65, and disentangling difficulty from fun. <!-- https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/ -->
 - Jan Wedekind and Xavier Guardiola (King), "Sugary Statistics," GDC 2024. <!-- https://schedule.gdconf.com/session/sugary-statistics-what-we-have-learned-about-candy-crush-content-after-10-years-and-over-15000-levels/900207 -->
@@ -44,7 +47,3 @@ Sources this chapter will draw on:
 - Stefan Engblom (Supercell), "Quest for the Healthy Metagame: Balancing Cards in Clash Royale," GDC 2017. Balancing that leans on design intuition as much as win rates: a useful counterpoint. <!-- https://www.gdcvault.com/play/1024272/ -->
 - Isaksen, Gopstein, and Nealen, "Exploring Game Space Using Survival Analysis," FDG 2015, and the journal follow-up with Togelius, "Exploring Game Space of Minimal Action Games via Parameter Tuning and Survival Analysis," IEEE Transactions on Games, 2018. Hazard rates and difficulty curves across variants of a parameterized Flappy Bird, from simulated players. <!-- http://www.fdg2015.org/papers/fdg2015_paper_02.pdf https://doi.org/10.1109/TCIAIG.2017.2750181 -->
 - Isaksen and Nealen, "Comparing Player Skill, Game Variants, and Learning Rates Using Survival Analysis," AIIDE 2015. Over 175 million play sessions show that players learn, so a player model without learning misreads difficulty. <!-- https://ojs.aaai.org/index.php/AIIDE/article/view/12846 -->
-
-## Portfolio Project
-
-Estimate difficulty for every level and propose a reordering, with the evidence for each change.

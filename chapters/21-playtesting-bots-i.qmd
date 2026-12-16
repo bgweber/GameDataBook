@@ -1,40 +1,45 @@
 # Playtesting Bots I {#sec-playtesting-bots-i}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: Can a bot tell you how hard a level is before any player sees it?
+
+It will cover:
+
+- The perfect-player problem: a bot that always wins is a poor playtester
+- Random, greedy, behavior-tree, and Monte Carlo tree search bots
+- Scoring a bot by how well it predicts human difficulty
+- Ablations: adding one capability at a time
+- Bots written by LLMs, which is how this book's own bots were built
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** Can a bot tell you how hard a level is before any player sees it?
-
-## What This Chapter Covers
+What it will cover:
 
 - The perfect-player problem: a bot that always wins is a poor playtester.
 - Random and greedy bots, rule-based and behavior-tree bots, and Monte Carlo tree search.
 - Scoring a bot by how well it predicts human difficulty, not by how often it wins.
 - Ablation studies: add one capability at a time and measure what it buys.
+- Bots written by LLMs. One practical use of a language model in games is to write a bot's code from the rules, run it, and revise it from what it does. That is essentially how this book's bots were built. The result is ordinary code: fast, deterministic, and readable, unlike an LLM choosing each move. (Ben: confirm how you'd like to describe the book's own process.)
 
-## Hands-On
+Try it on Gem Garden:
 
 Build three bots, use each to estimate every level's difficulty, and compare them with the true difficulty.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [EISBot, a StarCraft bot built with reactive planning](https://github.com/bgweber/eisbot)
-- ["AI Arborist: Proper Cultivation and Care for Your Behavior Trees," GDC 2017](https://gamedeveloper.com/design/video-cultivating-and-caring-for-great-ai-behavior-trees)
-- [Extending Behavior Trees](https://gamedeveloper.com/business/extending-behavior-trees)
-- [Applying Reactive Planning Idioms to Behavior Trees (slides)](https://www.slideshare.net/slideshow/applying-reactive-planning-idioms-to-behavior-trees/59136218)
-- [Dissertation defense: Integrating Learning in a Multi-Scale Agent (slides)](https://www.slideshare.net/slideshow/dissertation-defense-59136447/59136447)
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- EISBot, a StarCraft bot built with reactive planning <!-- https://github.com/bgweber/eisbot -->
+- "AI Arborist: Proper Cultivation and Care for Your Behavior Trees," GDC 2017 <!-- https://gamedeveloper.com/design/video-cultivating-and-caring-for-great-ai-behavior-trees -->
+- Extending Behavior Trees <!-- https://gamedeveloper.com/business/extending-behavior-trees -->
+- Applying Reactive Planning Idioms to Behavior Trees (slides) <!-- https://www.slideshare.net/slideshow/applying-reactive-planning-idioms-to-behavior-trees/59136218 -->
+- Dissertation defense: Integrating Learning in a Multi-Scale Agent (slides) <!-- https://www.slideshare.net/slideshow/dissertation-defense-59136447/59136447 -->
 - Alexander Andelkovic (King), "Using Artificial Intelligence to Test the Candy Crush Saga Game". MCTS and NEAT bots for difficulty. Free video. <!-- https://www.infoq.com/presentations/candy-crush-ai-test -->
 <!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games*, "The Perfect Player"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
 - Yannakakis and Togelius, *Artificial Intelligence and Games*. Companion site: gameaibook.org. <!-- https://link.springer.com/book/9783031833465 -->
@@ -45,7 +50,6 @@ Sources this chapter will draw on:
 - Computer Weekly, "How TensorFlow makes Candy Crush virtual players". King's move from search-based bots to a learned player that predicts a new level's difficulty before release. <!-- https://www.computerweekly.com/news/252456896/How-TensorFlow-makes-Candy-Crush-virtual-players -->
 - Kristensen, Valdivia, and Burelli (Tactile Games), "Estimating Player Completion Rate in Mobile Puzzle Games Using Reinforcement Learning," CoG 2020. In Lily's Garden, the agent's best ~5% of runs predict player completion rates better than its average. <!-- https://arxiv.org/abs/2306.14626 -->
 - Roohi et al. (Aalto University and Rovio), "Predicting Game Difficulty and Engagement Using AI Players," CHI PLAY 2021. Combining MCTS with deep RL improves pass and churn predictions across 168 match-3 levels, at far less compute than MCTS alone. <!-- https://arxiv.org/abs/2107.12061 -->
-
-## Portfolio Project
-
-Write an ablation study for your best bot and report which capability matters most.
+- Kuang, Rong, Yuan, and Nie, "Learning Game-Playing Agents with Generative Code Optimization," 2025. An LLM writes and improves a game-playing program from execution traces; competitive with deep RL on Atari. <!-- https://arxiv.org/abs/2508.19506 -->
+- Peng, Wang, and Wu (University of Adelaide), "ProxyWar: Dynamic Assessment of LLM Code Generation in Game Arenas," 2026. LLMs write game-playing agents that are unit-tested, repaired, and played in tournaments. <!-- https://arxiv.org/abs/2602.04296 -->
+- "AutoHarness: improving LLM agents by automatically synthesizing a code harness," 2026. Taken to the limit, the LLM writes the whole policy as code and isn't needed at play time. <!-- https://arxiv.org/abs/2603.03329 -->

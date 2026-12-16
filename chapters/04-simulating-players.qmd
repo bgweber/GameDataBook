@@ -1,46 +1,419 @@
 # Simulating Players {#sec-simulating-players}
 
-::: {.callout-note}
-## Draft outline
+<!-- Sourcing for this draft: the simulator is described from the
+repository (sim/gemsim, engine/core/src/bot.rs,
+engine/core/examples/skill_rates.rs) as of rules v9 (December 2026). Every
+number comes from one run of 100,000 installs (seed 4) and the scripts in
+code/ch04 (population.py, grid_check.py, one_player.py,
+trace_player.py, bot_speed.py, churn.py, and sweep.py), whose outputs are in out/ch04. The Zynga paragraphs are from
+Ben's account (December 14, 2026). External claims are from the cited
+papers. -->
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+Every chapter after this one needs players. A retention curve needs players
+who come back or don't, a difficulty model needs players who pass levels or
+fail them, and an LTV model needs players who spend. Real players come with
+a problem beyond privacy. Their data shows what they did, but never why,
+and never what they would have done otherwise. A player who stops opening
+the game might have quit, or might be on vacation, and the data looks the
+same.
+
+I've relied on simulated players at several points in my career, for that
+reason. At Zynga, on Crazy Cake Swap, bots played our generated levels many
+times each in a separate simulator, the one whose drift
+@sec-determinism-headless-play-and-replays describes. Later, I worked on
+simulating whole populations of players to predict what a game update would
+do before it shipped, using Markov chains over millions of simulated
+playthroughs in PySpark.[^c04-pyspark]
+<!-- Ben: add a sentence on what the Markov chain modeled (states,
+transitions) and what decision it informed, if you'd like more here. -->
+In my previous book, every model ran against a simulated ad market whose
+true click and install rates were known, so each prediction could be
+checked against the truth rather than only against attributed
+outcomes.[^c04-adtech] This chapter builds the same thing for Gem Garden, a population of simulated players who install the game, play it, pay, and
+leave, along with a record of the truth behind each one.
+
+This chapter covers the simulator, starting with how it plays the real game
+at two speeds and checks one against the other. It then describes who
+installs Gem Garden, what a day of play looks like, and why players quit,
+with a difficulty sweet spot that emerges from the model instead of being
+written into it. It covers what the simulator writes and follows one player
+through it. It ends with the first model in the book, a prediction of day-7
+churn graded against the truth.
+
+## Two Speeds, One Simulator
+
+Simulated players need to play the game, and the most faithful way is to
+play every move through the real engine. The engine is fast, but players
+are many. Our run of 100,000 installs makes 6,198,720 level attempts, and a
+bot that thinks about each move plays about 49 games a second on one core,
+not hundreds. Playing every attempt move by move would take about 35 hours,
+and every experiment in later chapters would wait for it.
+
+So the simulator plays at two speeds, with one bot behind both. The bot
+lives in the engine (`engine/core/src/bot.rs`) and has one setting, skill.
+Before each move, with probability equal to its skill, it looks one move
+ahead. It tries every legal move on a copy of the game and plays the one
+that does the most for the level's goals. Otherwise it plays a random legal
+move. A bot of skill 0 is the random bot from
+@sec-determinism-headless-play-and-replays, and a bot of skill 1 always
+looks ahead. A skill of 0.3 means a player who sees the good move about a
+third of the time, which is a fair description of how most people play a
+match-3 game on a bus. We built the simulator in two layers, shown in
+@fig-sim-architecture: one that plays levels, and one that simulates the
+players who play them.
+
+![The simulator's two layers. Layer 1 plays levels move by move, and the engine's skill bot measures every level's win rate at nine skills, once. Layer 2 simulates players attempt by attempt, and 99% of their attempts draw their result from the table, and 1% are played by the same bot on the real engine, saved as replays, and checked against the table. Layer 2 writes the events a real game would send, and the truth beside them.](../assets/sim-architecture.png){#fig-sim-architecture fig-alt="Diagram in two horizontal bands. The top band, layer 1, levels played move by move, shows a teal levels box feeding a blue skill bot box, which measures a blue win-rate table once. The bottom band, layer 2, players simulated attempt by attempt, shows an orange players box feeding an orange player simulator box, which writes three outputs: replays, bronze events, and truth. Between the bands, a blue arrow from the table to the simulator is labeled 99 percent drawn from the table, an orange arrow from the simulator up to the bot is labeled 1 percent played by the bot, and a dashed teal arrow from the replays up to the table is labeled check."}
+
+At the fast speed, the bot measures each level once. It plays every level
+100 times at each of 9 skills, 45,000 games in all, and records the win
+rate, the moves a win takes, and how much of the goals a loss leaves undone
+(`sim/data/skill_rates.csv`). Averaged over the levels, the bot wins 22% of
+its games at skill 0, 55% at 0.2, and 80% at 0.4, and above 97% from 0.8
+up. A simulated player's attempt then draws its result from that table, at
+the player's own skill, without playing a move.
+
+Averages hide how much levels differ, and @fig-sim-win-heatmap shows the
+whole table. At skill 0.2, the bot wins 92% of its games on level 19 and
+20% on level 49. The skill a player needs to win two attempts in three is
+0.27 for the median level, and 0.57 for level 30, the hardest. This is the
+difficulty curve of @sec-a-match-3-game-from-scratch, measured.
+
+![The win-rate table. Each cell is 100 games by the bot at one level and skill. The orange line marks, for each level, the skill at which the bot wins two games in three.](../assets/sim-win-heatmap.png){#fig-sim-win-heatmap fig-alt="Heatmap of win rate, from light to dark blue, with levels 1 to 50 across and the bot's skill from 0 to 1 up. Almost every level is dark above skill 0.6. An orange step line, the skill needed to win two games in three, wanders between about 0.1 and 0.4, drops to 0 at level 19, and peaks near 0.57 at level 30 and 0.53 near level 49."}
+
+At the slow speed, a share of attempts, 1% by default, are played move by
+move by the same bot, at the player's skill, through the real engine. These
+attempts get everything a real attempt has: a seed, a score, the goals left
+on the board, and a replay, which is the level, the seed, and the moves,
+saved beside the data with the state hash it ends on. In our run, that's
+62,192 attempts by 30,811 players. They give later chapters real games to
+look at when a table row isn't enough. They also check the table. If the
+game changes after the table was measured, or the table is wrong, the
+attempts played on the real engine stop matching the attempts drawn from
+it.
+
+That check found a problem the first time it ran. The table originally had
+skills every 0.2, and the simulator drew straight lines between them for
+the skills in between. Against that table, the played attempts won 1.5
+points more often than the table predicted for the same attempts, 3.2
+standard errors away once both the played attempts' noise and the table's
+own are counted, with most of the gap at skills between 0.2 and 0.4, where
+most players are. The cause is the shape of the curve. Win rate rises
+steeply at low skill and then flattens, and a straight line between two
+points on a curve like that sits below it. Measuring skills every 0.1 up to
+0.6 halved the gap, to 0.8 points (2.1 standard errors), as
+@fig-sim-two-speeds shows. That's close to what the table's own noise
+allows, with 100 games behind each level and skill; more games per point
+would narrow it further.
+
+![How far the table's prediction falls below the attempts the bot played move by move on the real engine, by the player's skill. With skills measured every 0.2, straight lines between them run up to 2 points too hard at low skill; with skills every 0.1 up to 0.6, the gap is about half that.](../assets/sim-two-speeds.png){#fig-sim-two-speeds fig-alt="Line chart of the played win rate minus the table's prediction, in points, across six skill bins from 0 to 1. A dashed gray line for skills every 0.2 sits between about 1 and 2 points from skill 0 to 0.4, then falls to under 1 point. A solid blue line for skills every 0.1 up to 0.6 sits at about 0.5 to 1.2 points up to skill 0.4, then near zero."}
+
+One more check guards the table. It records the rules version and a hash of
+the level files it was measured on, and the simulator refuses to run if
+either has changed. This is the drift problem from
+@sec-determinism-headless-play-and-replays one level up. A table measured
+on last week's game describes last week's game.
+
+It's tempting to build two simulators, one that plays levels for tuning and
+one that models players for analytics. One simulator with two speeds is
+better. A level designer and an analyst can disagree about many things, but
+they shouldn't disagree about how hard level 30 is because each used a
+different bot of their own.
+
+## Who Installs Gem Garden
+
+Each simulated player is a set of hidden traits, drawn when they install.
+The game never sees these traits. They go into the truth tables, and later
+chapters grade their analysis against them:
+
+| Trait | What it does | Median |
+|---|---|---|
+| Skill | How often the player sees the best move (the bot's scale) | 0.21 |
+| Learning | How fast skill grows, per log of attempts played | 0.03 |
+| Patience | Frustration the player absorbs before it bites | 3.6 |
+| Boredom tolerance | Easy wins the player absorbs before boredom bites | 6.0 |
+| Sessions | Sessions on a day they play | 2.5 |
+| Attempts | Level attempts per session | 4.7 |
+| Play days | Chance of playing on a given day | 58% |
+| Willingness to spend | A log-odds shift on buying coins when stuck | −0.2 |
+| First-session quit | Chance of leaving after the first session | 38% |
+| Base quit rate | Chance of leaving after any later session, for reasons the game can't see | 2.2% |
+
+: A simulated player's hidden traits. Every distribution is an assumption chosen to give plausible free-to-play behavior; @sec-calibrating-the-simulator fits them to data. {#tbl-sim-traits tbl-colwidths="[24,64,12]"}
+
+Most players are not very good. Skill follows a skewed distribution with a
+median of 0.21, so the typical player looks ahead on about one move in five
+and gets better slowly, with skill rising with the log of the attempts
+they've played. Players arrive over the first 30 days, a quarter more of
+them on weekends, and the simulator follows everyone to day 60. A little
+over half arrive organically, and the rest come from three paid campaigns
+on two ad networks, each with its own platform and country tier. Paid
+installs have the same skill as organic ones, but less intent: less
+patience, fewer days of play, and a higher chance of leaving early. By the
+truth tables, 36% of organic installs haven't quit by day 7, against 29%
+for the lower-tier Android campaign. @fig-sim-population shows the spread.
+
+![Who installs Gem Garden, from the truth tables. A: skill is low for most players. B: paid installs have less patience than organic ones. C: the share of installs that haven't quit by day 7, by source.](../assets/sim-population.png){#fig-sim-population fig-alt="Three charts. A, a blue histogram of skill, peaked near 0.15 with a long tail to about 0.8, and a dashed line at the median, 0.21. B, two step histograms of patience in losses: paid installs, in orange, peak near 2.5; organic installs, in teal, peak near 3.5 with a longer tail. C, horizontal bars of the share that haven't quit by day 7: organic 36 percent, network A iOS 33 percent, network B Android 32 percent, and network A Android 29 percent."}
+
+This kind of player model has a track record. Researchers at Aalto
+University and Rovio estimated each level's difficulty in Angry Birds Dream
+Blast with deep reinforcement learning agents, then fed it to a simulated
+population whose players differed in skill, persistence, and boredom, and
+predicted the levels' pass and churn rates without any players.[^c04-roohi]
+Researchers at the University of Barcelona and King fitted a simple
+stochastic model of progress and quitting to millions of players of King's
+saga games, a published version of the kind of player model this chapter
+builds.[^c04-reguera] Gem Garden's simulator is a small version of the same
+idea, with every assumption visible in `sim/gemsim/players.py`.
+
+## A Day in the Game
+
+A player's day follows their habits. On a day they play, they open the game
+a few times, near their usual hour, and play a few attempts each time. Each
+attempt is at the next level they haven't beaten. A win pays coins the
+first time, 50, 80, or 120 by the level's tier, and moves them on to the
+next level; a loss costs them a life.
+
+The economy is the web game's (@sec-a-match-3-game-from-scratch). A player
+has five lives, gets one back every 30 minutes, and runs out after five
+losses in a row. Out of lives, a player with 500 coins often spends them on
+a refill. A player without the coins may buy a coin pack, more likely the
+more they want to spend and the more frustrated they are; otherwise the
+session ends. Of our installs, 4.3% pay at least once, and revenue comes to
+$0.34 per install over 60 days.
+
+Gem Garden has 50 levels, but a live game keeps shipping more. Past level
+50, the simulator gives players new levels that play like levels 26 to 50,
+as if the studio shipped a new batch every week. The median player clears
+13 levels before they quit or the run ends, and 24% get past level 50.
+Across all attempts, 67% are wins, 30% run out of moves, and 3% end early
+in a storm.
+
+## Why Players Quit
+
+Every player eventually leaves, and the simulator decides when after each
+session. The chance of quitting is the sum of three terms:
+
+$$
+q = q_0 + 0.15\,\frac{\max(0,\,F - \text{patience})}{\text{patience}} + 0.10\,\frac{\max(0,\,B - \text{tolerance})}{\text{tolerance}}
+$$
+
+The first term, $q_0$, is the player's base rate, higher after their first
+session. It stands for everything the game can't see: a new phone, a busy
+week, another game. Frustration, $F$, rises by one with each loss and by
+one and a half when the player runs out of lives and doesn't pay, and a win
+cuts it by 40%. Boredom, $B$, rises by one with each first-try win, eases
+on a win that took retries, and is halved by a loss. A player quits more
+often when either one passes their own threshold. @fig-sim-session-flow
+puts a session together, from the first attempt to the decision to quit.
+
+![One session in the simulator. Attempts continue until the session's attempts are used up or the player runs out of lives and stops. Wins and losses move frustration (F) and boredom (B), and the chance of quitting is checked after every session.](../assets/sim-session-flow.png){#fig-sim-session-flow fig-alt="Flowchart. A session leads to an attempt at the next unbeaten level. A win, in blue, pays coins, cuts frustration, and adds boredom on a first try, and leads to the next attempt. A loss, in orange, costs a life, adds frustration, and halves boredom; with lives left, the player tries again, and with none, they're out of lives and can refill with coins, buy a coin pack, or stop. The session ends when its attempts are used up or the player stops, and a teal box then checks whether they quit, with a chance of the base rate plus frustration past patience plus boredom past tolerance. If not, a later session follows."}
+
+In our run, 92% of installs have quit by day 60, and 46% quit within a day
+of installing. Most leave for reasons the game can't see: 71% of quits come
+from the base rate, 17% from boredom, and 12% from frustration.
+
+Nothing in the simulator names a best difficulty, but it has one.
+@fig-sim-sweet-spot runs the same 20,000 installs at seven difficulties,
+from easier to harder, by shifting every player's effective skill down or
+up. When the game is easiest, players win 90% of their attempts, and only
+1.3% are still playing on day 30, because 42% of installs quit from boredom
+by then. When it's hardest, they win 42%, and 37% quit from frustration.
+Day-30 retention peaks at 5.5%, at a win rate of 67%, which is where Gem
+Garden's levels sit as designed. Tuning difficulty to that peak, level by
+level, is the subject of @sec-tuning-difficulty.
+
+![The difficulty sweet spot, from the simulator. A: day-30 retention at seven difficulties, by the win rate players see. B: the share of installs that quit by day 30 from frustration and from boredom.](../assets/sim-sweet-spot.png){#fig-sim-sweet-spot fig-alt="Two charts. A, a line chart of day-30 retention against the win rate of attempts, rising from 1.3 percent when players win 90 percent of attempts to a peak of 5.5 percent at a 67 percent win rate, then falling to 2.5 percent at a 42 percent win rate. B, two lines against the same win rates: quits from frustration rise as the game gets harder, and quits from boredom rise as it gets easier, crossing near the peak."}
+
+## What the Simulator Writes
+
+The simulator writes what Gem Garden's client and server would send, in the
+event contract from @sec-telemetry-design, to the lake's bronze layer as
+Parquet files partitioned by event and date. Timestamps start on Monday,
+January 5, 2026. Our run writes 31,257,189 events, about 2.5 GB:
+
+| Event | Sent by | Count |
+|---|---|---|
+| `install` | Client | 100,000 |
+| `attribution` | Server, from the MMP | 100,000 |
+| `heartbeat` | Client, each minute of play | 11,349,588 |
+| `level_start` | Client | 6,198,720 |
+| `level_end` | Client | 6,198,720 |
+| `lives_changed` | Server | 2,996,687 |
+| `coins_changed` | Server | 4,307,089 |
+| `purchase` | Server | 6,385 |
+
+: Events written for 100,000 installs over 60 days. {#tbl-sim-events tbl-colwidths="[30,45,25]"}
+
+Beside the events, the simulator writes two things the game never would.
+The truth table, `lake/truth/players.parquet`, has one row per player:
+their hidden traits, when and why they quit, how far they got, and what
+they spent. The replays, `lake/replays/`, hold the attempts played move by
+move, keyed by the same `attempt_id` as their events. Nothing in the
+pipeline reads either one. They're for grading.
+
+## Following One Player
+
+Here is one player, picked as the first install who paid and later quit
+from frustration. The events show an iOS install from Japan, organic, on
+Monday, January 5. They played on the day they installed and the next day,
+made 69 attempts, and cleared 29 levels. Level 10 took the most tries, with
+13 losses. On the day they installed, stuck and out of lives, they bought
+5,500 coins for $9.99. Their last heartbeat came the next day, after 3
+losses on level 30, and then nothing.
+
+That's all a real team would know. The truth knows why. This player's skill
+was 0.07, lower than 89% of players', their patience was 2.7 losses, below
+the median, and their willingness to spend was higher than 90% of players'.
+
+Simulating them again with their hidden state traced
+(`code/ch04/trace_player.py`) shows the rest, in @fig-sim-one-player. Level
+10 nearly lost them. Their frustration climbed to 15, more than five times
+their patience, and after that session their chance of quitting was 71%.
+They stayed, beat the level in their next session, and frustration fell.
+The next day, losses on level 30 pushed it past their patience again, and
+this time, with a 16% chance, they quit. A team looking at the events could
+guess some of that. It couldn't know how close level 10 came to losing
+them, or that a slightly easier level 30 might have kept them, but the
+simulator can test it, and later chapters do.
+
+![The player from this section, attempt by attempt. Top: the level of each attempt and how it ended, with their coin purchase. Bottom: their frustration and boredom, which only the simulator sees, against their own patience and boredom tolerance. Thin lines separate sessions; the dashed line is the session after which they quit.](../assets/sim-one-player.png){#fig-sim-one-player fig-alt="Two charts over 69 attempts. Top, the level of each attempt, rising from 1 to 30, with a long run of orange losses on level 10 and a purchase of coins among them. Bottom, an orange frustration line that climbs to 15 during the losses on level 10, with a quit chance of 71 percent after that session, then falls; a blue boredom line stays low. At the end, frustration rises above the dotted patience line, and the player quits with a chance of 16 percent."}
+
+## Retention, Seen and True
+
+The most common question about players is whether they're still playing,
+and the data can only answer it indirectly. A team sees who played on a
+given day, from heartbeats. The truth says who has quit.
+@fig-sim-retention-truth shows both for our installs.
+
+![Retention by day since install, as a team sees it and as the simulator knows it. "Played that day" counts installs with a heartbeat that day; "hasn't quit" counts installs whose quit time, in the truth table, is still ahead.](../assets/sim-retention-truth.png){#fig-sim-retention-truth fig-alt="Line chart over 30 days since install. An orange line, hasn't quit, falls from 100 percent to 54 percent on day 1, 34 percent on day 7, and 12 percent on day 30. A blue line, played that day, sits well below it, at 33 percent on day 1, 18 percent on day 7, and 6 percent on day 30."}
+
+On day 1, 33% of installs played, but 54% hadn't quit. On day 7 it's 18%
+against 34%, and on day 30, 6% against 12%. The gap is players who haven't
+quit but didn't play that day. Some of them come back tomorrow, and some
+never do, quitting later without a final day to mark it. Day-N retention is
+a good metric precisely because it doesn't need to know which. A churn
+label is different. "Not active on day 7" is not "quit", and a model
+trained on one is graded on the other.
+
+## Your First Model: D7 Churn
+
+Our first model predicts, from a player's first day, whether they'll be
+gone on day 7. Its features come only from the bronze events, the way a
+real team would build them (`code/ch04/churn.py`): sessions and minutes
+played on day 1, attempts, wins and losses, the highest level reached,
+moves to spare on wins, times out of lives, money spent, platform, and
+country. The label is what a team can see, no heartbeat between 7 and 8
+days after install. We use the installs from the first three weeks, 70,317
+of them, and split them by calendar rather than at random, with the first
+70% to train on and the last 30% to test, 49,222 and 21,095 installs.
+
+Logistic regression reaches an AUC of 0.670 on the test set, and boosted
+trees reach 0.681. Neither is impressive, because day-1 behavior doesn't
+say much about day 7. The truth adds two things a real team never gets.
+
+First, it shows how much of the label isn't churn. Of the test installs,
+82% are gone on day 7, but only 66% had actually quit; 19% of the installs
+labeled gone were still players. A model that matches the label perfectly
+still overstates churn. @fig-sim-churn-model shows it. By decile of
+predicted risk, the predictions track the observed label closely, and both
+sit 8 to 25 points above the share who had truly quit.
+
+![The D7 churn model by decile of predicted risk, on test installs. Predictions (dashed) track the label a team can see, not active on day 7, and both run well above the share who had truly quit by day 7.](../assets/sim-churn-model.png){#fig-sim-churn-model fig-alt="Line chart over ten deciles of predicted risk. The predicted share and the share not active on day 7 nearly overlap, rising from about 67 percent in the lowest decile to about 91 percent in the highest. The share that truly quit by day 7 runs 8 to 25 points lower, from about 43 percent to about 82 percent."}
+
+Second, it shows how good a model could be. Scored against the true quits,
+the boosted trees reach 0.700. A model given the players' hidden traits,
+which no real team has, reaches 0.746. That ceiling isn't 1, because most
+quits come from the base rate, which is random from session to session. It
+tells us the day-1 features capture part of what's knowable, not all of it,
+which is a different conclusion from "churn is hard to predict."
+@sec-retention-and-churn builds better churn models; this one is a baseline
+with an answer key.
+
+## What the Simulator Leaves Out
+
+The simulator is a model, and its players are simpler than real ones.
+Nobody has friends, sees an ad, or plays because of a holiday or a live
+event; @sec-live-ops adds events. Every trait is an assumption, and the
+results in this chapter follow from them, including the sweet spot.
+@sec-calibrating-the-simulator fits the traits to data and shows where a
+simulator like this one still falls short. The bot is not a person either.
+It looks one move ahead and doesn't plan, and players who plan find
+different levels hard; @sec-playtesting-bots-i and @sec-playtesting-bots-ii
+build better bots. None of this changes what the simulator is for. Its
+truth is the truth of the simulated world, which is enough to tell whether
+a method finds what's there to find.
+
+## First-Time Pitfalls
+
+**A bot that sees the future.** Our first look-ahead bot scored a whole
+candidate move, cascades included, on a copy of the game, and it won level
+1 in about six moves. A copy carries the game's random number generator, so
+the bot was scoring the gems that would fall in next, which no player can
+see. The bot now scores only a move's first cascade, which follows from the
+visible board.
+
+**A stale table.** A win-rate table measured on an older version of the
+rules or levels describes a different game. Record the version and a hash
+of the levels with the table, and refuse to run when they don't match.
+
+**Straight lines across a curve.** Interpolating a concave curve between
+sparse points underestimates it. Compare a sample of real plays against the
+table, and measure more skills where the curve bends sharply.
+
+**Not active isn't quit.** A day without play is not churn. Know which one
+the label measures, and be careful when a model of one is used to act on
+the other.
+
+**Random splits leak time.** Installs from the same week share conditions,
+and a model tested on a random sample of them looks better than it will on
+next week's installs. Split by install date.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Simulate 100,000 installs, train the D7 churn model on day-1 features, and
+compare its predictions with each player's true churn. Then pick one of the
+replays the simulator saved and play it back on the engine.
+
+```python
+import json
+import pandas as pd
+import match3
+
+r = pd.read_parquet("lake/replays/replays.parquet").iloc[0]
+path = f"engine/levels/level_{r.plays_like:03d}.json"
+level = match3.load_level(path)
+game = match3.Game(level, seed=int(r.seed))
+for move in json.loads(r.moves):
+    game.step(move)
+assert f"{game.state_hash():016x}" == r.state_hash
+print(r.won, game.status, game.score == r.score)
+```
+
+*Status: runs with the `match3` package (`engine/python`) and
+`sim/requirements.txt`. In `sim/`, the command
+`python -m gemsim --installs 100000 --out ../lake` takes about 24 minutes
+on one core and writes about 2.5 GB. Then, from the repository root, run
+`python code/ch04/churn.py lake`. `code/ch04/sweep.py` runs the sweet-spot
+experiment, and `engine/core/examples/skill_rates.rs` re-measures the
+win-rate table after a change to the rules or levels.*
 :::
 
+## Conclusion
 
-**The question:** How do you simulate a population of devices that install, play, pay, and churn like real players, and what do you get from knowing the truth?
+In this chapter, we built Gem Garden's players. One bot, built into the
+engine, measures every level's win rate by skill, and the simulator draws
+most attempts from that table and plays a sample on the real engine, which
+gives real replays and a check that the table still fits the game. Players
+have hidden traits, play on habits, spend when stuck, and quit when
+frustration or boredom passes their limits, and a difficulty sweet spot
+emerges from those rules. The simulator writes the events a real game would
+send and keeps the truth beside them, and our first model showed what that
+truth is for. The D7 churn label overstated true churn, and the truth
+showed how far the model was from what's knowable.
 
-## What This Chapter Covers
+The events the simulator writes follow a contract, and every later chapter
+depends on it. Next, we design that contract.
 
-- Player traits: skill, patience, boredom tolerance, session habits, willingness to spend, and price sensitivity.
-- Sessions and attempts, at two speeds: move-level bots for design work and attempt-level outcomes for millions of players.
-- A churn hazard driven by frustration and boredom, so a sweet spot in difficulty emerges without being scripted.
-- Installs, MMP postbacks, platforms, and geos, and injected incidents with known start times.
-- The ground-truth tables, which the game never reads and which every chapter grades against.
-- Your first model: predict D7 churn from day-1 behavior and grade it against true churn.
-
-## Hands-On
-
-Simulate 100,000 installs, train a D7 churn model on day-1 features, and compare its predictions with each player's true churn.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Machine Learning in Mobile AdTech: the bid simulator and its ground truth](https://bgweber.github.io/AdtechBook/)
-- [Data Science for Startups: Predictive Modeling](https://medium.com/p/ec88ba8350e9)
-- [Democratizing PySpark for Mobile Game Publishing at Zynga (slides)](https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221). Markov chains in PySpark that predict the outcome of game updates from millions of simulated playthroughs.
-
-## Sources
-
-Sources this chapter will draw on:
-
-- Wooga, churn prediction for Diamond Dash and Monster World, Game Developer. Early churn modeling at a mobile studio. <!-- https://www.gamedeveloper.com/business/predictive-analytics-set-to-become-more-valuable-in-light-of-rising-cpis -->
-- "Churn Prediction and Prevention in High Value Players," Game Developer. <!-- https://gamedeveloper.com/business/churn-prediction-and-prevention-in-high-value-players -->
-- Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind, and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020. A simple stochastic model of progression, engagement, and quitting, fitted to millions of players of King's saga games: a published version of the player model this chapter builds. (arXiv) <!-- https://www.nature.com/articles/s41598-020-60742-8 https://arxiv.org/abs/1911.01864 -->
-- Roohi, Relas, Takatalo, Heiskanen, and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY 2020. Deep RL agents estimate each level's difficulty in Angry Birds Dream Blast, and a simulated player population with skill, persistence, and boredom turns that into per-level pass and churn rates: the closest published work to this book's simulator. <!-- https://arxiv.org/abs/2008.12937 -->
-- Holmgård, Liapis, Togelius, and Yannakakis, "Monte-Carlo Tree Search for Persona Based Player Modeling," AIIDE 2015. Procedural personas: agents that differ only in how they weight the game's affordances, configured from designer knowledge, used to playtest levels without players. <!-- https://ojs.aaai.org/index.php/AIIDE/article/view/12849 -->
-
-## Portfolio Project
-
-Add a new player trait to the simulator, and show which metric it changes and by how much.
+[^c04-pyspark]: Ben Weber (Zynga), "Democratizing PySpark for Mobile Game Publishing," Game Developer, 2020. <!-- https://www.gamedeveloper.com/programming/democratizing-pyspark-for-mobile-game-publishing slides: https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221 -->
+[^c04-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "The Simulated World and Its Schemas." <!-- https://bgweber.github.io/AdtechBook/ -->
+[^c04-roohi]: Roohi, Relas, Takatalo, Heiskanen, and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY, 2020. <!-- https://arxiv.org/abs/2008.12937 -->
+[^c04-reguera]: Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind, and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020. <!-- https://www.nature.com/articles/s41598-020-60742-8 -->
