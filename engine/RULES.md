@@ -8,12 +8,13 @@ wrong and bump `RULES_VERSION` if the behavior changes.
 
 ## The board
 
-- A level has `rows` x `cols` cells. The book's levels use 9 x 9; the engine
-  accepts up to 12 x 12. Row 0 is the top row.
+- A level has `rows` x `cols` cells. The book's levels are 9 columns wide and
+  8 to 11 rows tall; the engine accepts up to 12 x 12. Row 0 is the top row.
 - Each cell is either **playable** or a **hole**. Holes never hold tiles.
 - A playable cell holds at most one **tile** and may have **jelly** under it.
 - A tile has a **color** (an index from 0 to `colors - 1`) and an optional
-  **special**. The book's levels use 4 colors. Each color also has its own
+  **special**. The book's levels use 4 colors, 5 on super-hard ones. Each
+  color also has its own
   shape, so the game reads in the black-and-white print edition and for
   color-blind players:
 
@@ -23,9 +24,11 @@ wrong and bump `RULES_VERSION` if the behavior changes.
   | 1     | Blue   | Star           |
   | 2     | Green  | Square         |
   | 3     | Yellow | Diamond (rotated square) |
+  | 4     | Purple | Triangle       |
+  | 5     | Orange | Hexagon        |
 
-  The engine accepts 3 to 6 colors, for experiments; colors 4 and 5 are
-  reserved for later.
+  The engine accepts 3 to 6 colors, for experiments; color 5 (orange) is
+  for experiments only.
 - **Power-ups** (called specials in the engine and its events) have **no
   color**. They never match, and they break runs of gems. There are four:
   - **Garden Hose** (`line_row`, `line_col`): sprays its whole row (left to

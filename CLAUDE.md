@@ -41,20 +41,127 @@ reference for every style and build question).
 |---|---|---|
 | Preface | First full draft | Items for Ben to confirm are in comments |
 | Ch 1, Data Science for Games | First draft | Several placeholder figures (below) |
+| Ch 2, A Match-3 Game from Scratch | First draft (Dec 14) | Rules v9; one real move's events (level 1, seed 1); notes for Ben in comments |
 | Ch 3, Determinism, Headless Play, and Replays | First draft | Real engine drift experiment |
+| Ch 4, Simulating Players | First draft (Dec 14) | Real simulator run (100,000 installs, seed 4); numbers from `code/ch04/*.py` in `out/ch04/` |
 | Ch 5, Telemetry Design | First draft | Contracts in `events/`; figures from `ch05_figures.py` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
-| All other chapters | Outlines | Covers, Hands-On, Builds On, Sources, Portfolio Project |
+| All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
 
-The game (Rust engine, web client, Docker) is built at rules v7; see "Where we
-stopped" below. There's no game
-server, simulator, or pipeline code yet. The web edition publishes from
+The game (Rust engine, web client, Docker) is built at rules v9. The player
+simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below).
+There's no game server or pipeline code yet. The web edition publishes from
 `main` so readers can give feedback as chapters land.
 
-Good next chapters that don't depend on the simulator: 31 and 32 (team and
-function), 6 (identity), 10 (governance), 24 (experiments, with stand-in
-data). Ch 2 and 4 wait on the game server and simulator.
+Good next chapters: 5 can now use real simulator events, and 14 (retention
+and churn) and 17 (measuring difficulty) can build on the simulator. Others
+that don't depend on new code: 31 and 32 (team and function), 6 (identity),
+10 (governance), 24 (experiments).
+
+### Public web build of the game (Dec 15, 2026)
+
+Ben's call: the game is published with the book at
+**https://bgweber.github.io/GameDataBook/play/**, so readers can play
+without Docker; the developer tools are hidden unless the URL has `?dev`.
+
+- **Workflow:** `.github/workflows/build-and-publish.yml`, `html` job (push
+  to `main`). After `quarto render --to html` it installs Rust with the
+  wasm32 target (cached by Swatinem/rust-cache), installs the wasm-bindgen
+  CLI matching `engine/Cargo.lock` (skipped if the cached one matches),
+  runs `npm ci`, `npm run wasm`, and `npm run build` in `web/` with
+  `VITE_PUBLIC_BUILD=1`, and copies `web/dist` to `_book/play` before the
+  Pages upload. One Pages site per repo, so the game must stay in this
+  workflow; a separate deploy would replace the book.
+- **Client:** `web/vite.config.ts` uses `base: "./"`, so one build works at
+  a server's root (Docker) and in a subfolder. `VITE_PUBLIC_BUILD=1` (in
+  `main.ts`, `PUBLIC_BUILD` and `DEV_TOOLS`) hides `#dev-tools` (last move's
+  events, identity, seed, share and replay links) unless `?dev`, renames
+  the panel "Settings", shows a link back to the book on the title screen,
+  and keeps `&dev` in share links. Local and Docker builds are unchanged.
+- **Telemetry:** the web client sends none, so the public build collects
+  nothing. When client telemetry lands (Ch 7), add a flag that's off in the
+  public build, and ask for consent (Ch 6, Ch 10).
+- **Tested** in the cloud with the recorded-replay stand-in for the WASM
+  engine (no wasm32 target here): served from `/GameDataBook/play/`, no
+  failed requests or console errors, dev tools hidden and shown with
+  `?dev`. The first real WASM build happens on GitHub.
+- **Docs:** README ("Play the game" and the status line), preface, and the
+  Ch 1 and Ch 2 Status lines point to the URL first, Docker second.
+- Also fixed: the title screen's "How to play" said the Sprinkler soaks a
+  3x3 area; it's 5x5 (`BOMB_RADIUS` 2).
+
+### Chapter order change (Dec 15, 2026)
+
+From Gemini's review, accepted by Claude under Ben's "review and
+incorporate": Experiments moves to the end of Part III, and Calibrating the
+Simulator moves before Tuning Difficulty, so the player model is validated
+before anything is tuned against it. Only chapters 17 to 24 changed:
+
+| New | Chapter | Old |
+|---|---|---|
+| 17 | Experiments (now Part III) | 24 |
+| 18 | Measuring Difficulty | 17 |
+| 19 | Calibrating the Simulator | 22 |
+| 20 | Tuning Difficulty | 18 |
+| 21 | Playtesting Bots I | 19 |
+| 22 | Playtesting Bots II | 20 |
+| 23 | Generating Levels | 21 |
+| 24 | Economy Design | 23 |
+
+Files were renamed, footnote labels in those chapters renumbered (c24- to
+c17- and so on), and current references updated. **Log entries above and
+below this one, written before Dec 15, use the old numbers.** Cross-references
+in chapters are by `@sec-` label, so they didn't change.
+
+### Book plan after the reader review (Dec 15, 2026)
+
+Ben shared a 3-star review of another free-to-play analytics book (outdated
+on privacy and attribution, missing passes and live events, live ops
+underweighted, no ML). Ben's calls: don't add a pass or events to Gem
+Garden, discuss them (Empires & Puzzles as the example); privacy is a
+thread, not the default; live ops plan is Claude's call (one chapter,
+threaded); add a dynamic pricing section on what's legal (surveillance
+pricing laws); mention LLM-written bots. Written into OUTLINE.md ("Threads")
+and the planning notes and sources of chapters 6, 7, 8, 9, 10, 14, 17, 21,
+24, 26, 28, 29 and 30 (new numbers). Legal facts are as of December 2026; recheck when
+drafting.
+
+### Player simulator (Dec 14, 2026)
+
+One simulator, two speeds, one bot (Ben agreed the design Dec 14):
+
+- **The bot** is in the engine, `engine/core/src/bot.rs` (`bot_play`,
+  `bot_score`): with probability *skill* it looks one move ahead over all
+  legal non-hammer moves and scores only the move's **first cascade** (a
+  cloned Game carries the RNG, so scoring more sees future refills);
+  otherwise a random move. Python: `match3.bot_play(level, seed, skill,
+  bot_seed)`.
+- **Fast speed:** `engine/core/examples/skill_rates.rs` measures win rates
+  by level and skill (100 games x 50 levels x skills 0, 0.1, ..., 0.6, 0.8,
+  1) into `sim/data/skill_rates.csv`. Run from `engine/`:
+  `cargo run --release --example skill_rates levels 100 0,0.1,0.2,0.3,0.4,0.5,0.6,0.8,1 > ../sim/data/skill_rates.csv`,
+  then `python -m gemsim --stamp` in `sim/`. The skills every 0.1 to 0.6
+  matter: with only every 0.2, linear interpolation under the concave curve
+  made the table 1.4 points too hard (found by the played-attempt check).
+- **Stamp:** `skill_rates.stamp.json` holds the rules version and a hash of
+  the level files; gemsim refuses to run when they don't match.
+- **Slow speed:** `--sample` (default 0.01) plays that share of attempts
+  move by move with the same bot at the player's skill. They get real seeds,
+  scores, and goals; replays go to `lake/replays/replays.parquet`, and
+  `lake/replays/calibration.json` compares played vs table win rates.
+- **Run:** `cd sim && python -m gemsim --installs 100000 --out ../lake`
+  (about 25 minutes, ~2.6 GB), then from the root `code/ch04/population.py`,
+  `grid_check.py`, `one_player.py`, `trace_player.py` (re-simulates that
+  player with `simulate_player(..., trace=[])` to record F, B and the quit
+  chance), `bot_speed.py`, `churn.py` (all take `lake`), and
+  `sweep.py` (table only, ~1 minute), then `scripts/figures/ch04_figures.py`.
+  `lake/` and `out/` are gitignored. Packages: `sim/requirements.txt`.
+- **Ch 4 figures (Dec 14 pass):** 9 figures, all from
+  `scripts/figures/ch04_figures.py`: two diagrams (sim-architecture,
+  sim-session-flow) and data figures (sim-win-heatmap, sim-two-speeds,
+  sim-population, sim-sweet-spot, sim-one-player, sim-retention-truth,
+  sim-churn-model).
 
 ### Where we stopped (Dec 12, 2026)
 
@@ -451,6 +558,70 @@ Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
   longer), then the power-up pops in with its ring and sparkles
   (`Board.animMerge`). Power-ups made by a Rainbow combo appear as before.
 
+- **README refresh (Ben, Dec 14):** new `assets/gameplay.png` (level 42
+  after one move: logs, seed pods, flowers, a planter box, acorns, a storm
+  cloud, a hose; taken from the real engine's recorded play, since the
+  cloud workspace can't build the WASM target); the play section names
+  the power-ups, obstacles, goals, lives and store as they are now; new
+  "From play to analytics" section with `assets/simulated-data-flow.svg`.
+  RULES.md: board size now 9 wide x 8-11 tall, and the 5-color table
+  (purple triangle on super-hard levels; orange only for experiments).
+  The figure's target band (40-70%) is illustrative; the first tuning pass
+  aimed at 50-70% overall.
+
+- **Chapter cleanup (Ben, Dec 14):**
+  - Undrafted chapters (2, 4, 6-12, 14-26, 28-33) are placeholders: a
+    "Coming soon" note naming the chapter's question, the Sources list
+    (Ben's work first), and the old coverage list and Try-It plan kept in
+    a hidden `<!-- Planning notes -->` comment for drafting.
+  - Drafted chapters brought up to rules v9: Ch 3 reran its numbers on the
+    current engine (Rust ~440 and Python ~300 random-bot games a second on
+    level 1; drift experiment on levels 1-3: refill change breaks every
+    game, Butterfly tie change 94% at move 8 by the median, Rainbow tie
+    change 4.5%; the golden replays catch refill at move 1 and Butterfly
+    at move 10, and the Rainbow change passes all 57 tests).
+    `scripts/figures/ch03_drift.py` patches the new refill loop
+    (`for r in (0..=low).rev()`) and labels the Butterfly; the figure is
+    regenerated. Game terms in the text: moss, Butterfly, Rainbow,
+    power-ups. Ch 1 caption and alt text describe the new level-42
+    screenshot. Ch 5 says extra moves are designed but not in the game.
+  - Copyedit: serial commas, colons only before lists, shorter
+    Conclusions. Still open in the text: the HTML notes for Ben.
+
+- **Ch 2 drafted (Dec 14).** Sections: Why Match-3; The Board and a Move;
+  Power-Ups (table; the rules we decided differently: placement,
+  protection, Butterfly aim, 5x5 Sprinkler); Levels, Goals, and Obstacles
+  (layout format, goals, pieces table with the kind of difficulty each
+  adds, complexity staircase); A Small Economy; Rules Apart from
+  Rendering; Following One Move (real engine events, level 1 seed 1, swap
+  (2,0)-(2,1): a vertical 4 makes a row hose and hits two logs, 12
+  events); First-Time Pitfalls (from this month's real bugs); Try it
+  (edit a level; set BOMB_RADIUS to 1 and two tests fail: the 5x5 rule
+  test and the golden replays at move 20 of replay 1). Sources: two
+  PocketGamer.biz articles (John Davies, Jan 16, 2026; Fish 3.0 with
+  Alena Rybik, Dec 4, 2025), Walsh and Guala et al. on NP-hardness, 80.lv.
+  Open for Ben (HTML comments): Crazy Cake Swap level-generation details;
+  Rule Sets A/B/C (A presumably Royal Match); whether Royal Match blasts
+  new power-ups; the reason for the 5x5 Sprinkler.
+  Figures (Dec 14, `scripts/figures/ch02_figures.py`): Figure 2.1
+  `power-up-combos` (what each power-up and combo clears, from RULES.md
+  sizes; targets and colors illustrative) and Figure 2.2
+  `level-file-to-board` (level 42's layout beside the board the game
+  draws, seed 11). The board image `assets/level-042-board.png` is a
+  capture of the web client at the level's start, with the hint and idle
+  sparkles switched off; the script's docstring says how to recapture it.
+
+- **Layout pass (Ben, Dec 14):** no "First draft" callouts. No paragraph
+  in running text (preface, index, drafted chapters, captions, placeholder
+  notes, glossary, Appendix B prose) ends with a one-word last line in the
+  PDF: about 40 rewrites, mostly a few words trimmed. Citations in Sources
+  lists and Further Reading are left as published. Placeholder notes now
+  read "It takes up one question: ... It draws on the sources below." Fixed
+  a stray "[htbp]" under Table 27.2: Quarto rewraps raw LaTeX tables that
+  carry a `tbl-` label, so don't give `\begin{table}` a placement option.
+  To recheck after edits, render the PDF and scan it with PyMuPDF for
+  single-word body-text lines that end a paragraph.
+
 Next: Ben playtests the 50 levels; then rebuild the 200-level curve with
 the obstacles mixed in (the old curve's late levels were mostly jelly),
 rerun Ch 3 on v7, and write Ch 2.
@@ -603,7 +774,8 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   - Basic matches are settled and in the engine (v6).
   - **Reference rule sets (Ben, Dec 2026).** Where our rules are silent, use
     Rule Set A as the default, then Rule Set B, then Rule Set C. Ben knows
-    which games these are; never name the games in the repo or the book.
+    which games these are. Naming them, their studios, and their influence
+    on Gem Garden is fine (Ben, Dec 14).
     Rule Set A decides: a tap uses a move; a swap with no match and no
     power-up bounces back free; new gems fall in from the top; a Butterfly aims
     at goal pieces first; only a swap of two power-ups makes a combo.
@@ -643,8 +815,9 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
     top to bottom down a column. "Arrow" above means the hose.
   - Power-up names settled: Butterfly (2x2, engine `propeller`), Garden
     Hose, Sprinkler, Rainbow.
-- **Two simulation speeds:** move-level bots for design chapters,
-  attempt-level outcomes (calibrated from move level) for big populations.
+- **Two simulation speeds, one simulator:** one engine bot measures the
+  win-rate table and plays a sampled share of attempts move by move (Dec
+  14; see "Player simulator").
 - **Events:** typed events only, each described by a YAML contract in
   `events/contracts/` with a shared `_envelope.yaml`. No generic count
   call: Ch 5 presents the ZTrack-style single table as the approach to
@@ -704,17 +877,36 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   HTML comment for Ben.
 - **Write to last.** Keep product names and versions out of the main text
   where possible. Avoid "currently", "the latest", and market-share numbers.
-- **Chapter shape:** "The question:" at the top; "What You Learned" (bullet
-  summary); "Hands-On"; "Frontier Methods" where modeling is involved (short
-  pointers to the state of the art, saying when a simple baseline is
-  enough); "Builds On" (opens "My earlier work that this chapter draws
-  on:"); "Portfolio Project". Drafted chapters carry a "First draft" callout.
+- **Chapter shape: the AdtechBook's (Ben, Dec 14: "moving away from the
+  textbook idea").** An untitled opening that sets up the problem, often
+  with a first-person story from Ben's work; topic sections; a walkthrough
+  on Gem Garden where it fits; "First-Time Pitfalls" (bold-lead bullets)
+  in hands-on chapters; a `{.callout-tip title="Try it on Gem Garden"}`
+  with an italic *Status:* line saying what runs today; "Conclusion" (prose
+  summary, "In this chapter, we ...", then a sentence leading into the next
+  chapter); footnotes. "Frontier Methods" stays where modeling is involved.
+  Gone: "The question:", "What You Learned", "Hands-On", "Builds On", and
+  "Portfolio Project". Ben's earlier work is cited in footnotes where the
+  text uses it ("Ben Weber, "Title," venue."). Outlines: "What This
+  Chapter Covers", "Try It on Gem Garden", and "Sources" with Ben's work
+  first; the old question is kept as a `<!-- Focus: -->` comment for
+  drafting. Drafted chapters carry no draft callout (Ben, Dec 14);
+  hidden sourcing comments stay.
 - **Punctuation:** colons only for literal lists, never for general sentence
   structure. No em dashes. Serial (Oxford) comma in every list of three or
   more, Chicago style, including author lists and chapter titles. Leave
   quoted titles of other works exactly as published.
-- **Zynga's match-3 game:** never name it (it's Crazy Cake Swap, but write
-  "a legacy match-3 game at Zynga").
+- **Voice (Ben, Dec 15):** active voice. Ben's own experience is "I" ("In
+  2015, I went to the Gaming Analytics Summit"); work Ben did with a team is
+  "we" ("at Microsoft Studios, we staged game events in Cosmos"). Never "the
+  author" or a distanced "a user researcher went to ..." for Ben's own
+  stories. Technical passives ("the model is trained on labels") are fine.
+- **Naming games and studios (Ben, Dec 14):** it's fine to name the studios
+  and games that influenced Gem Garden (King, Zynga, Dream Games; Royal
+  Match, Crazy Cake Swap, and others) and say how they shaped it. An
+  earlier "don't say this anywhere" was about the citation design, which
+  now matches the AdtechBook's. Zynga's legacy match-3 game is Crazy Cake
+  Swap and can be named.
 - Don't copy text from the AdtechBook. Chapters 6, 27, 28, and 30 overlap
   with it: cross-reference instead.
 - Cite real companies and people only from the public record. Some details
@@ -744,8 +936,8 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - Outline chapters keep a "Sources" list of what they'll draw on. When a
   chapter is drafted, sources the text uses become footnotes; move the rest
   to Appendix B and delete the Sources section.
-- Builds On lists Ben's own work with links; `links-as-notes` turns those
-  into URL footnotes in print.
+- Ben's own work is cited in footnotes like any source (outlines list it
+  first under Sources).
 - Hopson's *The Secret Science of Games* by chapter: "The Perfect Player" →
   ch 19; "Fable's Golden Path" → ch 12; "Cheating the Trials of Osiris" →
   ch 15; "A Researcher's Definition of Fun" and "Why I Hate Fun" → ch 17;
@@ -827,8 +1019,9 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - Game design: talk through one decision at a time and wait for his call;
   don't jump ahead to later rules or build before he says to. Log each
   decision here as it's made.
-- Never name the reference games behind Rule Sets A, B and C in the repo
-  or the book. Art and UI are original, never copied from other games.
+- Naming the reference games and studios behind Gem Garden is fine (Dec
+  14). Art, UI, sound, and music stay original, never copied from other
+  games.
 - The book is a full-color KDP print; keep game colors print-safe.
 - He adds detail from his own experience as chapters are written. Ask for
   facts behind existing items rather than filling gaps.
@@ -863,7 +1056,7 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   and Aarki.
 - **Closest prior art:** Roohi et al. (Aalto and Rovio), "Predicting Game
   Difficulty and Churn Without Players," CHI PLAY 2020. Position the
-  simulator against it in ch 4 and ch 22.
+  simulator against it in ch 4 and ch 19 (Calibrating, old ch 22).
 - **Excluded sources:** Navid Aghdaie's 2015 EA deck, the EA DDA patent,
   sponsored GDC vendor sessions, and Goh's *Data-Driven Game Development*
   (2026). Keep Nick Lim (Sonamine) and Dmitri Williams (Ninja Metrics)
@@ -874,7 +1067,14 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - Preface: the Ovans publication year (2023 or 2024), the Zynga simulator
   lineage in "Why I Wrote This Book," the role summaries in "My Background
   in Games," and the acknowledgments (confirm Alex Champandard).
-- Ch 3: which mechanics drifted in the Zynga simulator, and how it was found.
+- Ch 3: answered Dec 14 (Crazy Cake Swap: Unity game, separate Java
+  simulator for testing generated levels, no headless mode; the mismatch
+  grew and parity problems cascaded).
+- Ch 21: how to describe the book's own LLM-assisted bot building.
+- Ch 29: anything from Zynga's side of Empires & Puzzles to share.
+- Ch 4: what the Zynga Markov-chain simulation of game updates modeled
+  (states, transitions) and what decision it informed; a comment marks the
+  spot after the PySpark footnote.
 - Ch 13: the intended reading of the Halo 3 point ("we shouldn't take
   humans out of the loop").
 - Ch 10, 17, 23: what to include about Zynga data governance, what the

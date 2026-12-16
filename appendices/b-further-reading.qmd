@@ -251,8 +251,7 @@ Today, the most active work comes from European universities with strong
 local ties to mobile game studios: the IT University of Copenhagen with
 Tactile Games, Aalto University with Rovio, KTH with King, and the University
 of Southern Denmark, the University of Malta, and the University of York.
-Those partnerships give researchers access to real player data, which is
-what this field needs most and academia rarely has. In the US, the GUII Lab
+Those partnerships give researchers real player data, what this field needs most and academia rarely has. In the US, the GUII Lab
 at UC Santa Cruz is the main counterpart.
 
 **Player modeling**

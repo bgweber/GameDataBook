@@ -1,46 +1,44 @@
 # Economy Design {#sec-economy-design}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: How do coins, lives, and boosters flow through the game, and what breaks when they don't balance?
+
+It will cover:
+
+- Sources and sinks, cost curves, and reward pacing
+- From a spreadsheet design to a simulation
+- Inflation, hoarding, and booster dependency
+- Why flash sales can hurt in the long run
+- Rewarded ads, and whether they take revenue from purchases
+- Event currencies, event shops, and season passes in the economy
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** How do coins, lives, and boosters flow through the game, and what breaks when they don't balance?
-
-## What This Chapter Covers
+What it will cover:
 
 - Sources and sinks, cost curves, and reward pacing.
 - From spreadsheet design to simulation.
 - Inflation, hoarding, and booster dependency by cohort.
 - Why flash sales can hurt in the long run.
 - Rewarded ads as a faucet: what a watched ad grants, how often it's offered, and whether it cannibalizes purchases. The simulator knows each player's willingness to pay, so cannibalization can be checked against the truth.
+- Event currencies, event shops, and season passes as faucets and sinks, discussed with Empires & Puzzles' Path of Valor as the example. Gem Garden doesn't have a pass; the chapter shows what a team would measure if it did.
 
-## Hands-On
+Try it on Gem Garden:
 
 Model the economy in a spreadsheet, simulate it, and find where players hoard or run dry. Then add a rewarded ad that grants a life, and measure how much ad revenue it adds and how much purchase revenue it takes away.
-
-## Frontier Methods
-
-Pointers to the state of the art, and where to be careful:
-
-- **Personalize the offer, not the price.** Models can choose which bundle a player sees and when; testing price points across the population with A/B tests is standard practice. Charging different players different prices for the same item, chosen by a model, is where regulators are focusing, so the book treats it as a risk to understand rather than a technique to ship.
-- **Regulation is moving:** EU consumer authorities published principles on in-game virtual currencies in March 2025 and opened coordinated action against nine games in September 2026, and the European Commission's proposed Digital Fairness Act (November 2026) would add rules on real-money pricing, paid virtual currencies, variable rewards, and pay-to-win or pay-to-progress mechanics. Outside games, regulators have required disclosure when discounts are personalized by automated means. Write these as dated sidebars, and check the current state before publishing.
-- **Learning economies with agents:** simulated players with learned policies can stress-test an economy before launch; the book's simulator is the simple version of this.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Machine Learning in Mobile AdTech](https://bgweber.github.io/AdtechBook/). The other side of the ads a game shows: how ad networks and DSPs value an impression.
-- ["Democratizing PySpark for Mobile Game Publishing at Zynga," Spark + AI Summit 2020 (slides)](https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221). An "economy simulation" slide: Markov chains in PySpark that predict the outcome of game updates from millions of simulated playthroughs. <!-- Ben: what the chain modeled (states, transitions) and how it was validated. -->
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Machine Learning in Mobile AdTech. The other side of the ads a game shows: how ad networks and DSPs value an impression. <!-- https://bgweber.github.io/AdtechBook/ -->
+- "Democratizing PySpark for Mobile Game Publishing at Zynga," Spark + AI Summit 2020 (slides). An "economy simulation" slide: Markov chains in PySpark that predict the outcome of game updates from millions of simulated playthroughs. <!-- Ben: what the chain modeled (states, transitions) and how it was validated. --> <!-- https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221 -->
 - Schreiber and Romero, *Game Balance*, CRC Press, 2021. Economic systems, cost curves, and probability, with spreadsheets. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
 - Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012. Internal economies and the Machinations framework. <!-- https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/ -->
 - Vili Lehdonvirta, "Economic Balancing and Improved Monetization Through Clever Sink Design," GDC 2014. Six currency sinks and eleven item sinks. Free. <!-- https://gdcvault.com/play/1020524/Economic-Balancing-and-Improved-Monetization -->
@@ -52,7 +50,3 @@ Sources this chapter will draw on:
 - Pinsent Masons, "Digital Fairness Act proposal puts video game monetisation models in focus". The proposal and the consumer-law actions against nine games. <!-- https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus -->
 - Lewis Silkin, "Come on now, play fair: what the Digital Fairness Act means for video games," 2026. <!-- https://www.lewissilkin.com/insights/2026/11/12/come-on-now-play-fair-what-the-digital-fairness-act-means-for-video-games-102o9e6 -->
 - Chambers, *Information Technology 2026*, on personalised pricing. The Tinder commitments on disclosing automated personalised discounts. <!-- https://gpg-pdf.chambers.com/information-technology-2026/47/ -->
-
-## Portfolio Project
-
-Design a new booster, price it with a cost curve, and show its effect on the economy in simulation.

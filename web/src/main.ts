@@ -128,7 +128,7 @@ function newGame(index: number, seed = randomSeed()): void {
   $("tier-badge").textContent = TIER_NAME[lv.tier] ?? "";
   $("tier-badge").className = `tier-badge ${lv.tier}`;
   const url = new URL(location.href);
-  url.search = `?level=${LEVELS[levelIndex].id}&seed=${engine.seed}`;
+  url.search = `?level=${LEVELS[levelIndex].id}&seed=${engine.seed}${DEV_TOOLS && PUBLIC_BUILD ? "&dev" : ""}`;
   $<HTMLAnchorElement>("share").href = url.toString();
   updateHud();
   levelIntro();
@@ -139,6 +139,18 @@ function newGame(index: number, seed = randomSeed()): void {
 }
 
 let tipTimer: number | undefined;
+
+/** The public build (the book's website) sets VITE_PUBLIC_BUILD=1. It hides
+ * the developer tools unless the URL has ?dev, and links back to the book.
+ * Local and Docker builds show everything, as before. */
+const PUBLIC_BUILD = import.meta.env.VITE_PUBLIC_BUILD === "1";
+const DEV_TOOLS = !PUBLIC_BUILD || new URLSearchParams(location.search).has("dev");
+
+function setUpPublicBuild(): void {
+  $("dev-tools").hidden = !DEV_TOOLS;
+  if (!DEV_TOOLS) $("dev-summary").textContent = "Settings";
+  $("book-link").hidden = !PUBLIC_BUILD;
+}
 
 /** A card explaining the mechanics on this board the player hasn't seen yet. */
 function showTips(): void {
@@ -1134,6 +1146,7 @@ async function main(): Promise<void> {
 
   decorateTitle();
   renderAccount();
+  setUpPublicBuild();
   // A link with ?level=&seed= opens that exact board; otherwise the title screen.
   const params = new URLSearchParams(location.search);
   const seed = params.get("seed");

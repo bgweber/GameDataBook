@@ -1,7 +1,7 @@
 //! Thin PyO3 wrapper. Everything crosses the boundary as JSON strings so the
 //! Python API matches the WASM API; match3/__init__.py adds the Python face.
 
-use match3_core::{Game, Level, Move, RULES_VERSION};
+use match3_core::{bot_play, Game, Level, Move, RULES_VERSION};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -89,9 +89,29 @@ impl RawGame {
     }
 }
 
+/// Plays a whole level as the engine's skill bot (core/src/bot.rs) and
+/// returns the outcome as JSON: status, moves used, score, the moves played,
+/// the final view's goals, and the state hash.
+#[pyfunction]
+fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64) -> PyResult<String> {
+    let level = Level::from_json(level_json).map_err(err)?;
+    let (g, moves) = bot_play(&level, seed, skill, bot_seed);
+    let view = g.view();
+    Ok(serde_json::json!({
+        "status": g.status,
+        "moves_used": g.moves_made,
+        "score": g.score,
+        "moves": moves,
+        "goals": view["goals"],
+        "state_hash": format!("{:016x}", g.state_hash()),
+    })
+    .to_string())
+}
+
 #[pymodule]
 fn _match3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<RawGame>()?;
+    m.add_function(wrap_pyfunction!(bot_play_json, m)?)?;
     m.add("RULES_VERSION", RULES_VERSION)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())

@@ -1,35 +1,40 @@
 # Segmentation and Anomaly Detection {#sec-segmentation-and-anomaly-detection}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: Who are your players, and which of them aren't playing fair?
+
+It will cover:
+
+- Clustering players into archetypes, and naming them with qualitative review
+- Anomaly detection for bots, fraud, and cheaters
+- Catching cheats in a deterministic game: tampered clients, impossible scores and speeds, and economy exploits, checked by replaying moves with the same engine on the server
+- Grading each against the simulator's labeled truth
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** Who are your players, and which of them aren't playing fair?
-
-## What This Chapter Covers
+What it will cover:
 
 - Clustering players into archetypes, and naming them with qualitative review.
 - Anomaly detection with autoencoders: bots, fraud, and cheaters.
 - Evaluating both against the simulator's labeled ground truth.
+- Cheating and exploits, explicitly. Client tampering (a modified client that reports wins it didn't earn), speed hacks (moves faster than a person can make them), and economy exploits (coins or lives granted twice by a retried request, a refund after spending). Gem Garden's deterministic engine (Chapter 3) gives the strongest check: the server replays a reported attempt's seed and moves (Chapter 7) and rejects a result the engine doesn't reproduce. Anomaly detection covers what replay can't, such as accounts farming first-win rewards or purchases that are refunded after use, and the economy events from Chapter 5 (balances after every change, from the server) make exploits visible. The simulator can inject cheaters of each kind, with labels, so detectors are graded against the truth.
 
-## Hands-On
+Try it on Gem Garden:
 
-Cluster simulated players, then find the injected bot devices with an autoencoder and measure precision and recall.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Impact AI 2020: Portfolio-Scale Data Science at Zynga (slides)](https://www.slideshare.net/slideshow/impact-ai-2020-portfolioscale-data-science-at-zynga/226747649). k-means segmentation, and anomaly detection that encodes each player as a 1D image, trains an autoencoder, and flags players with large differences as suspected bad actors.
-- [Clustering the Top 1%: Asset Analysis in R](https://medium.com/p/6c529b382b42)
+Cluster simulated players, then find the injected bot devices with an autoencoder and measure precision and recall. Then inject tampered results, speed hacks, and a double-grant exploit into the simulator, and check which ones replay validation catches and which need the anomaly detector.
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
+
+- Impact AI 2020: Portfolio-Scale Data Science at Zynga (slides). k-means segmentation, and anomaly detection that encodes each player as a 1D image, trains an autoencoder, and flags players with large differences as suspected bad actors. <!-- https://www.slideshare.net/slideshow/impact-ai-2020-portfolioscale-data-science-at-zynga/226747649 -->
+- Clustering the Top 1%: Asset Analysis in R <!-- https://medium.com/p/6c529b382b42 -->
 
 <!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games*, "Cheating the Trials of Osiris"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
 - John Hopson (Blizzard), "Player Segmentation: A Practical Mixed Method Approach," #gamesUR Summit 2018. Segments for Halo, Destiny, and Overwatch built from machine learning, surveys, and interviews, with a focus on making them usable by design teams. Free video. <!-- https://www.youtube.com/watch?v=-292ybkimGs -->
@@ -44,7 +49,3 @@ Sources this chapter will draw on:
 - Jeffrey Lin (Riot Games), "The Science Behind Shaping Player Behavior in Online Games," GDC 2013. Experiments on toxicity in League of Legends, and the finding that most of it comes from ordinary players having a bad game. <!-- https://gdcvault.com/play/1017940/The-Science-Behind-Shaping-Player -->
 - Jeffrey Lin (Riot Games), "More Science Behind Shaping Player Behavior in Online Games," GDC 2015. Social network analysis of how behavior spreads between players. <!-- https://gdcvault.com/play/1022160/More-Science-Behind-Shaping-Player -->
 - Drachen, Sifa, Bauckhage, and Thurau, "Guns, Swords and Data: Clustering of Player Behavior in Computer Games in the Wild," CIG 2012. Clustering high-dimensional telemetry for 260,000 characters in Tera and Battlefield: Bad Company 2: the canonical player clustering paper. <!-- https://doi.org/10.1109/CIG.2012.6374152 -->
-
-## Portfolio Project
-
-Write a segmentation report a designer could use, with one page per archetype.

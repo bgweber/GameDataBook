@@ -1,16 +1,24 @@
 # Generating Levels {#sec-generating-levels}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: Can you generate levels that hit a target difficulty curve, and check them without human playtesters?
+
+It will cover:
+
+- The generate-and-test loop: generate, playtest with bots, score, keep
+- Constructive and search-based generation
+- Machine-learned generation: Markov models, autoencoders, and GANs
+- Playability, novelty, and fidelity
+- LLM-based generation, briefly
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** Can you generate levels that hit a target difficulty curve, and check them without human playtesters?
-
-## What This Chapter Covers
+What it will cover:
 
 - The generate-and-test loop: a generator proposes, bots playtest, a difficulty model scores, and only levels on the target curve are kept.
 - Constructive and search-based generation as the baseline.
@@ -18,20 +26,16 @@ hands-on exercise, and the sources it will draw on.
 - Playability, novelty, and fidelity, and why solvability can flip with a single tile.
 - LLM-based generation, briefly.
 
-## Hands-On
+Try it on Gem Garden:
 
 Generate 1,000 levels with an evolutionary search, keep those that fit a target difficulty curve, and measure the effect on true retention.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- Procedural level generation for a legacy match-3 game, with Luke Dicken's team at Zynga (my notes) <!-- Author's notes or a source to link. -->
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Procedural level generation for a legacy match-3 game, with Luke Dicken's team at Zynga (my notes) <!-- Author's notes or a source to link. -->
 - Emergent Mind, "Procedural Content Generation via Machine Learning (PCGML)". Overview of methods, including MRFs for match-3 boards (Volz et al., 2020). <!-- https://www.emergentmind.com/topics/procedural-content-generation-via-machine-learning-pcgml -->
 - Summerville et al., "Procedural Content Generation via Machine Learning (PCGML)," IEEE Transactions on Games, 2018. <!-- https://arxiv.org/abs/1702.00539 -->
 - GamesIndustry.biz, Luke Dicken on generative AI in games. <!-- https://www.gamesindustry.biz/my-worry-is-that-generative-ai-is-poisoning-the-well-take-twos-former-head-of-ai-shares-his-concerns-on-the-current-hype-cycle -->
@@ -40,7 +44,3 @@ Sources this chapter will draw on:
 - European Gaming, modl.ai's Puzzle Maker. A commercial tool that generates match-3 levels and tests each with bots for moves and time to complete. <!-- TODO: find modl.ai's own page for Puzzle Maker. --> <!-- https://europeangaming.eu/portal/?p=93978 -->
 - Digital Trends, "AI is making your Candy Crush Saga sessions less frustrating". King's playtesting bot with a tweaking system on top, described as a co-pilot for level designers. <!-- TODO: replace with the article's canonical URL. --> <!-- https://digitaltrends.com/?p=3565450 -->
 - Togelius, Yannakakis, Stanley, and Browne, "Search-Based Procedural Content Generation: A Taxonomy and Survey," IEEE TCIAIG, 2011. The foundational PCG survey: what is generated, how it is represented, and how its quality is evaluated. <!-- https://doi.org/10.1109/TCIAIG.2011.2148116 -->
-
-## Portfolio Project
-
-Build a level generator for a new mechanic and show the difficulty distribution of what it produces.

@@ -67,3 +67,38 @@ fields:
     description: >
       Foreground time from level_start to level_end. Time with the
       tab hidden is excluded.
+  powerups_created:
+    type: map
+    values: int
+    required: false
+    description: >
+      Power-ups made this attempt, by the name players see: hose (a
+      Garden Hose, either direction), sprinkler, butterfly, rainbow.
+      Only kinds made at least once appear. Counted from the engine's
+      special_created events. Optional so events from before the
+      field, and simulated attempts drawn from the win-rate table,
+      still validate.
+  powerups_fired:
+    type: map
+    values: int
+    required: false
+    description: >
+      Power-ups set off this attempt, by the same names, counted from
+      special_activated events. Includes power-ups fired by other
+      power-ups, so it can exceed powerups_created plus any on the
+      starting board.
+  combos:
+    type: map
+    values: int
+    required: false
+    description: >
+      Power-ups swapped into each other this attempt, keyed by the two
+      names in alphabetical order joined by a plus sign, such as
+      "hose+sprinkler" or "rainbow+rainbow". Counted from combined
+      events.
+  shuffles:
+    type: int
+    required: false
+    min: 0
+    description: >
+      Times the board was reshuffled because no move was left.

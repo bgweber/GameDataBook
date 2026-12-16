@@ -196,7 +196,7 @@ export function saveWin(levelId: number, score: number): void {
 // ------------------------------------------------------------ hammers
 
 /** Hammers a new player starts with, and the reward for a level's first win.
- * Placeholders until the economy is tuned (Ch 23). */
+ * Placeholders until the economy is tuned (Ch 24). */
 export const STARTING_HAMMERS = 3;
 export const FIRST_WIN_HAMMERS = 1;
 

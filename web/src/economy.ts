@@ -11,7 +11,7 @@
 // a full refill of lives and on hammers; bought with real money in coin packs.
 // This web build's store is a demo: no payment is taken.
 //
-// Every number here is a placeholder until the economy chapter (Ch 23) tunes
+// Every number here is a placeholder until the economy chapter (Ch 24) tunes
 // it with the simulator.
 
 import * as identity from "./identity";

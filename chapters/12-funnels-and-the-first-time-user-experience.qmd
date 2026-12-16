@@ -1,42 +1,42 @@
 # Funnels and the First-Time User Experience {#sec-funnels-and-the-first-time-user-experience}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: Where do new players drop off, and how do you find out?
+
+It will cover:
+
+- Mapping the first-time user experience step by step
+- Funnel analysis, and drop-offs that point to bugs or UX problems
+- The golden path through a game's first minutes
+- Exploratory analysis habits for game data
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** Where do new players drop off, and how do you find out?
-
-## What This Chapter Covers
+What it will cover:
 
 - Mapping the first-time user experience step by step.
 - Funnel analysis and unusual drop-offs, which often point to bugs or UX problems.
 - The golden path through a game's first minutes.
 - Exploratory analysis habits for game data.
 
-## Hands-On
+Try it on Gem Garden:
 
 Inject a tutorial bug into one build in the simulator and find it from the funnel alone.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Data Science for Startups: Exploratory Data Analysis](https://medium.com/p/70ac1815ddec)
-- [10 Years of Data Science Visualizations](https://medium.com/p/af1dd8e443a7)
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
+
+- Data Science for Startups: Exploratory Data Analysis <!-- https://medium.com/p/70ac1815ddec -->
+- 10 Years of Data Science Visualizations <!-- https://medium.com/p/af1dd8e443a7 -->
 
 <!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games* (2023), "Fable's Golden Path"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
 - Amplitude, "Zynga Analytics at its Peak". Mapping about 30 FTUE steps. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
 - "Incremental Data Science for Mobile Game Development". Optimizing the FTUE as a first project. <!-- https://medium.com/data-science/incremental-data-science-for-mobile-game-development-955bb059e8a6 -->
 - Matthew White (Deep Silver Volition), "Playtesting and Data Analysis in Saints Row," #gamesUR 2015. Free video. White also wrote *Learn to Play: Designing Tutorials for Video Games*. <!-- https://www.youtube.com/watch?v=KNhpD7mHSzI -->
-
-## Portfolio Project
-
-Build an FTUE funnel report and write up the three biggest drop-offs with hypotheses for each.

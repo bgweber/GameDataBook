@@ -30,6 +30,13 @@ against them. Chapter 5, "Telemetry Design," explains the design.
 Tier 1 events are the standard set any game would send, tier 2 are
 common to match-3 games, and tier 3 are specific to Gem Garden.
 
+## Checking events
+
+`python events/validate.py lake` checks a sample of every event in a
+lake's bronze layer (from the simulator, `sim/`) against these contracts:
+required fields, types, enum values, minimums, patterns, and fields the
+contract doesn't list. `--all` checks every event.
+
 ## Format
 
 ```yaml
@@ -73,5 +80,5 @@ also say who sets them with `set_by`: `sender` or `collector`.
 ## Open items
 
 - Prices and amounts (lives refill, hammer packs, coin packs, extra
-  moves, first-win rewards) are placeholders until Ch 23 tunes them.
+  moves, first-win rewards) are placeholders until Ch 24 tunes them.
 - The heartbeat interval (draft: 60 seconds).

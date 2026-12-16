@@ -1,16 +1,25 @@
 # The Game Server {#sec-the-game-server}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: What does a game backend need to provide for analytics, experiments, and live ops?
+
+It will cover:
+
+- An event collector that validates against contracts and stamps server time
+- Remote config, so game parameters change without a release
+- Experiment assignment shared by the web game and the simulator
+- Purchase validation, refunds, and attribution postbacks
+- Checking a player's result by replaying their moves on the server
+- The live ops calendar, served by remote config and stamped on every event
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** What does a game backend need to provide for analytics, experiments, and live ops?
-
-## What This Chapter Covers
+What it will cover:
 
 - An event collector that validates against contracts and stamps server time.
 - Remote config, so game parameters change without a release.
@@ -18,26 +27,19 @@ hands-on exercise, and the sources it will draw on.
 - Purchase validation for the two app stores, including refunds.
 - MMP postback endpoints.
 - Checking a player's reported result by replaying their moves with the same engine on the server, the payoff of a deterministic shared core (as in Metaplay's server-checked shared logic).
+- The live ops calendar on the server: events, sales, and content drops served through remote config, with the config version stamped on every event so analysis can tell which version of the game a player saw.
 
-## Hands-On
+Try it on Gem Garden:
 
 Run the FastAPI game server, send events from the web game and the simulator, and change a level's move limit through remote config.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Data Science in Production: models as web endpoints](https://github.com/bgweber/DS_Production)
-- Models as Web Endpoints <!-- Author's notes or a source to link. -->
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Data Science in Production: models as web endpoints <!-- https://github.com/bgweber/DS_Production -->
+- Models as Web Endpoints <!-- Author's notes or a source to link. -->
 - AWS, "Guidance for Game Analytics Pipeline on AWS". A reference design for ingesting game telemetry. <!-- https://aws.amazon.com/solutions/guidance/game-analytics-pipeline-on-aws/index.html -->
 - Metaplay, "For game programming" and FAQ. Shared C# game logic on client and server, with the server as the authority: the commercial version of replaying moves on the server. <!-- https://www.metaplay.io/game-programming https://www.metaplay.io/faq -->
 - Henri Viitanen, "Deterministic and Synchronous Computation Between Client and Server in Mobile Games," Aalto University master's thesis, 2025. How server-checked, deterministic game progress works without a constant connection. <!-- https://aaltodoc.aalto.fi/server/api/core/bitstreams/783d7d7c-8168-451b-a7e9-8de5a67db5a4/content -->
-
-## Portfolio Project
-
-Add an endpoint to the game server, with tests, and explain what it would take to run it in production.

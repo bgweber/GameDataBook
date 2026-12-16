@@ -15,9 +15,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from ._match3 import RULES_VERSION, RawGame, __version__
+from ._match3 import RULES_VERSION, RawGame, __version__, bot_play_json
 
-__all__ = ["Game", "load_level", "RULES_VERSION", "__version__"]
+__all__ = ["Game", "load_level", "bot_play", "RULES_VERSION", "__version__"]
 
 Move = dict[str, Any]
 Event = dict[str, Any]
@@ -26,6 +26,17 @@ Event = dict[str, Any]
 def load_level(path: str | Path) -> dict:
     """Reads a level JSON file into a dict."""
     return json.loads(Path(path).read_text())
+
+
+def bot_play(level: dict | str, seed: int, skill: float, bot_seed: int = 0) -> dict:
+    """Plays a whole level as the engine's skill bot, in Rust.
+
+    Skill runs from 0 (random moves) to 1 (always looks one move ahead). Returns
+    the status, moves used, score, the moves played (with the level and seed, a
+    replay), the final goals, and the state hash.
+    """
+    text = level if isinstance(level, str) else json.dumps(level)
+    return json.loads(bot_play_json(text, seed, max(0.0, min(1.0, skill)), bot_seed))
 
 
 class Game:

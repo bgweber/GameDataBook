@@ -1,42 +1,45 @@
 # Core Metrics and the Dashboard {#sec-core-metrics-and-the-dashboard}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: How do you define a game's core metrics once, so every report, notebook, and alert agrees?
+
+It will cover:
+
+- DAU, MAU, retention, ARPDAU, ARPPU, and payer conversion
+- Breakdowns by platform and geo
+- The user walk: new, returning, reactivated, and newly inactive players
+- Metric definitions as code
+- Annotating the dashboard with events, sales, and content drops
+- Metrics when some players are anonymous or have opted out
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** How do you define a game's core metrics once, so every report, notebook, and alert agrees?
-
-## What This Chapter Covers
+What it will cover:
 
 - DAU, MAU, retention, ARPDAU, ARPPU, and payer conversion.
 - Breakdowns by platform and geo.
 - The user walk: new, returning, reactivated, and newly inactive players.
 - Metric definitions as code, a small semantic layer.
 - Building a read-only dashboard on the gold tables.
+- The live ops calendar on the dashboard: annotating events, sales, and content drops, so a spike from an event isn't read as growth.
+- Metrics when some players are anonymous or opted out: what DAU and retention count, and how much coverage each metric has.
 
-## Hands-On
+Try it on Gem Garden:
 
 Build the dashboard for DAU and ARPDAU by iOS and Android and by major geos.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [Holding Effective Data Meetings (Daybreak KPI reports)](https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348)
-- [Data Science for Startups: Business Intelligence](https://medium.com/p/f4a2ba728e75)
-- [Data Science in Production: Dash app](https://github.com/bgweber/DS_Production)
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- Holding Effective Data Meetings (Daybreak KPI reports) <!-- https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348 -->
+- Data Science for Startups: Business Intelligence <!-- https://medium.com/p/f4a2ba728e75 -->
+- Data Science in Production: Dash app <!-- https://github.com/bgweber/DS_Production -->
 - Amplitude, "Zynga Analytics at its Peak". The user walk, FTUE monitoring, and DAU alarms. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
 - Google, "Insights for evaluating lifetime value for game developers" (PDF). <!-- https://services.google.com/fh/files/blogs/insights_for_evaluating_lifetime_value_for_game_developers.pdf -->
-
-## Portfolio Project
-
-Add a metric to the semantic layer and the dashboard, with a written definition a designer can read.

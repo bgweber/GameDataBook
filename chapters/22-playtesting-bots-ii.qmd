@@ -1,38 +1,41 @@
 # Playtesting Bots II {#sec-playtesting-bots-ii}
 
 ::: {.callout-note}
-## Draft outline
+## Coming soon
 
-This chapter is a stub. It lists what the chapter will cover, the
-hands-on exercise, and the sources it will draw on.
+This chapter is a placeholder. It takes up one question: How do you build bots that play the way people do?
+
+It will cover:
+
+- Imitation learning from move logs, including your own play
+- Reinforcement learning through a Gymnasium environment
+- Measuring how human a bot plays
+- LLM agents as playtesters, and their limits
+
+It draws on the sources below.
 :::
 
+<!-- Planning notes, kept out of the rendered book:
 
-**The question:** How do you make bots that play like people?
-
-## What This Chapter Covers
+What it will cover:
 
 - Imitation learning from move logs, including your own web play.
 - Reinforcement learning through a Gymnasium environment.
 - Measuring how human a bot plays.
 - LLM agents as playtesters, and their limits.
 
-## Hands-On
+Try it on Gem Garden:
 
 Train an imitation-learning bot on recorded human moves and compare its difficulty estimates with an MCTS bot.
-
-## Builds On
-
-My earlier work that this chapter draws on:
-
-- [A Data Mining Approach to Strategy Prediction (Weber and Mateas, CIG 2009)](https://expressiveintelligence.github.io/papers/cig_2009.pdf)
-- [What follows AlphaStar for Academic AI Researchers?](https://medium.com/p/befe0fc66d39)
-- [A History of RTS AI Research](https://medium.com/p/72339bcaa3ee)
+-->
 
 ## Sources
 
-Sources this chapter will draw on:
+Sources this chapter will draw on, starting with my own earlier work:
 
+- A Data Mining Approach to Strategy Prediction (Weber and Mateas, CIG 2009) <!-- https://expressiveintelligence.github.io/papers/cig_2009.pdf -->
+- What follows AlphaStar for Academic AI Researchers? <!-- https://medium.com/p/befe0fc66d39 -->
+- A History of RTS AI Research <!-- https://medium.com/p/72339bcaa3ee -->
 - Gudmundsson et al. (King), "Human-Like Playtesting with Deep Learning," CIG 2018. A CNN trained on Candy Crush moves predicts level difficulty. <!-- https://www.gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf -->
 - Jeffrey Shih (Unity), "Successfully Use Deep Reinforcement Learning in Testing and NPC Development," GDC 2020. Free video. <!-- https://gamedeveloper.com/programming/video-using-deep-reinforcement-learning-for-npcs-and-playtesting -->
 - EA SEED, "Augmenting Automated Game Testing with Deep Reinforcement Learning". <!-- https://www.ea.com/seed/news/automated-game-testing-deep-reinforcement-learning -->
@@ -46,7 +49,3 @@ Sources this chapter will draw on:
 - Sahar Asadi (King), "AI in Candy Crush" slides, CASTOR Software Days 2019. King AI Labs' research areas, supervised versus reinforcement learning agents, and a training pipeline from BigQuery to Cloud ML. <!-- https://castor-software-days-2019.github.io/slides/Sahar_Asadi_CSD19.pdf -->
 - Ubisoft La Forge, "Building ML Bots at Ubisoft La Forge: From Research to Production," GDC AI Summit. Bots that simulate human players, for multiplayer onboarding and QA in open-world games. <!-- https://gdcvault.com/play/1034874 -->
 - Zhao et al. (EA), "Winning Is Not Everything: Enhancing Game Development With Intelligent Agents," IEEE Transactions on Games, 2020. Agents built to play like people rather than to win, with skill and style as the two measures of human-likeness, and four case studies from EA games. <!-- https://arxiv.org/abs/1903.10545 -->
-
-## Portfolio Project
-
-Train a bot on your own play and measure how closely it matches your win rate on each level.

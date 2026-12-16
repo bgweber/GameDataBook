@@ -1,12 +1,5 @@
 # Preface {.unnumbered}
 
-::: {.callout-note}
-## First draft
-
-The preface is a first draft. Most of the chapters it describes are still
-outlines, so details will change as they're written.
-:::
-
 Games are some of the most measured products ever built. A mobile game can
 log every tap, every level attempt, every purchase, and every session for
 millions of players, and the teams that run them use that data every day:
@@ -38,15 +31,16 @@ service:
   defined once, governance and privacy, and the same design at scale.
 - **Understanding players:** funnels and the first-time user experience,
   mixed methods with user research, retention and churn from survival
-  curves to sequence models, segmentation, anomaly detection, and player
-  embeddings that work across games.
-- **Designing with data:** measuring and tuning difficulty, playtesting bots
-  from simple heuristics to reinforcement learning and search, generating
-  levels to a target difficulty curve, calibrating the simulator against
-  human play, and designing the economy.
-- **Monetization and growth:** experiments on revenue driven by a few
-  players, propensity and uplift models, recommendations and personalized
-  offers, lifetime value prediction, and user acquisition and attribution.
+  curves to sequence models, segmentation, anomaly detection, player
+  embeddings that work across games, and experiments on metrics where a
+  few players drive the result.
+- **Designing with data:** measuring difficulty, calibrating the simulator
+  against human play, tuning difficulty, playtesting bots from simple
+  heuristics to reinforcement learning and search, generating levels to a
+  target difficulty curve, and designing the economy.
+- **Monetization and growth:** propensity and uplift models,
+  recommendations and personalized offers, lifetime value prediction, and
+  user acquisition and attribution.
 - **Running a live game:** live ops events and sales, red alerts when a
   metric drops, building a data team, and turning findings into changes in
   the game.
@@ -54,9 +48,9 @@ service:
 Because the simulator knows the truth, each method is graded against it: a
 level's true difficulty, a player's true skill, an install's true lifetime
 value and an offer's true uplift. Where the field has moved past what we
-build, each chapter ends with the frontier methods worth knowing about,
+build, the modeling chapters point to the frontier methods worth knowing about,
 from transformers over player event sequences to agents that play like
-people, so you know where to look next.
+people, so you know where to look.
 
 ## Who This Book Is For
 
@@ -73,8 +67,8 @@ mind:
   of players drives most of the revenue.
 - **Designers, product managers, and user researchers** who want to know what
   data can and can't tell them, and how to work with a data team.
-- **Students and job seekers** who want a portfolio project that looks like
-  the real job. Each chapter ends with one.
+- **Students and job seekers** who want hands-on work that looks like the
+  real job. Most chapters end with a way to try their ideas on Gem Garden.
 
 Much of it also applies to consumer apps outside games, which share the same
 funnels, retention curves, experiments, and lifetime value problems.
@@ -82,8 +76,7 @@ funnels, retention curves, experiments, and lifetime value problems.
 ## Prerequisites
 
 You should be comfortable with Python and SQL, and have trained a model with
-a library such as scikit-learn. Basic statistics, like confidence intervals
-and hypothesis tests, will help with Parts III to V.
+a library such as scikit-learn. Basic statistics, like confidence intervals and tests, will help with Parts III to V.
 
 You don't need experience making games. The game engine is written in Rust
 and the browser client in TypeScript, but you won't need to change either to
@@ -103,11 +96,11 @@ Will Learn:
 - Part V: Monetization and Growth
 - Part VI: Running a Live Game
 
-Each chapter opens with the question it answers.
-
-Most chapters share the same structure: the question, the hands-on work on
-Gem Garden, the frontier methods where modeling is involved, the earlier
-work the chapter builds on, references, and a portfolio project.
+Most chapters open with the problem they solve, often through a story from
+my own work, and build up their topic from there. They end with a way to
+try the ideas on Gem Garden and a conclusion that leads into the next
+chapter. Where modeling is involved, they also point to the frontier
+methods worth knowing about.
 
 ## Choose Your Own Adventure
 
@@ -134,16 +127,17 @@ ops and red alerts.
 can't, tell you.** Read @sec-data-science-for-games, @sec-a-match-3-game-from-scratch, then @sec-funnels-and-the-first-time-user-experience, @sec-mixed-methods,
 @sec-measuring-difficulty, @sec-tuning-difficulty, @sec-economy-design,
 @sec-live-ops and @sec-running-the-analytics-function. Skip the code blocks. Every chapter
-opens with the question it answers and closes with what was learned.
+closes with a conclusion that sums it up.
 
 **You want to build bots that play and levels that generate themselves.**
 Read @sec-a-match-3-game-from-scratch, @sec-determinism-headless-play-and-replays, @sec-simulating-players for the game and the simulator, @sec-measuring-difficulty, then @sec-playtesting-bots-i, @sec-playtesting-bots-ii, @sec-generating-levels, @sec-calibrating-the-simulator.
 
-**You're trying to get into games.** Read @sec-data-science-for-games, @sec-simulating-players, @sec-core-metrics-and-the-dashboard, @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn, @sec-experiments, @sec-predicting-ltv, do
-the portfolio project at the end of each, and finish with @sec-building-a-great-data-team and @sec-running-the-analytics-function.
+**You're trying to get into games.** Read @sec-data-science-for-games, @sec-simulating-players, @sec-core-metrics-and-the-dashboard, @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn, @sec-experiments, @sec-predicting-ltv, try
+each chapter's ideas on Gem Garden as you go, and finish with @sec-building-a-great-data-team and @sec-running-the-analytics-function.
 
-**You're not sure.** Play the game first. Start the stack, clear five
-levels, then read @sec-data-science-for-games.
+**You're not sure.** Play the game first, at
+<https://bgweber.github.io/GameDataBook/play/>. Clear five levels, then read
+@sec-data-science-for-games.
 
 ## Why I Wrote This Book
 
@@ -231,8 +225,7 @@ On the systems side, these are the books I recommend for building data
 and ML systems in production. I return to them often:
 
 - Chip Huyen, *Designing Machine Learning Systems*, O'Reilly Media, 2022. <!-- https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ -->
-  The best overview of the full lifecycle of ML systems in
-  production, from data engineering to deployment and monitoring.
+  The best overview of ML systems in production, from data engineering to deployment and monitoring.
 - Martin Kleppmann and Chris Riccomini, *Designing Data-Intensive Applications*, 2nd edition, O'Reilly Media, 2026. <!-- https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ -->
   The standard
   reference on the data systems that a game's pipeline is built on:
@@ -247,7 +240,7 @@ and ML systems in production. I return to them often:
   workflow tools, and batch and streaming pipelines.
 - Ben Weber, *Machine Learning in Mobile AdTech*. <!-- https://bgweber.github.io/AdtechBook/ -->
   The other side of user acquisition, covering the models that bid on the
-  installs a game buys. A companion to the chapters on LTV and user acquisition.
+  installs a game buys. A companion to @sec-predicting-ltv and @sec-user-acquisition-and-attribution.
 
 ## Related Work
 
@@ -263,7 +256,7 @@ from this one:
   An edited volume with chapters on matchmaking, churn, lifetime value, and
   player behavior.
 - **Drachen, Mirza-Babaei, and Nacke (eds.), *Games User Research*, Oxford University Press, 2018.** <!-- https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research -->
-  The reference on playtesting and user research methods, the qualitative
+  The reference on playtesting and user research, the qualitative
   partner to analytics.
 
 This book differs from them in building the whole system: a game you can
@@ -284,17 +277,19 @@ devices that install the game, the players behind them, and every event
 they produce, and it knows the ground truth behind each one. Figures built
 from simulated data say so.
 
-Everything runs locally with Docker. Today, `docker compose up --build`
-starts the game in your browser. The game server, simulator, pipeline, and
-dashboard are added to the same command as their chapters are written.
+You can play Gem Garden in your browser at
+<https://bgweber.github.io/GameDataBook/play/>, with nothing to install. Everything else runs
+locally with Docker. Today, `docker compose up --build` starts the same
+game on your machine, where you can change its levels and rules. The game
+server, simulator, pipeline, and dashboard are added to the same command as
+their chapters are written.
 Google Cloud is the reference architecture, and the chapters on the
 pipeline show how each local piece maps to a managed service.
 
 The code for every chapter is in the book's
 [GitHub repository](https://github.com/bgweber/GameDataBook), along with
 the event dictionary and the simulator reference, which stay in step with
-the code. The book's text and figures are licensed under CC BY-NC-SA 4.0,
-and the code under the MIT License, so you can use it in your own projects.
+the code. The text and figures are licensed under CC BY-NC-SA 4.0, and the code under the MIT License, so you can use it in your projects.
 
 The book is available in three editions. The online edition and an EPUB
 for e-readers are free at <https://bgweber.github.io/GameDataBook/>. The
@@ -305,12 +300,11 @@ print edition is in full color.
 <!-- Draft, modeled on the note in Machine Learning in Mobile AdTech. Ben to
 confirm. -->
 
-Much of the text in this book was drafted by Claude, Anthropic's AI model,
-working with me. I set the direction: the topics, the structure, the
+Claude, Anthropic's AI model, drafted much of the text in this book, working with me. I set the direction: the topics, the structure, the
 technical choices and the points each chapter makes. Claude drafted text
 from my notes and prompts, and searched for sources, and I reviewed,
 corrected and refined it until it said what I wanted to say. The decisions,
-opinions and experiences in this book are mine.
+opinions and experiences in this book are all my own.
 
 ## Feedback
 
