@@ -1374,6 +1374,15 @@ Docker Desktop and nothing else.
 Things to do once the chapters are drafted, so the repository matches the
 book as it ends up:
 
+- **Story density pass (Ben, Dec 16: "once we have book draft we can
+  sanitize it").** Keep drafting with Ben's stories for now. In the final
+  pass, aim for one anchor story per chapter in the opening and at most one
+  or two short supporting examples later, each ending on the general
+  lesson; balance Zynga-heavy chapters with other studios' public
+  examples; tell Crazy Cake Swap fully once (Ch 3) and reference it
+  elsewhere; trim stories that are color rather than evidence (EISBot,
+  Cosmos, Brood War replays). Heaviest as of Dec 16: Ch 3, 5, and 7. List
+  every cut for Ben so he can restore any.
 - **Course guide (Ben, Dec 16).** `course/README.md` describes how a
   course can use the book and the repository: what the repo provides, what
   an instructor can change (simulator flags, player traits, identity
