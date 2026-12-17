@@ -2,12 +2,13 @@
 
 <!-- Sourcing for this draft: Gem Garden's events, contracts, and economy are
 described from the repository (events/contracts, web/src/economy.ts,
-engine/RULES.md) at rules v9 (December 2026). The level_end example and the
-power-up numbers come from the Chapter 4 simulator run (100,000 installs,
-seed 4) through code/ch05/example_event.py and attempt_summary.py (outputs
-in out/ch05). The simulator doesn't write seq yet, so the example counts it
-the way the client would. The event counts in the event table are from
-out/ch04/population.json. -->
+web/src/identity.ts, web/src/main.ts, engine/RULES.md) at rules v9
+(December 2026), and the contracts were checked against what the web game
+does (Dec 16). The level_end example and the power-up numbers come from the
+Chapter 4 simulator run (100,000 installs, seed 4) through
+code/ch05/example_event.py and attempt_summary.py (outputs in out/ch05). The
+example's seq and session ID are the simulator's own. The event counts in
+the event table are from out/ch04/population.json. -->
 
 Every chapter after this one depends on decisions made here. A retention
 curve, a difficulty estimate, an LTV model, and a red alert are all built
@@ -15,6 +16,14 @@ from events that someone decided to log, in a shape someone chose, months
 or years before the analysis. When the event wasn't logged, no amount of
 modeling recovers it. When it was logged in the wrong shape, every analyst
 who touches it pays the cost again.
+
+I learned that on *Ryse: Son of Rome*, an Xbox One launch title, where I
+worked as an analyst with the user research team at Microsoft Studios. I
+wanted to measure how hard each level was, and the game had almost no
+telemetry to measure it with. I was on a central team asking for tracking
+from a separate studio that was crunching to ship a new game on new
+hardware, and our requests weren't its priority. The questions were good
+ones; the events to answer them had never been designed in.
 
 This chapter covers what to log, where it comes from, how it travels from
 the game to storage, and how to describe it so the people who use it can
@@ -59,14 +68,9 @@ carefully as the game itself, and the people who need the data have little
 say over what gets tracked. Time pressure makes it worse, because tracking
 is the easiest thing to cut when a launch date is close.
 
-I saw that clearly on *Ryse: Son of Rome*, an Xbox One launch title, where
-I worked as an analyst with the user research team at Microsoft Studios. I
-wanted to measure the difficulty of each level, but the game had very
-little telemetry. I was on a central team asking for tracking requirements
-from a separate studio that was crunching to launch a new game on new
-hardware, and our requests weren't the priority. The fix came from an
-unexpected place. Microsoft's test team was able to add telemetry hooks to
-the build, including player deaths with their positions. In the playtests
+That's what happened on *Ryse*. The fix came from an unexpected place.
+Microsoft's test team was able to add telemetry hooks to the build,
+including player deaths with their positions. In the playtests
 that followed, we rendered those deaths in Tableau on top of a 2D map of
 each level, and the pain points were impossible to miss. @sec-mixed-methods
 tells the rest of that story.
@@ -130,14 +134,15 @@ question.
 Before deciding what to log, it helps to know how an event travels. In Gem
 Garden, and in most games, it goes like this:
 
-1. The game client builds an event and adds it to a local queue. 2. The
-client sends batches from the queue to a collector over HTTPS, and retries
-failed batches. Mobile clients keep the queue on disk, so events survive
-the app closing or going offline. 3. The collector stamps each event with
-the time it arrived, validates it against its contract, and appends it to
-raw storage. Invalid events go to a quarantine area instead of being
-dropped. 4. The pipeline turns raw events into clean tables, which
-@sec-the-lake covers.
+1. The game client builds an event and adds it to a local queue.
+2. The client sends batches from the queue to a collector over HTTPS, and
+   retries failed batches. Mobile clients keep the queue on disk, so events
+   survive the app closing or going offline.
+3. The collector stamps each event with the time it arrived, validates it
+   against its contract, and appends it to raw storage. Invalid events go
+   to a quarantine area instead of being dropped.
+4. The pipeline turns raw events into clean tables, which @sec-the-lake
+   covers.
 
 The game server sends events too, for things only it knows. @fig-event-path
 shows both paths, and where the event contracts described later in this
@@ -233,7 +238,7 @@ billions of records and a few terabytes of uncompressed data a
 day.[^c05-anandaram] Taxonomies also differed from game to game, which is
 one reason my team later automated feature engineering across the portfolio
 rather than hand-building features for each game.[^c05-portfolio-ml]
-Chapter 16 returns to that work.
+@sec-player-features-at-portfolio-scale returns to that work.
 
 What eventually worked was tooling, not a new table. Games defined and
 validated the events they sent into the count table, and a pipeline turned
@@ -280,7 +285,7 @@ one. That description is the event contract.
 ## Streams and Summaries
 
 The other early decision is granularity. A game can stream every action as
-it happens, or send a summary when something ends: a level, a session, a
+it happens, or send a summary when something ends: a level, a session, or a
 match.
 
 Summaries are underrated. My first analysis of player data came from one.
@@ -288,8 +293,8 @@ The Madden NFL 11 team planned a feature that would let players share a
 summary of a game they'd played, with a link they could post to Twitter.
 The feature never shipped, but the game logged the summaries anyway, to
 cloud storage, and nobody used them. In a few months, the team had
-collected tens of millions of game summaries, each with the final score,
-the formations chosen, and the audibles called on each play, and the yards
+collected tens of millions of game summaries, each with the final score
+and, for each play, the formation chosen, any audible called, and the yards
 gained. There was little detail within plays. That archive was enough to
 study what kept players coming back, which became our paper on modeling
 player retention.[^c05-madden]
@@ -319,7 +324,7 @@ every move. Move-by-move data belongs in two other places:
 - **Replay files players share.** A later feature will let a player save
   a level as a compact binary `.replay` file, and send it to a friend who
   can watch it play out. The file is its own artifact, not telemetry. The
-  analytics events record only that a replay was shared or watched.
+  analytics events record only that a replay was shared.
 
 ## The Event Envelope
 
@@ -327,55 +332,55 @@ Every event, from the client or the server, carries the same envelope of
 common fields, with the event's own fields in a payload. Here is a
 `level_end` event from Gem Garden, from one of the attempts the simulator
 played move by move on the real engine (@sec-simulating-players). The
-player reached level 100, one of the levels past 50 that keep coming in a
-live game, and lost it to a storm cloud with one layer of moss left and 12
-moves unused.
+player reached level 115, one of the levels past 50 that keep coming in a
+live game, caught both of its hummingbirds, and ran out of moves with two
+layers of moss and two stones left.
 
 ```json
 {
-  "event_id": "20602ff8-1273-484d-b6b2-ed5148e39595",
+  "event_id": "c3ce3014-6191-4320-8399-400138014bd5",
   "event_name": "level_end",
   "schema_version": 1,
-  "client_ts": "2026-01-21T08:56:51.117Z",
-  "seq": 474,
-  "install_id": "eb6bf167-48cb-4709-8910-c004ec20f4a8",
+  "client_ts": "2026-02-28T08:13:16.284Z",
+  "seq": 737,
+  "install_id": "27b5adc5-039e-4907-9969-f163e8ff9103",
   "account_id": null,
-  "client_session_id": "s73116",
+  "client_session_id": "97cdf5c4-c10a-4209-bafc-bcf9c47ab8aa",
   "app_version": "1.0.0",
   "rules_version": 9,
-  "platform": "ios",
+  "platform": "android",
   "consent": {
     "analytics": true
   },
   "payload": {
-    "level_id": 100,
+    "level_id": 115,
     "level_config_version": 1,
-    "attempt_id": "00033fbe-cf9b-4af0-b0d1-966b6fb881a2",
-    "result": "storm",
-    "moves_used": 18,
-    "moves_remaining": 12,
-    "score": 4020,
+    "attempt_id": "0007cf82-b5fd-46d5-8067-26157eae41f9",
+    "result": "out_of_moves",
+    "moves_used": 29,
+    "moves_remaining": 0,
+    "score": 7450,
     "goals_remaining": {
-      "moss": 1,
-      "stones": 0,
-      "vines": 0,
-      "acorns": 0
+      "moss": 2,
+      "stones": 2,
+      "hummingbirds": 0
     },
     "hammers_used": 0,
     "extra_moves_bought": 0,
-    "duration_ms": 114068,
+    "duration_ms": 157642,
     "powerups_created": {
-      "butterfly": 3,
-      "hose": 4,
-      "sprinkler": 1
+      "rainbow": 1,
+      "hose": 5,
+      "butterfly": 5,
+      "sprinkler": 2
     },
     "powerups_fired": {
-      "butterfly": 3,
-      "hose": 4,
-      "sprinkler": 1
+      "hose": 10,
+      "butterfly": 4,
+      "rainbow": 1
     },
     "combos": {
-      "butterfly+hose": 1
+      "hose+sprinkler": 1
     },
     "shuffles": 0
   }
@@ -398,17 +403,19 @@ Each envelope field earns its place:
 - `consent` records what the player agreed to, so the pipeline can honor
   it. @sec-governance-lineage-quality-and-privacy covers what that
   requires.
-- `client_session_id` is the client's guess at a session. The pipeline
-  doesn't trust it, for reasons covered under sessions below.
+- `client_session_id` is the client's guess at a session. The web game
+  makes a new one each time the page loads. The pipeline doesn't trust
+  it, for reasons covered under sessions below.
 
 A few choices in the payload are deliberate. `attempt_id` appears on both
 `level_start` and `level_end`, so every start can be matched to its end,
 and starts without an end show up as abandoned attempts rather than
 disappearing. `result` is a string from a fixed list, not a number, and the
 list is defined in the contract, so the dictionary travels with the data.
-And the event counts the hammers and extra moves used in the level, even
-though separate events record each purchase, because the question "did
-boosters change the outcome" should take one table, not a join. The last
+And the event counts the hammers used in the level, even though
+`booster_used` records each one, because the question "did boosters change
+the outcome" should take one table, not a join. `extra_moves_bought` does
+the same for extra moves, and stays 0 until the game offers them. The last
 four fields describe power-ups, the Garden Hoses, Sprinklers, Butterflies,
 and Rainbows from @sec-a-match-3-game-from-scratch, and how often the board
 had to be reshuffled. The engine already reports every power-up it makes
@@ -417,23 +424,30 @@ and fires, and every combo, in the events each move returns
 move events as telemetry. Instead, `level_end` counts them, by the names
 players see rather than the engine's, so `combos` holds keys such as
 `"butterfly+hose"`. Power-ups deserve the space because they're how most
-match-3 levels are won. Across the 62,192 attempts the simulator played on
+match-3 levels are won. Across the 62,229 attempts the simulator played on
 the engine, wins made 29.5 power-ups on average and losses 17.5, and 68% of
 wins set off at least one combo, against 33% of losses. The four fields are
 optional, the safe kind of change described under contracts below, and
 attempts the simulator draws from its win-rate table leave them out.
 
+A fifth optional field, `hints_shown`, counts how often the game pointed
+out a move after six seconds without one. It's a rough sign that a player
+was stuck for a move, which @sec-measuring-difficulty can use alongside the
+result. The simulator's bots never wait for a hint, so its attempts leave
+the field out.
+
 @fig-attempt-events shows every event from one attempt, and which side
 sends each.
 
-![The events from one level attempt, by sender. The client logs the start, the hammer, the extra-moves offer, and the end, with heartbeats in between. The server logs the hammer leaving the inventory and, when the attempt is lost, the life it cost. Hypothetical attempt.](../assets/attempt-events.png){#fig-attempt-events fig-alt="Timeline of one 214-second level attempt, with client events above the line and server events below. Above: level_start at 0 seconds for level 12, attempt 3; booster_used at about 95 seconds, a hammer at move 11; extra_moves_offered at about 203 seconds, response declined; and level_end at 214 seconds, out_of_moves. Small markers at 60, 120, and 180 seconds are labeled heartbeat every 60 s. Below the line, at the same time as the hammer the server logs inventory_changed, reason used, with the hammers left, and at 214 seconds, as the attempt is lost, lives_changed, reason level_lost, 4 lives left. A note says the attempt's events share its attempt_id, as ref_id in the server's events, so the attempt joins back together exactly, and only a lost or quit attempt costs a life."}
+![The events from one level attempt, by sender. The client logs the start, the hammer, and the end, with heartbeats in between. The server logs the hammer leaving the inventory and, when the attempt is lost, the life it cost. Hypothetical attempt.](../assets/attempt-events.png){#fig-attempt-events fig-alt="Timeline of one 214-second level attempt, with client events above the line and server events below. Above: level_start at 0 seconds for level 12, attempt 3; booster_used at about 95 seconds, a hammer at move 11; and level_end at 214 seconds, out_of_moves. Small markers at 60, 120, and 180 seconds are labeled heartbeat every 60 s. Below the line, at the same time as the hammer the server logs inventory_changed, reason used, with the hammers left, and at 214 seconds, as the attempt is lost, lives_changed, reason level_lost, 4 lives left. A note says the attempt's events share its attempt_id, as ref_id in the server's events, so the attempt joins back together exactly, and only a lost or quit attempt costs a life."}
 
 Experiment assignments are their own event. When a player is assigned to an
 experiment's variant, the server sends an `experiment_exposure` event with
 the experiment, the variant, and the time. Putting assignments in every
 event's envelope is tempting, but they change during a session, and the
 exposure event records exactly when a player first saw the change, which is
-what @sec-experiments needs.
+what @sec-experiments needs. Gem Garden doesn't run experiments yet, so
+this event is still planned.
 
 ## The Events Gem Garden Sends
 
@@ -443,60 +457,68 @@ quitting it after the first move, costs a life, so every failed, restarted,
 or abandoned attempt costs one, and lives come back one at a time every 30
 minutes. Players start with 200 coins, and earn more by winning a level for
 the first time: 50, 80, or 120, by the level's tier. They spend coins on a
-full refill of lives, for 500, and on hammers, a booster they keep in an
-inventory from level to level, at 3 for 600. Coins can also be bought with
-real money, from $1.99 for 1,000 to $19.99 for 12,000. Power-ups are never
-bought, only made on the board, which is why they appear in `level_end`
-rather than in the economy's events. The design adds extra moves for coins
-when a level is about to end, which isn't in the game yet, so its events
-below are ready for it. Real money only ever buys coins, and there are no
-ads. @sec-economy-design revisits these prices. The events follow from
-that.
+full refill of lives, for 500, and on hammers, at 3 for 600. Hammers are a
+booster kept in an inventory from level to level. Players start with 3 and
+earn one with each first win, and they can't buy more in the middle of a
+level. Coins can also be bought with real money, from $1.99 for 1,000 to
+$19.99 for 12,000, though the web game's store is a demo that takes no
+payment. Power-ups are never bought, only made on the board, which is why
+they appear in `level_end` rather than in the economy's events. Real money
+only ever buys coins, and there are no ads. @sec-economy-design revisits
+these prices. The events follow from that.
 
-| Event | Source | What it records | Simulated |
-|---|---|---|--:|
-| `install` | Client | First launch on a device or browser | 100,000 |
-| `attribution` | Server | The MMP's record of an install's source | 100,000 |
-| `heartbeat` | Client | The game is open and in the foreground | 11,349,588 |
-| `level_start` | Client | A level attempt began | 6,198,720 |
-| `level_end` | Client | How a level attempt ended, and why | 6,198,720 |
-| `booster_used` | Client | The hammer was used, and where | |
-| `extra_moves_offered` | Client | The out-of-moves offer was shown | |
-| `coins_changed` | Server | A coin balance changed, with the new total | 4,307,089 |
-| `lives_changed` | Server | Lives changed, with the new count and why | 2,996,687 |
-| `inventory_changed` | Server | The hammer inventory changed, with the new count | |
-| `store_viewed` | Client | The store was opened, and from where | |
-| `purchase` | Server | A completed store purchase | 6,385 |
-| `account_linked` | Server | An anonymous install signed in | |
-| `experiment_exposure` | Server | A player saw an experiment's variant | |
-| `replay_shared` | Server | A player shared a `.replay` file | |
+| Event | Source | What it records | Game | Simulated |
+|---|---|---|---|--:|
+| `install` | Client | First launch on a device or browser | Yes | 100,000 |
+| `attribution` | Server | An install's source, from the MMP | Mobile | 100,000 |
+| `heartbeat` | Client | The game is open in the foreground | Yes | 11,358,639 |
+| `level_start` | Client | A level attempt began | Yes | 6,203,507 |
+| `level_end` | Client | How a level attempt ended, and why | Yes | 6,203,507 |
+| `booster_used` | Client | The hammer was used, and where | Yes | |
+| `extra_moves_offered` | Client | The out-of-moves offer was shown | Planned | |
+| `coins_changed` | Server | Coins changed, with the new balance | Yes | 4,310,063 |
+| `lives_changed` | Server | Lives changed, and why | Yes | 2,999,330 |
+| `inventory_changed` | Server | The hammer count changed | Yes | |
+| `store_viewed` | Client | The store opened, and from where | Yes | |
+| `purchase` | Server | A completed store purchase | Yes | 6,389 |
+| `account_linked` | Server | An install signed in to an account | Yes | |
+| `experiment_exposure` | Server | A player saw an experiment's variant | Planned | |
+| `replay_shared` | Server | A player shared a `.replay` file | Planned | |
 
-: Gem Garden's events, and how many of each the simulator wrote for 100,000 installs over 60 days. A blank means the simulator doesn't send it yet. {#tbl-gem-garden-events tbl-colwidths="[29,11,45,15]"}
+: Gem Garden's events. Game says whether the web game has what each records today, plans to, or, for mobile, never will. Simulated is how many of each the simulator wrote for 100,000 installs over 60 days; a blank means the simulator doesn't send it. {#tbl-gem-garden-events tbl-colwidths="[27,9,44,9,11]"}
 
-The simulator in @sec-simulating-players writes eight of these events
-today, the ones its players need: installs, attribution, heartbeats, level
-attempts, lives, coins, and purchases. Its players don't use hammers, open
-the store, or sign in, so those events wait for the web game's telemetry,
-which arrives with the game server (@sec-the-game-server).
+Each contract says which of three groups its event is in, so the event list
+doubles as a record of what the game can do. Most events describe something
+the web game does today: levels, lives, coins, hammers, the store, and
+signing in. Three wait for features the game doesn't have yet. The game
+doesn't offer extra moves when a level runs out, run experiments, or save
+`.replay` files. One, `attribution`, only exists on mobile, where an MMP
+decides which campaign drove an install.
+
+The simulator in @sec-simulating-players writes eight of these events, the
+ones its players need: installs, attribution, heartbeats, level attempts,
+lives, coins, and purchases. Its players don't use hammers, open the store,
+or sign in, so those events wait for the web game's telemetry, which
+arrives with the game server (@sec-the-game-server).
 
 A few of these deserve a closer look.
 
 `coins_changed` comes from the server, because the server holds the
 balance, and it records both the change and the balance after it, along
-with the reason, such as a level reward, a hammer, or a purchase. That
-fixes the deltas-only problem from the start of the chapter. A lost event
-no longer corrupts every balance after it, and the current balance is a
-lookup, not a running sum.
+with the reason, such as a level reward, a pack of hammers, or a purchase.
+That fixes the deltas-only problem from the start of the chapter. A lost
+event no longer corrupts every balance after it, and the current balance is
+a lookup, not a running sum.
 
 `lives_changed` and `inventory_changed` follow the same pattern, for the
 same reason. The server holds lives and hammers because coins can buy them,
 and anything that can be bought has to live where players can't edit it.
 Lives also carry the clearest signal in the economy. Because only a loss or
-a quit costs a life, every `level_lost` and `level_quit` pairs up with the
-`level_end` of the same attempt, and a player who runs out of lives and
-then either refills, waits, or leaves is one of the most telling moments in
-a session. @sec-economy-design and @sec-propensity-and-uplift come back to
-it.
+a quit costs a life, every `lives_changed` with the reason `level_lost` or
+`level_quit` pairs up with the `level_end` of the same attempt. The moment
+a player runs out of lives, and then refills, waits, or leaves, is one of
+the most telling in a session. @sec-economy-design and
+@sec-propensity-and-uplift come back to it.
 
 The `install` and `attribution` events are a pair. The game logs its own
 `install` the first time it runs. On mobile, the MMP separately decides
@@ -510,10 +532,11 @@ role and sends attribution callbacks for the installs it simulates.
 ## Event Contracts
 
 An event contract is a file that describes one event: its name, its source,
-its owner, its fields, their types, and what every value means. Contracts
-are the fix for most of this chapter's failure list, because they make the
-event list something you can read, check, and generate code from. Here's
-the contract for `level_end`, abbreviated.
+its owner, whether the game has the feature yet, its fields, their types,
+and what every value means. Contracts are the fix for most of this
+chapter's failure list, because they make the event list something you can
+read, check, and generate code from. Here's the contract for `level_end`,
+abbreviated.
 
 ```yaml
 event: level_end
@@ -521,6 +544,7 @@ version: 1
 tier: 1
 source: client
 owner: game-analytics
+feature: in_game
 description: >
   A level attempt ended. Sent once per level_start,
   with the same attempt_id.
@@ -536,7 +560,7 @@ fields:
       out_of_moves: Moves ran out with goals left.
       storm: A storm cloud's count reached zero.
       stuck: Nothing on the board could be played.
-      quit: The player left the level early.
+      quit: The player left before the level ended.
   moves_used: {type: int, required: true, min: 0}
   moves_remaining: {type: int, required: true, min: 0}
   score: {type: int, required: true, min: 0}
@@ -658,12 +682,13 @@ toward this at Microsoft Studios, Electronic Arts, and Zynga, and the
 solution usually took the form of three tiers of events:
 
 1. **Tier 1, standard events for every game.** Installs, sessions,
-payments, and a few events nearly every game has, such as starting a level
-or a match. These are enough for the metrics that run the business, and
-they're identical across games. 2. **Tier 2, genre events.** Events common
-to a genre, defined once for it. In match-3 games, these include using a
-booster and the board reshuffling when no valid moves are left. 3. **Tier
-3, game-specific events.** Everything else, defined by each game.
+   payments, and a few events nearly every game has, such as starting a
+   level or a match. These are enough for the metrics that run the
+   business, and they're identical across games.
+2. **Tier 2, genre events.** Events common to a genre, defined once for it.
+   In match-3 games, these include using a booster and the board
+   reshuffling when no valid moves are left.
+3. **Tier 3, game-specific events.** Everything else, defined by each game.
 
 Tier 1 is the easy part to agree on. Tiers 2 and 3 are harder to define,
 and the boundary between them moves. The bigger difference is timing. A
@@ -680,23 +705,52 @@ Gem Garden's contracts carry their tier, so the pipeline can treat the tier
 tier 1, `booster_used` and `extra_moves_offered` are tier 2, and the rest
 are tier 3.
 
+## Frontier Methods
+
+Pointers to the state of the art:
+
+- **Standard data contracts.** Gem Garden's contracts are a format of our
+  own. The Open Data Contract Standard, maintained by the Bitol project in
+  the Linux Foundation, describes a dataset's schema, quality rules, team,
+  and service levels in a standard YAML format that tools can lint and
+  check, and version 3.2.0 came out in September 2026.[^c05-odcs] A studio
+  starting now can write its event contracts in it and use those tools.
+- **Event time in streams.** Streaming systems separate when an event
+  happened from when it arrived, and decide how long to wait for late
+  events before a result is final. Google's Dataflow model, the basis of
+  Apache Beam, made those choices explicit.[^c05-dataflow] It matters for
+  games because phones go offline and send hours of events at once.
+- **Privacy in the telemetry itself.** Apple collects some usage statistics
+  with local differential privacy, adding noise on the device so that no
+  single report reveals what one person did, while totals over many people
+  stay accurate.[^c05-apple-dp] For aggregate questions, such as which
+  levels players quit on, the same idea lets a game learn without
+  collecting each player's history.
+- **The question to answer with the simulator:** how many late events a
+  daily job misses if it closes each day at midnight, and how long it
+  should wait, given how the simulator's phones send events.
+
 ::: {.callout-tip title="Try it on Gem Garden"}
-Run the simulator from @sec-simulating-players for a few thousand installs,
-then check its events against the contracts with
-`python events/validate.py lake`. Open a `level_end` file with DuckDB and
-find each of the contract's fields in it. Break an event, with a wrong type
-or a result the contract doesn't list, and watch the validator report it.
-Replay one attempt from `lake/replays` with `code/ch05/attempt_summary.py`
-to count its power-ups, and count sessions from heartbeats with DuckDB at
-gaps of 15, 30, and 60 minutes.
+Check the simulator's events against the contracts, count power-ups by
+replaying the attempts it played move by move, and check one `level_end`
+event against its replay:
+
+```bash
+docker compose run --rm try 5
+```
+
+It uses the lake from @sec-simulating-players, or simulates one first. Then
+add `--break`: it breaks a copy of one day's `level_end` events, with a
+missing `seq`, a result the contract doesn't list, and a field it doesn't
+have, and the validator reports each one.
 
 *Status: the contracts in `events/contracts/`, the validator, and the
-simulator's events work today. A sample of 20,000 of each of the
-simulator's eight events from the Chapter 4 run passes with no problems.
-The web game doesn't send events yet. The collector, with a file browser
+simulator's events work today. The contracts match what the web game does,
+but the game doesn't send events yet. The collector, with a file browser
 for the raw event files, arrives with the game server
-(@sec-the-game-server) and will run in the Docker stack
-(`docker compose up --build`) at <http://localhost:8081>.*
+(@sec-the-game-server). `WALKTHROUGH.md` has the scripts one by one, and
+DuckDB queries for sessions and `seq` gaps. Tested with the tools image
+(Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
 
 ## Conclusion
@@ -709,9 +763,10 @@ gives models their fidelity, and one install ID ties them together. The
 server logs what it's the authority for, and client events carry IDs,
 timestamps, and sequence numbers to survive duplicates, bad clocks, and
 loss. Contracts describe each event in one place and generate the code, the
-validation, the dictionary, and the typed tables. Summaries answer most
-questions, sessions come from heartbeats in the pipeline, and a publisher's
-standard events are far easier to build in than to retrofit.
+validation, the dictionary, and the typed tables, and they say whether the
+game has each event's feature yet. Summaries answer most questions,
+sessions come from heartbeats in the pipeline, and a publisher's standard
+events are far easier to build in than to retrofit.
 
 Events need someone to belong to. Next, we work out who is playing: install
 IDs, accounts, and how a game tells one player from another.
@@ -747,3 +802,6 @@ IDs, accounts, and how a game tells one player from another.
 [^c05-gameanalytics]: Ben Weber, GameAnalytics, a lightweight game analytics architecture on Google Cloud. <!-- https://github.com/bgweber/GameAnalytics -->
 
 [^c05-tracking]: Ben Weber, "Data Science for Startups: Tracking Data," Medium. <!-- https://medium.com/p/4087b66952a1 -->
+[^c05-odcs]: Bitol (LF AI & Data Foundation), Open Data Contract Standard. <!-- https://bitol-io.github.io/open-data-contract-standard/latest/home --> Version 3.2.0, September 8, 2026. <!-- https://barc.com/?p=159168 -->
+[^c05-dataflow]: Tyler Akidau et al. (Google), "The Dataflow Model," VLDB, 2015. <!-- https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf -->
+[^c05-apple-dp]: Apple Machine Learning Research, "Learning with Privacy at Scale," 2017. <!-- https://machinelearning.apple.com/research/learning-with-privacy-at-scale -->

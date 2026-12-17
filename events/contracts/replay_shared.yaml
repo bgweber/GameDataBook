@@ -3,11 +3,15 @@ version: 1
 tier: 3
 source: server
 owner: game-analytics
+feature: planned
 description: >
   A player shared a .replay file of a level attempt. The file
   itself is stored separately, as a compact binary artifact; this
-  event records only that it was shared. Watching a shared replay
-  starts with level_start entry_point replay_link.
+  event records only that it was shared. Not in the game yet: the
+  web game's developer tools can copy a link to the exact board
+  (level and seed), which opens with level_start entry_point
+  board_link, and download a JSON move log, but neither is a
+  .replay file.
 fields:
   replay_id:
     type: string

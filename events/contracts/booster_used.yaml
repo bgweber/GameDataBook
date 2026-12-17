@@ -3,10 +3,13 @@ version: 1
 tier: 2
 source: client
 owner: game-analytics
+feature: in_game
 description: >
   The player used a booster during a level. In v1 the only booster
-  is the hammer, which clears one tile without using a move. The
-  server logs the inventory change as inventory_changed.
+  is the hammer, which clears one tile without using a move. Hammers
+  only come from the player's inventory: the button is disabled when
+  none are left, and hammers can't be bought mid-level. The server
+  logs the inventory change as inventory_changed.
 fields:
   level_id:
     type: int
@@ -33,14 +36,12 @@ fields:
     type: int
     required: false
     min: 0
-  coins_cost:
+  hammers_left:
     type: int
     required: true
     min: 0
     description: >
-      Coins charged for this use: 0 when the hammer came from the
-      player's inventory, the price when it was bought on the spot
-      because the inventory was empty. The coin change itself is
-      logged by the server as coins_changed.
+      Hammers left after this one (the client's copy; the server's
+      inventory_changed is authoritative).
 # Hammers are a player inventory that carries from level to level
 # (decided Dec 2026); the server holds it, like the coin balance.

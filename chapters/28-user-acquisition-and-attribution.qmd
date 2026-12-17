@@ -18,11 +18,13 @@ It draws on the sources below.
 <!-- Planning notes, kept out of the rendered book:
 
 What it will cover:
+- Moved from Chapter 7 (Ben, Dec 16): MMP install postbacks to the game server, and how the server records attribution (the `attribution` event, source: server).
 
 - MMP attribution and postbacks.
 - ROAS by channel and cohort.
 - Loss of attribution signal, modeled as adjustable settings.
 - Privacy as a thread through attribution, not an assumption either way: deterministic attribution where it's still allowed, aggregated and delayed postbacks where it isn't (SKAdNetwork and AdAttributionKit), and incrementality tests and media mix models where attribution stops. The simulator can produce both views of the same installs and grade each against the truth. Check each platform's current rules when drafting.
+- Ben's story (Dec 16): how Zynga approached the SKAdNetwork conversion value for iOS after ATT, which events and values it encoded and why. Chapter 6 mentions it briefly; the details go here. Ben to supply the story; don't draft details yet.
 
 Try it on Gem Garden:
 

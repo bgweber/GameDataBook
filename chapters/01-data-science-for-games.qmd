@@ -16,6 +16,15 @@ a day.[^c01-riot-games] A game data team turns them into decisions: which
 level is too hard, which offer to show, how much to spend finding new
 players, and whether last week's update helped or hurt.
 
+I've done that work from several seats: as an analyst alongside user
+researchers at Microsoft Studios and Twitch, on e-commerce analytics at
+Sony Online Entertainment and Electronic Arts, on publishing analytics at
+Zynga, and building acquisition models in mobile ad tech. Each seat saw
+the same game data from a different side. The researcher asks why players
+do what they do, the analyst asks how much, the publisher asks which game
+to back, and the ad buyer asks which player to pay for. A game data team
+answers all four.
+
 This chapter is an overview of that work. It describes the people on a game
 data team and what they do, the free-to-play business that most of their
 work serves, the loop that connects data to game design, and why this book
@@ -210,11 +219,12 @@ The most important thing a data team does for a game is close the loop
 between how the game is designed and how it's played. I've presented this
 as a four-step cycle:[^c01-ben-weber-3]
 
-1. **Question.** Start with an open question about the current design. 2.
-**Record.** Decide what data you need to answer it, add the events to the
-game, and ship. 3. **Analyze.** Compare what the data shows with what you
-expected. 4. **Refine.** Use the answer to change the design, which raises
-new questions.
+1. **Question.** Start with an open question about the current design.
+2. **Record.** Decide what data you need to answer it, add the events to
+   the game, and ship.
+3. **Analyze.** Compare what the data shows with what you expected.
+4. **Refine.** Use the answer to change the design, which raises new
+   questions.
 
 Here's the loop on a match-3 game like the one in this book. A designer
 suspects level 12 is too hard (question). The game records an event each
@@ -266,10 +276,14 @@ is something no real game can offer.
 
 @fig-gem-garden shows the game you'll build in Part I.
 
-![What you'll build (illustrative). Simulated players play the game engine, their events feed both the analytics pipeline and difficulty tuning, tuned levels go back into the game, and the simulator's ground truth checks both sides.](../assets/simulated-data-flow.png){#fig-what-you-build fig-alt="Diagram. Simulated players send moves to the game engine, which writes events to an event log. The log feeds two areas. Analytics turns events into a lake of bronze, silver, and gold tables, then into dashboards and models such as daily active players and retention by day since install. Difficulty tuning shows pass rate by level against a target band of 40 to 70 percent, and levels outside the band are retuned and sent back into the game. A dashed ground-truth box along the bottom, known only to the simulator, holds true difficulty, skill, churn risk, and lifetime value, and checks both areas."}
+![What you'll build, and the chapters that build each part. The shared engine runs the browser game, the player simulator, and the bots. Events from the game server, the simulator, and the MMP land in the lake, beside truth tables only the simulator writes, and what the analysis learns goes back to the game server.](../assets/book-systems.png){#fig-what-you-build fig-alt="Diagram of the systems in the book. At the top, the shared game engine (Chapters 2 and 3) feeds three systems: the game client (Chapter 2), the player simulator (Chapters 4 and 6), and the bots and level generator (Chapters 18 to 23), which also send levels back to the engine. The game client sends events through the game server (Chapter 7), which holds accounts, the store, and the identity map. The game server, the simulator, and the MMP (Chapter 28) all feed the data lake (Chapters 8, 10, and 11), which holds event tables in bronze, silver, and gold layers, and, in a dashed box, truth tables that only the simulator writes, for grading. Four systems read the lake: metrics and alerts (Chapters 9 and 30), analysis (Chapters 12 to 17), model training (Chapters 16 and 24 to 27), and live ops (Chapter 29). Dashed lines carry experiments, models, and live ops settings from the last three back to the game server."}
 
-@fig-what-you-build shows where the book is headed. By the end, every box
-in it is something you've built and can run.
+@fig-what-you-build maps where the book is headed. One engine runs the
+browser game, the simulator, and the bots. Events from the game server, the
+simulator, and the MMP land in a lake, next to truth tables that only the
+simulator can write, and everything after reads from there, from the
+dashboard to the models and settings that go back into the game. By the
+end, every box in it is something you've built and can run.
 
 Simulated data has limits, and the book is honest about them. A simulator
 shows how a method works, not how large its gains will be in a real game.
@@ -303,20 +317,23 @@ The platforms behind game analytics went through four broad
 stages:[^c01-ben-weber-5]
 
 1. **Flat files.** Game servers wrote events to log files on local disks.
-Early online games such as *EverQuest* worked this way. It was easy to set
-up, but there was no central store, results came slowly, and every analysis
-started with collecting files. 2. **Databases.** Servers sent their files
-to a central location, and batch jobs loaded them into a database, often
-about once an hour. Analysts could finally use SQL and standard reporting
-tools, but databases were expensive, schemas were rigid, and old data had
-to be dropped to make room. 3. **Data lakes.** Raw, semi-structured events
-went into distributed storage, and jobs turned them into tables for
-analysis. Lakes scaled to any volume of data and accepted new event types
-without schema changes, but they took a team of engineers to run, and
-analysts often lost direct access to the data. 4. **Managed, serverless
-platforms.** Cloud services took over storage, querying, and scaling, and
-brought results close to real time. They need little operational work, but
-they can be costly, and they tie a studio to one provider.
+   Early online games such as *EverQuest* worked this way. It was easy to
+   set up, but there was no central store, results came slowly, and every
+   analysis started with collecting files.
+2. **Databases.** Servers sent their files to a central location, and batch
+   jobs loaded them into a database, often about once an hour. Analysts
+   could finally use SQL and standard reporting tools, but databases were
+   expensive, schemas were rigid, and old data had to be dropped to make
+   room.
+3. **Data lakes.** Raw, semi-structured events went into distributed
+   storage, and jobs turned them into tables for analysis. Lakes scaled to
+   any volume of data and accepted new event types without schema changes,
+   but they took a team of engineers to run, and analysts often lost direct
+   access to the data.
+4. **Managed, serverless platforms.** Cloud services took over storage,
+   querying, and scaling, and brought results close to real time. They need
+   little operational work, but they can be costly, and they tie a studio
+   to one provider.
 
 Two lessons run through all four stages. Each one handled more data and
 shortened the time from event to answer. And the teams that did best were
@@ -340,6 +357,16 @@ aim is to put the practical side of the field in one place, with a game and
 a simulator that let you try every method yourself. Appendix B lists talks,
 papers, and books for each part.
 
+The methods move faster than the books about them. Much of the published
+work on game analytics stops at the basics or describes tools from years
+ago, while studios and researchers now train models on raw event sequences,
+test levels with learned and language-model agents, and measure players
+under privacy rules that didn't exist a decade ago. So the chapters that
+build something end with a Frontier Methods section: the state of the art
+for that topic, what each method does better than what the chapter built,
+and where to read more. A 2026 survey of AI for games in the era of
+foundation models is a good map of the research side.[^c01-foundation-survey]
+
 ## How the Rest of the Book Is Organized
 
 The book follows the life of a game's data, from the first event to the
@@ -359,21 +386,26 @@ game industry.[^c01-leaders] The preface has a guide to reading the book in
 different orders, depending on your role.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
-Open the game at <https://bgweber.github.io/GameDataBook/play/?dev>, play the first few levels,
-and win one and lose one. After
-each move, open "Last move's events" in the developer tools under the side
-panel: it lists what the engine produced for that move, the swap, each
-match, any power-ups that went off, and the tiles that fell and refilled.
+Open the game at <https://bgweber.github.io/GameDataBook/play/?dev>, play
+the first few levels, and win one and lose one. After each move, open "Last
+move's events" in the developer tools under the side panel. It lists what
+the engine produced for that move: the swap, each match, any power-ups that
+went off, and the tiles that fell and refilled. Then watch the engine's bot
+play level 1 and count every event the engine reports:
+
+```bash
+docker compose run --rm try 1
+```
+
 Write down three questions a designer might ask about these levels and
 which events would answer each one. Which can't be answered from the
 engine's events alone?
 
-*Status: runs today, in your browser at
-<https://bgweber.github.io/GameDataBook/play/?dev> (the `?dev` shows the
-developer tools), or locally with `docker compose up --build`, then
-<http://localhost:8080>. The engine's events describe the board; the
-telemetry built on top of them, with player IDs, sessions, and timestamps,
-is designed in @sec-telemetry-design.*
+*Status: runs today. The game needs only a browser; the command needs
+Docker and runs from the top of the repository folder. Its first run builds
+the book's tools image, which takes a few minutes once. The engine's events
+describe the board; the telemetry built on top of them, with player IDs,
+sessions, and timestamps, is designed in @sec-telemetry-design.*
 
 :::
 
@@ -404,3 +436,4 @@ from scratch.
 [^c01-ben-weber-5]: Ben Weber, "A History of Game Analytics Platforms," Game Developer. <!-- https://www.gamedeveloper.com/game-platforms/a-history-of-game-analytics-platforms -->
 [^c01-functions]: Ben Weber, "Functions of Data Science," Medium. <!-- https://medium.com/p/4afd5341a659 -->
 [^c01-leaders]: Ben Weber, "7 Recommendations for Data Science Leaders (in the Game Industry)," Medium. <!-- https://medium.com/p/3d82d45746d2 -->
+[^c01-foundation-survey]: "AI for Games in the Foundation Model Era," arXiv 2609.16679, 2026. A survey that includes player modeling and playtesting with foundation models, and how to validate them. <!-- https://arxiv.org/abs/2609.16679 -->

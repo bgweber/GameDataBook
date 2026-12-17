@@ -137,6 +137,8 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
             continue
         n_sessions = max(1 if day == first_day else 0, rng.poisson(p.sessions_per_day))
         t = max(p.install_ts, day * 86400 + (p.preferred_hour % 24) * 3600 + rng.normal(0, 1800))
+        if day == first_day:
+            t = p.install_ts  # the first session is the install: players play as soon as they install
         for _ in range(n_sessions):
             if t >= end or quit_ts is not None:
                 break

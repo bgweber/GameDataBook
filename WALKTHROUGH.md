@@ -1,0 +1,299 @@
+# Walkthrough: Every Example's Commands
+
+Every example in the book runs with Docker, from the top folder of the
+repository, and the commands are the same in a Linux or macOS shell and in
+Windows PowerShell. You need Docker Desktop (or Docker with Compose v2, the
+`docker compose` command); nothing else to install, no Python, and no Rust.
+If you get `unknown flag: --build` or `'compose' is not a docker command`,
+your Docker is too old: update Docker Desktop.
+
+Two kinds of service run the examples, both defined in
+[`docker-compose.yml`](docker-compose.yml):
+
+- **The game,** which `docker compose up --build` starts and keeps running,
+  at <http://localhost:8080>.
+- **The tools,** one image with Python and Rust that runs one command and
+  stops: `try` runs a chapter's Try it exercise, `sim` runs the player
+  simulator, `python` runs any script in the
+  repository (or opens a Python prompt), and `cargo` runs the engine's Rust
+  tests and examples. The repository is mounted inside, so what they write
+  lands in your folder. The first tools command builds the image, which
+  takes a few minutes; later ones start in seconds.
+
+The tools image pins the versions in [`tools/requirements.txt`](tools/requirements.txt)
+(Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1, and the rest),
+which are the versions the book's numbers come from. The expected results
+below are what those versions produce.
+
+To start over, delete the `lake`, `lake_identity`, and `out` folders. To
+rebuild the tools image after changing the engine or the requirements, run
+`docker compose build sim`.
+
+## Each chapter in one command
+
+Each chapter's Try it box has one command, which shows the chapter's idea
+at a high level and prints a short summary. The sections after this one
+have the detailed version: the scripts behind each command, one by one.
+The `try` service writes its full outputs to `out/try/` (and any figures
+to `out/try/assets/`), so the reference results in `out/` and the book's
+figures stay as they are.
+
+```
+docker compose run --rm try 1     # the engine's bot plays level 1; every event it reports
+docker compose run --rm try 2     # the engine's tests, and how hard level 2 plays
+docker compose run --rm try 3     # break a rule and watch the golden replays catch it
+docker compose run --rm try 4     # simulate 5,000 installs and train the churn model
+docker compose run --rm try 5     # check the events against the contracts
+docker compose run --rm try 6     # simulate with identity on and compare retention
+docker compose run --rm try 13    # a survey's nonresponse bias, corrected
+docker compose run --rm try 27    # the LTV walkthrough on stand-in data
+```
+
+Options: `try 2 --level 7` looks at another level, `try 4 --installs 20000`
+runs a larger sample (about ten minutes; AUC against true quits of 0.684
+for logistic regression and 0.692 for boosted trees, which now pull
+ahead), `try 5 --break` breaks a few events for the
+validator to find, and `try 6 --identity-scale 2` doubles the reinstall,
+browser, and storage-reset rates.
+
+What to expect, and how long each takes on a laptop:
+
+- **`try 1`** (seconds): the bot wins level 1 with 4,630 points in 9 moves,
+  then a count of every event type, led by 326 `fell` and 193 `spawned`,
+  and the events of move 1, the first to make a power-up.
+- **`try 2`** (about a minute, longer the first time while the tests
+  compile): all the engine's tests pass; level 2's layout with a key; and
+  the bot's win rate over 300 games at skills 0.1, 0.3, and 0.5: 47.3%,
+  76.0%, and 92.0%.
+- **`try 3`** (under a minute): the golden replays pass on the engine, then
+  fail on the broken copy, where the replay of level 1 stops matching at
+  move 2.
+- **`try 4`** (two to three minutes): 1,597,933 events and 3,127 attempts
+  played move by move; 3,484 installs with seven days of data, 1,045 of
+  them in the test set; 81.2% look gone by day 7 and 64.9% truly quit; AUC
+  0.686 (0.696 against true quits) for logistic regression, 0.612 (0.638)
+  for boosted trees, and 0.684 for the oracle; and one saved game replayed
+  to the same final state and score.
+- **`try 5`** (under a minute with the lake from `try 4`): no problems in
+  the events; 3,127 attempts, with wins making 29.6 power-ups and losses
+  17.6, and 68.4% of wins setting off a combo against 33.7% of losses; and
+  one `level_end` event whose replayed score is 13,580, as the event says,
+  with `seq` 115. With `--break`, the validator finds 37 results not in the
+  contract, 30 events without a `seq`, and 25 fields not in the contract,
+  in 1,466 events.
+- **`try 6`** (two to three minutes): 5,000 people made 6,455 install IDs
+  and 16.6% signed in; the map finds 5,354 players with no false merges;
+  D1, D7, and D30 are 37.6%, 17.2%, and 2.9% counted by install ID, 36.0%,
+  19.1%, and 5.2% by the map, and 35.2%, 19.5%, and 5.9% by true person;
+  signed-in players bring in 53.8% of revenue. With `--identity-scale 2`,
+  7,845 install IDs, and D30 falls to 1.3% by install ID, against 4.4% by
+  the map and 5.8% by true person.
+- **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
+  3.20 after weighting.
+- **`try 27`** (under a minute): the walkthrough's results, ending with 10
+  of 12 campaign decisions agreeing.
+
+## Chapter 1: Data Science for Games
+
+Play in the browser, with the developer tools:
+<https://bgweber.github.io/GameDataBook/play/?dev>. Or run it locally:
+
+```
+docker compose up --build
+```
+
+Then open <http://localhost:8080/?dev>.
+
+## Chapter 2: A Match-3 Game from Scratch
+
+Run the game locally, as above. After editing a level in `engine/levels/`,
+rebuild and restart it with the same command. To play a level with a fixed
+seed, add `?level=2&seed=7` to the URL.
+
+The engine's tests, including the golden replays:
+
+```
+docker compose run --rm cargo test
+```
+
+Expected: all tests pass. With `BOMB_RADIUS` set to 1 in
+`engine/core/src/game.rs`, two fail: the rule test for the 5 x 5 blast and
+the golden replays, which first differ at move 20 of the first recorded
+game. Set it back to 2 afterward.
+
+## Chapter 3: Determinism, Headless Play, and Replays
+
+Download a replay from the game's side panel and save it in the repository
+folder. Save the chapter's Python snippet as `replay_check.py` there too,
+with the replay's file name, and run it:
+
+```
+docker compose run --rm python replay_check.py
+```
+
+Expected: no output, because both checks pass. To break a rule on purpose,
+reverse the refill loop in `engine/core/src/game.rs` (`for r in
+(0..=low).rev()` becomes `for r in 0..=low`), then run:
+
+```
+docker compose run --rm cargo test golden
+```
+
+Expected: the golden replays fail. Revert the change afterward. The whole
+drift experiment behind the chapter's figure:
+
+```
+docker compose run --rm python scripts/figures/ch03_drift.py
+```
+
+## Chapter 4: Simulating Players
+
+Simulate 5,000 installs (about two to three minutes), then train the churn
+model (under a minute):
+
+```
+docker compose run --rm sim --installs 5000 --out lake
+docker compose run --rm python code/ch04/churn.py lake
+```
+
+Expected event counts (seed 4, so they match exactly): 5,000 installs and
+attributions, 580,070 heartbeats, 317,461 level starts and ends, 149,420
+lives changes, 223,254 coin changes, 267 purchases, and 3,127 replays, with
+a calibration `gap_points` of 0.86.
+
+Expected from `churn.py` (also in `out/ch04/results.json`): 3,484 installs
+with seven days of data; 81.2% gone by day 7 against 64.9% truly quit; an
+AUC of 0.686 for logistic regression and 0.612 for boosted trees. With this
+few installs, the boosted trees overfit and fall behind; at 100,000 they
+pull ahead (see Scaling up). The output also lists an oracle model, which
+sees the hidden player traits instead of events. Here its AUC is 0.684,
+just below the events model's 0.696 against true quits, because the test
+set holds only 1,045 installs. At 100,000 installs the oracle leads clearly,
+at 0.746.
+
+The chapter's other scripts read the same lake, each in seconds except the
+bot speed test and the sweet-spot sweep, which runs its own simulations
+(two to three minutes each):
+
+```
+docker compose run --rm python code/ch04/population.py lake
+docker compose run --rm python code/ch04/grid_check.py lake
+docker compose run --rm python code/ch04/one_player.py lake
+docker compose run --rm python code/ch04/trace_player.py lake
+docker compose run --rm python code/ch04/bot_speed.py lake
+docker compose run --rm python code/ch04/sweep.py
+```
+
+To replay one of the simulator's saved games on the engine, save the
+chapter's Python snippet as `replay_lake.py` and run
+`docker compose run --rm python replay_lake.py`. Expected: it prints the
+game's result, its status, and `True`.
+
+To re-measure the win-rate table after changing the rules or the levels
+(about 45,000 games, longer than the other exercises; the redirect runs
+inside the container, so the file is written correctly in PowerShell too),
+then record that it matches:
+
+```
+docker compose run --rm --entrypoint sh cargo -c "cargo run --release --example skill_rates levels 100 0,0.1,0.2,0.3,0.4,0.5,0.6,0.8,1 > ../sim/data/skill_rates.csv"
+docker compose run --rm sim --stamp
+```
+
+## Chapter 5: Telemetry Design
+
+Check the events against the contracts (after the Chapter 4 run):
+
+```
+docker compose run --rm python events/validate.py lake
+```
+
+Expected: a count for each of the eight events, and `No problems found.`
+
+Count power-ups and combos by replaying the played attempts, and rebuild
+the chapter's example event (well under a minute together):
+
+```
+docker compose run --rm python code/ch05/attempt_summary.py lake
+docker compose run --rm python code/ch05/example_event.py lake
+```
+
+Expected: 3,127 attempts replayed; wins make 29.6 power-ups on average and
+losses 17.6, and 68% of wins set off a combo against 34% of losses. The
+example event is a different attempt from the chapter's, which comes from
+the 100,000-install run.
+
+## Chapter 6: Identity
+
+Run the simulator with its identity layer on, for 5,000 people (about two
+to three minutes), then measure it (seconds):
+
+```
+docker compose run --rm sim --identity --installs 5000 --out lake_identity
+docker compose run --rm python code/ch06/identity_metrics.py lake_identity
+```
+
+Expected: 5,000 people with 6,455 install IDs; day-30 retention of 2.9%
+counted by install, 5.2% by resolved player, and 5.9% by true person; no
+false merges; 17% of people signed in, with 54% of revenue. Results are in
+`out/ch06/identity.json`.
+
+Turn up the reinstall, browser, and storage-reset rates and measure again:
+
+```
+docker compose run --rm sim --identity --identity-scale 2 --installs 5000 --out lake_identity
+docker compose run --rm python code/ch06/identity_metrics.py lake_identity
+```
+
+## Chapter 13: Mixed Methods
+
+Save the chapter's survey snippet as `survey.py` and run it:
+
+```
+docker compose run --rm python survey.py
+```
+
+Expected: `truth 3.10`, `survey 3.61`, and `weighted 3.20`.
+
+## Chapter 27: Predicting LTV
+
+```
+docker compose run --rm python code/ltv/run_all.py
+```
+
+Expected (stand-in data, in `out/ltv/results.json`): a true day-365 to
+day-30 ratio of 4.4; the single-stage model's day-30 predictions average
+17% below the truth and the two-stage model's 5%; the classifier's AUC is
+0.91.
+
+## Scaling up
+
+The exercises above are sized to run in one to five minutes on a laptop,
+so you can change something and see the result right away. The chapters'
+own numbers come from larger runs, which give steadier results and take
+longer. To reproduce them, raise the sizes:
+
+| Chapter | Command | Time | Disk |
+|---|---|---|---|
+| 4 and 5 | `docker compose run --rm sim --installs 100000 --out lake` | 30 to 60 minutes | 2.8 GB |
+| 6 | `docker compose run --rm sim --identity --installs 30000 --out lake_identity` | 10 to 20 minutes | 0.8 GB |
+
+Then run the same scripts as above. With 100,000 installs, expect 11,358,639
+heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229
+replays, and a calibration `gap_points` of 0.79; from `churn.py`, 70,317
+installs with seven days of data and AUCs of 0.675 for logistic regression
+and 0.689 for boosted trees; and from `attempt_summary.py`, 62,229 attempts,
+with wins making 29.5 power-ups and losses 17.5. With 30,000 people, expect
+38,813 install IDs and day-30 retention of 2.6% by install, 4.9% by resolved
+player, and 5.8% by true person.
+
+The simulator runs on one core, so time grows with the number of installs.
+Anything in between works too, and the shape of every result holds well
+before the full size, while the noise shrinks as the runs grow.
+
+## A Python prompt
+
+For trying things by hand, with the `match3` package and the lake:
+
+```
+docker compose run --rm python
+```

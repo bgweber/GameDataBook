@@ -27,6 +27,7 @@ What it will cover:
 - Checking every estimate against the true lift.
 - Hybrid monetization tests: ad frequency and placement, measured on purchase revenue, ad revenue, and retention together.
 - Testing live ops: novelty effects, long-running holdouts for recurring events, and events where players compete with each other, which breaks the independence between test groups.
+- Report every experiment's estimated effect next to the simulator's true effect, including at least one case where the experiment misleads, such as a novelty effect, a few big spenders driving the result, or peeking. (Dec 16 review)
 
 Try it on Gem Garden:
 

@@ -27,6 +27,8 @@ What it will cover:
 - Platform privacy changes over time, modeled as a loss of signal.
 - Isolating PII, retention limits per layer, and deletion requests carried through lineage.
 - Where the privacy thread comes together: the login and consent states from Chapter 6, what each layer may keep for each state, and deletion requests.
+- Deletion end to end (Dec 16, from Chapters 6 and 7): Chapter 6 introduces unlinking and the figure assets/identity-unlinking.png (the map finds every ID; unlinking alone leaves events that still carry the install IDs). Here the IDs from the request go through every layer by lineage (bronze, silver, gold, feature tables, model training sets, the map's own history), with retention limits per layer and a log that proves each step. Cover GDPR erasure (Article 17), withdrawing consent (Article 7(3)), pseudonymized data still counting as personal data (Recital 26), CCPA deletion and opt-out, and children's privacy. Search and cite when drafting.
+- Simulator: today consent is chosen once, at install. Add people who withdraw consent or ask for deletion partway through (a rate in sim/gemsim/identity.py PARAMS, written to a requests table in truth/), so the Try it has real requests to process.
 - Regulation aimed at games: the EU CPC Network's key principles on in-game virtual currencies (March 2025), its coordinated action against nine games including Candy Crush Saga (September 2026), and the Digital Fairness Act proposal (November 2026), which covers prices shown in real money, paid random rewards, minors, and features that reward daily play. Check the status of each when drafting.
 
 Try it on Gem Garden:

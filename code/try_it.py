@@ -1,0 +1,292 @@
+"""Each chapter's Try it exercise as one command.
+
+    docker compose run --rm try 1                  # one game and the events the engine reports
+    docker compose run --rm try 2                  # the engine's tests, and how hard level 2 plays
+    docker compose run --rm try 2 --level 7        # the same for another level
+    docker compose run --rm try 4                  # simulate 5,000 installs, train the churn model
+    docker compose run --rm try 4 --installs 20000 # the same, at a larger sample
+    docker compose run --rm try 3                  # break a rule and watch the golden replays catch it
+    docker compose run --rm try 5                  # check the events against the contracts
+    docker compose run --rm try 5 --break          # break a few events and watch the validator report them
+    docker compose run --rm try 6                  # simulate with identity on and measure it
+    docker compose run --rm try 6 --identity-scale 2
+    docker compose run --rm try 13                 # the survey and its nonresponse correction
+    docker compose run --rm try 27                 # the LTV walkthrough
+
+Each exercise calls the chapter's own scripts, which WALKTHROUGH.md lists
+one by one, and prints a short summary. Their full outputs go to out/try/,
+and any figures to out/try/assets/ (the try service mounts them as out/ and
+assets/), so the chapters' reference results and figures stay as they are.
+"""
+import argparse
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = ROOT / "out"
+PY = sys.executable
+
+
+def run(*args: str, quiet: bool = True, cwd: pathlib.Path = ROOT) -> subprocess.CompletedProcess:
+    p = subprocess.run(list(args), cwd=cwd, text=True, capture_output=quiet)
+    if p.returncode != 0 and quiet:
+        sys.stdout.write(p.stdout or "")
+        sys.stderr.write(p.stderr or "")
+    return p
+
+
+def check(p: subprocess.CompletedProcess) -> None:
+    if p.returncode != 0:
+        raise SystemExit(f"Stopped: {' '.join(p.args[:3])} exited with {p.returncode}.")
+
+
+def simulate(installs: int, out: str, *extra: str, who: str = "installs") -> dict:
+    print(f"Simulating {installs:,} {who} into {out}/ (a few minutes)...", flush=True)
+    check(run(PY, "-m", "sim.gemsim", "--installs", str(installs), "--out", out, *extra))
+    return json.loads((ROOT / out / "run.json").read_text())
+
+
+def r3(x: float) -> str:
+    """Three places, rounding halves up like the walkthrough (0.6835 is 0.684)."""
+    return f"{x + 1e-9:.3f}"
+
+
+def pct(x: float) -> str:
+    return f"{100 * x:.1f}%"
+
+LEGEND = {".": "gem", "#": "hole", "J": "moss", "K": "thick moss", "1": "log", "2": "log (2 hits)",
+          "3": "log (3 hits)", "4": "stone", "5": "stone (2 hits)", "6": "stone (3 hits)", "7": "seed pod",
+          "8": "seed pod (2 hits)", "9": "seed pod (3 hits)", "F": "flower", "P": "planter", "W": "weed",
+          "V": "thorny vines", "A": "acorn", "S": "storm cloud", "H": "hummingbird"}
+
+GOALS = {"clear_jelly": "clear the moss", "break_blockers": "break the blockers",
+         "collect_acorns": "collect the acorns", "catch_hummingbirds": "catch the hummingbirds"}
+
+
+# Chapter 1: one game of level 1, played by the engine's bot, and the events the engine reports.
+def ch01(a) -> None:
+    from collections import Counter
+    import match3
+    level = match3.load_level(str(ROOT / "engine" / "levels" / "level_001.json"))
+    played = match3.bot_play(level, seed=12345, skill=0.3, bot_seed=1)
+    game = match3.Game(level, seed=12345)
+    counts, shown = Counter(), None
+    for k, move in enumerate(played["moves"]):
+        events = game.step(move)
+        counts.update(e["type"] for e in events)
+        if shown is None and any(e["type"] == "special_created" for e in events):
+            shown = (k + 1, move, events)
+    print(f"The engine's bot played level 1 (seed 12345): {game.status} with {game.score:,} points "
+          f"in {game.moves_made} moves.")
+    print("Every move returns events. Over the whole game, the engine reported:")
+    for name, n in counts.most_common():
+        print(f"  {name:18s} {n:>5,}")
+    if shown:
+        k, move, events = shown
+        print(f"Move {k}, the first to make a power-up, as the developer tools show it:")
+        print(f"  {json.dumps(move)}")
+        for e in events[:12]:
+            print("  " + json.dumps({x: y for x, y in e.items() if x != "tiles"}))
+        if len(events) > 12:
+            print(f"  ... and {len(events) - 12} more")
+    print("These describe the board. Who played, when, and on what device come from telemetry (Chapter 5).")
+
+
+# Chapter 2: the engine's tests, then a level as the engine reads it and how hard it plays.
+def ch02(a) -> None:
+    import match3
+    print("Running the engine's tests...", flush=True)
+    t = run("cargo", "test", "-q", cwd=ROOT / "engine")
+    import re
+    passed = sum(int(n) for n in re.findall(r"(\d+) passed", t.stdout + t.stderr))
+    failed = sum(int(n) for n in re.findall(r"(\d+) failed", t.stdout + t.stderr))
+    print(f"  {passed} passed, {failed} failed")
+    n = a.level
+    path = ROOT / "engine" / "levels" / f"level_{n:03d}.json"
+    level = match3.load_level(str(path))
+    print(f"Level {n} ({path.relative_to(ROOT)}): {level['rows']} x {level['cols']}, "
+          f"{level['colors']} colors, {level['moves']} moves; goals: "
+          + ", ".join(GOALS.get(g["type"], g["type"]) for g in level["goals"]))
+    for row in level["layout"]:
+        print("  " + " ".join(row))
+    used = sorted({ch for row in level["layout"] for ch in row})
+    print("  " + ", ".join(f"{ch} {LEGEND.get(ch, '?')}" for ch in used))
+    games = 300
+    wins = {}
+    for skill in (0.1, 0.3, 0.5):
+        wins[skill] = sum(match3.bot_play(level, seed=s, skill=skill, bot_seed=s)["status"] == "won"
+                          for s in range(games)) / games
+    print(f"The bot's win rate over {games} games at each skill:  "
+          + "   ".join(f"{k:.1f}: {pct(v)}" for k, v in wins.items()))
+    print(f"Edit {path.relative_to(ROOT)} and run this again to see how the change plays.")
+
+
+# Chapter 3: break the refill rule in a copy of the engine and run the golden replays.
+def ch03(a) -> None:
+    work = pathlib.Path(tempfile.mkdtemp(prefix="gg-broken-"))
+    shutil.copytree(ROOT / "engine", work / "engine", ignore=shutil.ignore_patterns("target"))
+    src = work / "engine" / "core" / "src" / "game.rs"
+    text = src.read_text()
+    rule, broken = "for r in (0..=low).rev() {", "for r in 0..=low {"
+    assert text.count(rule) == 1, "the refill loop moved; update code/try_it.py"
+    src.write_text(text.replace(rule, broken))
+    env = os.environ | {"CARGO_TARGET_DIR": str(ROOT / "engine" / "target" / "try-broken")}
+    print("Golden replays on the engine as it is...", flush=True)
+    ok = run("cargo", "test", "-q", "-p", "match3-core", "--test", "rules", "golden", cwd=ROOT / "engine")
+    print("  passed" if ok.returncode == 0 else "  FAILED (the engine you have already differs)")
+    print(f"Golden replays with tiles refilling top down instead of bottom up\n"
+          f"(in engine/core/src/game.rs, `{rule}` becomes `{broken}`)...", flush=True)
+    bad = subprocess.run(["cargo", "test", "-q", "-p", "match3-core", "--test", "rules", "golden"],
+                         cwd=work / "engine", env=env, text=True, capture_output=True)
+    shutil.rmtree(work, ignore_errors=True)
+    if bad.returncode == 0:
+        print("  passed, which it shouldn't")
+        return
+    import re
+    hit = re.search(r"level_(\d+)\.json move (\d+)", bad.stdout + bad.stderr)
+    if hit:
+        print(f"  failed, as it should: the golden replay of level {int(hit[1])} stops matching "
+              f"at move {int(hit[2]) + 1}")
+    else:
+        print("  failed, as it should")
+    print("Your engine is unchanged; the broken copy is gone.")
+
+
+# Chapter 4: simulate, train the day-7 churn model, and replay one saved game.
+def ch04(a) -> None:
+    rep = simulate(a.installs, "lake")
+    ev = rep["events"]
+    print(f"  {sum(v for k, v in ev.items() if k != 'replays'):,} events in {rep['seconds']:.0f} s; "
+          f"{ev.get('replays', 0):,} attempts played move by move")
+    print("Training the day-7 churn model on day-1 features...", flush=True)
+    check(run(PY, "code/ch04/churn.py", "lake"))
+    r = json.loads((OUT / "ch04" / "results.json").read_text())
+    m = r["models"]
+    print(f"  {r['installs']:,} installs with seven days of data ({r['test']:,} in the test set)")
+    print(f"  look gone by day 7 {pct(r['observed_gone_day7'])}, truly quit {pct(r['true_quit_by_day7'])}")
+    print("  AUC                      observed label   true quits")
+    for name in ("logistic", "boosted trees"):
+        print(f"  {name:24s} {r3(m[name]['auc_observed_label']):>14s} {r3(m[name]['auc_true_quit']):>12s}")
+    print(f"  {'oracle (hidden traits)':24s} {'':>14s} {r3(r['oracle_auc_true_quit']):>12s}")
+
+    import pandas as pd
+    import match3
+    g = pd.read_parquet(ROOT / "lake" / "replays" / "replays.parquet").iloc[0]
+    level = match3.load_level(str(ROOT / "engine" / "levels" / f"level_{g.plays_like:03d}.json"))
+    game = match3.Game(level, seed=int(g.seed))
+    for move in json.loads(g.moves):
+        game.step(move)
+    same = f"{game.state_hash():016x}" == g.state_hash and game.score == g.score
+    print(f"Replayed one saved game on the engine: {'same final state and score' if same else 'MISMATCH'} "
+          f"({'won' if g.won else 'lost'}, {len(json.loads(g.moves))} moves).")
+
+
+def ensure_lake() -> None:
+    if not (ROOT / "lake" / "run.json").exists():
+        print("No lake yet, so first the Chapter 4 run.")
+        simulate(5000, "lake")
+
+
+# Chapter 5: the contracts, the power-up fields, and one event checked against its replay.
+def ch05(a) -> None:
+    ensure_lake()
+    if a.broken:
+        return ch05_break()
+    print("Checking the events against the contracts...", flush=True)
+    p = run(PY, "events/validate.py", "lake")
+    check(p)
+    print("  " + p.stdout.strip().replace("\n", "\n  "))
+    print("Replaying the attempts played move by move to count power-ups...", flush=True)
+    check(run(PY, "code/ch05/attempt_summary.py", "lake"))
+    s = json.loads((OUT / "ch05" / "powerups.json").read_text())
+    c, w = s["mean_created"], s["share_with_combo"]
+    print(f"  {s['attempts']:,} attempts: wins make {c['True']:.1f} power-ups and losses {c['False']:.1f};")
+    print(f"  {pct(w['True'])} of wins set off a combo, against {pct(w['False'])} of losses")
+    check(run(PY, "code/ch05/example_event.py", "lake"))
+    k = json.loads((OUT / "ch05" / "level_end_example_check.json").read_text())
+    print(f"One level_end event, replayed on the engine: score {k['replayed_score']:,} "
+          f"(the event says {k['lake_score']:,}), seq {k['lake_seq']} (counted {k['counted_seq']}).")
+    print("The whole event is in out/try/ch05/level_end_example.json.")
+
+
+def ch05_break() -> None:
+    import duckdb
+    src = ROOT / "lake" / "bronze" / "level_end"
+    day = sorted(src.glob("date=*"))[0]
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="gg-break-"))
+    dst = tmp / "bronze" / "level_end" / day.name
+    dst.mkdir(parents=True)
+    con = duckdb.connect()
+    con.sql(f"""
+        COPY (
+          SELECT * EXCLUDE (n) REPLACE (
+            CASE WHEN n % 50 = 1 THEN NULL ELSE seq END AS seq,
+            CASE WHEN n % 40 = 2 THEN struct_update(payload, result := 'gave_up')
+                 WHEN n % 60 = 3 THEN struct_insert(payload, coins_spent := 250)
+                 ELSE payload END AS payload)
+          FROM (SELECT *, row_number() OVER () AS n
+                FROM read_parquet('{day}/*.parquet'))
+        ) TO '{dst}/part.parquet' (FORMAT parquet)""")
+    n = con.sql(f"SELECT count(*) FROM read_parquet('{dst}/*.parquet')").fetchall()[0][0]
+    print(f"Broke three things in a copy of one day's level_end events ({n:,} events): a missing seq,\n"
+          f"a result the contract doesn't list, and a field it doesn't have. The validator says:", flush=True)
+    p = run(PY, "events/validate.py", str(tmp), "--all")
+    print("  " + p.stdout.strip().replace("\n", "\n  "))
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+# Chapter 6: simulate with identity on, build the identity map, and compare retention.
+def ch06(a) -> None:
+    extra = ["--identity"] + (["--identity-scale", str(a.identity_scale)] if a.identity_scale != 1 else [])
+    simulate(a.installs, "lake_identity", *extra, who="people")
+    print("Building the identity map from the events and measuring retention...", flush=True)
+    check(run(PY, "code/ch06/identity_metrics.py", "lake_identity"))
+    r = json.loads((OUT / "ch06" / "identity.json").read_text())
+    made, lv = r["made"], r["levels"]
+    print(f"  {made['persons']:,} people made {made['installs']:,} install IDs; "
+          f"{pct(made['share_persons_signed_in'])} signed in")
+    print(f"  the map: {r['map']['account_mmp']['players']:,} players, "
+          f"{r['map']['account_mmp']['false_merges']} false merges")
+    print("  counted by           players     D1      D7     D30")
+    for key, name in (("install", "install ID"), ("resolved", "identity map"), ("person", "true person")):
+        x = lv[key]
+        print(f"  {name:16s} {x['players_total']:>11,} {pct(x['d1']):>6} {pct(x['d7']):>7} {pct(x['d30']):>7}")
+    print(f"  signed-in players bring in {pct(r['coverage']['signed_in']['revenue'])} of revenue")
+
+
+def ch13(a) -> None:
+    check(run(PY, "code/ch13/survey.py", quiet=False))
+
+
+def ch27(a) -> None:
+    print("Running the LTV walkthrough on stand-in data (under a minute)...", flush=True)
+    check(run(PY, "code/ltv/run_all.py", quiet=False))
+
+
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 13: ch13, 27: ch27}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
+    ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
+    ap.add_argument("--installs", type=int, default=5000,
+                    help="installs to simulate (Chapter 4) or people (Chapter 6); default 5,000")
+    ap.add_argument("--identity-scale", type=float, default=1.0,
+                    help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
+    ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")
+    ap.add_argument("--break", dest="broken", action="store_true",
+                    help="Chapter 5: break a few events and run the validator on them")
+    a = ap.parse_args()
+    t = time.time()
+    CHAPTERS[a.chapter](a)
+    print(f"Done in {time.time() - t:.0f} s.")
+
+
+if __name__ == "__main__":
+    main()

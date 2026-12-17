@@ -3,11 +3,14 @@ version: 1
 tier: 3
 source: server
 owner: game-analytics
+feature: in_game
 description: >
-  An install signed in and was linked to an account. From this
-  event on, the install's events carry account_id. Earlier events
-  from the install are tied to the account in the identity map
-  (see the identity chapter), not by rewriting them.
+  An install signed in to an account, which links the two. Sent on
+  every sign-in, including a return to an account the install was
+  already linked to. From this event on, the install's events carry
+  account_id, until the player signs out. Earlier events from the
+  install are tied to the account in the identity map (see the
+  identity chapter), not by rewriting them.
 fields:
   account_id:
     type: string
@@ -17,7 +20,8 @@ fields:
     required: true
     values:
       dev: Local sign-in with made-up accounts.
-      google: Google sign-in (hosted version, later).
+      apple: Sign in with Apple (simulated iOS devices only, for now).
+      google: Google sign-in (simulated Android and web devices, and the hosted version later).
   is_new_account:
     type: bool
     required: true
@@ -33,6 +37,21 @@ fields:
     type: enum
     required: true
     values:
-      title_prompt: The sign-in offer on the title screen.
-      settings: Signed in from settings.
-      after_purchase: The prompt shown after a first purchase.
+      title_screen: The Sign in link on the title screen.
+      account_chip: The account button above the board, in a level.
+  progress:
+    type: enum
+    required: true
+    description: >
+      What happened to the guest progress on this install. When both
+      the install and the account have progress, the game asks the
+      player which to keep.
+    values:
+      carried_over: >
+        The guest progress moved to the account, because only one of
+        them had any.
+      kept_device: Both had progress, and the player kept this install's.
+      kept_account: Both had progress, and the player kept the account's.
+      already_linked: >
+        This install was linked to the account before; signing in
+        again changes nothing.

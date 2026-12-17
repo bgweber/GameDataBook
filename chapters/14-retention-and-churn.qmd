@@ -25,6 +25,7 @@ What it will cover:
 - Finding retention drivers: the Madden unique-effect method, then partial dependence and SHAP.
 - Correlation versus causation: why the observational answer can be wrong.
 - Live ops and retention: events as re-engagement, returning players around events, and the hangover after an event ends.
+- Revisit Chapter 4's gap between stopping and quitting with the same simulated players: the D7 label a team can see against true quits (Ch 4, "Retention, Seen and True"), and how a real team handles that ambiguity without the truth. (Dec 16 review)
 
 Try it on Gem Garden:
 

@@ -45,12 +45,14 @@ reference for every style and build question).
 | Ch 3, Determinism, Headless Play, and Replays | First draft | Real engine drift experiment |
 | Ch 4, Simulating Players | First draft (Dec 14) | Real simulator run (100,000 installs, seed 4); numbers from `code/ch04/*.py` in `out/ch04/` |
 | Ch 5, Telemetry Design | First draft | Contracts in `events/`; figures from `ch05_figures.py` |
+| Ch 6, Identity | First draft (Dec 16) | Ben's Zynga ZID, SOE, and Twitch stories; numbers from `code/ch06/identity_metrics.py` on a separate 30,000-person run with `--identity` (`lake_identity/`, `out/ch06/identity.json`); figures from `ch06_figures.py` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
 
 The game (Rust engine, web client, Docker) is built at rules v9. The player
-simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below).
+simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below),
+with an identity layer for Chapter 6 (Dec 16; see "Identity layer" below).
 There's no game server or pipeline code yet. The web edition publishes from
 `main` so readers can give feedback as chapters land.
 
@@ -127,6 +129,57 @@ and the planning notes and sources of chapters 6, 7, 8, 9, 10, 14, 17, 21,
 24, 26, 28, 29 and 30 (new numbers). Legal facts are as of December 2026; recheck when
 drafting.
 
+### Figures added Dec 16 (evening)
+
+- Ch 1's "What you'll build" (@fig-what-you-build) is now the systems map
+  (`assets/book-systems.png`, from `scripts/figures/ch01_systems_figure.py`):
+  engine, client, simulator, bots, game server, MMP, lake with truth
+  tables, and what reads the lake, with chapter numbers. It replaced
+  `assets/simulated-data-flow.png`, which is no longer used (left in place;
+  delete it if you like).
+- Ch 6 has @fig-identity-lifecycles (illustrative; `id_lifecycles()` in
+  `scripts/figures/ch06_figures.py`): eight kinds of players over time, from
+  never signing in to a shared tablet and declining analytics, and how the
+  identity map counts each.
+
+### Identity layer (Dec 16, 2026)
+
+`sim/gemsim/identity.py`, on with `python -m sim.gemsim --identity` (and
+`--identity-scale` to multiply the reinstall, browser, and storage-reset
+rates). Off by default: with it off the writer's output is byte-for-byte
+what it was before (checked by running old and new code on 300 players and
+comparing every table), so the main `lake/` behind Ch 4 and 5 keeps one
+install per person. It draws from its own random stream
+(`default_rng([seed, 6, chunk])`), so turning it on changes the IDs on
+events, not what players do.
+
+- Per person, session by session: reinstalls (35% of sessions after a 3+
+  day break, 0.2% of others), a browser as a second device (12% of people
+  with 5+ sessions, then 35% of sessions), browser storage resets (half of
+  browser sessions after 7+ idle days; 85% sign in again, else the browser
+  is dropped), sign-in (50% of payers at first purchase, 12% of others at a
+  random session, 70% again after a reinstall), iOS ATT opt-in 30% (the MMP
+  then recognizes a reinstalled device: same `mmp_device_id`), analytics
+  consent 70% in GB, DE, PL, ES (decliners' client events and attribution
+  are dropped; server events stay). Parameters in `PARAMS`; Ch 6 states
+  them as assumptions.
+- Simplifications (stated in Ch 6): reinstalls keep progress, lives, and
+  coins (as if restored by platform cloud save); browser players always sign
+  in; a cleared browser is signed in again or dropped, never restarted.
+- Writes `account_linked` (provider `apple` for iOS, `google` for Android
+  and web; `apple` added to the contract), one `install` per install ID,
+  `attribution` per mobile install (reinstalls organic), `seq` per install
+  ID, and `truth/identity.parquet` (install to person, reason, account, MMP
+  ID, consent) and `truth/sessions.parquet` (every session, including
+  people who declined analytics).
+- **Decision for Ben:** whether the main lake should turn identity on once
+  Ch 8 and 9 need it. That would change Ch 4 and 5's numbers (more install
+  IDs, per-install seq), so it's off until then.
+- Ch 6's numbers: the template and fill script were in the cloud session's
+  /tmp; to refresh, rerun `code/ch06/identity_metrics.py lake_identity` and
+  update the numbers by hand from `out/ch06/identity.json` (every number in
+  the chapter maps to a key there).
+
 ### Player simulator (Dec 14, 2026)
 
 One simulator, two speeds, one bot (Ben agreed the design Dec 14):
@@ -150,8 +203,17 @@ One simulator, two speeds, one bot (Ben agreed the design Dec 14):
   move by move with the same bot at the player's skill. They get real seeds,
   scores, and goals; replays go to `lake/replays/replays.parquet`, and
   `lake/replays/calibration.json` compares played vs table win rates.
+- **seq and sessions (Dec 16):** every client event (install, heartbeat,
+  level_start, level_end) gets `seq`, a per-install counter in time order
+  (at the same instant an attempt's end comes before the next start), and
+  `client_session_id`, a random UUID per simulated session, like the web
+  game's new ID per page load (`ClientOrder` in `sim/gemsim/lake.py`).
+  Server events get neither; `events/validate.py` now checks both rules.
+  The install day's first session now starts at the install (it used to
+  wait for the player's usual hour, leaving installs hours before any
+  play), which moved Ch 4's numbers slightly.
 - **Run:** `cd sim && python -m gemsim --installs 100000 --out ../lake`
-  (about 25 minutes, ~2.6 GB), then from the root `code/ch04/population.py`,
+  (about 28 minutes, ~2.8 GB), then from the root `code/ch04/population.py`,
   `grid_check.py`, `one_player.py`, `trace_player.py` (re-simulates that
   player with `simulate_player(..., trace=[])` to record F, B and the quit
   chance), `bot_speed.py`, `churn.py` (all take `lake`), and
@@ -649,6 +711,29 @@ Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
   carry a `tbl-` label, so don't give `\begin{table}` a placement option.
   To recheck after edits, render the PDF and scan it with PyMuPDF for
   single-word body-text lines that end a paragraph.
+- **ChatGPT review of Part I and the TOC (Dec 16), applied:** Ch 3 adds
+  determinism versus correctness to "Golden Replays" (replays lock in
+  behavior; rule tests check it's right). Ch 4 adds: the bot's skill is a setting, not human
+  skill; the simulated calendar is arbitrary; @tbl-sim-io, what the
+  simulator reads and writes; and the three kinds of knowledge (simulator,
+  game, analyst). Ch 2 adds @fig-level-progression (moves by level, pieces
+  by level, from scripts/figures/ch02_figures.py::level_progression, which
+  also writes out/ch02/progression.json) and corrects the staircase text:
+  levels 1 to 11 bring in ten of the eleven pieces (level 7 adds none), the
+  flower arrives at level 19, and later levels mix one to seven pieces (it
+  said two to six). Preface: one positioning paragraph (free-to-play live
+  service, not matchmaking, esports, or console and PC development in the
+  same depth). Planning notes in Ch 14, 17, 19 to 23, 25, 26 and three new
+  threads in OUTLINE.md (ground truth, the analytics loop, the shared
+  engine). TOC unchanged: the review's possible bots-before-tuning swap was
+  declined, and Ch 20 and 21 notes explain the order.
+- **Numbered lists (Dec 16):** seven numbered lists (two each in Ch 1, Ch 5,
+  and Ch 13, one in Ch 2) had been merged into one paragraph each ("1. A 2. B
+  3. C" on running lines), so the PDF printed them as one item. Cause: a
+  reflow script that skipped bullets but not "1." items. Fixed in Ch 1, 2,
+  5, and 13 (whitespace only). When rewrapping prose, leave any block that
+  starts with "1. " alone, and keep each item on its own line with a
+  three-space hanging indent.
 
 Next: Ben playtests the 50 levels; then rebuild the 200-level curve with
 the obstacles mixed in (the old curve's late levels were mostly jelly),
@@ -830,9 +915,12 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
     and the player can only use it a limited number of times. **Decided
     (Dec 11): a player inventory** that carries from level to level
     (Rule Set A). Players earn hammers (placeholder: start with 3, +1 for
-    each level's first win) and buy them with coins in the store; if the
-    inventory is empty, they can buy one mid-level with coins (Rule Set A),
-    which is when `booster_used.coins_cost` is above 0. The engine just
+    each level's first win) and buy them with coins in the store. The game
+    as built doesn't sell hammers mid-level (the Hammer button is disabled
+    at 0 and the store's hammer pack is disabled during a level), so the
+    Dec 16 contract update dropped `booster_used.coins_cost`, the
+    `bought_on_spot` and coin `hammer` reasons, and the `hammer` store
+    entry point; `booster_used` now carries `hammers_left`. The engine just
     starts a level with the hammers owned (`hammers` in the level JSON).
     The web game keeps the inventory in the browser until the Ch 7 game
     server holds it; the server is the authority, like coins. Prices,
@@ -853,7 +941,19 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   contracts generate client and server code, collector validation, the
   event dictionary, and typed silver tables. `events/README.md` has the
   format and the change rules. Game server and simulator build against
-  the contracts.
+  the contracts. **Dec 16 (Ben: "update the telemetry spec to what we now
+  have in the game"):** each contract has `feature: in_game | planned |
+  mobile_only` (validate.py rejects anything else). Planned:
+  extra_moves_offered, experiment_exposure, replay_shared; mobile only:
+  attribution. Matched to the web game: level_start entry points
+  next_level, retry, new_board, level_select, board_link (replay_link
+  dropped); level_end gains optional `hints_shown` (hint after 6 s idle)
+  and a fuller quit description; account_linked triggers title_screen and
+  account_chip plus `progress` (carried_over, kept_device, kept_account,
+  already_linked, from identity.ts); store product ids lives_refill,
+  hammers_3, coins_*; the envelope's install_id and client_session_id
+  describe the web game's browser ID and per-page-load session ID. The web
+  game still sends no events (the collector comes with Ch 7).
 - **v1 economy (updated Dec 12, Ben):** 5 lives (a level start takes one,
   a win gives it back, one regenerates every 30 minutes, refill to 5 with
   coins), coins (earned by first wins, bought with real money in coin
@@ -906,13 +1006,16 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - **Write to last.** Keep product names and versions out of the main text
   where possible. Avoid "currently", "the latest", and market-share numbers.
 - **Chapter shape: the AdtechBook's (Ben, Dec 14: "moving away from the
-  textbook idea").** An untitled opening that sets up the problem, often
-  with a first-person story from Ben's work; topic sections; a walkthrough
+  textbook idea").** An untitled opening that sets up the problem, usually
+  with a first-person story from Ben's work (see "Frontload Ben's
+  experience"); topic sections; a walkthrough
   on Gem Garden where it fits; "First-Time Pitfalls" (bold-lead bullets)
   in hands-on chapters; a `{.callout-tip title="Try it on Gem Garden"}`
-  with an italic *Status:* line saying what runs today; "Conclusion" (prose
+  with an italic *Status:* line saying what runs today, only where an
+  exercise is worth it (see "Not every chapter needs an exercise"); "Conclusion" (prose
   summary, "In this chapter, we ...", then a sentence leading into the next
-  chapter); footnotes. "Frontier Methods" stays where modeling is involved.
+  chapter); footnotes. "Frontier Methods" stays where modeling is involved
+  (see "Frontier Methods means the state of the art" below).
   Gone: "The question:", "What You Learned", "Hands-On", "Builds On", and
   "Portfolio Project". Ben's earlier work is cited in footnotes where the
   text uses it ("Ben Weber, "Title," venue."). Outlines: "What This
@@ -992,8 +1095,22 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - Full-width figures are drawn at 6.6 in and printed at the 5.375 in text
   width, about 81%. Draw text at 8.6 pt or larger so it prints at 7 pt or
   more (`ch05_figures.py` uses 8.6 to 12 pt).
-- Diagram arrows start and end on box edges (no gap); labels a diagram
-  points to go in a box.
+- **Arrows and connecting lines touch their boxes (Ben, Dec 16, after Fig
+  6.x unlinking).** Every arrow and line starts on one box's edge and ends
+  on the other's, with no gap, as one smooth flow. In matplotlib:
+  `annotate(..., arrowprops=dict(..., shrinkA=0, shrinkB=0))` (the default
+  shrink leaves a gap of a few points); compute endpoints from the box's
+  center, size, and `FancyBboxPatch` pad (which sits outside the width and
+  height); aim at a straight side, not a rounded corner; and run plain
+  lines slightly inside both boxes with `zorder` below them, so the box
+  covers the overlap. Zoom in on every joint before calling a diagram
+  done. Labels a diagram points to go in a box.
+- **Multi-stage figures run top to bottom (Ben, Dec 16).** A figure that
+  shows stages (before and after, steps of a process) stacks them top to
+  bottom at full text width, not side by side, so text stays at 8.6 pt or
+  more and IDs and labels can be written out in full. A full-page color
+  illustration is welcome: readers like them (6.6 x 8.6 in, as in
+  `identity-unlinking`). Give each stage a numbered one-line title.
 - Code in the book: lines of 67 characters or fewer, or they overflow the
   print page.
 - To do: redraw `simulated-data-flow.svg` (Fig 1.1) and
@@ -1004,6 +1121,168 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - Ch 13's `survey-bias` and `segment-profile` use stand-in data (seeded);
   rerun on simulator players later. The segment profile's hidden types are
   a natural ch 15 exercise (can clustering recover them?).
+
+## Every example runs in Docker (Ben, Dec 16)
+
+Like the AdtechBook, every example in the book runs with Docker, from the
+repository's top folder, the same in bash and PowerShell. Readers install
+Docker Desktop and nothing else.
+
+- `docker-compose.yml`: `game` (started by `docker compose up --build`) and
+  three tools services on one image (`tools/Dockerfile`, profile `tools`,
+  repo mounted at /book): `sim` (entrypoint `python -m sim.gemsim`),
+  `python` (any script, or a prompt), and `cargo` (in `engine/`; Rust build
+  output in the `engine-target` volume, crates in `cargo-registry`). The
+  image is `rust:1-slim-bookworm` plus Python 3.11 and the `match3` wheel
+  built with maturin (abi3).
+- `tools/requirements.txt` pins the exact versions the book's numbers come
+  from (numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1, LightGBM 4.7.0, and
+  the rest). Publish numbers only from that environment. Moving to it
+  changed one number: Ch 4's boosted-trees AUC went from 0.690 to 0.689
+  (0.707 to 0.706 against true quits), from the newer scikit-learn; Ch 5, 6,
+  13, and 27 reproduced exactly.
+- **One command per chapter (Ben, Dec 16: "the instruction to be a single
+  command to run, which is pretty much what adtechbook was able to do").**
+  A Try it box gives one command, `docker compose run --rm try <chapter>`,
+  which shows the chapter's idea at a high level and prints a short
+  summary; options vary it (`--installs`, `--level`, `--break`,
+  `--identity-scale`). It runs from the top of the repository folder.
+  `code/try_it.py` holds every chapter's exercise; the `try` service mounts
+  `out/try/` as `out/` and `out/try/assets/` as `assets/`, so quick runs
+  never overwrite the reference results or the book's figures.
+  The command doesn't have to be the simulator: later chapters can call the
+  game server, the pipeline, or a model, as long as it is one command with
+  short output. Where a chapter has one, the output can be a page to open
+  after the run, such as a dashboard of churn predictions (Ben, Dec 16).
+  An exercise may ask for an edit first (a level file, a
+  constant in a script) and then the same command. `WALKTHROUGH.md` opens
+  with every `try` command and what it prints, then gives the detailed
+  version per chapter: the scripts behind each command, one by one, with
+  their expected results. A new example goes in both, and is tested in the
+  tools environment. Status lines end with the versions they were tested
+  with.
+- **Not a textbook, but a course can lean on it heavily (Ben, Dec 16).**
+  The target: a game analytics college course can lean on the book
+  heavily, for its topics and for hands-on assignments. The book keeps its
+  technical tone and personal stories, and has no end-of-chapter
+  questions, problem sets, or syllabi. What makes it work for a course is
+  coverage of the topics such a course teaches, and the game, simulator
+  (with its known truth), and pipeline, on which instructors build their
+  own assignments with real data and model fitting. Keep both in mind
+  when drafting: cover the topics a course needs, and keep every Try it
+  something an instructor can turn into an assignment
+  (`course/README.md`).
+- **Analytics and engineering are separate teams; product sits between
+  them (Ben, Dec 16).** A running thread, like the ML team and the bidder
+  team in the AdtechBook. In a studio, game engineering owns the client,
+  the server, and the ledger, and doesn't take code from analytics;
+  analytics consumes the data, tunes and calibrates, and builds models,
+  but never touches ledger code. The teams must still communicate, and the
+  product team (PMs) is the intermediary: it sets priorities, takes
+  questions to analytics, and runs the live switches (flags, config,
+  experiment groups). Models reach the game only as a table the server
+  reads (precomputed, NoSQL lookups) or an endpoint it calls, never as
+  code the server team must merge. Server-to-server telemetry is the most
+  reliable kind. Write later chapters from the analytics side of that
+  line ("for the analytics team, ...").
+- **Ch 7 decisions (Ben, Dec 16).** Python and SQLite; the server is the
+  authority on coins (soft currency) but not hammers; the public game
+  stays free and open, sending nothing; a fake store only as far as the
+  examples need; `try 7` later, text first; the live ops calendar moves to
+  Ch 29 and MMP postbacks to Ch 28. Opening story: EverQuest Landmark
+  (Mahout prototype rewritten in C++ on the server by an engineer, a
+  possible parity issue).
+- **Frontload Ben's experience for authenticity (Ben, Dec 16).** Ground
+  each chapter, from here on, in where Ben has seen the topic come up and
+  why it mattered there. These aren't war stories; they are "where I've
+  seen this and why it's important." Put at least a short version in the
+  untitled opening, right after the problem is set up, as Ch 3 (Crazy Cake
+  Swap's drifting simulator), Ch 4 (the same drift, and the fix: simulate
+  on the real engine), Ch 5 (Ryse's missing telemetry), Ch 6 (Zynga's ZID
+  and the MMP), Ch 13 (the 2015 summit), and Ch 27 (Zynga's in-house LTV
+  model, then ad tech) do. Often the best shape is the short version up
+  front and the details later in the chapter where they teach something,
+  with the later passage pointing back ("That's what happened on Ryse").
+  Not every chapter has to open this way, but every chapter should sound
+  like Ben. The book can be personal (Ben, Dec 16: "Ch 6 breaks the fourth
+  wall, we can be personal in this book"): Ben speaks to the reader in his
+  own voice, says what he did, what surprised him, and what he'd do
+  differently, and addresses the reader directly where it helps. Use only stories Ben has told; never invent or embellish his
+  experience or opinions. Where a chapter has none, ask Ben, and leave a
+  hidden note.
+- **Frontier Methods means the state of the art (Ben, Dec 16).** For
+  every future chapter, consider a "Frontier Methods" section on the
+  up-to-date state of the art in game analytics for that topic: the
+  methods, papers, and industry practice a reader should know about now.
+  It does not mean frontier AI models. We don't build all of it: name each
+  method, say in a sentence or two what it does and when it beats what
+  the chapter built, and give references (papers, talks, open-source
+  code). This addresses one of the biggest gaps in the game analytics
+  literature, which mostly stops at the basics or is years out of date.
+  Search for the latest work when drafting and cite it like any other
+  source.
+- **Frontier Methods gaps in the drafted chapters (check of Dec 16; written
+  Dec 16).** Sections now in Ch 3, 4, 5, 6, and 13, and a paragraph in Ch 1
+  ("The field"); the list below is what they drew on. Recheck when the
+  chapters are revised.
+  - Ch 4, high priority. Player simulation: human-like agents learned
+    from player moves (King, Gudmundsson et al. 2018, CNN on Candy Crush
+    moves predicting level difficulty); DRL agents plus a population model
+    predicting pass and churn rates (Roohi et al. 2020, "Predicting Game
+    Difficulty and Churn Without Players"; Rovio and Aalto 2021); LLM
+    agents as difficulty testers (Xiao and Yang 2024, Wordle and Slay the
+    Spire), for match-3 (Zhao and Tang, "Towards LLM-Based Automatic
+    Playtest," FSE 2025), with personality traits (MIMIC 2025), and
+    generative multi-agent simulation of an MMO (2025). Churn: survival
+    models (Perianez and Bertens, survival ensembles), sequence plus
+    aggregate models (Kristensen and Burelli 2022), self-supervised player
+    embeddings (player2vec, King and KTH 2024). Survey to point to: "AI for
+    Games in the Foundation Model Era" (arXiv 2609.16679, 2026).
+  - Ch 6, high priority. Probabilistic record linkage (Fellegi-Sunter;
+    Splink, open source, DuckDB or Spark); identity graphs and data clean
+    rooms; privacy-preserving measurement (SKAdNetwork and
+    AdAttributionKit, details in Ch 28), and the lesson of Google
+    retiring the Privacy Sandbox APIs, including Attribution Reporting on
+    Android, in October 2025; deletion and unlinking tooling.
+  - Ch 13, medium-high. LLM-assisted qualitative coding with human
+    validation (human codebook plus LLM coding of game reviews; LLMCode
+    2025; cross-language game review analysis 2026; Aalto's CHI 2026 study
+    of 152,143 Metacritic reviews); survey corrections beyond inverse
+    propensity weights: MRP, multilevel calibration and double regression
+    with post-stratification (Ben-Michael, Feller, and Hartman 2023),
+    doubly robust estimation for non-ignorable nonresponse (Bailey 2025).
+  - Ch 5, medium. Data contract standards (Open Data Contract Standard,
+    Bitol, Linux Foundation, v3.2 September 2026), schema registries,
+    typed self-describing events, event-time stream processing.
+  - Ch 3, medium. Deterministic simulation testing outside games
+    (FoundationDB's simulator, Antithesis), cross-platform floating-point
+    determinism, and replay-based regression testing in studios.
+  - Ch 1, low: one paragraph at the end of the history section on where
+    the field is now, pointing to the chapters' Frontier sections.
+  - Ch 2: none needed. Ch 27: has a section; recheck its references.
+- **Not every chapter needs an exercise (Ben, Dec 16).** A Try it box earns
+  its place when there is something worth doing by hand; otherwise leave it
+  out. When there is one, it is one command and few steps (setup is not the
+  point), and reproducing a figure goes in `WALKTHROUGH.md`, not the box.
+- **Exercises run in 1 to 5 minutes on Ben's laptop (Ben, Dec 16).** The
+  goal is interactive: change something, see the result. That means
+  sampling. Try it boxes and the walkthrough use the quick sizes (5,000
+  installs for Ch 4 and 5, 5,000 people for Ch 6), with expected results
+  for exactly those runs; the chapters' own numbers come from the reference
+  runs (100,000 installs, 30,000 people), and the walkthrough's "Scaling up"
+  section says how to reproduce them. Ben's laptop runs about 1.5 times
+  slower than a cloud session (2,000 installs: 49 s against 33 s), so time
+  exercises here and multiply by 1.5. A sample can change a result's
+  direction, not just its noise (Ch 4: on 5,000 installs boosted trees
+  overfit and fall below logistic regression); say so in the Try it box
+  rather than hiding it.
+- Windows: avoid shell redirects (`>`) in reader commands; PowerShell 5.1
+  writes UTF-16. Redirect inside the container instead
+  (`docker compose run --rm --entrypoint sh cargo -c "... > file"`).
+- The cloud sessions have no Docker daemon, so they test in a Python 3.11
+  virtual environment with the same pinned versions and the same wheel;
+  `docker compose config -q` checks the compose file. The image itself was
+  first built on Ben's machine.
 
 ## Build notes
 
@@ -1090,7 +1369,36 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   (2026). Keep Nick Lim (Sonamine) and Dmitri Williams (Ninja Metrics)
   GDC talks despite the vendor ties.
 
+## Final cleanup (before publishing)
+
+Things to do once the chapters are drafted, so the repository matches the
+book as it ends up:
+
+- **Course guide (Ben, Dec 16).** `course/README.md` describes how a
+  course can use the book and the repository: what the repo provides, what
+  an instructor can change (simulator flags, player traits, identity
+  rates, levels, rules, contracts), a topic-to-chapter map, and where it
+  could fit (UCSC's CMPM 230 and game design courses, Utah's Division of
+  Games). Match it to the book as written: the chapter map to the final
+  chapters, the list of things to change to the final simulator, pipeline,
+  and game server, and the Docker requirements to the final setup.
+  Recheck the course numbers and catalog facts (Utah's analytics hire and
+  any new course).
+
 ## Open items for Ben
+
+- **Zynga and the iOS conversion value (Dec 16).** Ben's story of how
+  Zynga approached the SKAdNetwork conversion value after ATT: a brief
+  mention in Ch 6 ("What Privacy Rules and Browsers Change") and the
+  details in Ch 28. Hidden notes are in both chapters; waiting on Ben's
+  details.
+
+- **Ch 6 opt-out and deletion (Dec 16): done.** "Opting Out and
+  Deletion" section with `identity-unlinking` (Fig 6.5, full page,
+  `fig-pos="p"`), GDPR Articles 7 and 17 and Recital 26 cited, and the
+  pitfall "A map you can't take apart". Ch 7 and Ch 10 planning notes
+  carry the server endpoint, deletion through every layer, and simulator
+  requests.
 
 - Preface: the Ovans publication year (2023 or 2024), the Zynga simulator
   lineage in "Why I Wrote This Book," the role summaries in "My Background
@@ -1108,9 +1416,8 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - Ch 10, 17, 23: what to include about Zynga data governance, what the
   legacy simulator measured per level, and what the Zynga Markov-chain
   simulation modeled.
-- Ch 5: the v1 prices behind `booster_used.coins_cost` and
-  `extra_moves_offered.price_coins` (whether the hammer costs coins, the
-  extra-moves ladder), the heartbeat interval (draft 60 s), the Hands-On
+- Ch 5: the v1 price ladder behind `extra_moves_offered.price_coins`
+  (extra moves are planned, not built), the heartbeat interval (draft 60 s), the Hands-On
   ports and paths (8080 game, 8081 collector with a file browser), the
   Halo Waypoint support article's title, the year of the SoCC paper on
   Cosmos, and a better source than Halopedia for Bungie.net stats.

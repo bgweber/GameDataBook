@@ -25,6 +25,7 @@ What it will cover:
 - Procedural content generation via machine learning: Markov models, autoencoders, and GANs.
 - Playability, novelty, and fidelity, and why solvability can flip with a single tile.
 - LLM-based generation, briefly.
+- Refer back to Chapter 3: generated levels are checked by bots on the shared engine, and a generated level's best replays can join the golden suite. (Dec 16 review)
 
 Try it on Gem Garden:
 

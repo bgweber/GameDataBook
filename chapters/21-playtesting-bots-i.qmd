@@ -24,7 +24,21 @@ What it will cover:
 - Random and greedy bots, rule-based and behavior-tree bots, and Monte Carlo tree search.
 - Scoring a bot by how well it predicts human difficulty, not by how often it wins.
 - Ablation studies: add one capability at a time and measure what it buys.
+- An agent as playtester and analyst (Ben, Dec 16). Ben asked ChatGPT to
+  find move limits that give the first 10 levels an 80% win rate. It
+  didn't play the game in a browser. It read the repository, found the bot
+  experiments (engine/core/examples/moves_to_win.rs and skill_rates.rs),
+  summarized sim/data/skill_rates.csv, and wrote a review that praised the
+  design for serving both people (the browser) and agents (the engine's
+  legal_moves, clone, and step, with exact replays). Its table matched the
+  CSV. What it skipped: it read bot win rates as player win rates, with no
+  calibration step (@sec-calibrating-the-simulator). Tell this as a
+  first-person story, candid about what the agent got right and what
+  needed checking. Ch 3 sets it up in "One Engine, Two Paths"; the tuning
+  itself is Ch 20's worked example. It also helps answer the open question
+  below about the book's own AI-assisted process.
 - Bots written by LLMs. One practical use of a language model in games is to write a bot's code from the rules, run it, and revise it from what it does. That is essentially how this book's bots were built. The result is ordinary code: fast, deterministic, and readable, unlike an LLM choosing each move. (Ben: confirm how you'd like to describe the book's own process.)
+- Refer back to Chapter 3's shared engine and golden replays when introducing the bots: a bot's verdict is only worth something because it plays the same engine as people. Frame the bots here as improvements on Chapter 4's skill bot, which Chapter 20 tuned with. (Dec 16 review)
 
 Try it on Gem Garden:
 

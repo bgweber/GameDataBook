@@ -3,6 +3,7 @@ version: 1
 tier: 1
 source: client
 owner: game-analytics
+feature: in_game
 description: >
   The game is open and in the foreground. Sent every
   interval_s seconds while the tab or app is visible, and not
@@ -23,7 +24,7 @@ fields:
       title: Title or level-select screen.
       level: Playing a level.
       store: The store.
-      other: Anything else, such as settings or sign-in.
+      other: Anything else, such as sign-in, a mechanic tip, or the out-of-lives prompt.
   level_id:
     type: int
     required: false

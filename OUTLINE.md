@@ -106,6 +106,21 @@ privacy-limited attribution, and ML.
 - **ML and AI.** Already the spine of Parts III to V. Additions: a dynamic
   pricing section, with where personalized pricing is and isn't legal (26),
   and LLM-written bots (21), which is how this book's own bots were built.
+- **Ground truth (Dec 16 review).** Chapter 4 names three kinds of
+  knowledge: what the simulator knows, what the game logs, and what an
+  analyst can infer. Every later chapter that estimates something reports
+  the estimate next to the truth: stopping versus quitting (14), observed
+  versus true experiment effects (17), assumptions versus fitted parameters
+  (19), bot versus player win rates (20, 21), and propensity versus true
+  uplift (25, 26).
+- **The analytics loop (Dec 16 review).** Chapter 1's loop (Question,
+  Record, Analyze, Refine) is the book's working method. Name it, with
+  those four words, where a later chapter runs through it: a difficulty
+  change (18 to 20), an experiment (17), an economy change (24), and a live
+  ops incident (30).
+- **The shared engine (Dec 16 review).** Chapter 3's one engine and golden
+  replays are why bots and generated levels can be trusted; Chapters 21 to
+  23 refer back to them.
 - **Drafted chapters to revisit for the threads:** Chapter 1 (an Empires &
   Puzzles line in "Games as a service"), Chapter 5 (a config-version or
   event-context field, if the contract lacks one), and Chapter 27 (event-
@@ -124,7 +139,7 @@ of posts, talks, papers and repositories:
 | 4 | Simulating Players | Partial |
 | 5 | Telemetry Design | Strong |
 | 6 | Identity | Partial |
-| 7 | The Game Server | Partial |
+| 7 | The Game Server | Drafted (Dec 16); server not built |
 | 8 | The Lake | Strong |
 | 9 | Core Metrics and the Dashboard | Strong |
 | 10 | Governance: Lineage, Quality, and Privacy | New |

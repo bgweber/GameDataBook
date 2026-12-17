@@ -119,12 +119,12 @@ The *Ryse* story follows a pattern worth making explicit. Each method does
 the part it's good at:
 
 1. **Telemetry finds where, and how big.** It shows which level, which
-encounter, and how many players, across everyone who plays. 2. **Research
-explains why.** A playtest or a few interviews show what players were
-trying to do and what went wrong for them. 3. **A design change proposes a
-fix**, based on the why. 4. **An experiment confirms it.** An A/B test
-(@sec-experiments) measures whether the fix helped, on the same metric that
-found the problem.
+   encounter, and how many players, across everyone who plays.
+2. **Research explains why.** A playtest or a few interviews show what
+   players were trying to do and what went wrong for them.
+3. **A design change proposes a fix**, based on the why.
+4. **An experiment confirms it.** An A/B test (@sec-experiments) measures
+   whether the fix helped, on the same metric that found the problem.
 
 Chapter 1's level 12 example follows the same loop. The data shows that
 level 12 takes far more attempts than the levels around it. A few playtests
@@ -209,10 +209,11 @@ Telemetry fixes most of this, because the game knows something about every
 player, not only the ones who answered. The correction has two steps:
 
 1. **Model who answers.** Fit a model that predicts whether a player
-responds from what the game knows about them: days played, whether they
-paid, how far they've progressed. 2. **Weight the answers.** Weight each
-response by one over its predicted probability of responding. A player who
-was unlikely to answer, but did, stands in for many who didn't.
+   responds from what the game knows about them: days played, whether they
+   paid, how far they've progressed.
+2. **Weight the answers.** Weight each response by one over its predicted
+   probability of responding. A player who was unlikely to answer, but did,
+   stands in for many who didn't.
 
 This is inverse probability weighting, and on the stand-in data it moves
 the average from 3.61 to 3.20, most of the way back to the truth. It can't
@@ -322,6 +323,33 @@ A few practices help, whatever the structure:
 @sec-running-the-analytics-function covers how findings like these get from
 a report into the game.
 
+## Frontier Methods
+
+Pointers to the state of the art:
+
+- **Language models for open text.** Players write reviews, survey
+  answers, and support tickets by the thousand, more than a researcher can
+  read. In game user research, a human-built codebook applied by a
+  language model to game reviews has matched human coders about as often
+  as human coders match each other.[^c13-babel] Tools such as LLMCode show
+  the researcher where the model and the human disagree, so the codebook
+  improves instead of the model going unchecked.[^c13-llmcode] At larger
+  scale, a CHI 2026 study coded 152,143 Metacritic user reviews from 2010
+  to 2024 against three player-experience questionnaires to find how
+  players' experiences have changed.[^c13-aalto] The researcher still
+  writes the codebook and checks a sample.
+- **Survey corrections beyond one weight.** This chapter's correction
+  models who answered. Multilevel regression and poststratification (MRP)
+  models the answers instead and predicts them for every kind of
+  player.[^c13-mrp] Multilevel calibration weighting combines the two,
+  with an outcome model correcting what the weights miss.[^c13-drp] And
+  doubly robust estimators stay valid if either the response model or the
+  outcome model is right, with extensions for nonresponse that depends on
+  the answer itself, the case in this chapter's Try it.[^c13-bailey]
+- **The question to answer with the simulator:** once the simulator's
+  players answer surveys, how close weighting, MRP, and a doubly robust
+  estimate each come to the true average.
+
 ::: {.callout-tip title="Try it on Gem Garden"}
 Run a survey and see nonresponse bias, then correct it with telemetry. In
 this version, players answer a survey more often when they play more and
@@ -359,9 +387,15 @@ run a small think-aloud playtest of Gem Garden's first levels with two or
 three people, download each player's replay from the side panel, and
 compare your notes with what they did.
 
+The snippet is `code/ch13/survey.py`, and one command runs it:
+
+```bash
+docker compose run --rm try 13
+```
+
 *Status: the survey uses stand-in data; in a later draft, the simulator's
-players answer it instead. The playtest runs today with `docker compose up
---build`.*
+players answer it instead. Tested with the tools image (Python 3.11,
+scikit-learn 1.9.1).*
 
 :::
 
@@ -397,3 +431,9 @@ Next, we measure retention and churn.
 [^c13-aipt-review]: John Hopson, *The Secret Science of Games*, 2023, as described in AIPT, review of *The Secret Science of Games*, 2023. <!-- https://aiptcomics.com/2023/07/21/secret-science-of-games-video-review/ -->
 [^c13-joshua-d]: John Hopson, *The Secret Science of Games*, 2023, quoted in Joshua D. Rubin, "Experience, Habit, and Flow: Games User Research and the Forgetting of Player Identity," *The Information Society*, 2025. <!-- https://www.tandfonline.com/doi/abs/10.1080/01972243.2025.2469229 -->
 [^c13-madden]: Ben Weber and Michael John (EA), "Mining the Madden Experience: Applying Machine Learning to Telemetry," #gamesUR Summit (slides). <!-- https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412 -->
+[^c13-babel]: "Deciphering the Babel of Play: A Human-AI Collaborative Approach for Large-Scale Cross-Language Analysis of Game Reviews," 2026, reviewing Dutta et al. and other work on LLM coding of game reviews. <!-- https://arxiv.org/abs/2609.23104 -->
+[^c13-llmcode]: "LLMCode: Evaluating and Enhancing Researcher-AI Alignment in Qualitative Analysis," 2025. <!-- https://arxiv.org/abs/2504.16671 -->
+[^c13-aalto]: Aalto University, a study of player experience trends in Metacritic user reviews, CHI 2026. <!-- https://users.aalto.fi/~hamalap5/publications/CHI2026_player_experience.pdf -->
+[^c13-mrp]: Yajuan Si, "On the Use of Auxiliary Variables in Multilevel Regression and Poststratification," 2023. <!-- https://arxiv.org/abs/2011.00360 -->
+[^c13-drp]: Eli Ben-Michael, Avi Feller, and Erin Hartman, "Multilevel Calibration Weighting for Survey Data," *Political Analysis*, 2023. <!-- https://arxiv.org/abs/2102.09052 -->
+[^c13-bailey]: Michael A. Bailey, "Countering Non-Ignorable Nonresponse in Survey Models with Randomized Response Instruments and Doubly Robust Estimation," *Political Analysis*, 2025. <!-- https://doi.org/10.1017/pan.2024.13 -->

@@ -3,6 +3,7 @@ version: 1
 tier: 3
 source: server
 owner: game-analytics
+feature: in_game
 description: >
   A player's coin balance changed. Sent by the server, which holds
   the balance, with both the change and the balance after it, so a
@@ -25,11 +26,10 @@ fields:
     type: enum
     required: true
     values:
-      level_reward: Earned by winning a level for the first time.
-      hammer: Spent on a hammer bought mid-level because none were left.
-      hammer_pack: Spent on hammers in the store.
+      level_reward: Earned by winning a level for the first time (50, 80, or 120 by the level's tier in v1).
+      hammer_pack: Spent on hammers in the store, outside a level.
       lives_refill: Spent on refilling lives.
-      extra_moves: Spent on extra moves.
+      extra_moves: Spent on extra moves (planned; not in the game yet).
       purchase: Bought in the store with money.
       starting_grant: Coins every new player starts with.
       support_grant: Granted by support or live ops.

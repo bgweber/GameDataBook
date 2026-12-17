@@ -23,6 +23,7 @@ What it will cover:
 - Reinforcement learning through a Gymnasium environment.
 - Measuring how human a bot plays.
 - LLM agents as playtesters, and their limits.
+- Refer back to Chapter 3's shared engine and golden replays: search and learned bots are only valid because they play the same deterministic engine, and their games can be replayed exactly. (Dec 16 review)
 
 Try it on Gem Garden:
 

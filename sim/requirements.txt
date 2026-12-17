@@ -1,8 +1,12 @@
-# The player simulator (python -m gemsim) and the Chapter 4 scripts.
-# Also install the match3 package: cd engine/python && pip install maturin && maturin develop --release
+# The player simulator and the chapters' scripts, without Docker. With Docker
+# (the book's way), the tools image has all of this, pinned in
+# tools/requirements.txt: docker compose run --rm sim --installs 2000 --out lake
+# Without Docker, also install the match3 package (needs Rust):
+#   cd engine/python && pip install maturin && maturin develop --release
 numpy>=2.0
 pandas>=2.2
 pyarrow>=16
 duckdb>=1.1
 scikit-learn>=1.5
 matplotlib>=3.8
+pyyaml>=6

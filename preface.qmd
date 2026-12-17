@@ -73,6 +73,12 @@ mind:
 Much of it also applies to consumer apps outside games, which share the
 same funnels, retention curves, experiments, and lifetime value problems.
 
+The book's center is free-to-play, live-service games, taught through a
+mobile-style puzzle game. The methods carry over to other genres and
+platforms, but the examples stay in that business, and the book doesn't
+cover multiplayer matchmaking, esports, or analytics for console and PC
+development in the same depth.
+
 ## Prerequisites
 
 You should be comfortable with Python and SQL, and have trained a model
