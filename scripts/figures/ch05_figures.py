@@ -246,8 +246,6 @@ def attempt_events():
 
     event(0, 1.5, "level_start", "level 12, attempt 3", BLUE, ha="left")
     event(95, 1.5, "booster_used", "hammer, at move 11", BLUE)
-    event(203, 1.5, "extra_moves_offered", "response: declined", BLUE,
-          ha="right")
     event(214, 0.75, "level_end", "out_of_moves", BLUE, ha="left")
     event(214, -1.0, "lives_changed",
           "reason: level_lost,\n4 lives left", ORANGE, ha="right")

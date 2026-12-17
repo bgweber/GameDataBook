@@ -1,11 +1,11 @@
-# Keep the Docker build context small: only engine/ and web/ are used.
+# Keep the Docker build context small: the images use only engine/, web/,
+# and tools/requirements.txt (the tools image mounts the rest at run time).
 **/target
 **/node_modules
 **/dist
 **/__pycache__
 **/*.so
 web/src/wasm
-_book
 _freeze
 .quarto
 .git
@@ -13,3 +13,7 @@ lake
 out
 data
 private
+lake_identity
+**/.venv
+**/venv
+_book

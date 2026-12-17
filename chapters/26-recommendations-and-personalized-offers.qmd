@@ -27,6 +27,7 @@ What it will cover:
 - Real-time personalization and its trade-offs.
 - Dynamic pricing, and where it's legal. Market-level pricing (regional price tiers, A/B price tests) is routine. Personalized pricing set from a player's own data, called surveillance pricing by the FTC, is where the law is moving. As of late 2026: New York requires a disclosure when an algorithm sets a price from personal data (in effect since November 2025) and has a broader ban pending; Connecticut bans it for retail sellers from July 2027 and requires disclosure elsewhere, with exceptions for discounts, loyalty programs, and retention offers; Maryland and New Jersey limit it for food and groceries; the FTC proposed an enforcement policy statement in August 2026 focused on disclosure; and the EU Digital Fairness Act proposal would bar harmful personalized pricing aimed at vulnerable consumers, minors included.
 - Practical rules for games: personalize discounts and offers rather than raising prices, price from in-game behavior rather than sensitive data, never target minors, disclose where required, and log every price shown so it can be audited. Not legal advice; check the law when drafting and before shipping.
+- Carry Chapter 25's distinction forward: a recommender that predicts purchases isn't one that causes them. Judge offers by their true uplift in the simulator. (Dec 16 review)
 
 Try it on Gem Garden:
 

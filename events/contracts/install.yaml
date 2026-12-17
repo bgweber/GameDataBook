@@ -3,6 +3,7 @@ version: 1
 tier: 1
 source: client
 owner: game-analytics
+feature: in_game
 description: >
   The game ran for the first time on this device or browser, and
   created its install_id. Sent once per install_id. A reinstall,

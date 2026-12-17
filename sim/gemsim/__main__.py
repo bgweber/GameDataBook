@@ -80,7 +80,8 @@ def calibration(replays: pd.DataFrame) -> dict:
 
 
 def run(installs: int, days: int, install_days: int, seed: int, shift: float, out: pathlib.Path,
-        write: bool = True, chunk: int = 10_000, sample: float = 0.0) -> tuple:
+        write: bool = True, chunk: int = 10_000, sample: float = 0.0,
+        identity: bool = False, identity_params: dict | None = None) -> tuple:
     """Simulates every player; with `write`, writes the lake in chunks of
     players (to keep memory flat) and returns the event counts. Without it,
     returns the in-memory log of all players, for quick experiments."""
@@ -92,7 +93,7 @@ def run(installs: int, days: int, install_days: int, seed: int, shift: float, ou
         for k, p in enumerate(players):
             simulate_player(k, p, levels, days, shift, np.random.default_rng([seed, k]), log, sample)
         return players, log, {}
-    w = Writer(out, players, rng)
+    w = Writer(out, players, rng, seed=seed, identity=identity, identity_params=identity_params)
     counts = {}
     for start in range(0, installs, chunk):
         idx = np.arange(start, min(installs, start + chunk))
@@ -115,6 +116,10 @@ def main() -> None:
     ap.add_argument("--out", type=pathlib.Path, default=ROOT / "lake")
     ap.add_argument("--sample", type=float, default=0.01,
                     help="share of attempts the bot plays move by move on the real engine (default 0.01)")
+    ap.add_argument("--identity", action="store_true",
+                    help="give people reinstalls, browsers, sign-ins, and consent choices (Chapter 6)")
+    ap.add_argument("--identity-scale", type=float, default=1.0,
+                    help="multiply the reinstall, browser, and storage-reset rates (with --identity)")
     ap.add_argument("--stamp", action="store_true",
                     help="record that data/skill_rates.csv matches the current rules and levels, then exit")
     a = ap.parse_args()
@@ -123,8 +128,15 @@ def main() -> None:
         print(game_stamp())
         return
     t = time.time()
-    _, log, counts = run(a.installs, a.days, a.install_days, a.seed, a.shift, a.out, sample=a.sample)
-    report = {"seconds": round(time.time() - t, 1), "events": counts}
+    params = None
+    if a.identity and a.identity_scale != 1.0:
+        from .identity import PARAMS
+        params = {key: min(1.0, PARAMS[key] * a.identity_scale)
+                  for key in ("reinstall_after_gap", "reinstall_any", "browser_share", "storage_reset")}
+    _, log, counts = run(a.installs, a.days, a.install_days, a.seed, a.shift, a.out, sample=a.sample,
+                         identity=a.identity, identity_params=params)
+    report = {"seconds": round(time.time() - t, 1), "events": counts,
+              "identity": {"on": a.identity, "scale": a.identity_scale if a.identity else None}}
     rp = a.out / "replays" / "replays.parquet"
     if rp.exists():
         report["calibration"] = calibration(pd.read_parquet(rp))

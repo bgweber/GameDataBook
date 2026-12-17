@@ -3,9 +3,12 @@ version: 1
 tier: 3
 source: client
 owner: game-analytics
+feature: in_game
 description: >
   The store was opened. With purchase, gives the store's funnel
-  and which entry points lead to buying.
+  and which entry points lead to buying. The store sells a refill
+  of lives and hammers for coins, and coin packs for money; hammers
+  can't be bought while a level is under way.
 fields:
   entry_point:
     type: enum
@@ -13,13 +16,16 @@ fields:
     values:
       wallet_bar: The store button next to the lives and coins, on any screen.
       out_of_lives: The out-of-lives prompt.
-      out_of_moves: The extra-moves offer, without enough coins.
-      hammer: Tried to use a hammer without enough coins.
+      out_of_moves: The extra-moves offer, without enough coins (planned with extra moves).
   product_ids:
     type: list
     items: string
     required: true
-    description: Products shown, in display order.
+    description: >
+      Products shown, in display order: lives_refill, hammers_3,
+      coins_1000, coins_5500, coins_12000 in v1. A product the player
+      can't buy right now (lives already full, too few coins, or
+      hammers mid-level) is still listed.
   level_id:
     type: int
     required: false

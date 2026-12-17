@@ -3,6 +3,7 @@ version: 1
 tier: 1
 source: server
 owner: game-analytics
+feature: mobile_only
 description: >
   The MMP's decision about what drove an install, received by the
   game server as a callback and logged once per install_id. Joins

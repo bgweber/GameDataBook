@@ -23,6 +23,7 @@ What it will cover:
 - Uplift modeling: sure things, persuadables, and lost causes.
 - Measuring incremental revenue with holdouts.
 - Buy or build. Sony Online Entertainment used Sonamine's predictive models as the baseline for subscription upsell targeting before bringing the work in house (from my own experience): a vendor model makes a good benchmark for the first in-house one.
+- Make the difference between predicting behavior (propensity: who will buy) and estimating an intervention's extra effect (uplift: whose purchase the offer causes) explicit up front, and use the simulator's true uplift to show where a propensity model targets the wrong players. (Dec 16 review)
 
 Try it on Gem Garden:
 

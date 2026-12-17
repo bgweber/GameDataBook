@@ -3,6 +3,7 @@ version: 1
 tier: 3
 source: server
 owner: game-analytics
+feature: in_game
 description: >
   A player's booster inventory changed. The server holds the
   inventory, so, like coins_changed, it sends the change and the
@@ -26,10 +27,9 @@ fields:
     required: true
     values:
       used: Used in a level (the client also logs booster_used).
-      first_win_reward: Earned by winning a level for the first time.
-      store_pack: Bought with coins in the store.
-      bought_on_spot: Bought with coins mid-level because none were left.
-      starting_grant: Items every new player starts with.
+      first_win_reward: One hammer for winning a level for the first time.
+      store_pack: Bought with coins in the store (3 for 600 in v1), outside a level.
+      starting_grant: The 3 hammers every new player starts with.
       support_grant: Granted by support or live ops.
   ref_id:
     type: string

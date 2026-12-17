@@ -55,7 +55,9 @@ fields:
     required: true
     set_by: sender
     description: >
-      Generated on first launch and stored on the device. Present
+      Generated on first launch and stored on the device. In the
+      web game it's the browser ID kept in local storage, so
+      clearing site data or another browser makes a new one. Present
       on every event, including server events. Also sent to the
       MMP as the customer user ID, so attribution joins back.
   account_id:
@@ -71,7 +73,8 @@ fields:
     required: false
     set_by: sender
     description: >
-      The client's guess at a session. A hint only. Sessions are
+      The client's guess at a session: in the web game, a new random
+      ID each time the page loads. A hint only. Sessions are
       derived from heartbeat events in the pipeline.
   app_version:
     type: string
@@ -92,7 +95,7 @@ fields:
     required: true
     set_by: sender
     values:
-      web: Browser client.
+      web: Browser client, on a computer or a phone.
       ios: iOS app (simulated devices only, for now).
       android: Android app (simulated devices only, for now).
   consent:

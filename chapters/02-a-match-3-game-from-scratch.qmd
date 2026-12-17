@@ -5,7 +5,9 @@ economy are described from the repository at rules v9 (engine/RULES.md,
 engine/MECHANICS.md, engine/levels, web/src/economy.ts) and from the design
 log in CLAUDE.md, which records Ben's calls from his December 2026
 playtests. The event list in "Following One Move" was produced by the real
-engine (level 1, seed 1). Candy Crush details are from two PocketGamer.biz
+engine (level 1, seed 1). The level progression figure and the staircase
+numbers beside it come from scripts/figures/ch02_figures.py, which reads the
+50 level files (out/ch02/progression.json). Candy Crush details are from two PocketGamer.biz
 articles; the complexity results are from the cited papers. -->
 
 Every chapter in this book needs a game. A retention curve needs players
@@ -75,13 +77,15 @@ a booster that clears one tile without using a move.
 What happens next follows a fixed order, which `engine/RULES.md` spells out
 step by step:
 
-1. **Swap**, and set off any power-up the move touched. 2. **Find matches**
-on the whole board. 3. **Create power-ups** from the matches that earn one.
+1. **Swap**, and set off any power-up the move touched.
+2. **Find matches** on the whole board.
+3. **Create power-ups** from the matches that earn one.
 4. **Clear** the matched gems, and set off any power-up caught in the
-clear, which may clear more. 5. **Hit moss and obstacles** next to or under
-what was cleared. 6. **Fall and refill.** Gems fall into the gaps, and new
-gems enter at the top of each column. 7. **Repeat** from step 2 until a
-pass finds no matches.
+   clear, which may clear more.
+5. **Hit moss and obstacles** next to or under what was cleared.
+6. **Fall and refill.** Gems fall into the gaps, and new gems enter at the
+   top of each column.
+7. **Repeat** from step 2 until a pass finds no matches.
 
 Each pass through steps 2 to 6 is a **cascade**. One good move can set off
 several, as falling gems line up into new matches, and long cascades are
@@ -209,9 +213,12 @@ Candy Crush's designers describe introducing their blockers on a
 "complexity staircase," with simple blockers for new players and harder
 ones for players further in, and new levels that mix recent blockers with
 established ones.[^c02-davies] Gem Garden's 50 levels follow the same idea
-in miniature. Levels 1 to 11 each bring in one new piece, starting with
-logs, and later levels mix two to six of them. Every tenth level, and the
-last six, are super hard, with five colors instead of four.
+in miniature (@fig-level-progression). Levels 1 to 11 bring in ten of the
+eleven pieces, one at a time and starting with logs, and the flower arrives
+at level 19. Later levels mix one to seven of them. Every tenth level, and
+the last six, are super hard, with five colors instead of four.
+
+![Gem Garden's complexity staircase. A: each level's move limit, with the super-hard levels in orange. B: the board pieces each level uses, darker where a piece first appears.](../assets/level-progression.png){#fig-level-progression fig-alt="Two charts sharing a level axis from 1 to 50. Chart A is a bar chart of move limits, between 20 and 30 moves; levels 10, 20, 30, 40, and 45 to 50 are orange, marking super-hard levels with five colors, and the rest are blue, marking hard levels with four colors. Chart B is a grid with one row per board piece and one column per level. A dark square marks where each piece first appears, forming a diagonal staircase: log at level 1, moss 2, stone 3, seed pod 4, thorny vines 5, planter box 6, acorn 8, weed 9, hummingbird 10, storm cloud 11, and flower 19. Light squares mark later levels that use a piece again; after level 11, levels mix several pieces, and logs appear most often."}
 
 The levels in this draft have had one rough tuning pass. Each takes 20 to
 30 moves, and a model of a player built from a random bot predicts that
@@ -343,21 +350,24 @@ recorded game. The events are also the raw material for telemetry, which
   for input down, as you would for the game, and test them the same way.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
-Play the first eleven levels, which bring in one new piece each, and watch
-the events each move produces under "Last move's events" in the developer
-tools. Then change a level. Open `engine/levels/level_002.json`, edit its
-layout (add a few `2`s for logs, or a `#` for a hole), rebuild, and play it
-with the same seed by adding `?level=2&seed=7` to the URL. Finally, change a rule. Make the Sprinkler a 3 x 3 blast again by setting `BOMB_RADIUS` to
-1 in `engine/core/src/game.rs` and run the engine's tests. Two fail: the
-rule test that checks the 5 x 5 blast, and the golden replays, which find
-the first difference at move 20 of the first recorded game. A real rule
-change would also bump the rules version and record new golden replays.
+Play the first eleven levels, which bring in ten of the board pieces one at
+a time. Then change a level and see how it plays. This command runs the
+engine's tests, prints level 2 as the engine reads it, and has the bot play
+it 300 times at three skills:
 
-*Status: runs today. From this chapter on, run the game on your own
-machine, so you can change it. Start it with `docker compose up --build`,
-then open <http://localhost:8080>, and rebuild with the same command after
-editing a level. The engine's tests run with `cargo test` in `engine/` and
-need Rust installed.*
+```bash
+docker compose run --rm try 2
+```
+
+Open `engine/levels/level_002.json`, edit its layout (add a few `2`s for
+logs, or a `#` for a hole), and run the command again to see how the win
+rates move. To look at level 7 instead, add `--level 7`.
+
+*Status: runs today, with nothing to install but Docker. To play your
+version, start the game on your own machine with `docker compose up
+--build` and open <http://localhost:8080/?level=2&seed=7>.
+`WALKTHROUGH.md` has every chapter's command and what it prints, and the
+scripts behind each one.*
 
 :::
 

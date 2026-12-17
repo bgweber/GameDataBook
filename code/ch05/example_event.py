@@ -4,8 +4,8 @@ move by move on the engine.
 Picks the first replayed attempt (by attempt_id) that was lost on a level
 with a moss goal and fired a combo, reads its level_end from lake/bronze,
 and adds the power-up fields by replaying the moves (attempt_summary.py).
-The simulator doesn't write seq yet, so the script counts it the way the
-client would: this install's client events up to and including this one.
+As a check on the simulator's seq, it also counts this install's client
+events up to and including this one, which should give the same number.
 
     python code/ch05/example_event.py lake
 """
@@ -49,25 +49,24 @@ def main() -> None:
         WHERE install_id = '{r.install_id}' AND payload.attempt_id = '{r.attempt_id}'""").df().iloc[0]
     union = " UNION ALL ".join(f"SELECT client_ts FROM {bronze(e)} WHERE install_id = '{r.install_id}'"
                                for e in CLIENT_EVENTS)
-    seq = con.sql(f"SELECT count(*) FROM ({union}) WHERE client_ts <= TIMESTAMPTZ '{row.client_ts}'").fetchall()[0][0]
-    session = con.sql(f"""
-        SELECT client_session_id FROM {bronze('heartbeat')}
-        WHERE install_id = '{r.install_id}' AND client_ts <= TIMESTAMPTZ '{row.client_ts}'
-        ORDER BY client_ts DESC LIMIT 1""").fetchall()[0][0]
+    # Events logged in the same millisecond (a level_end and the next level_start) tie,
+    # so count the strictly earlier events and add one for this event.
+    counted = con.sql(f"SELECT count(*) FROM ({union}) WHERE client_ts < TIMESTAMPTZ '{row.client_ts}'").fetchall()[0][0] + 1
     payload = {k: (v.item() if hasattr(v, "item") else v) for k, v in row.payload.items()}
     payload["goals_remaining"] = {k: int(v) for k, v in payload["goals_remaining"].items() if v is not None}
     payload.update(fields)
     ts = lambda t: pd.Timestamp(t).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"  # noqa: E731
     event = {
         "event_id": row.event_id, "event_name": "level_end", "schema_version": int(row.schema_version),
-        "client_ts": ts(row.client_ts), "seq": int(seq), "install_id": row.install_id,
-        "account_id": None, "client_session_id": session, "app_version": row.app_version,
+        "client_ts": ts(row.client_ts), "seq": int(row.seq), "install_id": row.install_id,
+        "account_id": None, "client_session_id": row.client_session_id, "app_version": row.app_version,
         "rules_version": int(row.rules_version), "platform": row.platform,
         "consent": {"analytics": True}, "payload": payload,
     }
     check = {"replayed_score": int(view["score"]), "lake_score": int(payload["score"]),
              "replayed_moves": int(view["moves_made"]), "lake_moves": int(payload["moves_used"]),
-             "plays_like": int(r.plays_like), "seed": int(r.seed)}
+             "plays_like": int(r.plays_like), "seed": int(r.seed),
+             "lake_seq": int(row.seq), "counted_seq": int(counted)}
     assert check["replayed_score"] == check["lake_score"] and check["replayed_moves"] == check["lake_moves"]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "level_end_example.json").write_text(json.dumps(event, indent=2) + "\n")

@@ -20,6 +20,9 @@ import duckdb
 import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
+# Whether the game has what an event records: in the game today, planned, or
+# only on mobile (so only the simulator's mobile players send it).
+FEATURES = ("in_game", "planned", "mobile_only")
 
 
 def load_contracts() -> tuple[dict, dict]:
@@ -29,6 +32,8 @@ def load_contracts() -> tuple[dict, dict]:
         if c.get("envelope"):
             envelope = c
         else:
+            if c.get("feature") not in FEATURES:
+                raise SystemExit(f"{f.name}: feature must be one of {', '.join(FEATURES)}")
             contracts[c["event"]] = c
     return envelope, contracts
 
@@ -112,10 +117,15 @@ def main() -> None:
                 problems[f"{name}: client event without client_ts"] += 1
             if c["source"] == "server" and e.get("client_ts") is not None:
                 problems[f"{name}: server event with client_ts"] += 1
+            if c["source"] == "client" and e.get("seq") is None:
+                problems[f"{name}: client event without seq"] += 1
+            if c["source"] == "server" and e.get("seq") is not None:
+                problems[f"{name}: server event with seq"] += 1
             check_fields(c["fields"], e["payload"] or {}, problems, f"{name}.payload")
             checked[name] += 1
     total = sum(checked.values())
-    print(f"Checked {total:,} events of {len(checked)} kinds against {len(contracts)} contracts.")
+    kinds = f"{len(checked)} kind" + ("" if len(checked) == 1 else "s")
+    print(f"Checked {total:,} events of {kinds} against {len(contracts)} contracts.")
     for name, n in sorted(checked.items()):
         print(f"  {name:16s} {n:>9,}")
     if not problems:

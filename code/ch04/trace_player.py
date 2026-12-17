@@ -15,6 +15,7 @@ import pathlib
 import sys
 
 import numpy as np
+import pyarrow.parquet as pq
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sim"))
@@ -24,12 +25,14 @@ from gemsim.players import make_players  # noqa: E402
 
 LAKE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "lake")
 OUT = ROOT / "out" / "ch04"
-SEED, INSTALLS, DAYS, INSTALL_DAYS, SAMPLE = 4, 100_000, 60, 30, 0.01
+SEED, DAYS, INSTALL_DAYS, SAMPLE = 4, 60, 30, 0.01
 
 
 def main() -> None:
     story = json.loads((OUT / "one_player.json").read_text())
-    players = make_players(INSTALLS, INSTALL_DAYS, np.random.default_rng(SEED))
+    # The lake's size decides who the players are, so read it from the lake.
+    installs = pq.read_metadata(LAKE / "truth" / "players.parquet").num_rows
+    players = make_players(installs, INSTALL_DAYS, np.random.default_rng(SEED))
     k = next(i for i, p in enumerate(players) if p.install_id == story["install_id"])
     p = players[k]
     levels = load_levels(ROOT / "sim" / "data" / "skill_rates.csv", ROOT / "sim" / "data" / "levels.csv")

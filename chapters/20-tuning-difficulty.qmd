@@ -21,6 +21,18 @@ What it will cover:
 - The observational sweet spot: Madden's optimal win ratios by game mode.
 - Why skill confounds that curve, and the randomized experiment that removes it.
 - Dynamic difficulty adjustment and its effects on retention and revenue.
+- A worked target (Ben, Dec 16): an 80% win rate on the first 10 levels, as
+  an onboarding goal. Find which levels miss it and how many moves to add
+  to each. Ben's ChatGPT session on the repo started this: from
+  sim/data/skill_rates.csv, the skill-0.5 bot wins 79% to 98% of the first
+  10 levels, with level 10 (79%) under the line and level 5 (82%) just over
+  it. The caution belongs next to the example: a bot's win rate is not a
+  player's. The 80% target only means 80% for players once the simulator
+  has been calibrated against real players (@sec-calibrating-the-simulator),
+  so tune after calibrating. Every number here must come from a script
+  (moves_to_win.rs and skill_rates.rs give the move-count percentiles and
+  win rates by skill).
+- Chapter order (Dec 16 review, kept as is): this chapter tunes with Chapter 4's skill bot, through the simulator Chapter 19 calibrated. Chapters 21 and 22 then build better bots, which sharpen the measurement but aren't needed for it. Say so early, since some readers expect bots before tuning.
 
 Try it on Gem Garden:
 

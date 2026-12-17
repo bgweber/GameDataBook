@@ -328,7 +328,10 @@ def one_player():
     for e in tr:
         if e["kind"] == "purchase":
             n = int((t_end <= e["t"]).sum()) + 0.5
-            a.annotate(f"buys coins, ${e['usd']:.2f}", (n, att[int(n)]["level"]), xytext=(n + 3, 17.5),
+            # Label to the right unless it would run into the next-day line.
+            right = n + 3 + 14 < day1 or n > day1
+            a.annotate(f"buys coins, ${e['usd']:.2f}", (n, att[int(n)]["level"]),
+                       xytext=(n + 3 if right else n - 2, 17.5), ha="left" if right else "right",
                        fontsize=8.2, color=INK, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
     a.set_ylabel("Level"); a.set_ylim(0, 33)
     f = [e["frustration"] for e in att]

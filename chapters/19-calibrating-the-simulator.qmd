@@ -23,6 +23,7 @@ What it will cover:
 - Fitting player traits to recorded human play from the web game.
 - Error functions from replays, and parameter search.
 - Knowing what the simulator gets wrong.
+- Say early that this chapter is what makes the whole simulation approach credible. Chapter 4's traits are plausible assumptions; this chapter moves them to parameters fitted to human play, with a before-and-after on a few metrics. (Dec 16 review)
 
 Try it on Gem Garden:
 

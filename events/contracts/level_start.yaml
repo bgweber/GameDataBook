@@ -3,6 +3,7 @@ version: 1
 tier: 1
 source: client
 owner: game-analytics
+feature: in_game
 description: >
   A level attempt began. Every level_start should have exactly one
   level_end with the same attempt_id. A start with no end is an
@@ -51,7 +52,14 @@ fields:
     type: enum
     required: true
     values:
-      next_level: Continued from the previous level's win.
-      retry: Retried this level after a loss or quit.
-      level_select: Chosen from the title or level-select screen.
-      replay_link: Opened from a shared replay.
+      next_level: The Next level button after a win.
+      retry: >
+        The button on the end-of-level screen that plays the same
+        level again (Try again after a loss, Play again after a win).
+      new_board: >
+        The New board button: the same level on a new random board.
+        Pressed mid-attempt, it ends that attempt as a quit first.
+      level_select: Chosen from the title screen or the level menu above the board.
+      board_link: >
+        Opened from a link to an exact board (a level and a seed in
+        the URL), such as one a friend shared.

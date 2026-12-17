@@ -234,7 +234,95 @@ def level_file():
     save(fig, "level-file-to-board")
 
 
+# ---------------------------------------------------------------- level progression
+
+# Layout characters for each of the 11 board pieces (engine/core/src/level.rs).
+PIECE = {"J": "Moss", "K": "Moss", "1": "Log", "2": "Log", "3": "Log",
+         "4": "Stone", "5": "Stone", "6": "Stone", "7": "Seed pod", "8": "Seed pod",
+         "V": "Thorny vines", "P": "Planter box", "F": "Flower", "A": "Acorn",
+         "W": "Weed", "S": "Storm cloud", "H": "Hummingbird"}
+
+
+def level_progression(n_levels=50):
+    """Which board pieces each of the 50 levels uses, and its move limit.
+    Also writes out/ch02/progression.json, the numbers Chapter 2 quotes."""
+    import json
+    levels = []
+    for i in range(1, n_levels + 1):
+        d = json.loads((ROOT / "engine" / "levels" / f"level_{i:03d}.json").read_text())
+        pieces = {PIECE[c] for row in d["layout"] for c in row if c in PIECE}
+        levels.append({"id": i, "moves": d["moves"], "colors": d["colors"],
+                       "super_hard": d["tier"] == "super_hard", "pieces": pieces})
+    first = {}
+    for lv in levels:
+        for p in sorted(lv["pieces"]):
+            first.setdefault(p, lv["id"])
+    order = sorted(first, key=first.get)
+
+    fig = plt.figure(figsize=(7.0, 4.0))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1, 2.9], hspace=0.22, left=0.15, right=0.985, top=0.93, bottom=0.11)
+    top, mat = fig.add_subplot(gs[0]), fig.add_subplot(gs[1], sharex=None)
+    xs = [lv["id"] for lv in levels]
+    top.bar(xs, [lv["moves"] for lv in levels], width=0.78,
+            color=[ORANGE if lv["super_hard"] else BLUE for lv in levels])
+    top.set_xlim(0.4, n_levels + 0.6)
+    top.set_ylim(0, 32)
+    top.set_yticks([0, 10, 20, 30])
+    top.set_ylabel("Moves", color=INK2)
+    top.set_xticks([])
+    top.grid(axis="y", color=GRID, lw=0.6)
+    top.set_axisbelow(True)
+    for s in ("top", "right", "bottom"):
+        top.spines[s].set_visible(False)
+    top.spines["left"].set_color(INK2)
+    top.tick_params(colors=INK2, length=0)
+    top.set_title("A  Move limit, by level", loc="left", fontsize=9.5, color=INK, pad=4)
+    top.legend(handles=[Rectangle((0, 0), 1, 1, color=BLUE), Rectangle((0, 0), 1, 1, color=ORANGE)],
+               labels=["Hard (4 colors)", "Super hard (5 colors)"], loc="lower right",
+               bbox_to_anchor=(1.0, 0.98), ncol=2, frameon=False, fontsize=8, handlelength=1.0)
+
+    for r, p in enumerate(order):
+        for lv in levels:
+            if p in lv["pieces"]:
+                c = BLUE if lv["id"] == first[p] else CLEAR
+                mat.add_patch(Rectangle((lv["id"] - 0.42, r - 0.42), 0.84, 0.84, facecolor=c, edgecolor="none"))
+    mat.set_xlim(0.4, n_levels + 0.6)
+    mat.set_ylim(len(order) - 0.5, -0.5)
+    mat.set_yticks(range(len(order)))
+    mat.set_yticklabels(order, color=INK)
+    mat.set_xticks([1, 10, 20, 30, 40, 50])
+    mat.set_xlabel("Level", color=INK2)
+    for x in range(5, n_levels + 1, 5):
+        mat.axvline(x + 0.5, color=GRID, lw=0.6, zorder=0)
+    for s in ("top", "right", "left"):
+        mat.spines[s].set_visible(False)
+    mat.spines["bottom"].set_color(INK2)
+    mat.tick_params(colors=INK2, length=0)
+    mat.set_title("B  Board pieces each level uses", loc="left", fontsize=9.5, color=INK, pad=4)
+    mat.legend(handles=[Rectangle((0, 0), 1, 1, color=BLUE), Rectangle((0, 0), 1, 1, color=CLEAR)],
+               labels=["First appearance", "Used again"], loc="lower right",
+               bbox_to_anchor=(1.0, 0.995), ncol=2, frameon=False, fontsize=8, handlelength=1.0)
+    save(fig, "level-progression")
+    plt.close(fig)
+
+    later = [len(lv["pieces"]) for lv in levels if lv["id"] > max(first[p] for p in order if first[p] <= 11)]
+    summary = {
+        "first_level": first,
+        "pieces_by_level_11": sum(1 for p in order if first[p] <= 11),
+        "levels_1_11_without_new_piece": [i for i in range(1, 12) if i not in first.values()],
+        "last_new_piece": max(first, key=first.get), "last_new_level": max(first.values()),
+        "later_pieces_min": min(later), "later_pieces_max": max(later),
+        "moves_min": min(lv["moves"] for lv in levels), "moves_max": max(lv["moves"] for lv in levels),
+        "super_hard": [lv["id"] for lv in levels if lv["super_hard"]],
+    }
+    out = ROOT / "out" / "ch02"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "progression.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(summary)
+
+
 if __name__ == "__main__":
+    level_progression()
     power_ups()
     if (OUT / "level-042-board.png").exists():
         level_file()

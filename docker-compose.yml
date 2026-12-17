@@ -2,8 +2,30 @@
 #   docker compose up --build
 # Gem Garden: http://localhost:8080
 #
-# More services (game server, simulator, pipeline, dashboard) are added here
-# as the chapters that use them are written.
+# Every example in the book runs here. The game starts with "up"; the tools
+# run one command at a time and stop (their profile keeps "up" from starting
+# them). Each chapter's Try it exercise is one command:
+#   docker compose run --rm try 4                               (Chapter 4)
+# and the scripts behind them run on their own too:
+#   docker compose run --rm sim --installs 5000 --out lake      (Chapter 4)
+#   docker compose run --rm python code/ch04/churn.py lake      (any script)
+#   docker compose run --rm python                              (a Python prompt)
+#   docker compose run --rm cargo test golden                   (Chapter 3)
+# WALKTHROUGH.md has every chapter's commands. More services (game server,
+# pipeline, dashboard) are added as the chapters that use them are written.
+
+x-tools: &tools
+  build:
+    context: .
+    dockerfile: tools/Dockerfile
+  image: gamedatabook-tools
+  profiles: [tools]
+  working_dir: /book
+  volumes:
+    - .:/book
+    # Rust build output stays in Docker, off the mounted folder.
+    - engine-target:/book/engine/target
+    - cargo-registry:/usr/local/cargo/registry
 
 services:
   game:
@@ -13,3 +35,36 @@ services:
     ports:
       - "8080:80"
     restart: unless-stopped
+
+  # The player simulator (Chapters 4 to 6): arguments go to python -m sim.gemsim.
+  sim:
+    <<: *tools
+    entrypoint: ["python", "-m", "sim.gemsim"]
+
+  # Each chapter's Try it exercise: docker compose run --rm try <chapter>.
+  # Its results go to out/try/ (and any figures to out/try/assets/), so the
+  # chapters' reference results and figures stay as they are.
+  try:
+    <<: *tools
+    entrypoint: ["python", "code/try_it.py"]
+    volumes:
+      - .:/book
+      - ./out/try:/book/out
+      - ./out/try/assets:/book/assets
+      - engine-target:/book/engine/target
+      - cargo-registry:/usr/local/cargo/registry
+
+  # Any script in the repository, or a Python prompt with no arguments.
+  python:
+    <<: *tools
+    entrypoint: ["python"]
+
+  # The engine's Rust tests and examples (Chapters 2 to 4), run in engine/.
+  cargo:
+    <<: *tools
+    working_dir: /book/engine
+    entrypoint: ["cargo"]
+
+volumes:
+  engine-target:
+  cargo-registry:

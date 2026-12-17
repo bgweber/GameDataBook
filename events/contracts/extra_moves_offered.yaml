@@ -3,6 +3,7 @@ version: 1
 tier: 2
 source: client
 owner: game-analytics
+feature: planned
 description: >
   The player ran out of moves with goals left, and the game offered
   extra moves for coins. Logs the offer and the response. A

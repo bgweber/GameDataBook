@@ -15,8 +15,8 @@ against it.
 **Play the game:** [Gem Garden in your browser](https://bgweber.github.io/GameDataBook/play/),
 with nothing to install.
 
-**Status:** work in progress. Part I (chapters 1 to 4) and chapters 5, 13
-and 27 are drafted; the other chapters are outlines with the sources each
+**Status:** work in progress. Part I (chapters 1 to 4) and chapters 5, 6,
+13, and 27 are drafted; the other chapters are outlines with the sources each
 one will draw on. Read the draft at
 <https://bgweber.github.io/GameDataBook/>, or see [OUTLINE.md](OUTLINE.md)
 for the plan.
@@ -104,24 +104,47 @@ chapter on determinism.
 
 ## From play to analytics
 
-The game is half of the companion code. The other half, being built next,
-is a simulator of players and the analytics that run on what they do.
+The game is half of the companion code. The other half is a simulator of
+the players who play it, and the analytics that run on what they do.
 
-![Simulated players send moves to the game engine, which writes an event log; the log feeds analytics (a lake of bronze, silver and gold tables, then dashboards and models) and difficulty tuning (pass rate by level, retuning levels outside the target band), and ground truth known only to the simulator checks both](assets/simulated-data-flow.svg)
+![The systems the book builds: the shared engine runs the browser game, the player simulator, and the bots; events from the game server, the simulator, and the MMP land in a data lake beside truth tables only the simulator writes; metrics, analysis, model training, and live ops read the lake, and what they learn goes back to the game server](assets/book-systems.svg)
 
-Simulated players, each with their own skill, persistence and budget, play
-the same engine as the browser game. Their moves become the event log a
-real game would collect: installs, sessions, level attempts, boosters,
-purchases and churn. From there the data takes two paths. Analytics cleans
-and joins it into tables, then into dashboards and models such as daily
-active players and retention. Difficulty tuning measures pass rates by
-level, with bots and simulated players, and retunes the levels outside the
-target band before they go back into the game. Because the simulator knows
-each player's true skill, churn risk and lifetime value, and each level's
-true difficulty, every metric and model can be checked against the truth.
+Simulated players, each with their own skill, patience, and budget, play
+the same engine as the browser game, and their sessions become the events a
+real game would collect. Because the simulator knows each player's true
+skill, churn risk, and lifetime value, and each level's true difficulty,
+every metric and model in the book can be checked against the truth.
+
+## Running the examples
+
+Every example in the book runs with Docker, the same way in a Linux or
+macOS shell and in Windows PowerShell, with nothing else to install. The
+game runs with `docker compose up --build`. Everything else runs one command
+at a time in a tools image with Python and Rust. Each chapter's exercise
+is one command:
+
+```bash
+docker compose run --rm try 4                              # Chapter 4's exercise
+docker compose run --rm sim --installs 5000 --out lake     # the player simulator
+docker compose run --rm python code/ch04/churn.py lake     # any script
+docker compose run --rm cargo test                         # the engine's tests
+```
+
+The first tools command builds the image, which takes a few minutes. The
+image pins the package versions the book's numbers come from
+([`tools/requirements.txt`](tools/requirements.txt)).
+**[WALKTHROUGH.md](WALKTHROUGH.md)** has every chapter's commands and the
+results to expect.
 
 See [`engine/README.md`](engine/README.md) and
 [`web/README.md`](web/README.md) for working on the code.
+
+## Teaching with the book
+
+The game, the simulator, and its known truth give a course a way to
+generate real data and fit models in class, with exercises the instructor
+designs. [`course/README.md`](course/README.md) describes what is there and
+what an instructor can change.
 
 ## Building the book
 

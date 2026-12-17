@@ -3,6 +3,7 @@ version: 1
 tier: 3
 source: server
 owner: game-analytics
+feature: in_game
 description: >
   A player's lives changed. The server holds the lives, as it holds
   the coin balance, and sends the change and the count after it.

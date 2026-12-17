@@ -28,6 +28,7 @@ pass or events; the chapter discusses them with real games as examples and
 uses the simulator for what Gem Garden can show.
 
 What it will cover:
+- Moved from Chapter 7 (Ben, Dec 16): the live ops calendar on the server (events, sales, and content drops served through remote config, with the config version stamped on every event). Chapter 7 covers remote config and flags; this chapter covers the calendar that runs on them.
 
 - Why live ops is the business, not an add-on: content cadence, events, and seasons keep a free-to-play game earning years after launch.
 - Empires & Puzzles as the case study: a steady calendar of themed and challenge events, and Path of Valor, a 50-day season with daily and tiered challenges and free and premium reward tracks, the premium track unlocked by the Valor Pass (from February 2020). (Ben: anything from Zynga's side of Empires & Puzzles you can share?)

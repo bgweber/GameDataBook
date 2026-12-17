@@ -3,6 +3,7 @@ version: 1
 tier: 1
 source: client
 owner: game-analytics
+feature: in_game
 description: >
   A level attempt ended. Sent once per level_start, with the same
   attempt_id. The main event for difficulty, progression, and
@@ -27,7 +28,12 @@ fields:
       out_of_moves: Moves ran out with goals left.
       storm: A storm cloud's count reached zero with goals left.
       stuck: Nothing on the board could be played, even after a shuffle (say, weeds grew over it), with no power-up or hammer left.
-      quit: The player left the level early, or closed the game mid-level.
+      quit: >
+        The player left the level before it ended: the menu, another
+        level, New board, or closing the game. Leaving before the
+        first move is a quit with moves_used 0 and costs no life. A
+        game closed mid-level sends this when it next opens, so its
+        client_ts is the time it was sent, not when the player left.
   moves_used:
     type: int
     required: true
@@ -67,6 +73,14 @@ fields:
     description: >
       Foreground time from level_start to level_end. Time with the
       tab hidden is excluded.
+  hints_shown:
+    type: int
+    required: false
+    min: 0
+    description: >
+      Times the game pointed out a move this attempt. Gem Garden
+      shows a hint after 6 seconds without a move. A rough measure
+      of how often a player was stuck for a move.
   powerups_created:
     type: map
     values: int

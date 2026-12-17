@@ -3,6 +3,7 @@ version: 1
 tier: 1
 source: server
 owner: game-analytics
+feature: in_game
 description: >
   A store purchase completed and was verified by the server. The
   coins it granted appear as coins_changed with reason purchase
@@ -44,7 +45,7 @@ fields:
     type: enum
     required: true
     values:
-      test: Gem Garden's simulated store.
+      test: The web game's demo store, which takes no payment.
       app_store: Apple App Store (simulated devices only).
       google_play: Google Play (simulated devices only).
   is_first_purchase:
