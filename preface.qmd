@@ -359,16 +359,6 @@ up to collaborations with industry. Thank you to Alex Champandard, whose
 Paris Game AI conference brought researchers and developers into the same
 room, and helped bridge a divide that is still too wide.
 
-And thank you to Blizzard Entertainment for letting researchers use
-StarCraft for open competitions, and for opening StarCraft II to research.
-That openness made AlphaStar possible. The work by Oriol Vinyals and his
-colleagues at DeepMind inspired me, and I was excited to see my own
-StarCraft research, on case-based reasoning for build orders and the AIIDE
-2010 StarCraft competition, cited in their *Nature* paper.[^alphastar] Few
-studios have done as much to make their game a platform for research.
-
-[^alphastar]: Oriol Vinyals et al., "Grandmaster Level in StarCraft II Using Multi-Agent Reinforcement Learning," *Nature*, 2019. <!-- https://doi.org/10.1038/s41586-019-1724-z -->
-
 ### Professional
 
 Thank you to the user research groups I was part of at Microsoft Studios

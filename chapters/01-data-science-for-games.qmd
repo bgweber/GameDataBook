@@ -1,12 +1,56 @@
 # Data Science for Games {#sec-data-science-for-games}
 
-<!-- Sourcing for this draft: the analytics loop and the list of teams that
+<!-- Sourcing for this draft: the opening is Ben's account (Dec 17, 2026):
+his dissertation, EISBot, the replay mining, the internship, and the
+AlphaStar citation, moved here from the preface. The analytics loop and the list of teams that
 use analytics are from Ben's 2016 UC Santa Cruz guest lecture deck. The
 platform history is from his Game Developer article "A History of Game
 Analytics Platforms." Zynga's 3 R's, user walk, and DAU alarms are from
 Amplitude's "Zynga Analytics at its Peak." The product versus applied data
 science distinction is from his "Book Launch: Data Science in Production"
 post. Standard F2P metric definitions are general knowledge. -->
+
+I came to game data science through StarCraft. In graduate school at UC
+Santa Cruz, I was fascinated by the professional scene around *StarCraft:
+Brood War*, and I wanted to build an AI that could play at that level. My
+goal was a bot that learned from demonstration. It would combine behavior
+I authored by hand for tactics with what it learned about the metagame,
+the strategies top players used, which kept changing as they adapted to
+each other. That took me into data mining, before anyone called it data
+science. I collected thousands of replays of expert games and fed them to
+a system that learned how the top players, like Flash, executed their
+strategies.[^c01-strategy] The bot I built, EISBot, played above my own
+skill level on the ladder, but it was a long way from professional
+play.[^c01-eisbot]
+
+That work led to papers at the AIIDE conference and IEEE CIG, two of the
+main venues for AI in games.[^c01-gda] At the Foundations of Digital Games
+conference at Asilomar in June 2010, I met Michael John, who was leading
+new initiatives at Electronic Arts. He later joined the game design
+program at UC Santa Cruz, where I did my doctoral work. The papers and
+that meeting led to an internship at EA in 2010, on Madden NFL 11. It was
+the right moment. Game
+analytics was taking off that year, after Georg Zoeller's GDC talk on
+telemetry at BioWare, which the history at the end of this chapter
+covers. Nine years later, DeepMind's AlphaStar reached Grandmaster level
+in *StarCraft II*, learning first from human replays and then by playing
+against itself. Its *Nature* paper cited my research on case-based
+reasoning for build orders and the AIIDE 2010 StarCraft
+competition.[^c01-alphastar] It took a large research team, and a newer
+StarCraft, to build the kind of bot I had set out to make.
+
+This book collects what I've learned in the fifteen years since, working
+on game data from several seats: as an analyst alongside user researchers
+at Microsoft Studios and Twitch, on e-commerce analytics at Sony Online
+Entertainment and Electronic Arts, on publishing analytics at Zynga, and
+building acquisition models in mobile ad tech. Each seat saw the same game
+data from a different side. The researcher asks why players do what they
+do, the analyst asks how much, the publisher asks which game to back, and
+the ad buyer asks which player to pay for. A game data team answers all
+four. Along the way I hit problems that have better solutions now, and
+the book points them out. It also ties together threads that started with
+that one ambitious project. It began with using AI to play a game, and it
+grew into using data and AI to build, tune, and personalize one.
 
 Every time someone plays a modern game, the game records what happened: the
 level they started, the moves they made, whether they won, what they
@@ -15,15 +59,6 @@ enormous scale. Riot Games has described processing 20 TB of analytics data
 a day.[^c01-riot-games] A game data team turns them into decisions: which
 level is too hard, which offer to show, how much to spend finding new
 players, and whether last week's update helped or hurt.
-
-I've done that work from several seats: as an analyst alongside user
-researchers at Microsoft Studios and Twitch, on e-commerce analytics at
-Sony Online Entertainment and Electronic Arts, on publishing analytics at
-Zynga, and building acquisition models in mobile ad tech. Each seat saw
-the same game data from a different side. The researcher asks why players
-do what they do, the analyst asks how much, the publisher asks which game
-to back, and the ad buyer asks which player to pay for. A game data team
-answers all four.
 
 This chapter is an overview of that work. It describes the people on a game
 data team and what they do, the free-to-play business that most of their
@@ -424,6 +459,14 @@ can check against the truth.
 
 Every one of those pieces starts with a game. Next, we build Gem Garden
 from scratch.
+
+[^c01-strategy]: Ben G. Weber and Michael Mateas, "A Data Mining Approach to Strategy Prediction," IEEE Symposium on Computational Intelligence and Games (CIG), 2009. <!-- https://github.com/bgweber/eisbot -->
+
+[^c01-eisbot]: Ben Weber, "EISBot," GitHub repository. <!-- https://github.com/bgweber/eisbot -->
+
+[^c01-gda]: Ben G. Weber, Michael Mateas, and Arnav Jhala, "Applying Goal-Driven Autonomy to StarCraft," AIIDE, 2010; Ben G. Weber, Michael Mateas, and Arnav Jhala, "Reactive Planning Idioms for Multi-Scale Game AI," IEEE CIG, 2010. <!-- https://github.com/bgweber/eisbot -->
+
+[^c01-alphastar]: Oriol Vinyals et al., "Grandmaster Level in StarCraft II Using Multi-Agent Reinforcement Learning," *Nature*, 2019. <!-- https://doi.org/10.1038/s41586-019-1724-z -->
 
 [^c01-riot-games]: Riot Games, "How Riot Games processes 20 TB of analytics data daily on AWS," re:Invent 2022 (slides). <!-- https://d1.awsstatic.com/events/Summits/reinvent2022/ANT341_How-Riot-Games-processes-20-TB-of-analytics-data-daily-on-AWS.pdf -->
 [^c01-ben-weber]: Ben Weber, "Book Launch: Data Science in Production," Game Developer, 2020. <!-- https://gamedeveloper.com/programming/book-launch-data-science-in-production -->
