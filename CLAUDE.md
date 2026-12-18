@@ -48,6 +48,7 @@ reference for every style and build question).
 | Ch 6, Identity | First draft (Dec 16) | Ben's Zynga ZID, SOE, and Twitch stories; numbers from `code/ch06/identity_metrics.py` on a separate 30,000-person run with `--identity` (`lake_identity/`, `out/ch06/identity.json`); figures from `ch06_figures.py` |
 | Ch 8, The Lake | First draft (Dec 17) | Ben's Battlefield 1 beta story (EA, 2016); pipeline in `code/ch08/` (DuckDB), numbers from the 100,000-install lake and its messy copy (`out/ch08/`); figures from `ch08_figures.py`; `try 8` |
 | Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
+| Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
@@ -63,6 +64,60 @@ Good next chapters: 5 can now use real simulator events, and 14 (retention
 and churn) and 17 (measuring difficulty) can build on the simulator. Others
 that don't depend on new code: 31 and 32 (team and function), 6 (identity),
 10 (governance), 24 (experiments).
+
+### Ch 10, Governance: Lineage, Quality, and Privacy (Dec 17, 2026)
+
+- **Opening (Ben):** a career of privacy rule changes, all toward more
+  protection. Windfall Data (fintech, net worth of every US household):
+  CCPA proposed late 2017 (initiative language approved Dec 18, 2017),
+  signed June 28, 2018, in force Jan 1, 2020; the team started building
+  for it while Ben was there, mostly data engineering; Ben left before it
+  took effect, so claim nothing about final compliance. Zynga from mid-2018,
+  tail end of GDPR. Ad tech from 2020: OpenRTB privacy fields (device lmt,
+  dnt; regs coppa, gdpr, us_privacy; user consent). Chartboost when ATT
+  arrived (Apr 2021, "mostly removed IDFA as an identifier"). Aarki leaned
+  on contextual signals for iOS; cite Aarki's Oct 2025 post as Aarki's
+  published approach. Analysts consume the privacy systems engineering
+  builds. SKAN conversion values (Zynga) go to Ch 28.
+- **Madden (Ben):** EA internship (the IAAI 2011 retention paper). Ben's
+  balance deck used a play dictionary from an earlier build; the game team
+  caught it on review; no effect on the game. Ian Cummings's Twitter list
+  (Kotaku, Dec 22, 2010) came from data Ben pulled; "Cougar Cross" may have
+  been renamed Titans Cross. Zynga: telemetry specs in Google Sheets
+  drifted from the implementation.
+- **Minecraft (Ben):** Ben was on Microsoft Studios' central analytics
+  team supporting the XBLA portfolio, not the Minecraft team. He pulled
+  the one billion hours milestone (PlayXBLA, Apr 12, 2013), from platform
+  data. Platform logged sessions at launch (even on a crash); telemetry
+  cached and sent every few minutes; funnel findings were limited. Fix:
+  Xbox One event-based stats. A separate, non-public data issue from that
+  period is not to be described (Ben).
+- **Device graphs:** public sources only, nothing first person, no link to
+  colleagues' past employers (Alphonso NYT Dec 28, 2017; AdExchanger 2019;
+  Vizio FTC 2017; Texas suits Dec 15, 2025, Samsung Feb 2026 and LG May 11,
+  2026 settlements; Apple fingerprinting; Adjust rejections).
+- **Code:** `build.py` (silver, gold, player_days), `lineage.py` (parses
+  Ch 8 and 9 SQL; 15 jobs, 25 tables, 23 with player IDs; replays are
+  outside SQL), `quality.py` (20 checks; `--stale-levels N` builds the
+  level dictionary from an older definition), `deletion.py` (simulates the
+  server's queue: 1% delete, 1% withdraw, assumptions; `--queue` stops
+  after queuing; resolves with Ch 6's map, rewrites bronze, rebuilds,
+  scans, cleans replays, logs counts without IDs, grades against truth).
+  sqlglot is pinned in tools/requirements.txt: **rebuild the image**
+  (`docker compose build sim`).
+- **Ch 8 change:** the first run of the checks on the identity lake found
+  `gold.installs` missing $1,242.00 of $10,163.06 from 145 payers who
+  declined analytics (no client install event). `GOLD_INSTALLS` now
+  unions server-only payers (install_date NULL). Verified identical output
+  on the 5,000-install lake; reference lakes have every player consenting.
+- **Numbers (30,000 people):** 19 of 20 checks pass, failing on 16,679
+  gameplay events after withdrawals; stale 40-level dictionary: 816
+  levels, 43.9% of attempts (721,954 of 1,643,651); 300 deletions (26
+  account, 274 install) to 367 installs, 51 with more than one; before:
+  77,688 bronze, 95,456 silver, 1,802 gold, 165 replay rows; 165 replay
+  rows after rebuild, then clean; 392 true installs, 25 missed (13
+  reinstalls, 12 first installs), 16 requests incomplete; 34 s; 20 of 20
+  pass after.
 
 ### Ch 9, Core Metrics and the Dashboard (Dec 17, 2026)
 

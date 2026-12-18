@@ -25,7 +25,8 @@ The tools image pins the versions in [`tools/requirements.txt`](tools/requiremen
 which are the versions the book's numbers come from. The expected results
 below are what those versions produce.
 
-To start over, delete the `lake`, `lake_messy`, `lake_identity`, and `out` folders. To
+To start over, delete the `lake`, `lake_messy`, `lake_identity`,
+`lake_identity_deleted`, and `out` folders. To
 rebuild the tools image after changing the engine or the requirements, run
 `docker compose build sim`.
 
@@ -47,6 +48,7 @@ docker compose run --rm try 5     # check the events against the contracts
 docker compose run --rm try 6     # simulate with identity on and compare retention
 docker compose run --rm try 8     # build the lake's silver and gold, then again on messy events
 docker compose run --rm try 9     # the core metrics, the user walk, and the dashboard
+docker compose run --rm try 10    # lineage, checks between layers, and deletion requests
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
@@ -58,7 +60,8 @@ ahead), `try 5 --break` breaks a few events for the
 validator to find, and `try 6 --identity-scale 2` doubles the reinstall,
 browser, and storage-reset rates. `try 8 --offline 0.2` sends a fifth of
 sessions late instead of 4%, and `try 9 --as-of 2026-01-20` shows the
-dashboard earlier in the game's first month.
+dashboard earlier in the game's first month. `try 10 --stale-levels 40`
+also checks the lake against a level dictionary from an older build.
 
 What to expect, and how long each takes on a laptop:
 
@@ -111,6 +114,19 @@ What to expect, and how long each takes on a laptop:
   then sessions (0.705), minutes (0.692), level attempts (0.689), levels
   cleared (0.674), and revenue (0.505); and the dashboard in
   `out/try/ch09/dashboard.html`.
+- **`try 10`** (about a minute and a half, or seconds with the identity
+  lake from `try 6`): the SQL describes 15 jobs and 25 tables, 23 of them
+  with player IDs; 19 of 20 checks pass, and the one that fails finds
+  2,909 gameplay events sent after a consent withdrawal; 25 payers never
+  sent a client install event ($247.66 of $1,625.33), all of them players
+  who declined analytics; 50 deletion requests (6 named an account, 44 an
+  install) resolve to 57 installs, 5 requests to more than one; 18,425
+  bronze rows deleted; after the rebuild, the scan still finds 35 rows in
+  the replay store, and the final scan is clean; the 2,909 events after
+  the 50 withdrawals removed; graded against the truth, 57 of 60 installs
+  found, with 3 requests leaving 3 installs behind; and all 20 checks pass
+  on the cleaned lake. With `--stale-levels 40`, the dictionary check
+  also fails, on 578 levels and 45.2% of attempts.
 - **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
   3.20 after weighting.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
@@ -341,6 +357,42 @@ Playwright and Chrome, outside the tools image):
 python scripts/figures/ch09_figures.py
 ```
 
+## Chapter 10: Governance: Lineage, Quality, and Privacy
+
+Chapter 10 works on the identity lake from Chapter 6. Build its silver,
+gold, and `player_days` tables, read the lineage from the pipeline's SQL,
+queue the simulated deletion requests and consent withdrawals, and run
+the checks (seconds each):
+
+```
+docker compose run --rm python code/ch10/build.py lake_identity
+docker compose run --rm python code/ch10/lineage.py lake_identity
+docker compose run --rm python code/ch10/deletion.py lake_identity --queue
+docker compose run --rm python code/ch10/quality.py lake_identity
+docker compose run --rm python code/ch10/quality.py lake_identity --stale-levels 40
+```
+
+Then carry the requests through every layer into `lake_identity_deleted/`
+and check the result:
+
+```
+docker compose run --rm python code/ch10/deletion.py lake_identity
+docker compose run --rm python code/ch10/quality.py lake_identity_deleted
+```
+
+Expected: the numbers in the `try 10` summary above. Results are in
+`out/ch10/`: `lineage.json` and one OpenLineage run event per job in
+`openlineage/`, `quality_<lake>.json`, and `deletion_lake_identity.json`.
+The request queue is in `lake_identity/requests/`; delete that folder to
+draw new requests. The cleaned lake keeps a log of each request with
+counts and no player IDs, in `requests/deletion_log.parquet`.
+
+To reproduce the chapter's figures:
+
+```
+python scripts/figures/ch10_figures.py
+```
+
 ## Chapter 13: Mixed Methods
 
 Save the chapter's survey snippet as `survey.py` and run it:
@@ -375,6 +427,7 @@ longer. To reproduce them, raise the sizes:
 | 6 | `docker compose run --rm sim --identity --installs 30000 --out lake_identity` | 10 to 20 minutes | 0.8 GB |
 | 8 | the Chapter 4 command, then `pipeline.py lake`, `mess.py lake lake_messy`, and `pipeline.py lake_messy` | a few minutes after the simulation | 5 GB more |
 | 9 | after Chapter 8, `metrics.py lake` and `dashboard.py lake` | under a minute | small |
+| 10 | the Chapter 6 command, then the Chapter 10 scripts on `lake_identity` | a few minutes after the simulation | 2.5 GB more |
 
 Then run the same scripts as above. With 100,000 installs, expect 11,358,639
 heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229
@@ -383,7 +436,12 @@ installs with seven days of data and AUCs of 0.675 for logistic regression
 and 0.689 for boosted trees; and from `attempt_summary.py`, 62,229 attempts,
 with wins making 29.5 power-ups and losses 17.5. With 30,000 people, expect
 38,813 install IDs and day-30 retention of 2.6% by install, 4.9% by resolved
-player, and 5.8% by true person.
+player, and 5.8% by true person. From Chapter 10's scripts on the same
+run, expect 19 of 20 checks to pass, with 16,679 gameplay events after a
+withdrawal; 145 payers with no client install event ($1,242.00 of
+$10,163.06); 300 deletion requests resolving to 367 installs; 165 replay
+rows found after the rebuild; 25 of 392 installs missed; and 816 levels
+and 43.9% of attempts failing the check against a 40-level dictionary.
 
 The simulator runs on one core, so time grows with the number of installs.
 Anything in between works too, and the shape of every result holds well

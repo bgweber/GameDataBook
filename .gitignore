@@ -50,3 +50,4 @@ node_modules/
 /web/src/wasm/
 /lake_identity/
 /lake_messy/
+/lake_identity_deleted/

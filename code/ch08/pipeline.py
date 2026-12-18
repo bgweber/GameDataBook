@@ -186,7 +186,19 @@ COPY (
 
 GOLD_INSTALLS = """
 COPY (
-  WITH att AS (
+  WITH ids AS (
+    -- Every install the client reported, plus any the server saw
+    -- buy something without one: a player who declined analytics
+    -- sends no install event, but their purchases still count.
+    SELECT install_id, event_date AS install_date, platform, country
+    FROM read_parquet('{silver}/install/*/*.parquet')
+    UNION ALL
+    SELECT install_id, NULL, any_value(platform), any_value(country)
+    FROM read_parquet('{silver}/purchase/*/*.parquet')
+    WHERE install_id NOT IN (
+      SELECT install_id FROM read_parquet('{silver}/install/*/*.parquet'))
+    GROUP BY install_id),
+  att AS (
     SELECT install_id, count(*) AS attempts,
            count(DISTINCT level_id) FILTER (WHERE result = 'win')
              AS levels_cleared
@@ -203,7 +215,7 @@ COPY (
            round(sum(price_usd_gross), 2) AS gross_usd
     FROM read_parquet('{silver}/purchase/*/*.parquet')
     GROUP BY ALL)
-  SELECT i.install_id, i.event_date AS install_date, i.platform,
+  SELECT i.install_id, i.install_date, i.platform,
          i.country, a.media_source,
          COALESCE(a.is_organic, true) AS is_organic,
          COALESCE(ses.sessions, 0) AS sessions,
@@ -213,7 +225,7 @@ COPY (
          COALESCE(att.levels_cleared, 0) AS levels_cleared,
          COALESCE(pay.purchases, 0) AS purchases,
          COALESCE(pay.gross_usd, 0) AS gross_usd
-  FROM read_parquet('{silver}/install/*/*.parquet') i
+  FROM ids i
   LEFT JOIN read_parquet('{silver}/attribution/*/*.parquet') a
     USING (install_id)
   LEFT JOIN att USING (install_id)

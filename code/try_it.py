@@ -14,6 +14,8 @@
     docker compose run --rm try 8 --offline 0.2    # the same with a fifth of sessions sent late
     docker compose run --rm try 9                  # the core metrics, the user walk, and the dashboard
     docker compose run --rm try 9 --as-of 2026-01-20
+    docker compose run --rm try 10                 # lineage, quality checks, and deletion requests
+    docker compose run --rm try 10 --stale-levels 40
     docker compose run --rm try 13                 # the survey and its nonresponse correction
     docker compose run --rm try 27                 # the LTV walkthrough
 
@@ -329,6 +331,54 @@ def ch09(a) -> None:
     print("The dashboard is out/try/ch09/dashboard.html: open it in a browser.")
 
 
+# Chapter 10: lineage from the SQL, checks between layers, and deletion requests carried through.
+def ch10(a) -> None:
+    lake = ROOT / "lake_identity"
+    if not (lake / "bronze").exists():
+        simulate(a.installs, "lake_identity", "--identity", who="people")
+        shutil.rmtree(lake / "requests", ignore_errors=True)
+    print("Building silver, gold, and player_days...", flush=True)
+    check(run(PY, "code/ch10/build.py", "lake_identity"))
+    check(run(PY, "code/ch10/lineage.py", "lake_identity"))
+    g = json.loads((OUT / "ch10" / "lineage.json").read_text())["summary"]
+    print(f"  lineage from the SQL: {g['jobs']} jobs, {g['datasets']} tables, "
+          f"{len(g['with_identifiers'])} of them carrying player IDs")
+
+    def quality(name, *extra):
+        check(run(PY, "code/ch10/quality.py", name, *extra))
+        tag = name + (f"_stale{extra[-1]}" if extra else "")
+        q = json.loads((OUT / "ch10" / f"quality_{tag}.json").read_text())
+        print(f"  {q['passed']} checks passed, {q['failed']} failed"
+              + "".join(f"\n    FAILED: {c['check']} ({c['observed']:,}) {c['detail']}"
+                        for c in q["checks"] if not c["passed"]))
+        return q
+    check(run(PY, "code/ch10/deletion.py", "lake_identity", "--queue"))
+    print("Data quality checks on the lake as built...", flush=True)
+    q = quality("lake_identity")
+    print(f"  {q['payers_without_client_install']:,} payers never sent a client install event "
+          f"(${q['revenue_without_client_install']:,.2f} of ${q['revenue']:,.2f}); all declined analytics")
+    if a.stale_levels:
+        print(f"The same checks with a level dictionary from a build with {a.stale_levels} levels...", flush=True)
+        quality("lake_identity", "--stale-levels", str(a.stale_levels))
+    print("Carrying the deletion requests through every layer...", flush=True)
+    check(run(PY, "code/ch10/deletion.py", "lake_identity"))
+    d = json.loads((OUT / "ch10" / "deletion_lake_identity.json").read_text())
+    gr = d["graded"]
+    print(f"  {d['requests']['delete']} deletion requests ({d['named'].get('account_id', 0)} named an account, "
+          f"{d['named'].get('install_id', 0)} an install); the map found {d['resolved_installs']} installs, "
+          f"{d['requests_more_than_one_install']} requests with more than one")
+    print(f"  {sum(v for k, v in d['rows_before'].items() if k.startswith('bronze.')):,} bronze rows deleted; "
+          f"after the rebuild the scan still found "
+          + (", ".join(f"{v:,} in {k}" for k, v in d["scan_after_rebuild"].items()) or "nothing")
+          + f"; final scan: {'clean' if not d['scan_final'] else d['scan_final']}")
+    print(f"  {d['requests']['withdraw']} consent withdrawals: {d['gameplay_after_withdrawal_removed']:,} "
+          f"gameplay events sent after them removed")
+    print(f"  graded against the truth: {gr['installs_found']} of {gr['true_installs']} installs found; "
+          f"{gr['requests_incomplete']} requests left {gr['installs_missed']} installs behind")
+    print("The same checks on the lake after deletion...", flush=True)
+    quality("lake_identity_deleted")
+
+
 def ch13(a) -> None:
     check(run(PY, "code/ch13/survey.py", quiet=False))
 
@@ -338,14 +388,15 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
-CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 8: ch08, 9: ch09, 13: ch13, 27: ch27}
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 8: ch08, 9: ch09, 10: ch10, 13: ch13,
+            27: ch27}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
     ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
     ap.add_argument("--installs", type=int, default=5000,
-                    help="installs to simulate (Chapter 4) or people (Chapter 6); default 5,000")
+                    help="installs to simulate (Chapter 4) or people (Chapters 6 and 10); default 5,000")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")
@@ -355,6 +406,8 @@ def main() -> None:
                     help="Chapter 8: the share of sessions played offline and sent late (default 0.04)")
     ap.add_argument("--as-of", default=None,
                     help="Chapter 9: the dashboard's date, such as 2026-01-20 (default: the last day of installs)")
+    ap.add_argument("--stale-levels", type=int, default=None,
+                    help="Chapter 10: also check against a level dictionary from an older build with this many levels")
     a = ap.parse_args()
     t = time.time()
     CHAPTERS[a.chapter](a)
