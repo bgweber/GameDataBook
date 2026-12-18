@@ -123,7 +123,8 @@ makes a new one.
 The *platform account* is the store's or console's view of the person: Game
 Center, Google Play Games, Steam, or PlayStation Network. The platform owns
 it, and whether a game can see it, and in what form, is up to the platform.
-The next section but one has a story about what that means.
+The Sony Online Entertainment story later in this chapter shows what that
+means.
 
 ## What Privacy Rules and Browsers Change
 

@@ -110,6 +110,13 @@ try the ideas on Gem Garden and a conclusion that leads into the next
 chapter. Where modeling is involved, they also point to the frontier
 methods worth knowing about.
 
+The parts also follow the arc of my own work, from AI that plays a game to
+data and AI that build, tune, and personalize one.
+@sec-data-science-for-games tells where that started, and names three
+ideas that come back in almost every chapter: keep one copy of every
+definition, expect to depend on systems you don't own, and check every
+result against the truth.
+
 ## Choose Your Own Adventure
 
 This book is long, and not every reader needs all of it. Every part can be
@@ -327,8 +334,8 @@ and gave me room to follow the data wherever it led.
 
 Thank you to Michael John and Richard Hilleman for supporting my internship
 at Electronic Arts. The work we did on Madden NFL 11 was my first look at
-what player data could tell a game team, and the start of everything in
-this book.
+what player data could tell a game team, and the start of my work in game
+analytics.
 
 Thank you to Julian Togelius and Georgios Yannakakis, who did more than
 anyone to grow the academic community around games and AI, and to open it

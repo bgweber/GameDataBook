@@ -330,7 +330,11 @@ Simulated data has limits, and the book is honest about them. A simulator
 shows how a method works, not how large its gains will be in a real game.
 Simulated players are only as realistic as the assumptions behind them, and
 real players learn, get bored, and surprise you in ways a model doesn't
-capture. @sec-calibrating-the-simulator covers fitting a simulator to real
+capture. The StarCraft bot at the start of this chapter beat me and still
+lost to professionals, and a simulated player has the same kind of gap
+between playing the game and playing like the people it stands in for.
+@sec-simulating-players measures that gap, and
+@sec-calibrating-the-simulator covers fitting a simulator to real
 behavior, and where it still falls short. Simulated players have a track
 record in industry research too. Rovio and Aalto University used AI players
 and a simulated population with different skill, persistence, and boredom

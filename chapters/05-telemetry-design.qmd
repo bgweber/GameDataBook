@@ -127,7 +127,9 @@ buy installs and report on the business, tend to work from MMP data. Studio
 teams, who design and tune the game, tend to work from custom telemetry.
 The two views disagree in small ways, such as which day an install happened
 and what counts as revenue, and a good data team knows which fits each
-question.
+question. They're the studio's and the publisher's seats from
+@sec-data-science-for-games, looking at the same players through different
+data.
 
 ## How Events Get Logged
 

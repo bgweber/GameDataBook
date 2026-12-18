@@ -495,7 +495,10 @@ retention, and deletion. On the simulator, 300 deletion requests went
 through every layer and the scans proved it, but the truth showed that
 25 installs were beyond the identity map's reach. The rules have only
 moved toward more protection, so a lake has to be built for them from
-the start.
+the start. All three answers lean on the idea behind Gem Garden's engine,
+one copy of each definition. Lineage comes from the pipeline's own SQL,
+the level dictionary from the game's own files, and every deletion from
+one identity map.
 
 So far, the pipeline has run on a laptop. Next, we look at the same
 pipeline at a studio's scale: billions of events a day, streaming next to

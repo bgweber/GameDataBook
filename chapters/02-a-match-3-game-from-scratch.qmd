@@ -382,8 +382,9 @@ at the goal, make them feel fair. Eleven board pieces each add a different
 kind of difficulty, every obstacle on a board counts toward the goal, and
 50 levels introduce them one at a time before mixing them. A small economy
 of lives, coins, and hammers gives the later chapters spending and churn to
-study. And the rules live in an engine that knows nothing about drawing, so
-the web game only animates what the engine reports.
+study. And the rules live in one engine that knows nothing about drawing,
+so the web game only animates what the engine reports. That's the first
+place this book keeps one copy of a definition, and it isn't the last.
 
 That engine is about to run far more games than anyone will play by hand.
 Next, we make sure every copy of it plays the same game.

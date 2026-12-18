@@ -139,7 +139,9 @@ It's tempting to build two simulators, one that plays levels for tuning and
 one that models players for analytics. One simulator with two speeds is
 better. A level designer and an analyst can disagree about many things, but
 they shouldn't disagree about how hard level 30 is because each used a
-different bot of their own.
+different bot of their own. It's the rule from
+@sec-determinism-headless-play-and-replays again, one copy of each
+definition, applied to the bot.
 
 ## Who Installs Gem Garden
 
@@ -380,8 +382,8 @@ Nobody has friends, sees an ad, or plays because of a holiday or a live
 event; @sec-live-ops adds events. Every trait is an assumption, and the
 results in this chapter follow from them, including the sweet spot.
 @sec-calibrating-the-simulator fits the traits to data and shows where a
-simulator like this one still falls short. The bot is not a person either.
-It looks one move ahead and doesn't plan, and players who plan find
+simulator like this one still falls short. The bot is not a person either,
+the same gap EISBot had. It looks one move ahead and doesn't plan, and players who plan find
 different levels hard; @sec-playtesting-bots-i and @sec-playtesting-bots-ii
 build better bots. None of this changes what the simulator is for. Its
 truth is the truth of the simulated world, which is enough to tell whether
