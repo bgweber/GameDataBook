@@ -18,6 +18,8 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): authored structure combined with learned or searched parameters, as in EISBot. One sentence.
+
 What it will cover:
 
 - The generate-and-test loop: a generator proposes, bots playtest, a difficulty model scores, and only levels on the target curve are kept.

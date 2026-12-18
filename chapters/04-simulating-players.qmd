@@ -30,6 +30,12 @@ so it can tell when the two disagree. Later, I worked on
 simulating whole populations of players to predict what a game update would
 do before it shipped, using Markov chains over millions of simulated
 playthroughs in PySpark.[^c04-pyspark]
+
+The question under all of this goes back to the StarCraft bot in
+@sec-data-science-for-games. It played better than I did, and it was still
+far from a professional. A simulated player has the same gap to close. It
+isn't enough for it to play the game. It has to play the way the people it
+stands in for play, and the simulator has to show how close it gets.
 <!-- Ben: add a sentence on what the Markov chain modeled (states,
 transitions) and what decision it informed, if you'd like more here. -->
 In my previous book, every model ran against a simulated ad market whose

@@ -18,6 +18,8 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): EISBot as the opening or a callback. Hand-authored behavior (ABL reactive planning) combined with learning from replays, and a bot that beat its author but not a pro. That gap is what a playtesting bot must measure.
+
 What it will cover:
 
 - The perfect-player problem: a bot that always wins is a poor playtester.

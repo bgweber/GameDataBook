@@ -255,9 +255,10 @@ go out of sync when a player left the game, and its notes warned that
 replays already recorded under the bug would stay
 broken.[^c03-liquipedia-patch]
 
-Those stories mattered to me directly. My own research used *Brood War*
-replays of expert play as data,[^c03-starcraft-mining] and a replay that no
-longer plays back is data you can no longer read. Gem Garden's answer is
+Those stories mattered to me directly. The StarCraft bot from
+@sec-data-science-for-games learned from *Brood War* replays of expert
+play,[^c03-starcraft-mining] and a replay that no longer plays back is data
+you can no longer read. Gem Garden's answer is
 the rules version. A replay records which rules it was played under, and a
 change to the rules is a deliberate, versioned event, not an accident.
 

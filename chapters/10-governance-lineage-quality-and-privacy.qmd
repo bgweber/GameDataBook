@@ -171,7 +171,9 @@ those tables carry player IDs (@fig-lineage-graph). Only `daily` and
 lesson is the box it can't connect. The replay store from
 @sec-determinism-headless-play-and-replays holds sampled attempts with
 their install IDs, and the simulator writes it directly. No SQL builds it,
-so lineage read from SQL alone can't see it. Every studio has tables like
+so lineage read from SQL alone can't see it. Replays were where my own data
+work started (@sec-data-science-for-games), and they're still the easiest
+store to forget. Every studio has tables like
 that, such as an export someone made for a vendor, a notebook's cached
 extract, or a feature table a model wrote. A catalog has to list them
 anyway, which is why catalogs register every store and not only the ones

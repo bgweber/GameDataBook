@@ -16,6 +16,8 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): EISBot paired hand-authored tactics with learned strategy; tuning difficulty pairs a designer's curve with parameters learned from data. One sentence.
+
 What it will cover:
 
 - The observational sweet spot: Madden's optimal win ratios by game mode.

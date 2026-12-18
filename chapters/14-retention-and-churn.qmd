@@ -18,6 +18,8 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): the StarCraft metagame kept shifting as players adapted, and models of players drift the same way. Use it to frame model decay and retraining, briefly.
+
 What it will cover:
 
 - Retention curves and survival analysis.

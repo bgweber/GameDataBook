@@ -65,6 +65,26 @@ and churn) and 17 (measuring difficulty) can build on the simulator. Others
 that don't depend on new code: 31 and 32 (team and function), 6 (identity),
 10 (governance), 24 (experiments).
 
+### Threads from Ch 1 (Dec 17, 2026)
+
+Ch 1 opens with Ben's dissertation: EISBot, mining Brood War replays of
+players like Flash, AIIDE and IEEE CIG papers, meeting Michael John at FDG
+2010 (Asilomar), the 2010 EA internship, and AlphaStar's *Nature* citation
+(moved from the preface). Four threads run from it, woven lightly, about
+six touchpoints, not every chapter:
+
+1. Replays as data (Ch 3, 10, 19, 22).
+2. The evolving metagame as a model for drift (Ch 14, 29).
+3. Hand-authored behavior combined with learning (Ch 20, 21, 23, 26).
+4. A bot that beat its author but was far from pro, the gap between bots
+   and real players (Ch 4, 19, 21, 22).
+
+The arc runs from AI that plays a game to AI that builds, tunes, and
+personalizes one; the conclusion (Ch 33) closes it. Wired so far: Ch 3
+(pointer back to Ch 1), Ch 4 (thread 4 paragraph), Ch 10 (replays clause),
+and planning notes in Ch 14, 19 to 23, 26, 29, and 33. Chapters 5 to 9
+have their own stories and don't need it.
+
 ### Ch 10, Governance: Lineage, Quality, and Privacy (Dec 17, 2026)
 
 - **Opening (Ben):** a career of privacy rule changes, all toward more

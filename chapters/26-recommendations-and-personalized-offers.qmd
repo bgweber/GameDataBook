@@ -19,6 +19,8 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): the arc's last step, AI that personalizes a game. Authored offers combined with learned targeting. One sentence, or save it for the conclusion.
+
 What it will cover:
 
 - Content-based and collaborative filtering.

@@ -17,6 +17,8 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): close the bot arc. AlphaStar learned from human replays, then by self-play, and reached Grandmaster in StarCraft II, the level EISBot never reached. Then search, RL, and LLM playtesters for Gem Garden.
+
 What it will cover:
 
 - Imitation learning from move logs, including your own web play.
