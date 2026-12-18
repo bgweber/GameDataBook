@@ -36,10 +36,15 @@ do before it shipped, using Markov chains over millions of simulated
 playthroughs in PySpark.[^c04-pyspark]
 
 The question under all of this goes back to the StarCraft bot in
-@sec-data-science-for-games. It played better than I did, and it was still
-far from a professional. A simulated player has the same gap to close. It
-isn't enough for it to play the game. It has to play the way the people it
-stands in for play, and the simulator has to show how close it gets.
+@sec-data-science-for-games. EISBot played to win. It played better than I
+did, and it was still far from a professional. It was judged on whether it
+won, never on whether it played like a person. It also started every game
+fresh, with no memory of the last one, and nothing in it could get
+frustrated, get bored, or decide not to play again. A simulated player in
+this chapter needs all of that. It isn't enough for it to play the game.
+It has to play the way the people it stands in for play, carry what
+happened in one session into the next, and quit for the reasons people
+quit. The simulator has to show how close it gets.
 <!-- Ben: add a sentence on what the Markov chain modeled (states,
 transitions) and what decision it informed, if you'd like more here. -->
 In my previous book, every model ran against a simulated ad market whose
