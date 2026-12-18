@@ -51,16 +51,18 @@ def systems():
     box(ax, 0.3, 8.65, 12.8, 1.15, "Shared game engine",
         "the rules in Rust, built for the browser and for Python · Ch 2–3", BLUE)
     # What runs the engine.
-    box(ax, 0.3, 6.6, 3.8, 1.45, "Game client", "the browser game\nreal players play · Ch 2", BLUE)
+    box(ax, 0.3, 6.6, 3.8, 1.45, "Game client", "the browser game; it\nsends no events · Ch 2", BLUE)
     box(ax, 4.8, 6.6, 3.8, 1.45, "Player simulator", "players, sessions, and\nidentity · Ch 4, 6", ORANGE)
     box(ax, 9.3, 6.6, 3.8, 1.45, "Bots and levels", "playtesting bots and a\nlevel generator · Ch 18–23", ORANGE)
     arrow(ax, (2.2, 8.65), (2.2, 8.05))
     arrow(ax, (6.7, 8.65), (6.7, 8.05))
     arrow(ax, (11.2, 8.65), (11.2, 8.05), both=True)
     # What sends events.
-    box(ax, 0.3, 4.55, 3.8, 1.45, "Game server", "accounts, store, events,\nidentity map · Ch 7", BLUE)
+    box(ax, 0.3, 4.55, 3.8, 1.45, "Game server", "accounts, store, identity;\nsimulated players · Ch 7", BLUE)
     box(ax, 9.3, 4.55, 3.8, 1.45, "MMP", "credits installs to\nad campaigns · Ch 28", GRAY)
-    arrow(ax, (2.2, 6.6), (2.2, 6.0))
+    # The simulator's players play through the server (Ch 7's replay).
+    ax.plot([5.3, 5.3], [6.62, 5.275], color=INK2, lw=1.2, zorder=0, solid_capstyle="projecting")
+    arrow(ax, (5.3, 5.275), (4.1, 5.275))
     # The lake, with the truth the simulator writes beside the events.
     box(ax, 0.3, 1.85, 12.8, 2.1, "", "", GRAY, fill=0.06)
     ax.text(0.55, 3.75, "Data lake · Ch 8, 10, 11", ha="left", va="top", fontsize=9.8, fontweight="bold", color=INK)

@@ -1090,6 +1090,22 @@ Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
   threads in OUTLINE.md (ground truth, the analytics loop, the shared
   engine). TOC unchanged: the review's possible bots-before-tuning swap was
   declined, and Ch 20 and 21 notes explain the order.
+- **ChatGPT review of Parts I and II (Dec 18), applied (Ben: "do 1-6"):**
+  the browser game sends no telemetry, now said the same way in the front
+  page, preface, Ch 1 (Fig 1.5 redrawn: no client-to-server arrow, the
+  simulator plays through the server), and Ch 7 (it had said the local
+  build asks for consent and sends events; it doesn't); Ch 4
+  @tbl-sim-validity (correctness, statistical fidelity, behavioral
+  fidelity, predictive validity); preface @tbl-reference-runs (100,000,
+  messy copy, 30,000 identity, 5,000 exercise) and the "Today" paragraph
+  rewritten; Ch 9 net is before refunds and chargebacks; Ch 10
+  @tbl-gov-four-removals (deletion, withdrawal, retention expiry,
+  anonymization) with GDPR Recital 26; Ch 11 says it scales the design,
+  not a deployment. Declined: a mechanics table (Ch 2 has one), a local
+  vs production lake table (Ch 11's equivalents table), a Part II
+  checkpoint page. Later: mark truth tables in pipeline figures at the
+  figure rebuild; use the simulator to show where models fail, in Parts
+  III to V.
 - **Numbered lists (Dec 16):** seven numbered lists (two each in Ch 1, Ch 5,
   and Ch 13, one in Ch 2) had been merged into one paragraph each ("1. A 2. B
   3. C" on running lines), so the PDF printed them as one item. Cause: a

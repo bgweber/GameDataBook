@@ -284,12 +284,29 @@ devices that install the game, the players behind them, and every event
 they produce, and it knows the ground truth behind each one. Figures built
 from simulated data say so.
 
+A few simulator runs stand behind the book's numbers, and
+@tbl-reference-runs lists them. Each chapter's text says which one it
+uses. The reference runs are big enough that the results are stable. The
+Try it exercises use smaller runs, so they finish in a few minutes, and
+their results differ a little.
+
+| Run | Size | Used in | Why |
+|---|---|---|---|
+| Reference lake | 100,000 installs, seed 4 | Chapters 4, 5, 8, 9, and 11 | The main population, one install per person |
+| Messy copy | The reference lake, with late and repeated events | Chapters 8 and 11 | Offline phones and retries, for the pipeline to handle |
+| Identity run | 30,000 people, identity layer on | Chapters 6 and 10 | Reinstalls, second devices, sign-ins, and consent |
+| Exercise lake | 5,000 installs | Chapter 7 and the Try it exercises | Small enough to run in a few minutes |
+
+: The simulator runs behind the book's numbers. {#tbl-reference-runs tbl-colwidths="[17,29,24,30]"}
+
 You can play Gem Garden in your browser at
 <https://bgweber.github.io/GameDataBook/play/>, with nothing to install.
-Everything else runs locally with Docker. Today, `docker compose up
---build` starts the same game on your machine, where you can change its
-levels and rules. The game server, simulator, pipeline, and dashboard are
-added to the same command as their chapters are written. Google Cloud is
+Everything else runs locally with Docker. `docker compose up --build`
+starts the same game on your machine, where you can change its levels and
+rules, and each chapter's exercise is one command,
+`docker compose run --rm try` followed by the chapter's number. The
+browser game, online or local, sends no telemetry. The game server,
+pipeline, and dashboard run on the simulated players' events. Google Cloud is
 the reference architecture, and the chapters on the pipeline show how each
 local piece maps to a managed service.
 

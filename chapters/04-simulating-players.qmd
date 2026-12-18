@@ -395,6 +395,27 @@ build better bots. None of this changes what the simulator is for. Its
 truth is the truth of the simulated world, which is enough to tell whether
 a method finds what's there to find.
 
+It helps to keep apart four questions about a simulator, because a yes to
+one says nothing about the others. @tbl-sim-validity lists them, with
+where the book answers each.
+
+| Question | What it asks | Where the book checks it |
+|---|---|---|
+| Correctness | Does the simulator play the game's real rules? | @sec-determinism-headless-play-and-replays: one shared engine, rule tests, and golden replays |
+| Statistical fidelity | Do its players look like a real population, in installs, sessions, spend, and retention? | @sec-calibrating-the-simulator fits the traits to telemetry |
+| Behavioral fidelity | Do its players decide like people, move by move? | @sec-playtesting-bots-i and @sec-playtesting-bots-ii build bots closer to human play |
+| Predictive validity | Does a model or decision tuned on simulated players carry over to real ones? | Only a real game can answer it |
+
+: Four questions to ask of a player simulator. {#tbl-sim-validity}
+
+Gem Garden's simulator passes the first by construction, since it plays the
+same engine as the browser game. The table check above, which puts the
+table within 0.8 points of the engine, is part of the same question. The
+other three are assumptions until data says otherwise. A simulator can be
+perfectly deterministic and still be a poor picture of people. That's why
+the book uses it to test whether a method works, not to forecast what a
+change will earn.
+
 ## Frontier Methods
 
 Pointers to the state of the art in simulating players and predicting

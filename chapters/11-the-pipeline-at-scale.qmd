@@ -48,7 +48,11 @@ That's the subject of this chapter. Chapters 8 to 10 built Gem Garden's
 lake on a laptop: bronze, silver, and gold layers in Parquet files, SQL in
 DuckDB, metrics defined once, and checks between the layers. None of that
 is a toy, and none of it changes at scale. What changes is where each
-piece runs, how much data each run reads, and what it costs. We start
+piece runs, how much data each run reads, and what it costs. The chapter
+scales the design and its processing patterns, not a deployment. The code
+still runs on a laptop, and the cloud services appear as the pieces they
+would replace, without the accounts, networking, and operations a real
+deployment needs. We start
 with the GameAnalytics pipeline and what the same design looks like today.
 Then we measure what one Gem Garden player weighs and scale it up, look at
 when streaming is worth it, and cut what a daily run reads by rebuilding a

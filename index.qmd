@@ -13,9 +13,9 @@ science for games. It is a working draft: the chapters are outlines for now.
 
 ## What You'll Build
 
-You'll build a match-3 game that you can play in a browser, a server that
-collects its telemetry, and a simulator of devices that install, play, pay,
-and churn. Then you'll do the work of a game data team on the data they
+You'll build a match-3 game that you can play in a browser, a simulator of
+devices that install, play, pay, and churn, and a game server that keeps
+their accounts and collects their telemetry. Then you'll do the work of a game data team on the data they
 produce: pipelines and dashboards, difficulty tuning and playtesting bots,
 level generation, economy design, experiments, LTV, live ops, and red
 alerts. The simulator knows the truth behind every player and every level,
@@ -31,4 +31,4 @@ To play the game, you need only a web browser: it's online at
 <https://bgweber.github.io/GameDataBook/play/>. To change the game and run
 the rest of the code, you need a laptop. The game server, the simulator,
 and the analysis code use Python, and the web client uses TypeScript. The
-quickest way to run them is Docker: `docker compose up` starts everything.
+quickest way to run them is Docker: `docker compose up` starts everything.

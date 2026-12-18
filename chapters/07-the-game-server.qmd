@@ -195,8 +195,9 @@ on as before (@fig-server-flood).
 ![A runaway client against the per-install budget, from the Chapter 7 replay. One client sends 60 heartbeats a second for five minutes; events arriving at the collector jump about fifty-fold for that hour, while what's written to the lake keeps the day's usual rhythm.](../assets/server-flood.png){#fig-server-flood fig-alt="A step chart of client events per hour over one day, February 10, on a log scale. A blue line, events written to the lake, stays between about 50 and 400 an hour all day. A red line, events arriving at the collector, matches it except at hour 12, when it jumps to about 18,000; the shaded gap between them is labeled over budget, dropped and counted. A note says one client sends 60 heartbeats a second for 5 minutes."}
 
 Gem Garden's public game, the one at the book's website, stays free and
-open: it sends nothing and asks for nothing. The collector runs only in
-the local build, which asks for consent before it sends a single event.
+open: it sends nothing and asks for nothing, and the local build of the
+game doesn't send events either. The collector runs on your machine, and
+the events it receives come from the simulated players.
 
 ## Remote Config and Feature Flags
 
