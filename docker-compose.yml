@@ -11,8 +11,8 @@
 #   docker compose run --rm python code/ch04/churn.py lake      (any script)
 #   docker compose run --rm python                              (a Python prompt)
 #   docker compose run --rm cargo test golden                   (Chapter 3)
-# WALKTHROUGH.md has every chapter's commands. More services (game server,
-# pipeline, dashboard) are added as the chapters that use them are written.
+#   docker compose run --rm --service-ports server             (Chapter 7)
+# WALKTHROUGH.md has every chapter's commands.
 
 x-tools: &tools
   build:
@@ -54,6 +54,23 @@ services:
       - engine-target:/book/engine/target
       - cargo-registry:/usr/local/cargo/registry
 
+  # The game server (Chapter 7): the collector, ledger, config, and store,
+  # on http://localhost:8081, writing its lake to lake_server/. Python's
+  # standard library only, so the image doesn't grow.
+  server:
+    <<: *tools
+    entrypoint: ["python", "-m", "server.gemserver", "--port", "8081"]
+    command: ["--lake", "lake_server"]
+    # The server's database stays in a Docker volume (fast, and kept between
+    # runs); its events still go to the lake in the repository folder.
+    environment:
+      GEMSERVER_STATE_DIR: /var/lib/gemserver
+    volumes:
+      - .:/book
+      - server-state:/var/lib/gemserver
+    ports:
+      - "8081:8081"
+
   # Any script in the repository, or a Python prompt with no arguments.
   python:
     <<: *tools
@@ -68,3 +85,4 @@ services:
 volumes:
   engine-target:
   cargo-registry:
+  server-state:

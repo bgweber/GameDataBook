@@ -1,0 +1,29 @@
+{
+  "version": "v2",
+  "published": "2026-01-19T00:00:00Z",
+  "note": "Product adds an experiment: three more moves on level 12 for a tenth of installs, with a tenth as control.",
+  "economy": {
+    "starting_coins": 200,
+    "starting_hammers": 3,
+    "max_lives": 5,
+    "life_minutes": 30,
+    "refill_coins": 500,
+    "first_win_coins": {"normal": 50, "hard": 80, "super_hard": 120},
+    "first_win_hammers": 1,
+    "hammer_pack": {"hammers": 3, "coins": 600},
+    "coin_packs": {"coins_1000": [1.99, 1000], "coins_5500": [9.99, 5500], "coins_12000": [19.99, 12000]}
+  },
+  "levels": {"later_from": 26},
+  "collector": {"budget_per_minute": {"heartbeat": 10, "default": 60}},
+  "experiments": [
+    {
+      "id": "level12_moves",
+      "salt": "lvl12-moves",
+      "unit": "install",
+      "variants": [["treatment", 10], ["control", 10]],
+      "surface": "level_12",
+      "level_id": 12,
+      "settings": {"treatment": {"extra_moves": 3}, "control": {"extra_moves": 0}}
+    }
+  ]
+}

@@ -3,7 +3,7 @@ version: 1
 tier: 3
 source: server
 owner: game-analytics
-feature: planned
+feature: in_game
 description: >
   A player was exposed to an experiment's variant: the variant
   changed something they saw or played. Sent once per unit and

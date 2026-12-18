@@ -46,7 +46,7 @@ reference for every style and build question).
 | Ch 4, Simulating Players | First draft (Dec 14) | Real simulator run (100,000 installs, seed 4); numbers from `code/ch04/*.py` in `out/ch04/` |
 | Ch 5, Telemetry Design | First draft | Contracts in `events/`; figures from `ch05_figures.py` |
 | Ch 6, Identity | First draft (Dec 16) | Ben's Zynga ZID, SOE, and Twitch stories; numbers from `code/ch06/identity_metrics.py` on a separate 30,000-person run with `--identity` (`lake_identity/`, `out/ch06/identity.json`); figures from `ch06_figures.py` |
-| Ch 7, The Game Server | First draft (Dec 16; text revised Dec 17) | Ben's EverQuest Landmark story (user-based CF; Game AI Pro 3 ch. 39 and GDC 2015 slides; C++ rewrite is Ben's account), Zynga EOS and FarmVille 2: Country Escape guilds, Battlefield 1 matchmaking weights (Ben observed; EOMM paper), Aarki's bidder; four paths for models; achievement-flood and chargeback anecdotes removed (Ben, Dec 17); server designed, not built (try 7 planned); code side to be reconciled in a separate session |
+| Ch 7, The Game Server | First draft, server built and tested (Dec 16 to 18) | Ben's EverQuest Landmark story (user-to-user neighborhood CF; Game AI Pro 3 ch. 39 and GDC 2015 slides; C++ rewrite is Ben's account), Zynga EOS and FarmVille 2: Country Escape guilds, Battlefield 1 matchmaking weights (Ben observed; EOMM paper), Aarki's bidder; four paths for models; the achievement flood stays, unnamed (Ben: don't say where); refunds general; numbers and both charts from the server replay (`out/ch07/server.json`); `try 7` passes on Ben's laptop; see "Session handoff" and "Ch 7, The Game Server" below |
 | Ch 8, The Lake | First draft (Dec 17) | Ben's Battlefield 1 beta story (EA, 2016); pipeline in `code/ch08/` (DuckDB), numbers from the 100,000-install lake and its messy copy (`out/ch08/`); figures from `ch08_figures.py`; `try 8` |
 | Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
 | Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
@@ -57,14 +57,146 @@ reference for every style and build question).
 The game (Rust engine, web client, Docker) is built at rules v9. The player
 simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below),
 with an identity layer for Chapter 6 (Dec 16; see "Identity layer" below).
-There's no game server yet; the lake's pipeline (bronze to silver to gold,
-`code/ch08/pipeline.py`) runs on the simulator's events (Dec 17). The web edition publishes from
+The game server (`server/gemserver`, Ch 7) is built (Dec 17), and the
+lake's pipeline (bronze to silver to gold, `code/ch08/pipeline.py`) runs on
+the simulator's events and on the server's lake (Dec 17). The web edition publishes from
 `main` so readers can give feedback as chapters land.
 
 Good next chapters: 5 can now use real simulator events, and 14 (retention
 and churn) and 17 (measuring difficulty) can build on the simulator. Others
 that don't depend on new code: 31 and 32 (team and function), 6 (identity),
 10 (governance), 24 (experiments).
+
+### Session handoff: Ch 7's server (Dec 17 to 18, 2026)
+
+What the last session did, for the next one. Everything below is in Ben's
+working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
+24 changed or new paths. Ben commits.
+
+- **Built Ch 7's game server** (`server/gemserver/`, stdlib + SQLite),
+  config files (`server/config/`), the replay (`code/ch07/replay_clients.py`),
+  `try 7`, a `server` Docker service, and three tests:
+  `server/check.py` (in-process), `server/smoke_http.py` (54 checks over
+  HTTP), and `server/test_ch07.ps1` (Windows, everything, about 15 to 20
+  minutes). Details in "Ch 7, The Game Server" below.
+- **Verified on Ben's laptop (Dec 18):** `test_ch07.ps1` passed 38 of 39;
+  the one failure (connections through Docker Desktop's port forwarding)
+  was fixed and the 54 checks then passed against the Docker service.
+  `try 7 --flood` took 255 s before the keep-alive fix and 128 s after it
+  (68 s in the cloud), with identical numbers; the text says "about two
+  minutes".
+- **Rewrote Ch 7's text** with Ben's answers: Landmark is user-to-user
+  neighborhood CF; server authority on coins, lives, and hammers; refunds
+  kept general; the achievement incident unnamed; "Gem Garden's Server"
+  describes the built server, mentions FastAPI, and tells how the replay
+  caught a simulator bug; real Try it and Status; real flood and revenue
+  charts.
+- **Kept the rest of the book in step:** Ch 5 (events table adds
+  `purchase_reversed`, experiments are in the game, collector adds
+  config_version), Ch 6 (server sends account_linked, keeps account
+  links), Ch 8 (server writes reversals; gold still gross), Ch 9's
+  "operational metrics" reference now backed in Ch 7, Ch 10 (server queues
+  requests in its format), Ch 15 planning note (Ch 7's server trusts
+  reported results; anti-cheat is Ch 15's).
+- **Contracts:** `config_version` in the envelope, `coins_changed` gets
+  chargeback and `paid_balance_after`, `experiment_exposure` is in_game,
+  new `purchase_reversed` (16 contracts). `events/assign.py` is the one
+  assignment function.
+- **The simulator bug** (225 of 5,000 installs play two stretches at
+  once): Ben said leave it; it's under "Final cleanup" with the fix.
+- **Next, by Ben's plan:** the Try it pass for Chapters 8 to 10 ("we'll do
+  the try for 8-10 later"). Known items: `try 10` needs
+  `docker compose build sim` for sqlglot and should check `run.json`
+  before reusing `lake_identity`; Ch 10's deletion job should read the
+  server's request queue (same format); Ch 8's gold should net out
+  `purchase_reversed`; Ch 9 prints "$0.00 against $0.00" on a lake with no
+  truth table; one-word last lines on pages 43, 58, 95, 101, 103, 105, 113,
+  116, 119, 120, 121, and 127 of the Dec 17 render (some are table cells).
+  Then finish Part 2.
+- **Delivery method that works:** build in a cloud copy, zip the changed
+  files, commit the zip to the repo through the device bridge, extract
+  with Python converting to CRLF (the repo stores LF; Ben's Windows git
+  converts), then delete the zip. Compare with `git diff
+  --ignore-cr-at-eol`; plain `git diff` in the VM shows whole files.
+
+### Ch 7, The Game Server (Dec 17, 2026)
+
+- **Scope (Ben):** data for Chapters 7 to 10 only, not the whole book.
+  Don't add server features for later chapters until they're written.
+- **Stack:** Python standard library only (`http.server`
+  ThreadingHTTPServer, a route table, SQLite), so the Docker image doesn't
+  grow. FastAPI is mentioned in the text, not used. `X-Clock` header =
+  simulated time; without it, real time. `python -m server.gemserver`;
+  `docker compose run --rm --service-ports server` on port 8081.
+- **Authority (Ben):** the server owns coins (paid and earned apart,
+  earned spent first; a reversal takes paid coins only, never below
+  zero), lives (5, one back per 30 min, lazy regen), and hammers (3 to
+  start, +1 per first win, 3 for 600 coins). Industry standard.
+  `inventory_changed` stays `source: server`.
+- **Refunds (Ben):** keep them general; no industry examples. The fake
+  store's rates and delays are made up (`server/gemserver/store.py`:
+  refund 4% in 0.5 to 10 days, chargeback 1.5% in 20 to 60 days), deterministic
+  from the transaction ID. New contract `purchase_reversed` (tier 1).
+- **Collector:** contract checks (events/validate.py), server-set fields
+  rejected from clients, server events from clients rejected, dedupe by
+  event_id, per-install per-event budgets per minute by the CLIENT's clock
+  (heartbeat 10, default 60; by server minute it dropped honest offline
+  batches), consent and blocked installs. Server events are checked
+  against their contracts too (emit raises on a bad payload).
+- **Config:** `server/config/v1.json`, `v2.json` (Jan 19: `level12_moves`,
+  10% treatment, 10% control, exposure on first level 12 start).
+  `config_version` in the envelope, set by the collector. One assignment
+  function, `events/assign.py`.
+- **Replay** (`code/ch07/replay_clients.py lake --players 1000 --flood`,
+  about 68 s in the cloud, 128 s on Ben's laptop, Dec 18): all payers plus random
+  others (seed 7); hello per session; refills and purchases placed just
+  before the level start they paid for (the sim stamps actions with server
+  lag); 1% of batches resent; 2 of 5 chosen players ask for deletion; MMP
+  postbacks to `/mmp/postback`. Grade: coins and lives agree on 948 of 948
+  graded installs. Results in `out/ch07/server.json`; figures
+  server-flood and server-revenue read it and `lake_server/`.
+- **Simulator bug found (decision for Ben):** `sim/gemsim/play.py`'s day
+  loop resets `t` to the next day's preferred hour without `max(t, ...)`,
+  so late sessions and the next day's interleave (225 of 5,000 installs:
+  levels go backward, or an attempt starts before the last one ends). Fixing it changes every simulated number
+  in Ch 4 to 10. The replay calls them "tangled", excludes and reports
+  them; Ch 7's text tells the story.
+- **Simulator vs server:** the sim regenerates lives only at session
+  start; the server lazily. The grade compares lost lives and refills.
+- **Lake:** `lake_server/` (gitignored, dockerignored), same layout as the
+  sim's, so Ch 8's pipeline and Ch 9's metrics run on it unchanged.
+  `validate.py lake_server` finds no problems. Ch 10's deletion job is tied
+  to `lake_identity`; the server's request queue uses its format.
+  `server/check.py` tests hammers, receipts, linking, scores, postbacks,
+  and deletion by account, in-process.
+- **Hardening (Dec 17, from the rigorous test):** `server/smoke_http.py`
+  is a 54-check end-to-end test over real HTTP, against its own fresh
+  server or `--url` (the Docker service, started with `--lake lake_smoke`)
+  (plumbing errors, ledger rules, store, budget, consent, linking,
+  deletion, scores, 200 players on 16 threads, settle). Bad input is a
+  400, a bug a 500 that keeps serving; hello rejects non-UUID installs and
+  unknown platforms and regenerates lives before answering; a win on a
+  level past the next one pays nothing (anomaly `locked_level_win`);
+  claimed hammers beyond the wallet are capped (anomaly
+  `hammers_overused`); SIGTERM (docker compose stop) flushes like Ctrl+C.
+  State survives a restart (dedupe and wallets are in SQLite).
+- **SQLite off the Windows mount (Dec 17, Ben's first try 7 ran ~30 min):**
+  SQLite on a Docker Desktop bind mount from Windows is ~15x slower. The
+  server's database path is `--state` or `$GEMSERVER_STATE_DIR/<lake>.sqlite`
+  (default beside the lake); the replay keeps it in the container's temp
+  folder, the `server` service in the `server-state` volume. Events still
+  go to the lake in the repo. Each request is one SQLite transaction
+  (rolled back on a 400).
+- **Connection queue (Dec 18, Ben's full test 38 of 39):** Python's HTTP
+  server queues only 5 waiting connections, so 16 clients at once through
+  Docker Desktop's port forwarding timed out. `request_queue_size = 128`.
+  Then 1 of 200 still timed out: the server spoke HTTP/1.0, so every call
+  opened a new connection. Now HTTP/1.1 keep-alive with
+  `disable_nagle_algorithm` (without it, each kept-alive reply waits
+  ~40 ms), and the smoke test keeps one connection per thread. The replay
+  went from 85 s to 68 s in the cloud, same results.
+  `server/test_ch07.ps1` passes everything else on Ben's laptop in 15
+  minutes; try 7 --flood took 255 s there, 128 s after keep-alive.
 
 ### Threads from Ch 1 (Dec 17, 2026)
 
@@ -1097,7 +1229,8 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   already_linked, from identity.ts); store product ids lives_refill,
   hammers_3, coins_*; the envelope's install_id and client_session_id
   describe the web game's browser ID and per-page-load session ID. The web
-  game still sends no events (the collector comes with Ch 7).
+  game still sends no events (the Ch 7 collector takes the simulated
+  players' events; the web game sending them is not planned).
 - **v1 economy (updated Dec 12, Ben):** 5 lives (a level start takes one,
   a win gives it back, one regenerates every 30 minutes, refill to 5 with
   coins), coins (earned by first wins, bought with real money in coin
@@ -1330,7 +1463,7 @@ Docker Desktop and nothing else.
   reliable kind. Write later chapters from the analytics side of that
   line ("for the analytics team, ...").
 - **Ch 7 decisions (Ben, Dec 16).** Python and SQLite; the server is the
-  authority on coins (soft currency) but not hammers; the public game
+  authority on coins (soft currency), and (Dec 17) on lives and hammers too; the public game
   stays free and open, sending nothing; a fake store only as far as the
   examples need; `try 7` later, text first; the live ops calendar moves to
   Ch 29 and MMP postbacks to Ch 28. Opening story: EverQuest Landmark
@@ -1518,6 +1651,22 @@ Docker Desktop and nothing else.
 Things to do once the chapters are drafted, so the repository matches the
 book as it ends up:
 
+- **Simulator's tangled installs (Ben, Dec 18: "leave it, but make a note
+  of this as a clean up once the full book is drafted").** In
+  `sim/gemsim/play.py`, line 139 resets each day's clock to the player's
+  favorite hour without checking where the previous day's play ended
+  (sessions are 1.5 to 6 hours apart, line 235), so 225 of the Chapter 4
+  lake's 5,000 installs play two stretches at once: levels go backward by
+  time, or a level starts before the last one ends. Totals are right; only
+  timestamps overlap. Fix: carry the clock across days,
+  `t = max(t, p.install_ts, day * 86400 + ...)`, with `t` set before the
+  day loop. Then rerun every simulated number, figure, and Try it in
+  Chapters 4 to 10 (and later chapters by then); in Chapter 7, retell
+  "Gem Garden's Server" in the past tense ("the first time we ran it, it
+  caught a bug"), drop `tangled()` from the grade in
+  `code/ch07/replay_clients.py` or keep it as a check that finds none,
+  and update the 948 of 948 and 50 tangled in Ch 7, `WALKTHROUGH.md`,
+  `code/try_it.py`, and `server/test_ch07.ps1`.
 - **Story density pass (Ben, Dec 16: "once we have book draft we can
   sanitize it").** Keep drafting with Ben's stories for now. In the final
   pass, aim for one anchor story per chapter in the opening and at most one

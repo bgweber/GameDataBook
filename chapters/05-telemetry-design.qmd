@@ -389,8 +389,9 @@ layers of moss and two stones left.
 }
 ```
 
-The collector adds `server_ts` and a country from the request, so the
-client sends neither.
+The collector adds `server_ts`, a country from the request, and the
+version of the remote config the server was serving
+(@sec-the-game-server), so the client sends none of them.
 
 Each envelope field earns its place:
 
@@ -483,8 +484,9 @@ these prices. The events follow from that.
 | `inventory_changed` | Server | The hammer count changed | Yes | |
 | `store_viewed` | Client | The store opened, and from where | Yes | |
 | `purchase` | Server | A completed store purchase | Yes | 6,389 |
+| `purchase_reversed` | Server | A refund or chargeback took a purchase back | Yes | |
 | `account_linked` | Server | An install signed in to an account | Yes | |
-| `experiment_exposure` | Server | A player saw an experiment's variant | Planned | |
+| `experiment_exposure` | Server | A player saw an experiment's variant | Yes | |
 | `replay_shared` | Server | A player shared a `.replay` file | Planned | |
 
 : Gem Garden's events. Game says whether the web game has what each records today, plans to, or, for mobile, never will. Simulated is how many of each the simulator wrote for 100,000 installs over 60 days; a blank means the simulator doesn't send it. {#tbl-gem-garden-events tbl-colwidths="[27,9,44,9,11]"}
@@ -492,16 +494,16 @@ these prices. The events follow from that.
 Each contract says which of three groups its event is in, so the event list
 doubles as a record of what the game can do. Most events describe something
 the web game does today: levels, lives, coins, hammers, the store, and
-signing in. Three wait for features the game doesn't have yet. The game
-doesn't offer extra moves when a level runs out, run experiments, or save
-`.replay` files. One, `attribution`, only exists on mobile, where an MMP
+signing in. Two wait for features the game doesn't have yet. The game
+doesn't offer extra moves when a level runs out or save `.replay` files. One, `attribution`, only exists on mobile, where an MMP
 decides which campaign drove an install.
 
 The simulator in @sec-simulating-players writes eight of these events, the
 ones its players need: installs, attribution, heartbeats, level attempts,
 lives, coins, and purchases. Its players don't use hammers, open the store,
-or sign in, so those events wait for the web game's telemetry, which
-arrives with the game server (@sec-the-game-server).
+or sign in, so those events stay empty in its lake. The game server
+(@sec-the-game-server) writes the server's share of them whenever a
+player does.
 
 A few of these deserve a closer look.
 
@@ -706,8 +708,8 @@ to be maintained for every game.
 
 Gem Garden's contracts carry their tier, so the pipeline can treat the tier
 1 events as the standard set. In @tbl-gem-garden-events, `install`,
-`attribution`, `heartbeat`, `level_start`, `level_end`, and `purchase` are
-tier 1, `booster_used` and `extra_moves_offered` are tier 2, and the rest
+`attribution`, `heartbeat`, `level_start`, `level_end`, `purchase`, and
+`purchase_reversed` are tier 1, `booster_used` and `extra_moves_offered` are tier 2, and the rest
 are tier 3.
 
 ## Frontier Methods
@@ -751,9 +753,9 @@ have, and the validator reports each one.
 
 *Status: the contracts in `events/contracts/`, the validator, and the
 simulator's events work today. The contracts match what the web game does,
-but the game doesn't send events yet. The collector, with a file browser
-for the raw event files, arrives with the game server
-(@sec-the-game-server). `WALKTHROUGH.md` has the scripts one by one, and
+but the game doesn't send events yet. The game server's collector
+(@sec-the-game-server) checks the simulated players' events against the
+same contracts on the way in. `WALKTHROUGH.md` has the scripts one by one, and
 DuckDB queries for sessions and `seq` gaps. Tested with the tools image
 (Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
