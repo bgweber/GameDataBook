@@ -30,10 +30,7 @@ the game's rules, and the copy drifted away from the game. Every verdict
 the bots gave was a verdict on the copy. The fix is to have no copy. Gem Garden's
 simulated players play the real engine, the same one the browser runs, and
 the simulator checks its fast estimates against games played move by move,
-so it can tell when the two disagree. Later, I worked on
-simulating whole populations of players to predict what a game update would
-do before it shipped, using Markov chains over millions of simulated
-playthroughs in PySpark.[^c04-pyspark]
+so it can tell when the two disagree.
 
 The question under all of this goes back to the StarCraft bot in
 @sec-data-science-for-games. EISBot played to win. It played better than I
@@ -45,8 +42,6 @@ this chapter needs all of that. It isn't enough for it to play the game.
 It has to play the way the people it stands in for play, carry what
 happened in one session into the next, and quit for the reasons people
 quit. The simulator has to show how close it gets.
-<!-- Ben: add a sentence on what the Markov chain modeled (states,
-transitions) and what decision it informed, if you'd like more here. -->
 In my previous book, every model ran against a simulated ad market whose
 true click and install rates were known, so each prediction could be
 checked against the truth rather than only against attributed
@@ -492,7 +487,6 @@ showed how far the model was from what's knowable.
 The events the simulator writes follow a contract, and every later chapter
 depends on it. Next, we design that contract.
 
-[^c04-pyspark]: Ben Weber (Zynga), "Democratizing PySpark for Mobile Game Publishing," Game Developer, 2020. <!-- https://www.gamedeveloper.com/programming/democratizing-pyspark-for-mobile-game-publishing slides: https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221 -->
 [^c04-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "The Simulated World and Its Schemas." <!-- https://bgweber.github.io/AdtechBook/ -->
 [^c04-roohi]: Roohi, Relas, Takatalo, Heiskanen, and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY, 2020. <!-- https://arxiv.org/abs/2008.12937 -->
 [^c04-reguera]: Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind, and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020. <!-- https://www.nature.com/articles/s41598-020-60742-8 -->

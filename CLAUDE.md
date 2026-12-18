@@ -1561,14 +1561,12 @@ book as it ends up:
   grew and parity problems cascaded).
 - Ch 21: how to describe the book's own LLM-assisted bot building.
 - Ch 29: anything from Zynga's side of Empires & Puzzles to share.
-- Ch 4: what the Zynga Markov-chain simulation of game updates modeled
-  (states, transitions) and what decision it informed; a comment marks the
-  spot after the PySpark footnote.
 - Ch 13: the intended reading of the Halo 3 point ("we shouldn't take
   humans out of the loop").
-- Ch 10, 17, 23: what to include about Zynga data governance, what the
-  legacy simulator measured per level, and what the Zynga Markov-chain
-  simulation modeled.
+- Ch 10, 17, 23: what to include about Zynga data governance. (The
+  Crazy Cake Swap simulator measured the moves a bot needed to finish a
+  level; see Ch 3. The Zynga Markov-chain economy simulation was removed
+  from Ch 4 on Dec 17 at Ben's request; see the note in Ch 24.)
 - Ch 5: the v1 price ladder behind `extra_moves_offered.price_coins`
   (extra moves are planned, not built), the heartbeat interval (draft 60 s), the Hands-On
   ports and paths (8080 game, 8081 collector with a file browser), the
