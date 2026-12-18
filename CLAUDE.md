@@ -299,9 +299,22 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   everyone -0.31, random -0.37, top churn -0.32 (60% already gone), likely
   to come back -0.29, predicted uplift +0.39; pilot -0.32; revenue -$0.15
   a player for everyone, -$0.17 for the uplift rule.
-- **Design choice:** the offer is easier levels, not free refills (tried
-  first: free refills barely moved anything, +0.05 days, and cut revenue).
-  Easier levels have the uplift story: frustrated players gain, bored lose.
+- **The offer is a start booster (Ben, Dec 18: "do a hose and a
+  rainbow"; Royal Match has pre-level boosters placed at random):** every
+  level the player starts on days 7 to 20 begins with a Garden Hose and a
+  Rainbow on the board. Engine: optional level field `start_powerups`
+  (hose, sprinkler, rainbow, butterfly; up to 6), placed on plain gems
+  (not moss, vines, or obstacles) with the game's RNG after the deal;
+  levels without it are unchanged (no RULES_VERSION bump; golden replays
+  pass; new test `start_powerups_replace_plain_gems`; 63 tests). Measured
+  with `skill_rates.rs` (new 4th argument, `hose,rainbow`, same seeds) into
+  `sim/data/skill_rates_boost.csv` (8 minutes on 2 cores; stamp file too,
+  and `gemsim --stamp` now writes both): mean win rate 69.7% to 79.6%,
+  about +18 points at skill 0.2 down to +2 at 0.8. The simulator uses the
+  boosted table during the offer (`offer["start_powerups"]`). Earlier
+  versions tried: free refills (+0.05 days, cut revenue) and a skill bump
+  of 0.10 ("easier levels"), which Ben replaced since a real game can't
+  raise a player's skill.
 
 ### Threads from Ch 1 (Dec 17, 2026)
 

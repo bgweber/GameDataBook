@@ -36,6 +36,7 @@ fn blank(rows: usize, cols: usize, moves: u32) -> Level {
         hammers: None,
         storm_moves: None,
         acorn_drops: None,
+        start_powerups: None,
     }
 }
 
@@ -119,6 +120,36 @@ fn initial_board_has_no_matches_and_a_move() {
             }
         }
     }
+}
+
+#[test]
+fn start_powerups_replace_plain_gems() {
+    let mut lv = level("level_004.json");
+    let before = Game::new(lv.clone(), 3).unwrap();
+    lv.start_powerups = Some(vec!["hose".into(), "rainbow".into()]);
+    let a = Game::new(lv.clone(), 3).unwrap();
+    let b = Game::new(lv.clone(), 3).unwrap();
+    assert_eq!(a.state_hash(), b.state_hash(), "the same seed places them the same way");
+    let (mut hoses, mut rainbows, mut changed) = (0, 0, 0);
+    for r in 0..lv.rows {
+        for c in 0..lv.cols {
+            let (t, t0) = (a.tile(r, c), before.tile(r, c));
+            if t != t0 {
+                changed += 1;
+                let t = t.unwrap();
+                assert_eq!(t.color, t0.unwrap().color, "a start power-up keeps the gem's color");
+                match t.special {
+                    Special::LineRow | Special::LineCol => hoses += 1,
+                    Special::Rainbow => rainbows += 1,
+                    s => panic!("unexpected {s:?}"),
+                }
+            }
+        }
+    }
+    assert_eq!((hoses, rainbows, changed), (1, 1, 2), "exactly the two power-ups, nothing else moved");
+    // Without the field nothing is drawn, so the board is the one levels always had.
+    lv.start_powerups = None;
+    assert_eq!(Game::new(lv, 3).unwrap().state_hash(), before.state_hash());
 }
 
 #[test]

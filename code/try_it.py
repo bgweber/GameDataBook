@@ -474,7 +474,7 @@ def ch11(a) -> None:
 def ch14(a) -> None:
     n = a.installs if a.installs != 5000 else 20000
     print(f"Simulating {n:,} installs four ways, in memory: as they are, with easier and harder "
-          "levels, and with and without two weeks of easier levels from day 7 "
+          "levels, and with and without two weeks of start boosters from day 7 "
           "(about 3 minutes)...", flush=True)
     check(run(PY, "code/ch14/retention.py", "--installs", str(n), "--out", "retention_try.json"))
     r = json.loads((OUT / "ch14" / "retention_try.json").read_text())
@@ -489,7 +489,7 @@ def ch14(a) -> None:
         print(f"  {k} levels: the driver model predicts {arms[k]['model_says']:+.2f} days played, "
               f"the truth is {arms[k]['true_change']:+.2f}")
     t = r["targeting"]
-    print(f"  easier levels for two weeks, pilot effect {t['pilot_effect_days']:+.2f} days a player; "
+    print(f"  start boosters for two weeks, pilot effect {t['pilot_effect_days']:+.2f} days a player; "
           f"by why players quit: " + ", ".join(f"{k} {v['extra_days']:+.2f}" for k, v in t["by_reason"].items()))
     for name, v in t["rules"].items():
         print(f"  offer to {name}: {v['extra_days_per_player']:+.2f} days a player, "

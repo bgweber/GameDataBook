@@ -8,7 +8,7 @@ Writes five figures to assets/, as PNG, from out/ch14/retention.json:
   for waiting
 - churn-drivers: a Madden-style driver analysis, and what it predicts for
   easier and harder levels against the true change
-- churn-offer-reasons: the true effect of two weeks of easier levels, by
+- churn-offer-reasons: the true effect of two weeks of start boosters, by
   why the player would have quit, and by targeting rule
 - churn-deciles: the offer's true effect by decile of churn risk and of
   predicted uplift
@@ -153,9 +153,9 @@ def offer():
         a1.text(x + (0.04 if x > 0 else -0.04), i, f"{x:+.2f}", va="center",
                 ha="left" if x > 0 else "right", fontsize=9.4)
     a1.axvline(0, color=INK2, lw=0.8)
-    a1.set_xlim(-1.6, 1.2)
+    a1.set_xlim(min(v) - 0.5, max(v) + 0.5)
     a1.set_xlabel("Extra days played, days 7 to 34, per player")
-    a1.set_title("1. Two weeks of easier levels, by why players quit", loc="left", fontsize=10.4,
+    a1.set_title("1. Two weeks of start boosters, by why players quit", loc="left", fontsize=10.4,
                  x=-0.5)
     v = [t["rules"][k]["extra_days_per_player"] for k, _ in rules]
     a2.barh(range(len(v)), v, color=[BLUE if x > 0 else ORANGE for x in v], height=0.6)
@@ -165,7 +165,7 @@ def offer():
         a2.text(x + (0.02 if x > 0 else -0.02), i, f"{x:+.2f}", va="center",
                 ha="left" if x > 0 else "right", fontsize=9.4)
     a2.axvline(0, color=INK2, lw=0.8)
-    a2.set_xlim(-0.6, 0.6)
+    a2.set_xlim(min(v) - 0.25, max(v) + 0.3)
     a2.set_xlabel("Extra days played, days 7 to 34, per player offered")
     a2.set_title("2. The same offer, by who gets it (later installs)", loc="left", fontsize=10.4,
                  x=-0.5)
@@ -176,7 +176,7 @@ def offer():
 def deciles():
     t = RES["targeting"]
     fig, ax = plt.subplots(figsize=(6.6, 3.5))
-    fig.subplots_adjust(left=0.12, right=0.97, top=0.93, bottom=0.2)
+    fig.subplots_adjust(left=0.15, right=0.97, top=0.93, bottom=0.2)
     xs = list(range(1, 11))
     c = [t["by_churn_decile"][str(i)] for i in xs]
     u = [t["by_uplift_decile"][str(i)] for i in xs]

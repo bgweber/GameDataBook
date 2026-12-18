@@ -167,10 +167,11 @@ What to expect, and how long each takes on a laptop:
   AUC is 0.718 against the label and 0.568 against who truly quits by day
   21; for easier levels the driver model predicts -0.10 days played and
   the truth is -0.07, for harder levels +0.05 and -0.07; two weeks of
-  easier levels cost 0.45 days a player in the pilot, +0.76 for players
-  who would quit from frustration and -1.32 for boredom; and offered to
-  250 players by each rule, only the highest predicted uplift gains,
-  +0.39 days a player.
+  start boosters cost 0.64 days a player in the pilot, +0.80 for players
+  who would quit from frustration and -1.83 for boredom; and offered to
+  250 players by each rule, every rule loses days, the uplift rule least
+  of the model-based ones (-0.14), because the pilot is too small. With
+  100,000 installs the uplift rule gains (+0.26).
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
   of 12 campaign decisions agreeing.
 
@@ -536,7 +537,15 @@ python scripts/figures/ch14_figures.py
 
 It writes `out/ch14/retention.json`, which every number in the chapter
 comes from. To try another offer, change `OFFER` at the top of the script
-(`refills` gives free refills of lives a day; `ease` makes levels easier).
+(`start_powerups` is the chapter's start booster; `refills` gives free
+refills of lives a day; `ease` adds to the player's effective skill). The
+start booster's win rates come from the engine, from the `engine/` folder:
+
+```
+docker compose run --rm --entrypoint sh cargo -c "cargo run --release --example skill_rates levels 100 0,0.1,0.2,0.3,0.4,0.5,0.6,0.8,1 hose,rainbow > ../sim/data/skill_rates_boost.csv"
+```
+
+(about 8 minutes on two cores), then `docker compose run --rm sim --stamp`.
 
 ## Chapter 27: Predicting LTV
 

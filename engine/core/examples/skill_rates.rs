@@ -6,8 +6,11 @@
 //! For every level in a folder and every skill, it plays `games` games and
 //! prints one CSV row: level, skill, games, wins, mean moves used in wins, and
 //! the mean share of goal units left in losses.
-//!     cargo run --release --example skill_rates -- <folder> [games] [skills]
+//!     cargo run --release --example skill_rates -- <folder> [games] [skills] [start]
 //! e.g. skill_rates ../levels 120 0,0.25,0.5,0.75,1
+//! With `start`, a comma-separated list such as hose,rainbow, every level
+//! starts with those power-ups on the board (a start booster, Chapter 14),
+//! played on the same seeds as without them.
 use match3_core::*;
 use std::sync::{Arc, Mutex};
 
@@ -45,6 +48,9 @@ fn main() {
         .split(',')
         .map(|x| x.parse().unwrap())
         .collect();
+    let start: Option<Vec<String>> = std::env::args()
+        .nth(4)
+        .map(|a| a.split(',').map(|s| s.to_string()).collect());
     let mut names: Vec<String> = std::fs::read_dir(&dir)
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
@@ -65,10 +71,15 @@ fn main() {
         .map(|_| {
             let queue = Arc::clone(&queue);
             let dir = dir.clone();
+            let start = start.clone();
             std::thread::spawn(move || loop {
                 let Some((name, skill)) = queue.lock().unwrap().pop() else { break };
                 let text = std::fs::read_to_string(format!("{dir}/{name}")).unwrap();
-                let level = Level::from_json(&text).unwrap();
+                let mut level = Level::from_json(&text).unwrap();
+                if start.is_some() {
+                    level.start_powerups = start.clone();
+                    level.validate().unwrap();
+                }
                 let (mut wins, mut moves_won, mut left_lost) = (0u64, 0u64, 0.0f64);
                 for seed in 0..games {
                     let (won, moves, left) = play(&level, 1000 + seed, skill);

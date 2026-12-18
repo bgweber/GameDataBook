@@ -51,6 +51,8 @@ class Levels:
     moves_won: dict                        # level -> mean moves used in a win
     left_lost: dict                        # level -> mean share of goals left in a loss
     count: int = 0
+    boost_win: dict = field(default_factory=dict)        # level -> win rate by skill with start power-ups
+    boost_moves_won: dict = field(default_factory=dict)
     text: dict = field(default_factory=dict)   # level -> level JSON, for attempts played move by move
     start_goals: dict = field(default_factory=dict)
 
@@ -62,8 +64,9 @@ class Levels:
         span = self.count - start + 1
         return start + (level - self.count - 1) % span
 
-    def p_win(self, level: int, skill: float) -> float:
-        return float(np.interp(min(max(skill, 0.0), 1.0), self.skills, self.win[self.base(level)]))
+    def p_win(self, level: int, skill: float, boost: bool = False) -> float:
+        table = self.boost_win if boost else self.win
+        return float(np.interp(min(max(skill, 0.0), 1.0), self.skills, table[self.base(level)]))
 
     def play(self, base: int, skill: float, rng: np.random.Generator) -> dict:
         """Plays one attempt move by move with the engine's skill bot."""
@@ -115,7 +118,11 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     With `offer`, a dict, the player gets help on days `offer["days"]`
     (a pair counted from the install day, the second excluded), Chapter 14's
     retention offer: up to `refills` free refills of lives a day when they
-    run out, and levels made easier by `ease` (added to effective skill).
+    run out; levels made easier by `ease` (added to effective skill); and,
+    with `start_powerups`, every level started with a Garden Hose and a
+    Rainbow on the board, its result drawn from the win rates the bot
+    measured that way (data/skill_rates_boost.csv; attempts played move by
+    move don't get the power-ups).
     Without it, nothing changes: the offer check draws no random numbers. With `reseed`, a day counted from
     the install day and a seed, the player's random numbers start again from
     that seed on that day, so runs with and without an offer share the same
@@ -192,8 +199,10 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                 tries += 1
                 total += 1
                 skill = min(1.0, p.skill + p.learning * math.log1p(total)) - shift
+                boosted = False
                 if offer and offer["days"][0] <= day - first_day < offer["days"][1]:
                     skill += offer.get("ease", 0.0)
+                    boosted = bool(offer.get("start_powerups"))
                 base = lv.base(level)
                 allowed = lv.moves[base]
                 seed = score = None
@@ -210,9 +219,10 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                         result, left = ("storm" if used < allowed else "out_of_moves"), r["left_share"]
                 else:
                     # The fast speed: the result comes from the table.
-                    won = rng.random() < lv.p_win(level, skill)
+                    won = rng.random() < lv.p_win(level, skill, boosted)
                     if won:
-                        used = int(np.clip(round(rng.normal(lv.moves_won[base], 3.0)), 3, allowed))
+                        mw = lv.boost_moves_won[base] if boosted else lv.moves_won[base]
+                        used = int(np.clip(round(rng.normal(mw, 3.0)), 3, allowed))
                         result, left = "win", 0.0
                     elif lv.storm[base] and rng.random() < 0.3:
                         used = int(rng.integers(int(allowed * 0.5), allowed))

@@ -338,7 +338,41 @@ impl Game {
         if game.legal_swaps().is_empty() {
             game.shuffle();
         }
+        game.place_start_powerups();
         Ok(game)
+    }
+
+    /// A start booster: the level's `start_powerups` replace plain gems,
+    /// chosen with the game's RNG after the opening board is dealt. Gems on
+    /// moss or vines are skipped. Levels without the field draw nothing, so
+    /// they play exactly as before.
+    fn place_start_powerups(&mut self) {
+        let names = match &self.level.start_powerups {
+            Some(list) if !list.is_empty() => list.clone(),
+            _ => return,
+        };
+        let mut spots: Vec<(usize, usize)> = (0..self.rows)
+            .flat_map(|r| (0..self.cols).map(move |c| (r, c)))
+            .filter(|&(r, c)| {
+                let cell = &self.cells[self.idx(r, c)];
+                cell.jelly == 0 && !cell.vines && cell.blocker.is_none()
+                    && matches!(cell.tile, Some(t) if t.is_plain())
+            })
+            .collect();
+        for name in names {
+            if spots.is_empty() {
+                break;
+            }
+            let (r, c) = spots.swap_remove(self.rng.below(spots.len() as u32) as usize);
+            let special = match name.as_str() {
+                "hose" => if self.rng.below(2) == 0 { Special::LineRow } else { Special::LineCol },
+                "sprinkler" => Special::Bomb,
+                "rainbow" => Special::Rainbow,
+                _ => Special::Propeller,
+            };
+            let color = self.tile(r, c).map(|t| t.color).unwrap_or(NO_COLOR);
+            self.set_tile(r, c, Some(Tile { color, special, storm: 0 }));
+        }
     }
 
     pub fn from_json(json: &str) -> Result<Game, String> {

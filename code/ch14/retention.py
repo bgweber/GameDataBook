@@ -12,8 +12,10 @@ attempt drawn from the win-rate table) four times:
 - base: the game as it is;
 - easier and harder: every level a little easier or harder, from the first
   day (`shift` of -0.05 and +0.05 in the player's effective skill);
-- offer: help for two weeks, days 7 to 20 after install: levels a little
-  easier for that player (0.10 added to effective skill), for everyone. Each player's effect of the offer is
+- offer: a start booster for two weeks, days 7 to 20 after install: every
+  level the player starts begins with a Garden Hose and a Rainbow on the
+  board, with results drawn from the win rates the engine's bot measured
+  that way (sim/data/skill_rates_boost.csv), for everyone. Each player's effect of the offer is
   their result with it minus their result without it, so any targeting rule
   can be graded by adding up the effects of the players it picks. Days 0 to 6
   are the same in both; from day 7 on, the runs with and without the offer
@@ -49,7 +51,7 @@ from gemsim.players import make_players  # noqa: E402
 OUT = ROOT / "out" / "ch14"
 DAYS, INSTALL_DAYS, SEED = 60, 30, 4
 WEEK = 7                     # features come from days 0 to 6 after install
-OFFER = {"days": (7, 21), "ease": 0.10}   # two weeks of easier levels, days 7 to 20
+OFFER = {"days": (7, 21), "start_powerups": True}   # two weeks of start boosters, days 7 to 20
 PILOT_UNTIL = 14             # installs up to day 14 are the pilot; later ones are targeted
 HORIZON = 35                 # outcomes run to day 34
 SHIFT = 0.05                 # easier and harder levels

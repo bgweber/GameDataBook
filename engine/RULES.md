@@ -284,3 +284,12 @@ Layout characters: `.` playable, `#` hole, `J` jelly strength 1,
 Goal types: `{"type": "clear_jelly"}`,
 `{"type": "collect_color", "color": 2, "count": 30}`,
 `{"type": "score", "score": 5000}`.
+
+`start_powerups` is optional: a list of up to 6 power-ups placed on the
+board when the level starts, a start booster (Chapter 14's offer):
+`"hose"`, `"sprinkler"`, `"rainbow"`, or `"butterfly"`. After the opening
+board is dealt (and shuffled, if it had no move), each one replaces a
+plain gem chosen with the game's RNG, keeping the gem's color; gems on
+moss or vines are never chosen. A hose's direction is drawn from the
+RNG too. Levels without the field draw nothing extra, so they deal and
+play exactly as before (no rules-version change).

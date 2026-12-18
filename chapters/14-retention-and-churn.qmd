@@ -195,53 +195,65 @@ model learns associations. Where a change can be tested, with the experiments of
 ## From Churn Risk to an Offer
 
 Back to the decision from the opening, who to give an offer. Gem Garden's
-offer is two weeks of help, levels a little easier for that player from
-day 7 to day 20 after install. It's the kind of help a live game can give
-a player who is struggling, and it has the same problem as a discount in
-DC Universe Online. Some players it helps, some it doesn't, and for some it
-backfires.
+offer is a start booster for two weeks. From day 7 to day 20 after
+install, every level the player starts begins with a Garden Hose and a
+Rainbow already on the board, in place of two plain gems chosen at
+random. Royal Match sells the same kind of help, pre-level boosters that
+start a level with a Rocket, TNT, or Light Ball placed randomly on the
+board.[^c14-royal] It's the kind of help a live game gives a player who is
+struggling, and it has the same problem as a discount in DC Universe
+Online. Some players it helps, some it doesn't, and for some it backfires.
 
-The simulator plays every player twice from day 7, once with the offer
-and once without, with the same luck in both, four times over with
+The engine measures what the booster is worth. Its bot played all 50
+levels again with the two power-ups placed at the start, on the same seeds
+as the table in @sec-simulating-players, and its win rate rose from 69.7%
+to 79.6% across levels and skills. Weak players gain the most, about 18
+points at a skill of 0.2, and strong players almost nothing, 2 points at
+0.8. During the offer, the simulator draws the player's results from that
+second table.
+
+The simulator then plays every player twice from day 7, once with the
+offer and once without, with the same luck in both, four times over with
 different luck, so each player's effect of the offer is known. The first
-panel of @fig-churn-offer-reasons breaks the effect down by why the
-player would have quit without it. For the 2,546 players who would quit
-from frustration, the offer adds 0.80 days of play on days 7 to 34. For
-the 2,629 who would quit from boredom, it costs 1.24 days, because easier
-levels are exactly what bores them. On average it costs 0.31 days a
-player, and $0.15 of revenue, since players who don't get stuck don't buy
-refills.
+panel of @fig-churn-offer-reasons breaks the effect down by why the player
+would have quit without it. For the 2,546 players who would quit from
+frustration, the offer adds 0.81 days of play on days 7 to 34. For the
+2,629 who would quit from boredom, it costs 1.86 days, because easy wins
+on the first try are exactly what bores them. On average it costs 0.64
+days a player, and $0.19 of revenue, since players who don't get stuck
+don't buy refills.
 
-![The true effect of two weeks of easier levels, from day 7. 1, by why the player would have quit without it. 2, by who gets it, everyone or the 10% of the later installs each rule picks.](../assets/churn-offer-reasons.png){#fig-churn-offer-reasons fig-alt="Two panels stacked. Panel 1, extra days played per player by why the player would quit: from frustration, 2,546 players, plus 0.80; for no game reason, 5,422 players, minus 0.30; still playing at day 60, 2,383 players, minus 0.49; from boredom, 2,629 players, minus 1.24. Panel 2, extra days played per player offered, by rule: everyone minus 0.31; a random 10% minus 0.37; highest churn risk minus 0.32; highest churn risk among players likely to come back minus 0.29; highest predicted uplift plus 0.39. A note reads simulated data, 100,000 installs."}
+![The true effect of two weeks of start boosters, a Garden Hose and a Rainbow on the board at the start of every level, from day 7. 1, by why the player would have quit without it. 2, by who gets it, everyone or the 10% of the later installs each rule picks.](../assets/churn-offer-reasons.png){#fig-churn-offer-reasons fig-alt="Two panels stacked. Panel 1, extra days played per player by why the player would quit: from frustration, 2,546 players, plus 0.81; for no game reason, 5,422 players, minus 0.61; still playing at day 60, 2,383 players, minus 0.88; from boredom, 2,629 players, minus 1.86. Panel 2, extra days played per player offered, by rule: everyone minus 0.64; a random 10% minus 0.77; highest churn risk minus 0.44; highest churn risk among players likely to come back minus 0.53; highest predicted uplift plus 0.26. A note reads simulated data, 100,000 installs."}
 
 The second panel targets the offer, as a team would, at 10% of the
 players, using only what it could know on day 7. The rules are trained on
 the installs from the first 14 days and applied to the 12,980 later ones.
-Giving the offer to the players with the highest churn risk does no better
-than giving it at random. Of the players it picks, 60% have already quit
-and can't be reached in the game, and 35% would quit from boredom, the
-players the offer hurts. Skipping the lost causes, by also requiring a
-good chance that the player comes back, which is the DC Universe Online
-idea of not wasting offers, helps a little and still loses days.
+Giving the offer to the players with the highest churn risk loses less
+than giving it at random, but only because 60% of the players it picks
+have already quit, so the offer can't reach them to do harm. Of the rest,
+many would quit from boredom, 35% of the group, the players the offer
+hurts. Skipping the lost causes, by also requiring a good chance that the
+player comes back, the DC Universe Online idea of not wasting offers,
+reaches more of them and loses 0.53 days a player.
 
 What works is to measure the offer's effect directly. The rule that gains
-days, 0.39 a player, comes from a pilot. Half of the earlier installs got
-the offer at random. On average the pilot lost 0.32 days a player, so the
+days, 0.26 a player, comes from a pilot. Half of the earlier installs got
+the offer at random. On average the pilot lost 0.67 days a player, so the
 offer looked like a failure. But a model of the outcome for the players
 who got it, and another for the players who didn't, together predict each
-player's gain from the offer, and the 10% with the highest predicted gain
-are three times as likely to be players who would quit from frustration as
-players who would quit from boredom, 31% against 10%. This is the two-model approach called a
-T-learner.[^c14-kunzel] @fig-churn-deciles shows what each score finds,
-decile by decile. Churn risk has no clear relationship with the offer's
-effect. Predicted uplift does, and the top decile is the only group where
-the offer pays.
+player's gain from the offer. The 10% with the highest predicted gain are
+four times as likely to be players who would quit from frustration as
+players who would quit from boredom, 34% against 8%. This is the
+two-model approach called a T-learner.[^c14-kunzel] @fig-churn-deciles
+shows what each score finds, decile by decile. Churn risk sorts players
+only loosely by the offer's effect. Predicted uplift sorts them steadily,
+and its top decile is the only group where the offer pays.
 
-![The true effect of the offer by decile of each score, among the later installs. Churn risk doesn't sort players by what the offer does for them. Predicted uplift, from a model fit on a randomized pilot, does, and only its top decile gains.](../assets/churn-deciles.png){#fig-churn-deciles fig-alt="A line chart of true extra days played per player, by decile from 1 to 10. A gray line, by churn risk, wanders between about minus 0.6 and 0, with no trend. A blue line, by predicted uplift, rises steadily from about minus 0.77 in decile 1 to minus 0.10 in decile 9 and jumps to plus 0.39 in decile 10. A note reads simulated data, 100,000 installs."}
+![The true effect of the offer by decile of each score, among the later installs. Churn risk sorts players only loosely by what the offer does for them. Predicted uplift, from a model fit on a randomized pilot, sorts them steadily, and only its top decile gains.](../assets/churn-deciles.png){#fig-churn-deciles fig-alt="A line chart of true extra days played per player, by decile from 1 to 10. A gray line, by churn risk, rises unevenly from about minus 1.0 in the lowest deciles to between minus 0.3 and minus 0.5 in the highest. A blue line, by predicted uplift, rises steadily from about minus 1.4 in decile 1 to minus 0.3 in decile 9 and jumps to plus 0.26 in decile 10. A note reads simulated data, 100,000 installs."}
 
 The uplift model isn't precise. Its ranking of individual players
-correlates with their true effects at only 0.085. Its top decile still
-gains, and it costs $0.17 of revenue a player, a trade a team would have
+correlates with their true effects at only 0.13. Its top decile still
+gains, and it costs $0.37 of revenue a player, a trade a team would have
 to weigh. Uplift marketing sorts people into four groups: persuadables,
 whom an offer changes; sure things, who would do the good thing anyway;
 lost causes, whom nothing reaches; and sleeping dogs, whom an offer makes
@@ -327,15 +339,17 @@ docker compose run --rm try 14
 
 It simulates 20,000 installs in memory several times: as they are, with
 easier and harder levels, and in pairs with and without two weeks of
-easier levels from day 7. It prints the churn label's precision for each
+start boosters from day 7. It prints the churn label's precision for each
 window, the churn model's AUC against the label and against the truth, the
 driver model's predictions for easier and harder levels beside the true
 changes, the offer's effect by why players quit, and the effect of each
 targeting rule. To try a different offer, change `OFFER` at the top of
 `code/ch14/retention.py`, for example to `{"days": (7, 21), "refills":
-99}`, free refills of lives instead of easier levels, and run it again.
-With 20,000 installs, the targeting rules pick about 250 players each, so
-their effects are noisy. The chapter's numbers come from 100,000 installs.
+99}`, free refills of lives instead of start boosters, and run it again.
+With 20,000 installs, the result changes direction. The pilot has only
+about 3,500 players, too few for the uplift model to find the players the
+offer helps, and even its top 10% lose days. The chapter's numbers come
+from 100,000 installs, where the pilot has 18,014.
 
 *Status: runs today with Docker, in about three minutes in the cloud.
 Tested with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
@@ -349,9 +363,9 @@ truly gone. We fit survival curves that respect censoring, and built a
 churn model whose AUC of 0.757 against its own label fell to 0.603 against
 who would really quit next. A Madden-style driver analysis read sessions
 and win rate as drivers, and the simulator showed that both easier and
-harder levels cost players. An offer of easier levels helped frustrated
-players, hurt bored ones, and lost days on average, even when aimed at the
-highest churn risk. Only a model of uplift from a randomized pilot found
+harder levels cost players. A start booster helped frustrated players,
+hurt bored ones, and lost days on average, even when aimed at the highest
+churn risk. Only a model of uplift from a randomized pilot found
 the players it helps. Churn models describe who leaves. Deciding who to
 act on takes an experiment. Next, we sort players into segments, and
 look for the ones who aren't playing fair.
@@ -362,6 +376,7 @@ look for the ones who aren't playing fair.
 [^c14-wooga-def]: Nick Lim, "Churn Prediction and Prevention in High Value Players," Game Developer, October 14, 2014, on Runge, Gao, Garcin, and Faltings (Wooga and EPFL), "Churn Prediction for High-Value Players in Casual Social Games," IEEE CIG, 2014. <!-- https://www.gamedeveloper.com/business/churn-prediction-and-prevention-in-high-value-players -->
 [^c14-madden]: Ben G. Weber, Michael John, Michael Mateas, and Arnav Jhala, "Modeling Player Retention in Madden NFL 11," IAAI, 2011. <!-- https://ojs.aaai.org/index.php/AAAI/article/view/18864 -->
 [^c14-madden-2]: Ben G. Weber, Michael John, Michael Mateas, and Arnav Jhala, "Modeling Player Retention in Madden NFL 11," IAAI, 2011. <!-- https://ojs.aaai.org/index.php/AAAI/article/view/18864 -->
+[^c14-royal]: Dream Games, "Using Boosters," Royal Match help center. <!-- https://dreamgames.helpshift.com/hc/az/3-royal-match/faq/8-using-boosters -->
 [^c14-kunzel]: Sören R. Künzel, Jasjeet S. Sekhon, Peter J. Bickel, and Bin Yu, "Metalearners for Estimating Heterogeneous Treatment Effects Using Machine Learning," *PNAS*, 2019. <!-- https://doi.org/10.1073/pnas.1804597116 -->
 [^c14-perianez]: África Periáñez, Alain Saas, Anna Guitart, and Colin Magne (Silicon Studio), "Churn Prediction in Mobile Social Games: Towards a Complete Assessment Using Survival Ensembles," IEEE DSAA, 2016. <!-- https://arxiv.org/abs/1710.02264 -->
 [^c14-kristensen]: Jeppe Theiss Kristensen and Paolo Burelli (IT University of Copenhagen and Tactile Games), "Combining Sequential and Aggregated Data for Churn Prediction in Casual Freemium Games," IEEE Conference on Games, 2019. <!-- https://arxiv.org/abs/2209.03184 -->
