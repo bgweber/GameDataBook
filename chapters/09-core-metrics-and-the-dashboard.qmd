@@ -1,45 +1,514 @@
 # Core Metrics and the Dashboard {#sec-core-metrics-and-the-dashboard}
 
-::: {.callout-note}
-## Coming soon
+<!-- Sources and status, kept out of the rendered book. First draft, Dec 17,
+2026. Ben's accounts (Dec 17, 2026): Mark Pincus's "golden metric" at
+Zynga, one atomic action per title (hands played in Zynga Poker, moves
+made in Words With Friends), used as the yardstick for A/B tests in EOS;
+Twitch's five-minute plays; EA's session days, which Ben argues was a
+golden metric. Public sources: Twitch's 2015 Science blog post and
+Mixpanel's profile of Twitch's data team; EA's testimony to the UK
+Parliament (June 19, 2019) and the FIFA Ultimate Team Lunar New Year
+rewards; Anshul Dhawan's project page and Zynga's patent for EOS's name and
+design (Ben: cite these two, not the engineer's portfolio site). No public
+source uses "golden metric" for Zynga, so it's Ben's account. The
+dashboard tool history is Ben's (Tableau at Microsoft Studios, SOE, and
+Zynga; R, R Markdown, and Shiny at EA; Mode at Twitch; Databricks
+dashboards at Zynga; Redash at Aarki; now Claude, with the AdtechBook's
+DSP console as the example); Ben asked for broad strokes, not a timeline.
+SOE's standardized dashboards were built when the company was SOE; the
+meetings talk came after the rename to Daybreak. Operational monitoring
+is kept short and engineering-owned (Ben, Dec 17). The 30% store fee is
+an assumption, stated as such; ROAS uses net revenue (Ben's rule). Numbers
+come from code/ch09/metrics.py on the 100,000-install reference lake
+(seed 4) after code/ch08/pipeline.py; results in out/ch09/metrics.json.
+"Day 30" is Feb 3, 2026, the simulator's last day of installs. Figures
+come from scripts/figures/ch09_figures.py; the dashboard screenshot is
+out/ch09/dashboard.html as of Feb 3, taken with Playwright, and its
+smallest text prints below 7 pt, as screenshots do. Ch 7's note that no
+public source names EOS is out of date; update it with these sources. -->
 
-This chapter is a placeholder. It takes up one question: How do you define a game's core metrics once, so every report, notebook, and alert agrees?
+When I worked at Zynga, Mark Pincus had a name for the one number that
+said whether players were engaged. He called it the golden metric, and it
+was a single atomic action, chosen for each game. In Zynga Poker it was hands played,
+and in Words With Friends it was moves made. The action differed from
+title to title, but every game had one, so engagement could be compared
+across the whole portfolio. The golden metric was also how experiments
+were judged. Zynga ran its A/B tests through EOS, its Experimentation and
+Optimization Service, a platform that let product managers and analysts
+configure, segment, and ship experiments without waiting on
+engineering.[^c09-eos] Zynga's patents describe the service building
+models of player segments and serving each segment a variant of the
+game.[^c09-eos-patent] In my experience, the yardstick for those tests was
+the game's golden metric.
 
-It will cover:
+I've seen the same idea at two other companies, under other names. At
+Twitch, a visit counted as a success if the viewer watched a piece of
+content for more than five minutes.[^c09-twitch] The data team chose that
+target because it worked whether or not the viewer was logged
+in.[^c09-twitch-mixpanel] At Electronic Arts, the measure was session
+days. When the UK Parliament asked EA about the longest recorded play time
+in FIFA, EA said it didn't record play time and looked at session days
+instead, the days a player opened and played the game.[^c09-ea-session-days]
+EA even showed players their count. FIFA Ultimate Team's Lunar New Year
+rewards were tiered by how many session days a player had since
+launch.[^c09-fut-rewards] I'd argue that session days was EA's golden
+metric, even if nobody called it that.
 
-- DAU, MAU, retention, ARPDAU, ARPPU, and payer conversion
-- Breakdowns by platform and geo
-- The user walk: new, returning, reactivated, and newly inactive players
-- Metric definitions as code
-- Annotating the dashboard with events, sales, and content drops
-- Metrics when some players are anonymous or have opted out
+![The golden metric at three companies, and Gem Garden's. Each counts something different: an action, a view that lasted, or a day of play.](../assets/golden-metrics.png){#fig-golden-metrics fig-alt="A diagram with four rows, each a company with two boxes joined by arrows. Zynga, one action per game: hands played in Zynga Poker, moves made in Words With Friends; the yardstick for A/B tests in EOS, across the portfolio. Twitch, a view that lasted: watching content for more than five minutes; the measure of a successful visit, logged in or not. EA, days not hours: session days, days a player opened and played the game; how EA measured FIFA play, shown to players in FUT rewards. Gem Garden, in dashed outline, one action like Zynga: level attempts per active player, per day; the dashboard's golden metric, with session days alongside it."}
 
-It draws on the sources below.
+The three look different (@fig-golden-metrics). Zynga counted an action,
+Twitch counted a view that lasted, and EA counted days. What they have in
+common is that each company decided, once, what engagement meant, wrote
+it down as something countable, and then used the same number
+everywhere. That's what this chapter is about. A game's core metrics are
+only useful if every report, notebook, alert, and experiment computes them
+the same way, and the way to get there is to define them once, as code,
+and build everything else on the definitions.
+
+We start with the golden metric and check candidates for Gem Garden's
+against the simulator's ground truth. Then we define the standard
+free-to-play metrics, build the user walk that explains why DAU moved, and
+put the definitions in code. Finally, we look at dashboards: the tools
+I've used, what Gem Garden's dashboard shows, and the separate kind of
+dashboard that engineering uses to keep the game running.
+
+## Choosing a Golden Metric
+
+A golden metric answers one question, whether players are engaged. The three
+examples show the choices in defining one:
+
+- **An action or a span of time.** Zynga counted actions, Twitch a view
+  of a minimum length, and EA days. An action is closest to the game's
+  design, and it changes when the design does. Time and days are the same
+  for every game, which makes them easier to compare across a portfolio
+  and harder to connect to a feature.
+- **Depth or habit.** Hands per day measures how much a player plays.
+  Session days measures how regularly. A player who binges one weekend
+  and a player who plays ten minutes every day can have the same hours
+  and very different futures.
+- **One per game or one for everything.** Zynga's action differed by
+  title and was compared across them. Twitch's threshold was one rule for
+  the whole product.
+
+A golden metric also needs a counterweight. Twitch's own analysis found
+that a change could move its two measures in opposite directions. When
+Twitch tested localized directories, minutes watched rose 1.5% while the
+success ratio fell 12%, because viewers searched for something to watch
+more often. Its data team treated minutes watched as the more reliable
+criterion for A/B tests.[^c09-twitch-ab] A single number is a good
+headline and a poor objective, and @sec-experiments comes back to this.
+
+The simulator lets us check which candidate best predicts what a studio
+cares about, whether a player is still playing a month later. For each of
+the 100,000 installs, the code below measures six candidates over the
+install's first week and asks how well each one picks out the players the
+simulator says were still playing 30 days after installing, about 12% of
+them. The score is the area under the ROC curve (AUC), where 0.5 is
+chance and 1.0 is perfect (@fig-golden-candidates).
+
+![Candidate golden metrics for Gem Garden, each measured over an install's first week, scored by how well it picks out players the simulator says were still playing 30 days after installing. Session days, a measure of habit, does best; revenue barely beats chance. 100,000 simulated installs.](../assets/golden-candidates.png){#fig-golden-candidates fig-alt="A horizontal bar chart of AUC, from 0.5 to 0.76, for six candidates measured over an install's first week. Session days, in orange, scores 0.723; sessions 0.710; minutes played 0.694; level attempts, in blue, 0.690; levels cleared 0.674; and revenue 0.506, barely above chance."}
+
+Session days does best, at 0.723. Counts of play (sessions, minutes, and
+level attempts) come next, between 0.69 and 0.71, and levels cleared does
+slightly worse, because a skilled player clears levels quickly whether or
+not they're hooked. Revenue is close to chance at 0.506. Most players
+never pay, so a week of revenue says almost nothing about most of them.
+
+That's a point in favor of EA's choice, and it's the reason I'd watch
+session days alongside any action count. But Gem Garden's golden metric is
+level attempts per active player per day, for the same reason Zynga
+picked an action. It's the thing the game is made of, so it moves when a
+level gets harder, a booster changes, or a feature lands, and a designer
+can act on it. The dashboard shows both. The simulator's players are a
+model, so treat the ranking as a method to repeat on your own game's
+data, not a result about every game.
+
+The same property is the metric's weakness. A failed attempt counts as
+much as a win, so a harder level raises attempts per active player while
+it frustrates the people playing it. A team chasing the number could make
+levels harder and watch it climb as players quit. Easier levels can do
+the opposite. Players clear them on the first try, attempts fall, and the
+game may be better for it. So Gem Garden never reads its golden metric
+alone. Session days can't be raised by making levels harder, and the win
+rate, wins divided by attempts, shows whether more attempts came from
+more play or more failure. Both come from the same `player_days` table.
+@sec-experiments returns to this when a change is tested.
+
+## Core Metrics
+
+Most free-to-play games report the same handful of metrics. Each one
+needs a definition precise enough that two analysts computing it get the
+same number (@tbl-core-metrics). The definitions below are Gem Garden's,
+and the values are from day 30 of the reference simulation, its last day
+of new installs.
+
+| Metric | Definition | Day 30 |
+|---|---|---|
+| DAU | Installs that played that day (UTC) | 16,984 |
+| MAU | Installs that played in the 30 days ending that day | 100,000 |
+| DAU/MAU | DAU over MAU, often called stickiness | 0.17 |
+| ARPDAU | Net revenue per daily active player | $0.043 |
+| Payer conversion | Players who paid that day, as a share of DAU | 1.02% |
+| ARPPU | Net revenue per paying player that day | $4.17 |
+| Golden metric | Level attempts per DAU | 10.8 |
+
+: Gem Garden's core daily metrics, on day 30 of the reference simulation. MAU equals all 100,000 installs because every install so far played within the last 30 days. {#tbl-core-metrics tbl-colwidths="[20,58,22]"}
+
+Each definition hides a decision:
+
+- **What counts as active.** Gem Garden counts an install as active on a
+  day it sent a heartbeat or made a purchase. Some studios count any
+  event, and some count a session start, which moves a player who plays
+  across midnight to one day or the other.
+- **Whose day.** Gem Garden uses UTC days, like the lake. A studio with
+  most of its players in one country may report in that country's time
+  zone. Pick one and use it everywhere; @sec-the-lake shows what mixing
+  them does.
+- **Installs or people.** These metrics count install IDs. A player with
+  two devices counts twice, and a reinstall looks like a new player.
+  @sec-identity measured the difference. Counted by install ID, D30
+  retention was 2.6%, against 5.8% for the people behind those installs.
+- **Gross or net.** ARPDAU and ARPPU here use net revenue: what players
+  paid, less the store's share. The store fee is an assumption, 30% in
+  Gem Garden's code, and it's one constant to change. The book uses net
+  revenue wherever revenue is compared to cost, as @sec-predicting-ltv
+  and @sec-user-acquisition-and-attribution do.
+
+Retention is defined by install cohort, not by day. Day-N retention is
+the share of a day's installs that played exactly N days later, so D1
+retention for Monday's installs is measured on Tuesday. Pooled over every
+cohort with 30 days of data, Gem Garden's retention is 35.5%, 18.9%, and
+5.7% on Android at D1, D7, and D30, and 38.1%, 20.9%, and 6.1% on iOS.
+@sec-retention-and-churn models it.
+
+## The User Walk
+
+DAU tells you how many players there were. It doesn't tell you why the
+number changed, and a flat DAU can hide a game that's losing its players
+and replacing them just as fast. The user walk splits each day's change
+into its parts.
+
+Each player active today is one of three kinds:
+
+- **New**, on the day of their install.
+- **Returning**, if they also played yesterday.
+- **Reactivated**, if they didn't play yesterday but played before.
+
+And each player active yesterday but not today is **lapsed**. Today's DAU
+is yesterday's, minus lapsed players, plus new and reactivated ones. The
+walk always adds up, which makes it a good check on the pipeline
+(@fig-user-walk).
+
+![The user walk on the reference simulation. A: day 30's DAU from the day before's, step by step. B: DAU by kind of player every day; after the last day of installs, new players stop and DAU falls back on returning and reactivated players.](../assets/user-walk.png){#fig-user-walk fig-alt="Two panels. Panel A is a waterfall chart: DAU the day before was 17,009; 7,237 lapsed, shown as an orange drop; 3,003 new players and 4,209 reactivated players, shown as green and blue rises; DAU on Feb 3 is 16,984. The title notes 9,772 players played both days. Panel B is a stacked area chart of DAU over the 60 days of the simulation, split into returning (gray), reactivated (blue), and new (green). DAU rises to about 17,000 by day 30, with new players on top each day; a dashed line marks the last day of new installs at day 30, after which the new layer disappears and DAU falls to about 4,000 by day 60."}
+
+On day 30, DAU barely moved, from 17,009 to 16,984. The walk shows that
+under the flat line, 7,237 players lapsed and were replaced by 3,003 new
+players and 4,209 who came back after a day or more away. Only 9,772
+played both days. Panel B shows the walk over the whole simulation. While
+installs arrive, new players are the top layer of every day. When they
+stop, DAU falls back on returning and reactivated players, and the game's
+retention shows through. The same shape is what a studio sees when user
+acquisition is paused.
+
+## Metrics as Code
+
+Without shared definitions, a game ends up with more than one DAU. The
+dashboard computes it one way, a notebook another, and an alert a third,
+and each is defensible. The fix is the one the golden metric already
+implies. Define each metric once, and make everything else read the
+definition. It's the rule Gem Garden's engine follows for the game's rules
+and its contracts follow for events, applied to numbers.
+
+At Sony Online Entertainment, we built standardized dashboards for
+standardized metrics across the live titles, in Tableau.[^c09-soe]
+Later, after the company had become Daybreak Game Company, I wrote about how we ran analytics with the game teams, and the
+first recommendation was to agree on the metrics, and how they relate,
+before the meetings, so that discussions didn't stall on what to track.
+Daybreak tracked six KPIs across all of its games, and studio leads got
+automated reports on them.[^c09-meetings] Other studios have described
+the same move. Kolibri Games, the studio behind Idle Miner Tycoon, set out
+to centralize its data for business, marketing, and game KPI reporting,
+with one warehouse and one visualization tool for every
+team.[^c09-kolibri] An industry essay on game analytics put the point in
+five words, "Shared definitions create shared decisions."[^c09-dof] And as a
+game matures, the definitions can get more specific to it. Mature studios
+create custom KPIs that depend on the game, which is the golden metric by
+another name.[^c09-ironsource]
+
+Gem Garden's definitions live in `code/ch09/metrics.py`. Each metric is a
+name, a label, a SQL expression, and a sentence of documentation, all
+computed over one table, `player_days`, with one row per install per day
+it played. An excerpt, simplified slightly:
+
+```python
+METRICS = {
+    "dau": {
+        "label": "DAU",
+        "sql": "count(DISTINCT install_id)",
+        "doc": "Installs that played that day (UTC).",
+    },
+    "arpdau": {
+        "label": "ARPDAU",
+        "sql": "sum(gross_usd) * 0.7"
+               " / count(DISTINCT install_id)",
+        "doc": "Net revenue per daily active player.",
+    },
+    "attempts_per_dau": {
+        "label": "Level attempts per DAU",
+        "sql": "sum(attempts) / count(DISTINCT install_id)",
+        "doc": "Gem Garden's golden metric.",
+    },
+}
+```
+
+One function turns any set of definitions into a query, by day and
+optionally by a breakdown such as platform or country. The dashboard, the
+table by country, and the notebooks in later chapters all call it, so
+DAU by country adds up to DAU, and ARPDAU on the dashboard is ARPDAU in
+the analysis:
+
+```python
+q = metric_query(["dau", "arpdau"], by="platform")
+```
+
+Because every metric is a sum or a count over `player_days`, they all
+agree on who was active. The script also checks itself. The user walk
+must add up to DAU every day, and total revenue must match the
+simulator's truth; on the reference lake it does, at $34,480.11. A real
+studio has no truth to check against, so its checks compare layers, which
+@sec-governance-lineage-quality-and-privacy turns into tests.
+
+Two metrics don't fit the pattern, and they're computed apart. MAU is a
+count over a rolling 30 days, not a sum over one day, and retention is
+measured by install cohort. Both still read `player_days`, so they agree
+with everything else on who played.
+
+## Dashboards
+
+The definitions are the part that lasts. The tool that shows them
+changes, and in my career it changed at nearly every job. I've used
+desktop and server BI tools, like Tableau, which was the standard in
+analytics for a long time, good both for exploring data on the desktop
+and for publishing dashboards on a schedule. I've used cloud offerings
+like Google Data Studio, hosted vendors like Mode, notebook platforms
+with dashboards built in, like Databricks, and open-source tools like
+Redash. At EA, I built reports with R, R Markdown, and Shiny, a stack I
+wouldn't recommend today.[^c09-viz]
+
+One difference between tools mattered more than any feature. At Twitch,
+Mode put the SQL behind each chart next to the chart, so anyone could see
+how a number was computed and reuse the query. With Tableau, the
+underlying query was often hard to find. A dashboard number you can't
+trace to its query is one nobody can check, and when two dashboards
+disagree, there's no way to find out why. That's a lineage problem, and
+@sec-the-lake and @sec-governance-lineage-quality-and-privacy deal with
+it at the level of tables.
+
+The newest change is that a dashboard can be generated. The reference DSP
+in my previous book has a console that grew chapter by chapter, with
+pages for live traffic, model reports, and spend, built with an AI coding
+agent from the data the system already had.[^c09-adtech] When the metric
+definitions are code, a dashboard becomes something you regenerate when
+the questions change, not something you maintain by hand.
+
+Gem Garden's dashboard is one HTML page, written by
+`code/ch09/dashboard.py` from the definitions and the gold tables, with no
+server and nothing to install (@fig-dashboard). It has seven parts:
+
+- **Headline tiles** for the numbers people ask about first, each with
+  its change from a week before.
+- **Trends** for DAU by platform, ARPDAU, and the golden metric.
+- **The user walk**, so a change in DAU comes with its explanation.
+- **Retention curves**, by platform.
+- **A table by country**, from the same definitions.
+- **The definitions themselves**, at the bottom of the page.
+- **Provisional days, marked.** The last three days are shaded, because
+  late events can still change them, as @sec-the-lake measured.
+
+![Part of Gem Garden's dashboard, generated from the metric definitions and the lake's gold tables, as of day 30 of the reference simulation. The last three days are marked provisional. The full page also has conversion and golden-metric tiles, retention curves, a table by country, and the definitions.](../assets/dashboard.png){#fig-dashboard fig-alt="Screenshot of part of a web dashboard titled Gem Garden, as of Feb 3, 2026, final through Jan 31 with the last three days provisional, simulated players. Four tiles: DAU 16,891, up 11.9% on a week before; new installs 3,889, up 0.6%; D1 retention 35.7% for installs of Jan 30; ARPDAU net $0.044, up 7.4%. Four panels in two columns: DAU by platform, rising from about 2,000 to 10,000 on Android and 7,000 on iOS, with the last days shaded as provisional; the user walk for the last 14 final days as stacked bars of returning, reactivated, and new players above zero and lapsed players below; ARPDAU net of store fees, between about $0.03 and $0.06; and the golden metric, level attempts per DAU, rising from 9 to about 11 and leveling off."}
+
+The definitions table at the bottom matters more than it looks. When
+someone asks what DAU means, the answer is on the page, and it's the
+same text the code uses.
+
+The dashboard can only show what the lake has. One thing it can't show
+is why a number moved because of something outside the data: a sale, an
+event, a feature launch, or a store featuring. A spike from an event
+read as growth leads to bad decisions, so live ops calendars belong on
+the dashboard as annotations. @sec-live-ops builds that calendar.
+
+## Operational Metrics
+
+There's a second kind of dashboard in every studio, and analysts rarely
+build it. Operational metrics are about keeping the game running: players
+online minute by minute, requests per second to each API, error rates,
+and latency. They come from the game servers, not the lake, and they're
+owned by the engineering team that runs those servers, as
+@sec-the-game-server described (@fig-metric-paths).
+
+![Two paths from the game to a dashboard. Analytics reads one set of definitions over the lake, with numbers that are final after a few days. Operations samples the servers every few seconds, for live health and paging.](../assets/metric-paths.png){#fig-metric-paths fig-alt="A diagram in two stages. Stage 1, analytics, one set of definitions read by every report: a gray Lake box (silver and gold tables, updated daily, Chapter 8) leads to a blue player_days box (one row per install per day played), then to a bolder blue Definitions box (DAU, retention, ARPDAU, golden metric, as code), which fans out to four green boxes: Dashboard, Notebooks, Alerts, and Experiments. A note says owned by analytics, daily, final after a few days, and the same number everywhere. Stage 2, operations, live health of the servers, owned by engineering: orange boxes for Game servers (players online, requests, errors, latency), Metrics agent (counters sampled every few seconds), and Time-series store (minutes to weeks of history), fanning out to Ops dashboard, Paging, and Launch room. Notes list open source Grafana, cloud Google Cloud Monitoring, or managed Datadog, and say that players online this minute won't match DAU from the lake, and shouldn't, because they count different things."}
+
+A game backend service's own documentation gives a good picture of what
+these dashboards hold. Its game health dashboards show players connected
+right now and the change from a minute before, players connected by
+platform and by server region, and players in matches, by match
+pool.[^c09-accelbyte] The tools are their own category, too: open-source
+tools like Grafana, the cloud providers' own monitoring, such as Google
+Cloud Monitoring (which used to be called Stackdriver),[^c09-gcm] and
+managed services like Datadog.
+
+For the analytics team, three things matter about this second path:
+
+- **The numbers won't match, and shouldn't.** Players online at 8 p.m.
+  and DAU count different things, over different windows, from different
+  sources. When someone puts them side by side, explain the difference
+  instead of reconciling them.
+- **Launches and incidents are when the two meet.** On a launch day,
+  the two are read side by side, and the analytics team needs to know
+  where the ops dashboards are and what they mean.
+- **Analytics metrics can catch operational problems.** Rovio describes
+  an alert on a low number of purchases that caught an in-game event
+  that had stopped working.[^c09-rovio] The lake is slower than the ops
+  path, but it sees things servers can't, like a store that's up and
+  selling nothing. @sec-red-alerts builds those alerts.
+
+## Players Who Aren't Counted
+
+Every metric in this chapter counts only what the lake can see.
+Players who declined analytics send no client events, so they're not in
+DAU, retention, or the golden metric. Their purchases still reach the
+lake as server events (@sec-the-game-server), so revenue includes them.
+That makes ARPDAU slightly too high whenever consent is incomplete,
+because the numerator has every payer and the denominator only the
+players who agreed to be counted. In the reference lake everyone consented, so the
+two agree. A studio should report coverage next to each metric, the share
+of players or revenue it can see, and @sec-governance-lineage-quality-and-privacy
+covers what consent allows.
+
+Anonymous players are counted, but by install, not by person. As
+@sec-identity showed, that makes retention look worse than it is, and
+it's the reason to say on the dashboard which level a metric counts.
+
+## Frontier Methods
+
+Pointers to the state of the art:
+
+- **Semantic layers.** Gem Garden's `METRICS` dictionary is a small
+  semantic layer, definitions that compile to SQL. MetricFlow, the engine
+  behind dbt's semantic layer, does the same thing at scale, compiling
+  metric definitions in YAML into SQL for many databases, and it's open
+  source under the Apache 2.0 license.[^c09-metricflow] The Open Semantic
+  Interchange initiative, led by several vendors, aims at a standard way
+  to share such definitions between tools.[^c09-osi]
+- **Metrics for agents.** The same definitions let an AI agent answer a
+  question about DAU with the studio's DAU, rather than one it improvised
+  from raw tables. dbt Labs framed open-sourcing MetricFlow in exactly
+  those terms.[^c09-metricflow-2]
+- **The question to answer with the simulator:** how well each candidate
+  golden metric, measured over the first day rather than the first week,
+  predicts players still playing at day 30, and how much earlier a
+  studio could act on it.
+
+## First-Time Pitfalls
+
+- **One metric, several definitions.** If the dashboard, a notebook, and
+  an alert each compute DAU, they'll disagree. Define it once.
+- **Reading a flat DAU as a healthy game.** DAU can hold steady while
+  thousands of players leave and are replaced every day. Read it with the
+  user walk.
+- **A golden metric that rises when the game gets worse.** Level
+  attempts go up when levels get harder, and any count of actions rewards
+  friction. Read it next to session days, the win rate, and retention.
+- **Gross revenue in ARPDAU.** The store's share is a large fraction of
+  every purchase. Use net revenue, and say so on the dashboard.
+- **Treating yesterday as final.** Late events keep arriving for days.
+  Mark recent numbers as provisional.
+- **Dashboards whose queries can't be found.** A number nobody can
+  trace is a number nobody can check.
+- **Comparing ops counts to DAU.** Players online now and daily actives
+  measure different things. Explain the gap rather than forcing them to
+  match.
+- **Mixing installs and people.** Say which level each metric counts,
+  especially for retention.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Compute the core metrics from their definitions, check the user walk and
+revenue, grade the golden-metric candidates against the truth, and build
+the dashboard:
+
+```bash
+docker compose run --rm try 9
+```
+
+It uses the lake from @sec-the-lake, or builds one first. On 5,000
+installs, day 30 has a DAU of 827, ARPDAU of $0.042, and 10.9 level
+attempts per DAU; the walk adds up, and revenue matches the truth at
+$1,625.33. Session days again does best at picking out players still
+playing at day 30. Then open `out/try/ch09/dashboard.html`. Add
+`--as-of 2026-01-20` to see the game earlier in its first month, or
+change a definition in `code/ch09/metrics.py` and run it again. The
+dashboard, the table by country, and the checks all change with it.
+
+*Status: the metrics, checks, and dashboard work today on the
+simulator's events; `WALKTHROUGH.md` has the scripts one by one. The live
+ops calendar for annotations comes with @sec-live-ops. Tested with the
+tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
-<!-- Planning notes, kept out of the rendered book:
+## Conclusion
 
-What it will cover:
+In this chapter, we defined Gem Garden's core metrics once, as code. A
+golden metric says whether players are engaged; Zynga counted an action,
+Twitch a view that lasted, and EA days of play, and on the simulator,
+session days in the first week predicted which players stayed better than
+any count of play, while revenue barely beat chance. DAU, MAU, retention,
+ARPDAU, conversion, and ARPPU each hide decisions about what counts as
+active, whose day, installs or people, and gross or net, and the user
+walk explains why DAU moved. Every report reads the same definitions, so
+the dashboard, notebooks, and alerts agree. Dashboard tools come and go,
+but definitions and visible queries last, and the operational dashboards
+that keep the game running are a separate system, owned by engineering.
 
-- DAU, MAU, retention, ARPDAU, ARPPU, and payer conversion.
-- Breakdowns by platform and geo.
-- The user walk: new, returning, reactivated, and newly inactive players.
-- Metric definitions as code, a small semantic layer.
-- Building a read-only dashboard on the gold tables.
-- The live ops calendar on the dashboard: annotating events, sales, and content drops, so a spike from an event isn't read as growth.
-- Metrics when some players are anonymous or opted out: what DAU and retention count, and how much coverage each metric has.
+Defining metrics is the start of governing data. Next, we cover lineage,
+data quality, and privacy: who can see what, how we know a table is
+right, and how a player's data is deleted from every layer.
 
-Try it on Gem Garden:
+[^c09-eos]: Anshul Dhawan, "Experimentation & Optimization Service," project page, 2014 to 2017. <!-- https://anshuldhawan.com/projects/experimentation-service/ -->
 
-Build the dashboard for DAU and ARPDAU by iOS and Android and by major geos.
--->
+[^c09-eos-patent]: Zynga Inc., "Experimentation and Optimization Service," US Patent 9,737,815, priority date September 10, 2014. <!-- https://patents.google.com/patent/US9737815 -->
 
-## Sources
+[^c09-twitch]: Danny Hernandez (Twitch), "Science: Surfing the 4th Largest Stream of Data," Twitch Blog, May 20, 2015. <!-- https://blog.twitch.tv/en/2015/05/20/science-surfing-the-4th-largest-stream-of-data-364c615c5e2 -->
 
-Sources this chapter will draw on, starting with my own earlier work:
+[^c09-twitch-mixpanel]: Mixpanel, "Scaling Without Losing Focus on Meaningful Metrics: How Twitch Gets It Right." <!-- https://mixpanel.com/blog/scaling-without-losing-focus-on-meaningful-metrics-how-twitch-gets-it-right/ -->
 
-- Holding Effective Data Meetings (Daybreak KPI reports) <!-- https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348 -->
-- Data Science for Startups: Business Intelligence <!-- https://medium.com/p/f4a2ba728e75 -->
-- Data Science in Production: Dash app <!-- https://github.com/bgweber/DS_Production -->
-- Amplitude, "Zynga Analytics at its Peak". The user walk, FTUE monitoring, and DAU alarms. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
-- Google, "Insights for evaluating lifetime value for game developers" (PDF). <!-- https://services.google.com/fh/files/blogs/insights_for_evaluating_lifetime_value_for_game_developers.pdf -->
+[^c09-ea-session-days]: UK House of Commons, Digital, Culture, Media and Sport Committee, oral evidence, "Immersive and Addictive Technologies," June 19, 2019, testimony of Kerry Hopkins and Shaun Campbell (Electronic Arts). <!-- https://committees.parliament.uk/oralevidence/9442/html/ -->
+
+[^c09-fut-rewards]: EA Sports, "FIFA 18 Ultimate Team Lunar New Year," 2018. <!-- https://www.easports.com/fifa/ultimate-team/news/2018/lunar-new-year -->
+
+[^c09-twitch-ab]: Hernandez, "Science: Surfing the 4th Largest Stream of Data." <!-- https://blog.twitch.tv/en/2015/05/20/science-surfing-the-4th-largest-stream-of-data-364c615c5e2 -->
+
+[^c09-soe]: Ben Weber, "10 Years of Data Science Visualizations," Towards Data Science, 2017. <!-- https://medium.com/data-science/10-years-of-data-science-visualizations-af1dd8e443a7 -->
+
+[^c09-meetings]: Ben Weber, "Holding Effective Analytics Meetings with Product Teams," Towards Data Science, October 29, 2017. <!-- https://medium.com/data-science/holding-effective-analytics-meetings-with-product-teams-2f792add1cf9 -->
+
+[^c09-kolibri]: Kolibri Games, "How to Build Your Data Platform Architecture," April 12, 2021. <!-- https://kolibrigames.com/blog/how-to-build-your-data-platform-architecture/ -->
+
+[^c09-dof]: Deconstructor of Fun, "The Game Analytics Masterclass," November 17, 2025. <!-- https://www.deconstructoroffun.com/blog/2025/11/17/the-game-analytics-masterclass -->
+
+[^c09-ironsource]: Andrew Waag, "Game Analysis and Building the Right Data Infrastructure for Free-to-Play Games," ironSource LevelUp, February 6, 2020. <!-- https://medium.com/ironsource-levelup/game-analysis-and-building-the-right-data-infrastructure-for-free-to-play-games-9b1f4b286832 -->
+
+[^c09-viz]: Weber, "10 Years of Data Science Visualizations." <!-- https://medium.com/data-science/10-years-of-data-science-visualizations-af1dd8e443a7 -->
+
+[^c09-adtech]: Ben G Weber, *Machine Learning in Mobile AdTech*, Chapter 5, "Starting from Scratch," and Chapter 9, "A Click Model." <!-- https://github.com/bgweber/AdtechBook -->
+
+[^c09-accelbyte]: AccelByte, "Game Health Dashboards," AccelByte Gaming Services documentation. <!-- https://docs.accelbyte.io/gaming-services/services/utilities/grafana-cloud-observability/game-health-dashboards -->
+
+[^c09-gcm]: Google Cloud, "Cloud Operations Grows with Monitoring, Logging, and More," Google Cloud Blog, 2020. <!-- https://cloud.google.com/blog/products/management-tools/cloud-operations-grows-with-monitoring-logging-more -->
+
+[^c09-rovio]: Timo Similä (Rovio), "Using Data to Improve Player Experience: Insights from Rovio's Game Analytics," Rovio, April 4, 2023. <!-- https://www.rovio.com/articles/using-data-to-improve-player-experience-insights-from-rovios-game-analytics/ -->
+
+[^c09-metricflow]: dbt Labs, "MetricFlow," GitHub repository. <!-- https://github.com/dbt-labs/metricflow -->
+
+[^c09-osi]: Elaine Green (dbt Labs), "dbt Labs Affirms Commitment to Open Semantic Interchange by Open Sourcing MetricFlow," October 14, 2025. <!-- https://www.getdbt.com/blog/dbt-labs-affirms-commitment-to-open-semantic-interchange-by-open-sourcing-metricflow -->
+
+[^c09-metricflow-2]: Ryan Segar (dbt Labs), "Announcing Open Source MetricFlow: Governed Metrics to Power Trustworthy AI and Agents," October 15, 2025. <!-- https://www.getdbt.com/blog/open-source-metricflow-governed-metrics -->

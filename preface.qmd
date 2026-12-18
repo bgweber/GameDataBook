@@ -110,6 +110,13 @@ try the ideas on Gem Garden and a conclusion that leads into the next
 chapter. Where modeling is involved, they also point to the frontier
 methods worth knowing about.
 
+The parts also follow the arc of my own work, from AI that plays a game to
+data and AI that build, tune, and personalize one.
+@sec-data-science-for-games tells where that started, and names three
+ideas that come back in almost every chapter: keep one copy of every
+definition, expect to depend on systems you don't own, and check every
+result against the truth.
+
 ## Choose Your Own Adventure
 
 This book is long, and not every reader needs all of it. Every part can be
@@ -163,8 +170,9 @@ read @sec-data-science-for-games.
 
 ## Why I Wrote This Book
 
-<!-- Draft in the author's voice. Ben to confirm the Zynga simulator
-lineage and the examples in the third reason. -->
+<!-- Draft in the author's voice. Ben to confirm the examples in the
+third reason. The Zynga simulator is the Crazy Cake Swap simulator Ben
+built (confirmed Dec 17; Ch 3 tells it). -->
 
 Four lessons kept repeating over my career in games, and they're the
 reasons for this book.
@@ -180,7 +188,7 @@ knows a level's true difficulty, a player's true skill, an install's true
 lifetime value or an offer's true uplift. You ship your best estimate and
 move on. The simulator in this book knows all of them, so every dashboard,
 model and experiment you build can be graded against the truth. The idea
-goes back to a match-3 simulator I built at Zynga to generate and test
+goes back to a match-3 simulator I built at Zynga to test generated
 levels.
 
 **The model is rarely the hard part.** Most of the failures I've seen came
@@ -196,30 +204,6 @@ Analytics Summit, conference papers, and company blogs, many of them from a
 collaborative stretch between about 2014 and 2018. A lot of it is hard to
 find now. This book gathers it into one path, from telemetry through
 monetization, live ops, and the team itself.
-
-## My Background in Games
-
-<!-- Draft. Ben to revise and add detail. -->
-
-I've worked in and around games for most of my career. I studied AI and
-games at UC Santa Cruz, where my research used StarCraft as a testbed for
-building agents that play like people and for learning from replays of
-expert play. From there I joined the user research teams at Microsoft
-Studios and Twitch, working alongside researchers who combined lab studies
-with telemetry to understand why players behave as they do.
-
-I then worked on e-commerce analytics at Sony Online Entertainment and
-Electronic Arts, on subscriptions, purchases, and the players who drive
-them, and on publishing analytics at Zynga, where the work spanned level
-design, user acquisition, and lifetime value across a portfolio of mobile
-games. My most recent work in games was in mobile ad tech, at Chartboost
-and Aarki, building the models that decide which players to acquire and how
-much to pay for them.
-
-Each of these roles saw the same game data from a different side: the
-researcher asking why, the analyst asking how much, the publisher asking
-which game, and the ad buyer asking which player. This book tries to bring
-those views together.
 
 ## Recommended Reading
 
@@ -350,24 +334,14 @@ and gave me room to follow the data wherever it led.
 
 Thank you to Michael John and Richard Hilleman for supporting my internship
 at Electronic Arts. The work we did on Madden NFL 11 was my first look at
-what player data could tell a game team, and the start of everything in
-this book.
+what player data could tell a game team, and the start of my work in game
+analytics.
 
 Thank you to Julian Togelius and Georgios Yannakakis, who did more than
 anyone to grow the academic community around games and AI, and to open it
 up to collaborations with industry. Thank you to Alex Champandard, whose
 Paris Game AI conference brought researchers and developers into the same
 room, and helped bridge a divide that is still too wide.
-
-And thank you to Blizzard Entertainment for letting researchers use
-StarCraft for open competitions, and for opening StarCraft II to research.
-That openness made AlphaStar possible. The work by Oriol Vinyals and his
-colleagues at DeepMind inspired me, and I was excited to see my own
-StarCraft research, on case-based reasoning for build orders and the AIIDE
-2010 StarCraft competition, cited in their *Nature* paper.[^alphastar] Few
-studios have done as much to make their game a platform for research.
-
-[^alphastar]: Oriol Vinyals et al., "Grandmaster Level in StarCraft II Using Multi-Agent Reinforcement Learning," *Nature*, 2019. <!-- https://doi.org/10.1038/s41586-019-1724-z -->
 
 ### Professional
 

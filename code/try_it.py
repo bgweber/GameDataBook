@@ -10,6 +10,12 @@
     docker compose run --rm try 5 --break          # break a few events and watch the validator report them
     docker compose run --rm try 6                  # simulate with identity on and measure it
     docker compose run --rm try 6 --identity-scale 2
+    docker compose run --rm try 8                  # build the lake's silver and gold, then again on messy events
+    docker compose run --rm try 8 --offline 0.2    # the same with a fifth of sessions sent late
+    docker compose run --rm try 9                  # the core metrics, the user walk, and the dashboard
+    docker compose run --rm try 9 --as-of 2026-01-20
+    docker compose run --rm try 10                 # lineage, quality checks, and deletion requests
+    docker compose run --rm try 10 --stale-levels 40
     docker compose run --rm try 13                 # the survey and its nonresponse correction
     docker compose run --rm try 27                 # the LTV walkthrough
 
@@ -260,6 +266,119 @@ def ch06(a) -> None:
     print(f"  signed-in players bring in {pct(r['coverage']['signed_in']['revenue'])} of revenue")
 
 
+# Chapter 8: build silver and gold, then again on a messy copy of bronze.
+def ch08(a) -> None:
+    ensure_lake()
+    sys.path.insert(0, str(ROOT / "code" / "ch08"))
+    import mess
+    import pipeline
+    if a.offline is not None:
+        mess.OFFLINE_SHARE = a.offline
+    print("Building silver and gold from the simulator's bronze...", flush=True)
+    check(run(PY, "code/ch08/pipeline.py", "lake"))
+    r = json.loads((OUT / "ch08" / "pipeline_lake.json").read_text())
+    t = r["truth"]
+    print(f"  {t['gold_installs']:,} of {t['truth_installs']:,} installs, {t['gold_attempts']:,} of "
+          f"{t['truth_attempts']:,} attempts, and ${t['gold_revenue']:,.2f} of ${t['truth_revenue']:,.2f} "
+          f"revenue match the truth;")
+    print(f"  {t['cleared_mismatch']} installs with a different count of levels cleared")
+    print(f"Adding offline phones ({pct(mess.OFFLINE_SHARE)} of sessions) and retries "
+          f"({pct(mess.RETRY_SHARE)} of events) to a copy...", flush=True)
+    s = mess.mess(ROOT / "lake", ROOT / "lake_messy")
+    print(f"  {s['offline_sessions']:,} sessions sent late, a median of {s['delay_hours_p50']:.1f} hours "
+          f"and a 99th percentile of {s['delay_hours_p99'] / 24:.1f} days")
+    check(run(PY, "code/ch08/pipeline.py", "lake_messy"))
+    m = json.loads((OUT / "ch08" / "pipeline_lake_messy.json").read_text())
+    rows = m["rows"]
+    extra = sum(rows[e]["bronze"] - rows[e]["silver"] for e in mess.CLIENT_EVENTS)
+    print(f"  bronze has {extra:,} repeated events; silver keeps the first copy of each")
+    starts = rows["level_start"]
+    print(f"  counted from bronze, attempts would be {starts['bronze'] / starts['silver'] - 1:.1%} too high")
+    lt = m["lateness"]
+    print(f"  {pct(lt['share_late'])} of client events land after their day; closing each day at midnight")
+    print(f"  undercounts DAU by {pct(lt['dau_undercount_day0']['mean'])} on average "
+          f"({pct(lt['dau_undercount_day0']['max'])} at worst), waiting one day by "
+          f"{pct(lt['dau_undercount_day1']['mean'])}, three days by {pct(lt['dau_undercount_day3']['mean'])}")
+    same = pipeline.gold_equal(ROOT / "lake", ROOT / "lake_messy")
+    print("Gold from the messy copy, rebuilt in full: "
+          + ", ".join(f"{k} {'identical' if v else 'DIFFERENT'}" for k, v in same.items()) + ".")
+
+
+# Chapter 9: the metrics layer, the user walk, golden-metric candidates, and the dashboard.
+def ch09(a) -> None:
+    ensure_lake()
+    if not (ROOT / "lake" / "gold" / "installs.parquet").exists():
+        print("Building the lake's silver and gold tables first (Chapter 8)...", flush=True)
+        check(run(PY, "code/ch08/pipeline.py", "lake"))
+    print("Computing the metrics from their definitions...", flush=True)
+    check(run(PY, "code/ch09/metrics.py", "lake"))
+    r = json.loads((OUT / "ch09" / "metrics.json").read_text())
+    h, c, g = r["headline"], r["checks"], r["golden"]
+    d = h["day30"]
+    print(f"  day 30: DAU {d['dau']:,.0f}, DAU/MAU {d['stickiness']:.2f}, ARPDAU ${d['arpdau']:.3f} (net), "
+          f"conversion {pct(d['conversion'])}, golden metric {d['attempts_per_dau']:.1f} attempts per DAU")
+    for p, v in h["retention"].items():
+        print(f"  {p:8s} D1 {pct(v['d1'])}, D7 {pct(v['d7'])}, D30 {pct(v['d30'])}")
+    w = h["walk_day30"]
+    print(f"  user walk into {w['date']}: {w['dau_before']:,} - {w['lapsed']:,} lapsed + {w['new']:,} new "
+          f"+ {w['reactivated']:,} reactivated = {w['dau_after']:,} ({'adds up' if c['walk_adds_up'] else 'MISMATCH'})")
+    print(f"  revenue ${c['gross_usd']:,.2f}, against ${c['truth_revenue']:,.2f} in the truth")
+    print("  golden-metric candidates, first week against still playing at day 30 (AUC):")
+    for k, v in sorted(g["auc"].items(), key=lambda kv: -kv[1]):
+        print(f"    {g['labels'][k]:16s} {r3(v)}")
+    extra = ["--as-of", a.as_of] if a.as_of else []
+    check(run(PY, "code/ch09/dashboard.py", "lake", *extra))
+    print("The dashboard is out/try/ch09/dashboard.html: open it in a browser.")
+
+
+# Chapter 10: lineage from the SQL, checks between layers, and deletion requests carried through.
+def ch10(a) -> None:
+    lake = ROOT / "lake_identity"
+    if not (lake / "bronze").exists():
+        simulate(a.installs, "lake_identity", "--identity", who="people")
+        shutil.rmtree(lake / "requests", ignore_errors=True)
+    print("Building silver, gold, and player_days...", flush=True)
+    check(run(PY, "code/ch10/build.py", "lake_identity"))
+    check(run(PY, "code/ch10/lineage.py", "lake_identity"))
+    g = json.loads((OUT / "ch10" / "lineage.json").read_text())["summary"]
+    print(f"  lineage from the SQL: {g['jobs']} jobs, {g['datasets']} tables, "
+          f"{len(g['with_identifiers'])} of them carrying player IDs")
+
+    def quality(name, *extra):
+        check(run(PY, "code/ch10/quality.py", name, *extra))
+        tag = name + (f"_stale{extra[-1]}" if extra else "")
+        q = json.loads((OUT / "ch10" / f"quality_{tag}.json").read_text())
+        print(f"  {q['passed']} checks passed, {q['failed']} failed"
+              + "".join(f"\n    FAILED: {c['check']} ({c['observed']:,}) {c['detail']}"
+                        for c in q["checks"] if not c["passed"]))
+        return q
+    check(run(PY, "code/ch10/deletion.py", "lake_identity", "--queue"))
+    print("Data quality checks on the lake as built...", flush=True)
+    q = quality("lake_identity")
+    print(f"  {q['payers_without_client_install']:,} payers never sent a client install event "
+          f"(${q['revenue_without_client_install']:,.2f} of ${q['revenue']:,.2f}); all declined analytics")
+    if a.stale_levels:
+        print(f"The same checks with a level dictionary from a build with {a.stale_levels} levels...", flush=True)
+        quality("lake_identity", "--stale-levels", str(a.stale_levels))
+    print("Carrying the deletion requests through every layer...", flush=True)
+    check(run(PY, "code/ch10/deletion.py", "lake_identity"))
+    d = json.loads((OUT / "ch10" / "deletion_lake_identity.json").read_text())
+    gr = d["graded"]
+    print(f"  {d['requests']['delete']} deletion requests ({d['named'].get('account_id', 0)} named an account, "
+          f"{d['named'].get('install_id', 0)} an install); the map found {d['resolved_installs']} installs, "
+          f"{d['requests_more_than_one_install']} requests with more than one")
+    print(f"  {sum(v for k, v in d['rows_before'].items() if k.startswith('bronze.')):,} bronze rows deleted; "
+          f"after the rebuild the scan still found "
+          + (", ".join(f"{v:,} in {k}" for k, v in d["scan_after_rebuild"].items()) or "nothing")
+          + f"; final scan: {'clean' if not d['scan_final'] else d['scan_final']}")
+    print(f"  {d['requests']['withdraw']} consent withdrawals: {d['gameplay_after_withdrawal_removed']:,} "
+          f"gameplay events sent after them removed")
+    print(f"  graded against the truth: {gr['installs_found']} of {gr['true_installs']} installs found; "
+          f"{gr['requests_incomplete']} requests left {gr['installs_missed']} installs behind")
+    print("The same checks on the lake after deletion...", flush=True)
+    quality("lake_identity_deleted")
+
+
 def ch13(a) -> None:
     check(run(PY, "code/ch13/survey.py", quiet=False))
 
@@ -269,19 +388,26 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
-CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 13: ch13, 27: ch27}
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 8: ch08, 9: ch09, 10: ch10, 13: ch13,
+            27: ch27}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
     ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
     ap.add_argument("--installs", type=int, default=5000,
-                    help="installs to simulate (Chapter 4) or people (Chapter 6); default 5,000")
+                    help="installs to simulate (Chapter 4) or people (Chapters 6 and 10); default 5,000")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")
     ap.add_argument("--break", dest="broken", action="store_true",
                     help="Chapter 5: break a few events and run the validator on them")
+    ap.add_argument("--offline", type=float, default=None,
+                    help="Chapter 8: the share of sessions played offline and sent late (default 0.04)")
+    ap.add_argument("--as-of", default=None,
+                    help="Chapter 9: the dashboard's date, such as 2026-01-20 (default: the last day of installs)")
+    ap.add_argument("--stale-levels", type=int, default=None,
+                    help="Chapter 10: also check against a level dictionary from an older build with this many levels")
     a = ap.parse_args()
     t = time.time()
     CHAPTERS[a.chapter](a)

@@ -17,6 +17,8 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): replays as data, and the gap between a bot that plays and one that plays like people (EISBot beat Ben but was far from pro). The particle model tuned against replays is the bridge.
+
 What it will cover:
 
 - Treating simulator parameters as a model to be fit.

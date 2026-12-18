@@ -6,7 +6,7 @@ described from the repository as of rules v9 (December 2026). The speeds,
 the drift experiment and the golden-test results were rerun on the real
 engine at v9 on the first three of the 50 levels
 (scripts/figures/ch03_drift.py). The Zynga paragraphs are from Ben's
-account of Crazy Cake Swap (December 14, 2026). The people-and-agents
+account of Crazy Cake Swap (December 14 and 17, 2026). The people-and-agents
 paragraph is from Ben's ChatGPT session on the first 10 levels (December
 16, 2026); the match3 calls it names (legal_moves, clone, step) are the
 package's own. External claims are from the References. -->
@@ -19,16 +19,25 @@ resolves one way in the browser and another way in the simulator, a bot can
 find a level easy that people find hard, and every number built on the
 simulator inherits the error without anyone noticing.
 
-I learned this the hard way. At Zynga, I worked on Crazy Cake Swap, a
-match-3 game built in Unity, and we wanted bots to play the levels our
-procedural generator made, many times each, to test them before players saw
-them. The Unity game had no headless or turbo mode to run them in, so we
-built our own approximation: a separate simulator, written in Java, that
-reimplemented the game's rules. At first the two agreed. Then the mismatch
-between them grew, and the parity problems cascaded, each difference making
-the next one harder to trace. A bot's verdict on a level was only as good
-as the simulator's copy of the rules, and there was no automatic way to
-tell when that copy fell behind.
+I learned this the hard way. When I started at Zynga, I joined the team
+that became its Applied AI team. One of my projects was a simulator for
+Crazy Cake Swap, a match-3 game built in Unity. We wanted bots to play the
+levels our procedural generator made, many times each, so we could tune
+their difficulty before players saw them. The Unity game had no headless or
+turbo mode to run them in, so I wrote the game's core logic again in Java,
+from what I knew of its mechanics. The simulator ran a level without
+drawing it and reported how many moves a bot needed to finish. I added a
+graphical front end for testing levels by hand, and a web service around
+the engine. The service took a level's configuration, a YAML file, through
+a REST API and returned metrics from hundreds or thousands of playthroughs
+by a simple bot.
+
+For basic levels, the Java copy matched the Unity game closely. Then levels
+added several mechanics that interacted, and the two stopped agreeing. The
+parity problems cascaded, each difference making the next one harder to
+trace. A bot's verdict on a level was only as good as the simulator's copy
+of the rules, and there was no automatic way to tell when that copy fell
+behind.
 
 This chapter covers how Gem Garden avoids that problem. It starts with the
 three speeds a game can run at and why data work needs the fastest one. It
@@ -255,9 +264,10 @@ go out of sync when a player left the game, and its notes warned that
 replays already recorded under the bug would stay
 broken.[^c03-liquipedia-patch]
 
-Those stories mattered to me directly. My own research used *Brood War*
-replays of expert play as data,[^c03-starcraft-mining] and a replay that no
-longer plays back is data you can no longer read. Gem Garden's answer is
+Those stories mattered to me directly. The StarCraft bot from
+@sec-data-science-for-games learned from *Brood War* replays of expert
+play,[^c03-starcraft-mining] and a replay that no longer plays back is data
+you can no longer read. Gem Garden's answer is
 the rules version. A replay records which rules it was played under, and a
 change to the rules is a deliberate, versioned event, not an accident.
 
@@ -364,8 +374,15 @@ Garden's `RULES.md` does, implement the game from that list, and build a
 separate simulation from the same list, kept in step by a parity harness.
 The second is to build a headless mode into the game from the start, so the
 real rules can run without drawing anything, as fast as a simulation needs.
-Either beats what we did on Crazy Cake Swap, which was to approximate the
-rules after the fact and find out later where we were wrong.
+Either beats what I did on Crazy Cake Swap, which was to approximate the
+rules after the fact and find out later where I was wrong.
+
+The lesson reaches past game rules. Any definition kept in two places by
+hand drifts the same way, whether it's a game's rules, an event's schema,
+or a warehouse's dictionary of level names. This book keeps one copy of
+each where it can. Gem Garden has one engine, @sec-telemetry-design keeps
+event contracts as code, and @sec-governance-lineage-quality-and-privacy
+builds its level dictionary from the game's own level definitions.
 
 ## Frontier Methods
 
@@ -438,6 +455,8 @@ seed and a list of moves, and a state hash after each move shows where two
 engines first part ways. Golden replays catch changes to the common
 mechanics at once, but the rare ones need a bigger suite and targeted
 tests, and a change to the rules has to be a deliberate, versioned event.
+The same rule, one copy of each definition, comes back for events,
+metrics, and dictionaries in the chapters ahead.
 
 With a fast game we can trust, we can fill it with players. Next, we build
 the simulated players who install Gem Garden, play it, pay, and leave.

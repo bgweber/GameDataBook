@@ -13,6 +13,8 @@ This chapter is a placeholder. It will cover:
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): close the loop. The book started with an AI that played StarCraft and grew into AI that builds, tunes, and personalizes a game. Return to the four threads: replays as data, the metagame as drift, authored behavior plus learning, and the gap between bots and real players.
+
 - What you have built: a game, a simulator with ground truth, an analytics
   pipeline, a dashboard, playtesting bots, a level generator, and the models
   that run a live game.

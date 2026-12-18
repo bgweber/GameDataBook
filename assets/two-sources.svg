@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="475.2pt" height="388.8pt" viewBox="0 0 475.2 388.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T15:36:39.756223</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 388.8 
+L 475.2 388.8 
+L 475.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 111.6 54.72 
+L 327.6 54.72 
+L 327.6 42.48 
+L 111.6 42.48 
+z
+" clip-path="url(#p1aa44e5495)" style="fill: #dadada"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 111.6 97.92 
+L 147.6 97.92 
+L 147.6 85.68 
+L 111.6 85.68 
+z
+" clip-path="url(#p1aa44e5495)" style="fill: #dadada"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 111.6 141.12 
+L 118.8 141.12 
+L 118.8 128.88 
+L 111.6 128.88 
+z
+" clip-path="url(#p1aa44e5495)" style="fill: #dadada"/>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mbb50373612" d="M -0 3.872983 
+L 3.872983 -3.872983 
+L -3.872983 -3.872983 
+z
+" style="stroke: #257de0"/>
+    </defs>
+    <g clip-path="url(#p1aa44e5495)">
+     <use xlink:href="#mbb50373612" x="12.6" y="174.6" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m25079032ad" d="M 0 -3.872983 
+L -3.872983 3.872983 
+L 3.872983 3.872983 
+z
+" style="stroke: #f47230"/>
+    </defs>
+    <g clip-path="url(#p1aa44e5495)">
+     <use xlink:href="#m25079032ad" x="12.6" y="192.6" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="patch_5">
+    <path d="M 144 275.4 
+Q 162 270.54 178.920617 265.971433 
+" clip-path="url(#p1aa44e5495)" style="fill: none; stroke: #6b6b6b; stroke-linecap: round"/>
+    <path d="M 174.975874 265.172058 
+L 178.920617 265.971433 
+L 175.914271 268.647603 
+z
+" clip-path="url(#p1aa44e5495)" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 144 289.8 
+Q 162 299.34 179.012135 308.356432 
+" clip-path="url(#p1aa44e5495)" style="fill: none; stroke: #6b6b6b; stroke-linecap: round"/>
+    <path d="M 176.674202 305.080143 
+L 179.012135 308.356432 
+L 174.988344 308.261006 
+z
+" clip-path="url(#p1aa44e5495)" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 7.2 214.2 
+L 468 214.2 
+" clip-path="url(#p1aa44e5495)" style="fill: none; stroke: #e6e6e6; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 16.56 311.4 
+L 141.84 311.4 
+Q 144 311.4 144 309.24 
+L 144 255.96 
+Q 144 253.8 141.84 253.8 
+L 16.56 253.8 
+Q 14.4 253.8 14.4 255.96 
+L 14.4 309.24 
+Q 14.4 311.4 16.56 311.4 
+z
+" clip-path="url(#p1aa44e5495)" style="fill: #fdebe2; stroke: #f47230; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 182.16 282.6 
+L 307.44 282.6 
+Q 309.6 282.6 309.6 280.44 
+L 309.6 250.56 
+Q 309.6 248.4 307.44 248.4 
+L 182.16 248.4 
+Q 180 248.4 180 250.56 
+L 180 280.44 
+Q 180 282.6 182.16 282.6 
+z
+" clip-path="url(#p1aa44e5495)" style="fill: #e0edfb; stroke: #257de0; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 182.16 325.8 
+L 307.44 325.8 
+Q 309.6 325.8 309.6 323.64 
+L 309.6 293.76 
+Q 309.6 291.6 307.44 291.6 
+L 182.16 291.6 
+Q 180 291.6 180 293.76 
+L 180 323.64 
+Q 180 325.8 182.16 325.8 
+z
+" clip-path="url(#p1aa44e5495)" style="fill: #fdebe2; stroke: #f47230; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="7.2" y="13.398047" transform="rotate(-0 7.2 13.398047)">1. Three sessions, as each source sees them</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="7.2" y="50.990203" transform="rotate(-0 7.2 50.990203)">Plays 12 minutes</text>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#p1aa44e5495)">
+     <use xlink:href="#mbb50373612" x="111.6" y="35.64" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#p1aa44e5495)">
+     <use xlink:href="#m25079032ad" x="201.6" y="61.56" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <g clip-path="url(#p1aa44e5495)">
+     <use xlink:href="#m25079032ad" x="291.6" y="61.56" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="7.2" y="94.190203" transform="rotate(-0 7.2 94.190203)">Quits after 2 minutes</text>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p1aa44e5495)">
+     <use xlink:href="#mbb50373612" x="111.6" y="78.84" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="7.2" y="137.390203" transform="rotate(-0 7.2 137.390203)">Crashes while loading</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #6b6b6b" x="124.2" y="137.286281" transform="rotate(-0 124.2 137.286281)">crash</text>
+   </g>
+   <g id="PathCollection_7">
+    <g clip-path="url(#p1aa44e5495)">
+     <use xlink:href="#mbb50373612" x="111.6" y="122.04" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b6b6b" x="111.6" y="162" transform="rotate(-0 111.6 162)">0 min</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b6b6b" x="201.6" y="162" transform="rotate(-0 201.6 162)">5 min</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b6b6b" x="291.6" y="162" transform="rotate(-0 291.6 162)">10 min</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="21.6" y="176.990203" transform="rotate(-0 21.6 176.990203)">Platform: logs the session as the game starts loading</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="21.6" y="194.990203" transform="rotate(-0 21.6 194.990203)">Game telemetry: caches events and sends a batch every few minutes</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b6b6b" x="408.6" y="32.990203" transform="rotate(-0 408.6 32.990203)">Sessions counted</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 15.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #257de0" x="378" y="70.548438" transform="rotate(-0 378 70.548438)">3</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 15.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #f47230" x="439.2" y="70.548438" transform="rotate(-0 439.2 70.548438)">1</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #257de0" x="378" y="95.4" transform="rotate(-0 378 95.4)">platform</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #f47230" x="439.2" y="95.4" transform="rotate(-0 439.2 95.4)">telemetry</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="7.2" y="231.198047" transform="rotate(-0 7.2 231.198047)">2. A funnel step, divided by each count</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(51.535313 274.558625)">Players who</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(67.468563 286.029875)">did X</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(40.974 295.718625)">(from telemetry)</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(191.276844 262.748625)">÷ the platform's count:</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(228.050969 274.219875)">too low</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(197.363219 305.948625)">÷ telemetry's count:</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(225.87675 316.528625)">too high</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(324 262.029875)">The true share lies</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(324 273.069875)">between the two. The</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(324 284.109875)">first misses X events that</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(324 294.680531)">were never sent; the</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(324 306.189875)">second misses the short</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(324 317.229875)">sessions.</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #6b6b6b" transform="translate(7.2 358.883438)">Illustrative. The platform is the source of truth for sessions; only the</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #6b6b6b" transform="translate(7.2 369.683438)">game's telemetry has the detailed events.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p1aa44e5495">
+   <rect x="0" y="0" width="475.2" height="388.8"/>
+  </clipPath>
+ </defs>
+</svg>

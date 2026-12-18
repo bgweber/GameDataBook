@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="475.2pt" height="403.2pt" viewBox="0 0 475.2 403.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T15:36:39.671527</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 403.2 
+L 475.2 403.2 
+L 475.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 68.904 360.369231 
+L 68.904 16.246154 
+" clip-path="url(#p9aed48403a)" style="fill: none; stroke: #e6e6e6; stroke-width: 2.2; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mdb7ff8a34c" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#mdb7ff8a34c" x="16.632" y="376.615385" style="fill: #257de0; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m8e64f2eb03" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m8e64f2eb03" x="239.976" y="376.615385" style="fill: #8e5bd6; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <defs>
+     <path id="m01994029e2" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m01994029e2" x="16.632" y="389.907692" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <defs>
+     <path id="m335c2f57b9" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m335c2f57b9" x="239.976" y="389.907692" style="fill: #00b894; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <defs>
+     <path id="m718d7202d0" d="M 0 4.1833 
+C 1.109424 4.1833 2.173559 3.742521 2.95804 2.95804 
+C 3.742521 2.173559 4.1833 1.109424 4.1833 0 
+C 4.1833 -1.109424 3.742521 -2.173559 2.95804 -2.95804 
+C 2.173559 -3.742521 1.109424 -4.1833 0 -4.1833 
+C -1.109424 -4.1833 -2.173559 -3.742521 -2.95804 -2.95804 
+C -3.742521 -2.173559 -4.1833 -1.109424 -4.1833 0 
+C -4.1833 1.109424 -3.742521 2.173559 -2.95804 2.95804 
+C -2.173559 3.742521 -1.109424 4.1833 0 4.1833 
+z
+" style="stroke: #ffffff; stroke-width: 1.2"/>
+    </defs>
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m718d7202d0" x="68.904" y="35.446154" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="37.835998" transform="rotate(-0 58.4496 37.835998)">Dec 2017</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(82.2096 32.694779)">California's privacy initiative cleared to gather signatures;</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(82.2096 43.274779)">NYT finds TV-listening code in 250+ mobile games</text>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m718d7202d0" x="68.904" y="64.984615" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="67.374459" transform="rotate(-0 58.4496 67.374459)">May 2018</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="67.52324" transform="rotate(-0 82.2096 67.52324)">GDPR applies across the EU</text>
+   </g>
+   <g id="PathCollection_7">
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m718d7202d0" x="68.904" y="94.523077" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="96.912921" transform="rotate(-0 58.4496 96.912921)">Jun 2018</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="97.061702" transform="rotate(-0 82.2096 97.061702)">CCPA signed, to take effect in 2020</text>
+   </g>
+   <g id="PathCollection_8">
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m718d7202d0" x="68.904" y="124.061538" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="126.451382" transform="rotate(-0 58.4496 126.451382)">Jan 2020</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="127.491413" transform="rotate(-0 82.2096 127.491413)">CCPA in force</text>
+   </g>
+   <g id="PathCollection_9">
+    <defs>
+     <path id="m25a9b98d66" d="M 0 4.1833 
+C 1.109424 4.1833 2.173559 3.742521 2.95804 2.95804 
+C 3.742521 2.173559 4.1833 1.109424 4.1833 0 
+C 4.1833 -1.109424 3.742521 -2.173559 2.95804 -2.95804 
+C 2.173559 -3.742521 1.109424 -4.1833 0 -4.1833 
+C -1.109424 -4.1833 -2.173559 -3.742521 -2.95804 -2.95804 
+C -3.742521 -2.173559 -4.1833 -1.109424 -4.1833 0 
+C -4.1833 1.109424 -3.742521 2.173559 -2.95804 2.95804 
+C -2.173559 3.742521 -1.109424 4.1833 0 4.1833 
+z
+" style="stroke: #ffffff; stroke-width: 1.2"/>
+    </defs>
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m25a9b98d66" x="68.904" y="153.6" style="fill: #8e5bd6; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="155.989844" transform="rotate(-0 58.4496 155.989844)">Apr 2021</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="156.138625" transform="rotate(-0 82.2096 156.138625)">Apple's App Tracking Transparency required (iOS 14.5)</text>
+   </g>
+   <g id="PathCollection_10">
+    <defs>
+     <path id="m9b418c9eb4" d="M 0 4.1833 
+C 1.109424 4.1833 2.173559 3.742521 2.95804 2.95804 
+C 3.742521 2.173559 4.1833 1.109424 4.1833 0 
+C 4.1833 -1.109424 3.742521 -2.173559 2.95804 -2.95804 
+C 2.173559 -3.742521 1.109424 -4.1833 0 -4.1833 
+C -1.109424 -4.1833 -2.173559 -3.742521 -2.95804 -2.95804 
+C -3.742521 -2.173559 -4.1833 -1.109424 -4.1833 0 
+C -4.1833 1.109424 -3.742521 2.173559 -2.95804 2.95804 
+C -2.173559 3.742521 -1.109424 4.1833 0 4.1833 
+z
+" style="stroke: #ffffff; stroke-width: 1.2"/>
+    </defs>
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m9b418c9eb4" x="68.904" y="183.138462" style="fill: #f47230; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="185.528305" transform="rotate(-0 58.4496 185.528305)">Dec 2022</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="185.677087" transform="rotate(-0 82.2096 185.677087)">FTC and Epic: $275M penalty under COPPA, plus deletion</text>
+   </g>
+   <g id="PathCollection_11">
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m9b418c9eb4" x="68.904" y="212.676923" style="fill: #f47230; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="215.066767" transform="rotate(-0 58.4496 215.066767)">Jan 2025</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(82.2096 209.925548)">FTC and HoYoverse (Genshin Impact): $20M, deletion,</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(82.2096 220.505548)">no loot boxes for under-16s without a parent</text>
+   </g>
+   <g id="PathCollection_12">
+    <defs>
+     <path id="ma9931dcfd3" d="M 0 4.1833 
+C 1.109424 4.1833 2.173559 3.742521 2.95804 2.95804 
+C 3.742521 2.173559 4.1833 1.109424 4.1833 0 
+C 4.1833 -1.109424 3.742521 -2.173559 2.95804 -2.95804 
+C 2.173559 -3.742521 1.109424 -4.1833 0 -4.1833 
+C -1.109424 -4.1833 -2.173559 -3.742521 -2.95804 -2.95804 
+C -3.742521 -2.173559 -4.1833 -1.109424 -4.1833 0 
+C -4.1833 1.109424 -3.742521 2.173559 -2.95804 2.95804 
+C -2.173559 3.742521 -1.109424 4.1833 0 4.1833 
+z
+" style="stroke: #ffffff; stroke-width: 1.2"/>
+    </defs>
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#ma9931dcfd3" x="68.904" y="242.215385" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="244.605228" transform="rotate(-0 58.4496 244.605228)">Mar 2025</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="244.75401" transform="rotate(-0 82.2096 244.75401)">EU consumer network's principles on virtual currencies</text>
+   </g>
+   <g id="PathCollection_13">
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m718d7202d0" x="68.904" y="271.753846" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="274.14369" transform="rotate(-0 58.4496 274.14369)">Apr 2025</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="274.292471" transform="rotate(-0 82.2096 274.292471)">Amended COPPA Rule: written retention limits (comply by Apr 2026)</text>
+   </g>
+   <g id="PathCollection_14">
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#m718d7202d0" x="68.904" y="301.292308" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="303.682151" transform="rotate(-0 58.4496 303.682151)">Dec 2025</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="303.830933" transform="rotate(-0 82.2096 303.830933)">Texas sues five TV makers over viewing data</text>
+   </g>
+   <g id="PathCollection_15">
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#ma9931dcfd3" x="68.904" y="330.830769" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="333.220613" transform="rotate(-0 58.4496 333.220613)">Sep 2026</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="333.369394" transform="rotate(-0 82.2096 333.369394)">EU consumer network acts on nine games' virtual currencies</text>
+   </g>
+   <g id="PathCollection_16">
+    <g clip-path="url(#p9aed48403a)">
+     <use xlink:href="#ma9931dcfd3" x="68.904" y="360.369231" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2"/>
+    </g>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #6b6b6b" x="58.4496" y="362.759075" transform="rotate(-0 58.4496 362.759075)">Nov 2026</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="82.2096" y="362.907856" transform="rotate(-0 82.2096 362.907856)">EU Digital Fairness Act proposed: loot boxes, minors, prices</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="26.136" y="379.005588" transform="rotate(-0 26.136 379.005588)">Privacy law and enforcement</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="249.48" y="379.005588" transform="rotate(-0 249.48 379.005588)">Platform rule</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="26.136" y="392.297895" transform="rotate(-0 26.136 392.297895)">Enforcement against a game</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f1f1f" x="249.48" y="392.297895" transform="rotate(-0 249.48 392.297895)">Consumer rules for games</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9aed48403a">
+   <rect x="0" y="0" width="475.2" height="403.2"/>
+  </clipPath>
+ </defs>
+</svg>

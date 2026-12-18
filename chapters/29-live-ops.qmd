@@ -21,6 +21,8 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Thread from Ch 1 (Ben, Dec 17): live ops changes the game the way the StarCraft metagame changed, so models and benchmarks age. Brief.
+
 The plan (Dec 15, after a reader review of another free-to-play book said
 live ops was underweighted): one chapter, with live ops threaded through the
 rest of the book (see "Threads" in OUTLINE.md). Gem Garden doesn't get a

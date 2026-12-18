@@ -46,6 +46,10 @@ reference for every style and build question).
 | Ch 4, Simulating Players | First draft (Dec 14) | Real simulator run (100,000 installs, seed 4); numbers from `code/ch04/*.py` in `out/ch04/` |
 | Ch 5, Telemetry Design | First draft | Contracts in `events/`; figures from `ch05_figures.py` |
 | Ch 6, Identity | First draft (Dec 16) | Ben's Zynga ZID, SOE, and Twitch stories; numbers from `code/ch06/identity_metrics.py` on a separate 30,000-person run with `--identity` (`lake_identity/`, `out/ch06/identity.json`); figures from `ch06_figures.py` |
+| Ch 7, The Game Server | First draft (Dec 16; text revised Dec 17) | Ben's EverQuest Landmark story (user-based CF; Game AI Pro 3 ch. 39 and GDC 2015 slides; C++ rewrite is Ben's account), Zynga EOS and FarmVille 2: Country Escape guilds, Battlefield 1 matchmaking weights (Ben observed; EOMM paper), Aarki's bidder; four paths for models; achievement-flood and chargeback anecdotes removed (Ben, Dec 17); server designed, not built (try 7 planned); code side to be reconciled in a separate session |
+| Ch 8, The Lake | First draft (Dec 17) | Ben's Battlefield 1 beta story (EA, 2016); pipeline in `code/ch08/` (DuckDB), numbers from the 100,000-install lake and its messy copy (`out/ch08/`); figures from `ch08_figures.py`; `try 8` |
+| Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
+| Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
@@ -53,13 +57,153 @@ reference for every style and build question).
 The game (Rust engine, web client, Docker) is built at rules v9. The player
 simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below),
 with an identity layer for Chapter 6 (Dec 16; see "Identity layer" below).
-There's no game server or pipeline code yet. The web edition publishes from
+There's no game server yet; the lake's pipeline (bronze to silver to gold,
+`code/ch08/pipeline.py`) runs on the simulator's events (Dec 17). The web edition publishes from
 `main` so readers can give feedback as chapters land.
 
 Good next chapters: 5 can now use real simulator events, and 14 (retention
 and churn) and 17 (measuring difficulty) can build on the simulator. Others
 that don't depend on new code: 31 and 32 (team and function), 6 (identity),
 10 (governance), 24 (experiments).
+
+### Threads from Ch 1 (Dec 17, 2026)
+
+Ch 1 opens with Ben's dissertation: EISBot, mining Brood War replays of
+players like Flash, AIIDE and IEEE CIG papers, meeting Michael John at FDG
+2010 (Asilomar), the 2010 EA internship, and AlphaStar's *Nature* citation
+(moved from the preface). Four threads run from it, woven lightly, about
+six touchpoints, not every chapter:
+
+1. Replays as data (Ch 3, 10, 19, 22).
+2. The evolving metagame as a model for drift (Ch 14, 29).
+3. Hand-authored behavior combined with learning (Ch 20, 21, 23, 26).
+4. A bot that beat its author but was far from pro, the gap between bots
+   and real players (Ch 4, 19, 21, 22).
+
+The arc runs from AI that plays a game to AI that builds, tunes, and
+personalizes one; the conclusion (Ch 33) closes it. Wired so far: Ch 3
+(pointer back to Ch 1), Ch 4 (thread 4 paragraph), Ch 10 (replays clause),
+and planning notes in Ch 14, 19 to 23, 26, 29, and 33. Chapters 5 to 9
+have their own stories and don't need it.
+
+### Ch 10, Governance: Lineage, Quality, and Privacy (Dec 17, 2026)
+
+- **Opening (Ben):** a career of privacy rule changes, all toward more
+  protection. Windfall Data (fintech, net worth of every US household):
+  CCPA proposed late 2017 (initiative language approved Dec 18, 2017),
+  signed June 28, 2018, in force Jan 1, 2020; the team started building
+  for it while Ben was there, mostly data engineering; Ben left before it
+  took effect, so claim nothing about final compliance. Zynga from mid-2018,
+  tail end of GDPR. Ad tech from 2020: OpenRTB privacy fields (device lmt,
+  dnt; regs coppa, gdpr, us_privacy; user consent). Chartboost when ATT
+  arrived (Apr 2021, "mostly removed IDFA as an identifier"). Aarki leaned
+  on contextual signals for iOS; cite Aarki's Oct 2025 post as Aarki's
+  published approach. Analysts consume the privacy systems engineering
+  builds. SKAN conversion values (Zynga) go to Ch 28.
+- **Madden (Ben):** EA internship (the IAAI 2011 retention paper). Ben's
+  balance deck used a play dictionary from an earlier build; the game team
+  caught it on review; no effect on the game. Ian Cummings's Twitter list
+  (Kotaku, Dec 22, 2010) came from data Ben pulled; "Cougar Cross" may have
+  been renamed Titans Cross. Zynga: telemetry specs in Google Sheets
+  drifted from the implementation.
+- **Minecraft (Ben):** Ben was on Microsoft Studios' central analytics
+  team supporting the XBLA portfolio, not the Minecraft team. He pulled
+  the one billion hours milestone (PlayXBLA, Apr 12, 2013), from platform
+  data. Platform logged sessions at launch (even on a crash); telemetry
+  cached and sent every few minutes; funnel findings were limited. Fix:
+  Xbox One event-based stats. A separate, non-public data issue from that
+  period is not to be described (Ben).
+- **Device graphs:** public sources only, nothing first person, no link to
+  colleagues' past employers (Alphonso NYT Dec 28, 2017; AdExchanger 2019;
+  Vizio FTC 2017; Texas suits Dec 15, 2025, Samsung Feb 2026 and LG May 11,
+  2026 settlements; Apple fingerprinting; Adjust rejections).
+- **Code:** `build.py` (silver, gold, player_days), `lineage.py` (parses
+  Ch 8 and 9 SQL; 15 jobs, 25 tables, 23 with player IDs; replays are
+  outside SQL), `quality.py` (20 checks; `--stale-levels N` builds the
+  level dictionary from an older definition), `deletion.py` (simulates the
+  server's queue: 1% delete, 1% withdraw, assumptions; `--queue` stops
+  after queuing; resolves with Ch 6's map, rewrites bronze, rebuilds,
+  scans, cleans replays, logs counts without IDs, grades against truth).
+  sqlglot is pinned in tools/requirements.txt: **rebuild the image**
+  (`docker compose build sim`).
+- **Ch 8 change:** the first run of the checks on the identity lake found
+  `gold.installs` missing $1,242.00 of $10,163.06 from 145 payers who
+  declined analytics (no client install event). `GOLD_INSTALLS` now
+  unions server-only payers (install_date NULL). Verified identical output
+  on the 5,000-install lake; reference lakes have every player consenting.
+- **Numbers (30,000 people):** 19 of 20 checks pass, failing on 16,679
+  gameplay events after withdrawals; stale 40-level dictionary: 816
+  levels, 43.9% of attempts (721,954 of 1,643,651); 300 deletions (26
+  account, 274 install) to 367 installs, 51 with more than one; before:
+  77,688 bronze, 95,456 silver, 1,802 gold, 165 replay rows; 165 replay
+  rows after rebuild, then clean; 392 true installs, 25 missed (13
+  reinstalls, 12 first installs), 16 requests incomplete; 34 s; 20 of 20
+  pass after.
+
+### Ch 9, Core Metrics and the Dashboard (Dec 17, 2026)
+
+- **Opening (Ben):** Mark Pincus's "golden metric" at Zynga, one atomic
+  action per title (hands played in Poker, moves in Words With Friends),
+  the yardstick for A/B tests in EOS (Experimentation and Optimization
+  Service; cite Dhawan's project page and US Patent 9,737,815, not the
+  engineer's portfolio site). Twitch: five-minute plays (Twitch blog
+  2015, Mixpanel). EA: session days (UK Parliament testimony, June 19,
+  2019; FUT Lunar New Year rewards); Ben argues it was a golden metric.
+  No public source says "golden metric" for Zynga. A proxy-statement
+  claim about EA session days in executive bonuses did not check out
+  (the 2024 proxy measures play time); don't use it.
+- **Dashboards (Ben):** broad strokes only, no timeline. Tableau (MS,
+  SOE standardized dashboards, Zynga EDA), R/R Markdown/Shiny at EA (not
+  recommended), Mode at Twitch (query visible; Tableau hid it),
+  Databricks dashboards at Zynga, Redash at Aarki, now Claude (the
+  AdtechBook DSP console). SOE built the dashboards; the meetings talk
+  came after the Daybreak rename. Ops metrics: short, engineering-owned;
+  Grafana, Google Cloud Monitoring (formerly Stackdriver), Datadog.
+- **Code:** `METRICS` dict (SQL over `gold/player_days`, one row per
+  install per day with a heartbeat or purchase), `metric_query()`, MAU
+  and cohort retention apart, user walk with an add-up check, golden
+  candidates graded by AUC against truth (still playing at day 30).
+  STORE_FEE = 0.30 is an assumption. The dashboard defaults to the last
+  day of installs (Feb 3), because the simulator stops installs after
+  30 days. DuckDB 2.0: DATE + BIGINT fails, so day_n is cast to INTEGER.
+- **Findings:** session days in week 1 best predicts still playing at day
+  30 (AUC 0.723), revenue near chance (0.506); Gem Garden's golden metric
+  stays level attempts per DAU, with session days alongside.
+
+### Ch 8, The Lake (Dec 17, 2026)
+
+- **Opening story (Ben, Dec 17):** Battlefield 1's open beta (Aug 30 to
+  Sep 8, 2016, 13.2 million players; launch Oct 21). The DS team needed
+  beta data to tune the matchmaking model; the raw logs were in Pond
+  (Hadoop, Hive); analytics wrote the HiveQL and a separate data
+  engineering team reviewed and promoted it into the SQL data warehouse
+  (don't name Teradata: EA was migrating warehouses). It took executive
+  escalation. Ben "observed" the tuning and was involved in the
+  escalation; he didn't write the HiveQL. Keep the model general (no
+  EOMM). Treat the review team fairly: the review had good reasons.
+- **Arc:** the gap at Microsoft (2013, Cosmos to SQL Server), EA (2016),
+  and Zynga (2018, the count table inside Vertica with a few weeks of
+  history); three shifts that closed it (interactive compute: Hive,
+  Spark, Databricks, Riot and Zynga in 2017, Aarki on open-source Spark;
+  storage separate from compute: Redshift RA3, Zynga's GAM301; catalogs
+  and lineage: Hive Metastore to Unity Catalog, EA's Glue catalog);
+  then the medallion layers and Gem Garden's lake.
+- **Code:** `code/ch08/pipeline.py` (silver per event with `QUALIFY`
+  dedup and payload flattening, event date from the client clock with a
+  sanity check; silver sessions and attempts; gold `daily`, `levels`,
+  `installs`; lateness and truth checks), `code/ch08/mess.py` (copies
+  bronze with 4% of sessions sent late, lognormal delay median 6 h, and
+  1% retries; assumptions, constants at the top). `try 8` runs both.
+  DuckDB casts timestamps to dates in the machine's time zone: every
+  connection sets `TimeZone = 'UTC'` (found on a Pacific-time machine;
+  it's a pitfall in the chapter). Gold rounds money and averages so
+  reruns match exactly.
+- **Numbers** come from the 100,000-install lake (seed 4) and its messy
+  copy; `out/ch08/pipeline_<lake>.json`. Fill script was ad hoc; to
+  refresh, rerun both and update the chapter by hand.
+- **Open for Ben:** the year of "The Platform Evolution of Game
+  Analytics"; the year of Databricks's lineage announcement; whether the
+  "four eras" summary of that post is fair.
 
 ### Public web build of the game (Dec 15, 2026)
 
@@ -1417,14 +1561,12 @@ book as it ends up:
   grew and parity problems cascaded).
 - Ch 21: how to describe the book's own LLM-assisted bot building.
 - Ch 29: anything from Zynga's side of Empires & Puzzles to share.
-- Ch 4: what the Zynga Markov-chain simulation of game updates modeled
-  (states, transitions) and what decision it informed; a comment marks the
-  spot after the PySpark footnote.
 - Ch 13: the intended reading of the Halo 3 point ("we shouldn't take
   humans out of the loop").
-- Ch 10, 17, 23: what to include about Zynga data governance, what the
-  legacy simulator measured per level, and what the Zynga Markov-chain
-  simulation modeled.
+- Ch 10, 17, 23: what to include about Zynga data governance. (The
+  Crazy Cake Swap simulator measured the moves a bot needed to finish a
+  level; see Ch 3. The Zynga Markov-chain economy simulation was removed
+  from Ch 4 on Dec 17 at Ben's request; see the note in Ch 24.)
 - Ch 5: the v1 price ladder behind `extra_moves_offered.price_coins`
   (extra moves are planned, not built), the heartbeat interval (draft 60 s), the Hands-On
   ports and paths (8080 game, 8081 collector with a file browser), the

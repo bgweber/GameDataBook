@@ -49,3 +49,5 @@ node_modules/
 /web/dist/
 /web/src/wasm/
 /lake_identity/
+/lake_messy/
+/lake_identity_deleted/

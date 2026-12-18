@@ -6,37 +6,49 @@ engine/core/examples/skill_rates.rs) as of rules v9 (December 2026). Every
 number comes from one run of 100,000 installs (seed 4) and the scripts in
 code/ch04 (population.py, grid_check.py, one_player.py,
 trace_player.py, bot_speed.py, churn.py, and sweep.py), whose outputs are in out/ch04. The Zynga paragraphs are from
-Ben's account (December 14, 2026). External claims are from the cited
+Ben's account (December 14 and 17, 2026). External claims are from the cited
 papers. -->
 
-Every chapter after this one needs players. A retention curve needs players
-who come back or don't, a difficulty model needs players who pass levels or
-fail them, and an LTV model needs players who spend. Real players come with
-a problem beyond privacy. Their data shows what they did, but never why,
+The engine from @sec-determinism-headless-play-and-replays can play Gem
+Garden as fast as a computer allows, but a game needs players, and real
+players come with a problem beyond privacy. Their data shows what they did, but never why,
 and never what they would have done otherwise. A player who stops opening
 the game might have quit, or might be on vacation, and the data looks the
 same.
 
-I've relied on simulated players at several points in my career, for that
-reason, and the first time taught me what a simulator has to get right. At
-Zynga, on Crazy Cake Swap, bots played our generated levels many times each
-before players saw them. But they played in a separate simulator with its
-own copy of the game's rules, and the copy drifted away from the game
-(@sec-determinism-headless-play-and-replays). Every verdict the bots gave
-was a verdict on the copy. The fix is to have no copy. Gem Garden's
-simulated players play the real engine, the same one the browser runs, and
+Simulated players have been part of my work since my first project at
+Zynga, and that project taught me what a simulator has to get right. On
+Crazy Cake Swap, a bot played each generated level hundreds or thousands of
+times in the Java simulator I wrote
+(@sec-determinism-headless-play-and-replays). It chose each move by
+looking two or three moves ahead, and mixing bots that looked ahead
+different distances stood in for players of different strengths. Two
+things were hard. The first was choosing an objective function that made
+the bot play well. The second was that the simulator had its own copy of
+the game's rules, and the copy drifted away from the game. Every verdict
+the bots gave was a verdict on the copy. The fix is to have no copy. Gem
+Garden's simulated players play the real engine, the same one the browser
+runs, and
 the simulator checks its fast estimates against games played move by move,
-so it can tell when the two disagree. Later, I worked on
-simulating whole populations of players to predict what a game update would
-do before it shipped, using Markov chains over millions of simulated
-playthroughs in PySpark.[^c04-pyspark]
-<!-- Ben: add a sentence on what the Markov chain modeled (states,
-transitions) and what decision it informed, if you'd like more here. -->
+so it can tell when the two disagree.
+
+The question under all of this goes back to the StarCraft bot in
+@sec-data-science-for-games. EISBot played to win. It played better than I
+did, and it was still far from a professional. It was judged on whether it
+won, never on whether it played like a person. It also started every game
+fresh, with no memory of the last one, and nothing in it could get
+frustrated, get bored, or decide not to play again. A simulated player in
+this chapter needs all of that. It isn't enough for it to play the game.
+It has to play the way the people it stands in for play, carry what
+happened in one session into the next, and quit for the reasons people
+quit. The simulator has to show how close it gets.
+
 In my previous book, every model ran against a simulated ad market whose
 true click and install rates were known, so each prediction could be
 checked against the truth rather than only against attributed
-outcomes.[^c04-adtech] This chapter builds the same thing for Gem Garden, a population of simulated players who install the game, play it, pay, and
-leave, along with a record of the truth behind each one.
+outcomes.[^c04-adtech] This chapter builds the same thing for Gem
+Garden, a population of simulated players who install the game, play it,
+pay, and leave, along with a record of the truth behind each one.
 
 This chapter covers the simulator, starting with how it plays the real game
 at two speeds and checks one against the other. It then describes who
@@ -64,7 +76,9 @@ move. A bot of skill 0 is the random bot from
 @sec-determinism-headless-play-and-replays, and a bot of skill 1 always
 looks ahead. A skill of 0.3 means a player who sees the good move about a
 third of the time, which is a fair description of how most people play a
-match-3 game on a bus. Skill here is the bot's setting, not human skill.
+match-3 game on a bus. The Crazy Cake Swap bot varied its strength by how
+far it looked ahead. Gem Garden's bot varies it by how often it looks at
+all. Skill here is the bot's setting, not human skill.
 Real players differ in more ways than how often they look ahead, and
 @sec-measuring-difficulty measures skill from what players do. We built the
 simulator in two layers, shown in @fig-sim-architecture: one that plays
@@ -125,7 +139,9 @@ It's tempting to build two simulators, one that plays levels for tuning and
 one that models players for analytics. One simulator with two speeds is
 better. A level designer and an analyst can disagree about many things, but
 they shouldn't disagree about how hard level 30 is because each used a
-different bot of their own.
+different bot of their own. It's the rule from
+@sec-determinism-headless-play-and-replays again, one copy of each
+definition, applied to the bot.
 
 ## Who Installs Gem Garden
 
@@ -366,8 +382,8 @@ Nobody has friends, sees an ad, or plays because of a holiday or a live
 event; @sec-live-ops adds events. Every trait is an assumption, and the
 results in this chapter follow from them, including the sweet spot.
 @sec-calibrating-the-simulator fits the traits to data and shows where a
-simulator like this one still falls short. The bot is not a person either.
-It looks one move ahead and doesn't plan, and players who plan find
+simulator like this one still falls short. The bot is not a person either,
+the same gap EISBot had. It looks one move ahead and doesn't plan, and players who plan find
 different levels hard; @sec-playtesting-bots-i and @sec-playtesting-bots-ii
 build better bots. None of this changes what the simulator is for. Its
 truth is the truth of the simulated world, which is enough to tell whether
@@ -475,7 +491,6 @@ showed how far the model was from what's knowable.
 The events the simulator writes follow a contract, and every later chapter
 depends on it. Next, we design that contract.
 
-[^c04-pyspark]: Ben Weber (Zynga), "Democratizing PySpark for Mobile Game Publishing," Game Developer, 2020. <!-- https://www.gamedeveloper.com/programming/democratizing-pyspark-for-mobile-game-publishing slides: https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221 -->
 [^c04-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "The Simulated World and Its Schemas." <!-- https://bgweber.github.io/AdtechBook/ -->
 [^c04-roohi]: Roohi, Relas, Takatalo, Heiskanen, and Hämäläinen (Aalto University and Rovio), "Predicting Game Difficulty and Churn Without Players," CHI PLAY, 2020. <!-- https://arxiv.org/abs/2008.12937 -->
 [^c04-reguera]: Reguera, Colomer-de-Simón, Encinas, Sort, Wedekind, and Boguñá (University of Barcelona and King), "The Physics of Fun: Quantifying Human Engagement into Playful Activities," *Scientific Reports*, 2020. <!-- https://www.nature.com/articles/s41598-020-60742-8 -->

@@ -1,14 +1,23 @@
 # The Game Server {#sec-the-game-server}
 
 <!-- Sources and status, kept out of the rendered book. First draft, Dec 16,
-2026. The EverQuest Landmark, Zynga (EOS, guild personalization, LTV
-lookups), chargeback, and achievement-event stories are from Ben's account
-(Dec 16, 2026). The GDC 2015 talk is described from its GDC Vault page,
-which calls the algorithm user-based collaborative filtering; Ben
-remembers item-to-item, so the text says collaborative filtering (Ben to
-confirm). ZTrack's experiment assignment is from Kendall Willets's
-account. No public source was found for EOS, so it is described only as
-Ben remembers it. Gem Garden's server is designed here and not built yet;
+2026. The EverQuest Landmark, Zynga (EOS, FarmVille 2: Country Escape guild
+personalization, LTV lookups), and Aarki (models served in the bidder)
+stories are from Ben's account; the paid-and-free coin refund example is
+Ben's, kept generic, and the paid-first rule was one company's, not
+general practice (Dec 17); Ben observed the Battlefield 1 matchmaking
+weights (a linear skill model whose weights the data science team fit and
+the live servers used) and didn't work on it
+(Dec 16, 2026). The Landmark algorithm and evaluation are from Ben's Game AI Pro 3
+chapter (2017) and GDC 2015 slides: user-based collaborative filtering;
+purchase, like, and view signals; recall at 6 suggestions about 40%
+against about 22% for top sellers; recommendations drove over 10% of item
+sales. The slides say the implementation was in-house; the C++ rewrite on
+the server is Ben's account. The achievement flood and the chargeback anecdotes were
+removed (Ben, Dec 17). ZTrack's experiment assignment is from Kendall Willets's
+account. EOS's name and design now have public sources (Dec 17): Anshul
+Dhawan's "Experimentation & Optimization Service" project page and Zynga's
+US Patent 9,737,815; Ch 9 cites both. Its use here is Ben's account. Gem Garden's server is designed here and not built yet;
 the section on it says so, and its Try it (try 7) is planned. Decisions
 (Ben, Dec 16): Python, SQLite, the server is the authority on coins but
 not hammers, the public game stays free and open with no collection, fake
@@ -27,10 +36,21 @@ change.
 
 I learned what that means on *EverQuest Landmark* at Sony Online
 Entertainment. We wanted the game's marketplace, which sold items made by
-players as well as by the studio, to recommend items to each player. I
-built and tested the recommendation logic with collaborative filtering in
-Apache Mahout, an open-source machine learning library, and presented the
-approach at GDC.[^c07-landmark] But Mahout didn't run on the game server.
+players as well as by the studio, to recommend items to each player.
+Players made many of the items through the Player Studio program, so the
+catalog was large and carried little metadata. That pointed to user-based
+collaborative filtering, which recommends what similar players bought and
+needs no description of the items. It could also measure similarity with
+what players did in the game, such as the resources they
+collected.[^c07-recsys] I built and tested it in Apache Mahout, an
+open-source machine learning library, using purchases, likes, and views as
+signals of interest. To compare configurations, we held out one purchase
+from each player's history and checked whether the recommender put it in
+a short list. With six suggestions, recommendations found the held-out
+item about 40% of the time, against about 22% for a list of top sellers.
+In the marketplace, recommendations drove more than 10% of item sales, and
+I presented the results at GDC.[^c07-landmark] But Mahout didn't run on
+the game server.
 To ship, I worked with a server engineer who rewrote the logic in C++
 inside the game's own code. That left two implementations of one
 algorithm, the one I had tested and the one players saw, and nothing that
@@ -43,7 +63,10 @@ and its ledger of currency, purchases, and progress, and it doesn't take
 code from the analytics team, for good reasons: a bug in the ledger loses
 players' money, and the server team is the one paged when it breaks.
 Analytics is a consumer. It reads what the server records, helps tune and
-calibrate the game, and builds models, but it doesn't touch the ledger. My
+calibrate the game, and builds models, but it doesn't touch the ledger.
+I'd been on the asking side of a line like this before, on *Ryse*
+(@sec-telemetry-design), where the events I needed belonged to a studio
+with other priorities. My
 previous book drew the same line between the team that runs an ad
 platform's bidder and the machine learning team that feeds it
 models.[^c07-adtech] The two teams still have to talk, and in a studio the
@@ -147,14 +170,13 @@ Garden's collector does five things to each batch
 
 ![What Gem Garden's collector does to each batch of client events, top to bottom. Events that fail a step go to the right, with the reason; the server's own events go straight to the lake with the ledger change they describe.](../assets/server-collector.png){#fig-server-collector fig-pos="p" fig-alt="A flow diagram from top to bottom. Client events arrive in batches, then pass five orange steps: check each event against its contract, stamp server time next to the client's, keep the first copy of each event ID, hold each install to its event budget, and accept only what consent allows. Red boxes to the right show what happens to failures: set aside with the reason, duplicates dropped, over budget counted, dropped and an alert, and rejected. The steps end at the lake, bronze layer. A blue box, the server's own events written with the ledger, joins the lake from the right."}
 
-The fourth step is the one teams add after an incident. I saw a game
-start firing an achievement event every frame after a player unlocked the
-achievement, for every player who had unlocked it. Nothing in the pipeline
-limited what one client could send, and the flood took the data warehouse
-down for a few days. Every dashboard
-and every analysis waited while the team cleaned it up. A per-install
-budget at the collector would have turned that into one alert and a
-rejected batch (@fig-server-flood).
+The fourth step is the one teams tend to add after an incident. In one
+game, a bug made the client send an achievement event every frame after a
+player unlocked the achievement, from every player who had unlocked it.
+Without a limit on what one install can send, a flood like that reaches
+the warehouse and everything that reads it. A per-install budget at the
+collector turns that into one alert and a rejected batch
+(@fig-server-flood).
 
 ![An illustration, not data: a runaway client against a per-install budget. When a bad build starts sending an event every frame, the events arriving at the collector jump by more than an order of magnitude; with a budget, what reaches the lake stays at its usual daily rhythm, and the excess is dropped and counted.](../assets/server-flood.png){#fig-server-flood fig-alt="A line chart over 72 hours with a log scale. A blue line, events accepted with a per-install budget, follows a daily cycle throughout. A red line, events arriving, matches it until hour 30, when a bad build ships, then jumps more than ten times higher and stays there. The shaded area between the lines is labeled dropped and counted."}
 
@@ -213,12 +235,20 @@ to have paid gets nothing, and the revenue in the lake is revenue the store
 confirmed.
 
 The money can still leave later. Stores refund purchases, and card issuers
-reverse payments as chargebacks, days or weeks after the purchase. In my
-e-commerce work, chargebacks were a persistent problem. They arrived late,
-like a slow install report from an MMP, and they arrived without a reason
-we could act on. We had theories about which players and which offers
-drove them, but no data behind the theories, so we managed them on
-instinct.
+reverse payments as chargebacks, days or weeks after the purchase. Both
+arrive late, and often without a reason anyone can act on.
+
+Bonus currency makes a refund harder to undo. During an event, a game
+might give 50% more coins for the same price, 1,500 coins for $10 instead
+of 1,000. The ledger now holds two kinds of coins, 1,000 that were paid
+for and 500 that were free. One company's accounting rule spent the paid
+coins first, so the revenue from a purchase was recognized as soon as the
+player used it. Then a refund arrives after the player has spent some of
+the 1,500, and the game has to decide which coins to take back, and how
+many, from a balance that's now a mix of paid and free. A ledger that
+keeps paid and free coins apart, and records which kind each purchase
+added and each spend used, can answer that. A ledger with one balance
+can't.
 
 The lesson for analytics is to treat revenue as provisional
 (@fig-server-revenue). A day's
@@ -236,7 +266,7 @@ pipeline in @sec-the-lake has reversals to handle.
 
 A model the game can't use is a report. To change what players see, an
 analytics team's results have to reach a server it doesn't own, and there
-are three ways to do that (@fig-server-model-paths):
+are four ways to do that (@fig-server-model-paths):
 
 - **Translate the model into server code.** This is what we did for
   *EverQuest Landmark*. A decade ago, it was often the only option: the
@@ -246,28 +276,45 @@ are three ways to do that (@fig-server-model-paths):
   If you have to translate, treat it like a rules change: score a fixed set
   of players with both versions and check that the results match, the way
   golden replays check the engine.
+- **Ship the model as weights.** The server team builds the model's form
+  once, and the data science team fits its parameters and ships them as
+  configuration. At EA, a version of Battlefield 1's matchmaking system
+  worked this way. Player skill was essentially a linear regression, the
+  live game servers computed it, and the data science team fit the
+  weights.[^c07-eadp] New weights need no release and no new code, only a
+  config change, versioned like any other. The limit is the form. Adding
+  a feature, or replacing the regression with something richer, goes back
+  to the server team, and the features have to be computed on the server
+  exactly as they were in training. @sec-the-lake tells how the team got
+  the data to tune that model before launch.
 - **Precompute the results and let the server look them up.** The
   analytics team runs the model in batch, for every player, and writes the
   results to a fast key-value store the server already reads. At Zynga, we
-  tested personalization for guilds this way: the game server pulled a
+  tested personalization for guilds in *FarmVille 2: Country Escape* this
+  way. The game server pulled a
   precomputed list for each player from Couchbase, a NoSQL database, rather
   than calling a model while the player waited. Our LTV models worked the
   same way. They ran in batch, and services looked up each player's
   precomputed score.
-- **Serve the model behind an endpoint.** The analytics team runs a
-  service, and the game server calls it with a player's ID and gets an
-  answer back. This is the modern default, and it's what my previous book
-  builds for an ad platform. It keeps the model in one place, in the team
-  that understands it, and it can use what the player did a second ago.
-  It also puts the analytics team's service on the server's critical path,
-  so it needs a deadline and a fallback: if the answer doesn't come back
-  in time, the server shows the default.
+- **Serve the model live.** The server gets its answer while the request
+  is open, from a service the analytics team runs or from a model file the
+  server loads and runs itself. Either way, the model stays one artifact,
+  owned by the team that trained it, and it can use what the player did a
+  second ago. An ad platform's bidder is the extreme case, since every
+  bid waits on a model. At Aarki, the bidder handled more than five
+  million requests a second, so the models ran inside it. We trained them
+  on GPUs, exported them in a standard format, ONNX, and the bidder loaded
+  and ran them in Rust on CPUs.[^c07-aarki] A live model sits on the
+  server's critical path, so it needs a deadline and a fallback. If the
+  answer doesn't come back in time, the server shows the default.
 
-![Three ways a model reaches a server the data team doesn't own, top to bottom: translated into server code, precomputed and looked up, or served from an endpoint, with a fallback.](../assets/server-model-paths.png){#fig-server-model-paths fig-pos="p" fig-alt="Three rows of boxes. Row 1, translate the model into server code, EverQuest Landmark: a prototype in a library, Mahout, goes to an engineer who rewrites it in C++, then to the game server, which runs the copy, with the note two implementations, and nothing checks that they agree. Row 2, precompute results, Zynga's guilds and LTV: a batch model scores every player into a key-value store, Couchbase, which the game server looks up, with the note simple and fast, scores are as fresh as the last batch. Row 3, serve behind an endpoint: the game server asks a model service run by analytics and gets an answer back, with a dashed arrow to the server's default if the answer is late, and the note fresh and in one place, needs a deadline and a fallback."}
+![Four ways a model reaches a server the data team doesn't own, top to bottom: translated into server code, shipped as weights through config, precomputed and looked up, or served live, with a fallback.](../assets/server-model-paths.png){#fig-server-model-paths fig-pos="p" fig-alt="Four rows of boxes. Row 1, translate the model into server code, EverQuest Landmark: a prototype in a library, Mahout, goes to an engineer who rewrites it in C++, then to the game server, which runs the copy, with the note two implementations, and nothing checks that they agree. Row 2, ship the model as weights, Battlefield 1 matchmaking: the data science team fits the weights, which go into versioned config, which the game server reads to compute a weighted sum of features, with the note no code change, but the form is fixed and features must match training. Row 3, precompute results, Zynga's guilds and LTV: a batch model scores every player into a key-value store, Couchbase, which the game server looks up, with the note simple and fast, scores are as fresh as the last batch. Row 4, serve the model live, Aarki's bidder: the game server asks for a player and gets an answer back from a model run as a service or loaded as a file such as ONNX, with a dashed arrow to the server's default if the answer is late, and the note fresh and in one place, needs a deadline and a fallback."}
 
-The first is a last resort. Between the other two, a precomputed table is
-the right start for most game models, which change slowly and don't need
-the last second of play. An endpoint earns its complexity when the answer
+The first is a last resort. Weights are the cheapest of the rest when the
+model's form is simple and stable, because they ride on config the server
+already reads. For other models, a precomputed table is the right start,
+since most game models change slowly and don't need the last second of
+play. A live model earns its complexity when the answer
 depends on the current session, such as which offer to show right after a
 player loses a level. Gem Garden's server reads a table of scores that the
 analytics side fills in batch, and @sec-propensity-and-uplift and
@@ -297,7 +344,7 @@ section of this chapter:
 
 | Part | What it does | Who changes it |
 |---|---|---|
-| Ledger | Holds coins; grants them for verified purchases and first wins; records each change | Engineering |
+| Ledger | Holds coins, paid and free apart; grants them for verified purchases and first wins; records each change | Engineering |
 | Collector | Checks client events against their contracts, stamps server time, removes duplicates, enforces budgets and consent | Engineering |
 | Config | Serves versioned settings and experiment assignments | Product |
 | Store | Validates receipts from a fake store and records refunds | Engineering |
@@ -309,10 +356,6 @@ section of this chapter:
 The "who changes it" column is the point of the table. Even in a book
 where one person writes every part, the analytics code reaches the server
 only through events, config, and the scores table.
-
-*Status: the server is designed in this chapter and not built yet. Its
-Try it command, `docker compose run --rm try 7`, will run the simulator's
-players against it and change a setting through config.*
 
 ## Frontier Methods
 
@@ -353,11 +396,29 @@ Pointers to the state of the art:
   event, or a change looks like a trend.
 - **Counting gross revenue as final.** Refunds and chargebacks arrive late.
   Report net revenue by purchase date, and revise it.
+- **One balance for paid and free currency.** Without knowing which kind
+  a player spent, a refund can't be reversed correctly, and revenue can't
+  be recognized as it's earned.
 - **A model on the critical path with no fallback.** If the score doesn't
   arrive in time, the game should still work.
 - **Going around product.** Asking an engineer directly for a quick change
   to the server skips the team that decides what the game should do.
   Bring the change to product.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Open the event contracts in `events/contracts/`. Eight of them declare
+`source: server`, among them `purchase`, `coins_changed`, and
+`account_linked`, and the rest come from the client. For each server
+event, write down what the server has to check before it records it,
+and for each client event, what the collector should reject. Then pick a
+model from a later chapter, such as churn risk or an offer, and decide
+which of the four paths it should take to reach the server.
+
+*Status: the server is designed in this chapter and not built yet. Its
+Try it command, `docker compose run --rm try 7`, will run the simulator's
+players against it, change a setting through config, and send a flood
+from a runaway client to show the budget at work.*
+:::
 
 ## Conclusion
 
@@ -369,16 +430,22 @@ and keeps one bad build from flooding the lake. Remote config and flags,
 run by the product team, let decisions reach players without a release,
 as long as every event says which config produced it. Revenue stays
 provisional until refunds and chargebacks have had time to arrive. And a
-model reaches players through a table the server reads or a service it
-calls, not through a translation nobody checks.
+model reaches players as weights in config, a table the server reads, or
+a model it runs live, not as a translation nobody checks.
 
 Everything the server and the collector write has to land somewhere. Next,
 we build the place where it lands, the lake.
 
-[^c07-landmark]: Ben Weber (Daybreak Game Company, formerly SOE), "Building a Recommendation System for EverQuest Landmark's Marketplace," GDC 2015. <!-- https://www.gdcvault.com/play/1021850/Building-a-Recommendation-System-for -->
+[^c07-recsys]: Ben G. Weber, "Recommendation Systems in Games," in Steve Rabin (ed.), *Game AI Pro 3*, CRC Press, 2017, chapter 39. <!-- http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter39_Recommendation_Systems_in_Games.pdf -->
+
+[^c07-landmark]: Ben Weber (Daybreak Game Company, formerly SOE), "Building a Recommendation System for EverQuest Landmark's Marketplace," GDC 2015 (session page and slides). <!-- https://gdcvault.com/play/1022431/Building-a-Recommendation-System-for ; https://www.slideshare.net/slideshow/weber-ben-buildingarecommendation/45590625 -->
 [^c07-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026. <!-- https://bgweber.github.io/AdtechBook/ -->
 [^c07-ztrack]: Kendall Willets, "The Zynga Analytics System, Part 1: Overview," Medium. ZTrack's experiment call, hash-based assignment, and the table of experiments pushed to production every minute. <!-- https://medium.com/@kendallwillets/the-zynga-analytics-system-part-1-overview-39c80df694be -->
 [^c07-automodel]: Ben Weber (Zynga), "Automated Feature Engineering at Zynga," AI Expo, 2019. Propensity scores from the AutoModel system used to define experiment groups. <!-- https://www.slideshare.net/slideshow/ai-expo-2019/192418618 -->
+[^c07-eadp]: Zhengxing Chen, Su Xue, John Kolen, Navid Aghdaie, Kazi A. Zaman, Yizhou Sun, and Magy Seif El-Nasr (Northeastern University, Electronic Arts, and UCLA), "EOMM: An Engagement Optimized Matchmaking Framework," WWW, 2017. <!-- https://arxiv.org/abs/1702.06820 -->
+
+[^c07-aarki]: Ben Weber (Aarki), "Aarki's Bidding Brain Evolution, Part 1: Deep Learning for Mobile Growth," Aarki Insights, August 22, 2025. <!-- https://www.aarki.com/insights/aarkis-bidding-brain-evolution-part-1-deep-learning-for-mobile-growth/ -->
+
 [^c07-openfeature]: Cloud Native Computing Foundation, "OpenFeature Becomes a CNCF Incubating Project," December 19, 2023. <!-- https://www.cncf.io/blog/2023/12/19/openfeature-becomes-a-cncf-incubating-project/ -->
 [^c07-feast]: Feast, the open-source feature store. <!-- https://github.com/feast-dev/feast -->
 [^c07-metaplay]: Metaplay, "For game programming" and FAQ. Shared C# game logic on client and server, with the server as the authority. <!-- https://www.metaplay.io/game-programming https://www.metaplay.io/faq -->
@@ -403,19 +470,4 @@ we build the place where it lands, the lake.
   exposure in the events; with --flood, a runaway client hits the budget.
 - Moved out (Ben, Dec 16, "make it digestible throughout the book"): the
   live ops calendar to Chapter 29, MMP postbacks to Chapter 28.
-- Ben to confirm: the Landmark algorithm (GDC page says user-based
-  collaborative filtering; Ben remembers item-to-item), and which company
-  the achievement incident and the chargebacks were at, if he wants them
-  named.
 -->
-
-## Sources
-
-Sources this chapter draws on, starting with my own earlier work:
-
-- Ben Weber, "Building a Recommendation System for EverQuest Landmark's Marketplace," GDC 2015. <!-- https://www.gdcvault.com/play/1021850/Building-a-Recommendation-System-for -->
-- Data Science in Production: models as web endpoints. <!-- https://github.com/bgweber/DS_Production -->
-- Kendall Willets, "The Zynga Analytics System, Part 1: Overview." <!-- https://medium.com/@kendallwillets/the-zynga-analytics-system-part-1-overview-39c80df694be -->
-- AWS, "Guidance for Game Analytics Pipeline on AWS". A reference design for ingesting game telemetry. <!-- https://aws.amazon.com/solutions/guidance/game-analytics-pipeline-on-aws/index.html -->
-- Metaplay, "For game programming" and FAQ. Shared C# game logic on client and server, with the server as the authority: the commercial version of replaying moves on the server. <!-- https://www.metaplay.io/game-programming https://www.metaplay.io/faq -->
-- Henri Viitanen, "Deterministic and Synchronous Computation Between Client and Server in Mobile Games," Aalto University master's thesis, 2025. How server-checked, deterministic game progress works without a constant connection. <!-- https://aaltodoc.aalto.fi/server/api/core/bitstreams/783d7d7c-8168-451b-a7e9-8de5a67db5a4/content -->

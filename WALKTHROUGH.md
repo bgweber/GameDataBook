@@ -25,7 +25,8 @@ The tools image pins the versions in [`tools/requirements.txt`](tools/requiremen
 which are the versions the book's numbers come from. The expected results
 below are what those versions produce.
 
-To start over, delete the `lake`, `lake_identity`, and `out` folders. To
+To start over, delete the `lake`, `lake_messy`, `lake_identity`,
+`lake_identity_deleted`, and `out` folders. To
 rebuild the tools image after changing the engine or the requirements, run
 `docker compose build sim`.
 
@@ -45,6 +46,9 @@ docker compose run --rm try 3     # break a rule and watch the golden replays ca
 docker compose run --rm try 4     # simulate 5,000 installs and train the churn model
 docker compose run --rm try 5     # check the events against the contracts
 docker compose run --rm try 6     # simulate with identity on and compare retention
+docker compose run --rm try 8     # build the lake's silver and gold, then again on messy events
+docker compose run --rm try 9     # the core metrics, the user walk, and the dashboard
+docker compose run --rm try 10    # lineage, checks between layers, and deletion requests
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
@@ -54,7 +58,10 @@ runs a larger sample (about ten minutes; AUC against true quits of 0.684
 for logistic regression and 0.692 for boosted trees, which now pull
 ahead), `try 5 --break` breaks a few events for the
 validator to find, and `try 6 --identity-scale 2` doubles the reinstall,
-browser, and storage-reset rates.
+browser, and storage-reset rates. `try 8 --offline 0.2` sends a fifth of
+sessions late instead of 4%, and `try 9 --as-of 2026-01-20` shows the
+dashboard earlier in the game's first month. `try 10 --stale-levels 40`
+also checks the lake against a level dictionary from an older build.
 
 What to expect, and how long each takes on a laptop:
 
@@ -88,6 +95,38 @@ What to expect, and how long each takes on a laptop:
   signed-in players bring in 53.8% of revenue. With `--identity-scale 2`,
   7,845 install IDs, and D30 falls to 1.3% by install ID, against 4.4% by
   the map and 5.8% by true person.
+- **`try 8`** (under a minute with the lake from `try 4`): gold finds all
+  5,000 installs, 317,461 attempts, and $1,625.33 of revenue, matching
+  the truth, with no install's levels cleared different; on the messy
+  copy, 2,462 sessions sent late (a median of 5.8 hours, a 99th
+  percentile of 4.1 days) and 12,087 repeated events, which would make
+  attempts 1.0% too high if counted from bronze; 1.7% of client events
+  land after their day, so closing each day at midnight undercounts DAU
+  by 0.7% on average (1.8% at worst), waiting one day by 0.2%, and three
+  days by 0.0%; and gold from the messy copy identical to the clean
+  lake's.
+- **`try 9`** (seconds with the lake from `try 8`): day 30 has DAU 827,
+  DAU/MAU 0.17, ARPDAU $0.042 net, conversion 0.8%, and 10.9 level
+  attempts per DAU; D1, D7, and D30 retention of 34.8%, 19.2%, and 5.6%
+  on Android and 36.6%, 20.0%, and 6.3% on iOS; the user walk into Feb 3,
+  890 - 375 lapsed + 148 new + 164 reactivated = 827; revenue $1,625.33,
+  matching the truth; golden-metric AUCs led by session days (0.717),
+  then sessions (0.705), minutes (0.692), level attempts (0.689), levels
+  cleared (0.674), and revenue (0.505); and the dashboard in
+  `out/try/ch09/dashboard.html`.
+- **`try 10`** (about a minute and a half, or seconds with the identity
+  lake from `try 6`): the SQL describes 15 jobs and 25 tables, 23 of them
+  with player IDs; 19 of 20 checks pass, and the one that fails finds
+  2,909 gameplay events sent after a consent withdrawal; 25 payers never
+  sent a client install event ($247.66 of $1,625.33), all of them players
+  who declined analytics; 50 deletion requests (6 named an account, 44 an
+  install) resolve to 57 installs, 5 requests to more than one; 18,425
+  bronze rows deleted; after the rebuild, the scan still finds 35 rows in
+  the replay store, and the final scan is clean; the 2,909 events after
+  the 50 withdrawals removed; graded against the truth, 57 of 60 installs
+  found, with 3 requests leaving 3 installs behind; and all 20 checks pass
+  on the cleaned lake. With `--stale-levels 40`, the dictionary check
+  also fails, on 578 levels and 45.2% of attempts.
 - **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
   3.20 after weighting.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
@@ -244,6 +283,116 @@ docker compose run --rm sim --identity --identity-scale 2 --installs 5000 --out 
 docker compose run --rm python code/ch06/identity_metrics.py lake_identity
 ```
 
+## Chapter 8: The Lake
+
+Build silver and gold from the Chapter 4 lake's bronze, and check gold
+against the truth (seconds):
+
+```
+docker compose run --rm python code/ch08/pipeline.py lake
+```
+
+Expected: every event's bronze and silver counts equal (the simulator
+sends no duplicates); 62,205 sessions and 317,461 attempts in silver; no
+client events landing after their day; and 5,000 of 5,000 installs,
+317,461 of 317,461 attempts, 0 installs with a different count of levels
+cleared, and $1,625.33 of $1,625.33 revenue. Results are in
+`out/ch08/pipeline_lake.json`, and the tables in `lake/silver/` and
+`lake/gold/`.
+
+Copy bronze with offline sessions and retries added, and build that copy
+(seconds each):
+
+```
+docker compose run --rm python code/ch08/mess.py lake lake_messy
+docker compose run --rm python code/ch08/pipeline.py lake_messy
+```
+
+Expected: 2,462 of 62,446 client sessions sent late, a median of 5.8
+hours; bronze has more rows than silver for the four client events
+(heartbeat 585,776 against 580,070); 1.65% of client events land after
+their day, and DAU closed at midnight is short by 0.74% on average and
+1.80% at most. The offline share, delays, and retry rate are constants at
+the top of `mess.py`.
+
+To explore the layers by hand, open a Python prompt
+(`docker compose run --rm python`) and query them with DuckDB:
+
+```python
+import duckdb
+con = duckdb.connect()
+con.execute("SET TimeZone = 'UTC'")
+con.sql("""
+  SELECT level_id, attempts, win_rate
+  FROM 'lake/gold/levels.parquet'
+  ORDER BY win_rate LIMIT 5""")
+con.sql("""
+  SELECT result, count(*)
+  FROM 'lake/silver/attempts/*/*.parquet'
+  GROUP BY result""")
+```
+
+## Chapter 9: Core Metrics and the Dashboard
+
+After Chapter 8's pipeline has built `lake/gold/`, compute the metrics
+from their definitions, then write the dashboard (seconds each):
+
+```
+docker compose run --rm python code/ch09/metrics.py lake
+docker compose run --rm python code/ch09/dashboard.py lake
+```
+
+Expected: the numbers in the `try 9` summary above. `metrics.py` writes
+`lake/gold/player_days.parquet` and, in `out/ch09/`, `daily.parquet`,
+`retention.parquet`, `walk.parquet`, and `metrics.json` (headline numbers,
+the checks, the golden-metric candidates, and the definitions).
+`dashboard.py lake --as-of 2026-01-20` draws the dashboard for an earlier
+day. The definitions are the `METRICS` dictionary at the top of
+`code/ch09/metrics.py`; change one and rerun both scripts.
+
+To reproduce the chapter's figures (the dashboard screenshot needs
+Playwright and Chrome, outside the tools image):
+
+```
+python scripts/figures/ch09_figures.py
+```
+
+## Chapter 10: Governance: Lineage, Quality, and Privacy
+
+Chapter 10 works on the identity lake from Chapter 6. Build its silver,
+gold, and `player_days` tables, read the lineage from the pipeline's SQL,
+queue the simulated deletion requests and consent withdrawals, and run
+the checks (seconds each):
+
+```
+docker compose run --rm python code/ch10/build.py lake_identity
+docker compose run --rm python code/ch10/lineage.py lake_identity
+docker compose run --rm python code/ch10/deletion.py lake_identity --queue
+docker compose run --rm python code/ch10/quality.py lake_identity
+docker compose run --rm python code/ch10/quality.py lake_identity --stale-levels 40
+```
+
+Then carry the requests through every layer into `lake_identity_deleted/`
+and check the result:
+
+```
+docker compose run --rm python code/ch10/deletion.py lake_identity
+docker compose run --rm python code/ch10/quality.py lake_identity_deleted
+```
+
+Expected: the numbers in the `try 10` summary above. Results are in
+`out/ch10/`: `lineage.json` and one OpenLineage run event per job in
+`openlineage/`, `quality_<lake>.json`, and `deletion_lake_identity.json`.
+The request queue is in `lake_identity/requests/`; delete that folder to
+draw new requests. The cleaned lake keeps a log of each request with
+counts and no player IDs, in `requests/deletion_log.parquet`.
+
+To reproduce the chapter's figures:
+
+```
+python scripts/figures/ch10_figures.py
+```
+
 ## Chapter 13: Mixed Methods
 
 Save the chapter's survey snippet as `survey.py` and run it:
@@ -276,6 +425,9 @@ longer. To reproduce them, raise the sizes:
 |---|---|---|---|
 | 4 and 5 | `docker compose run --rm sim --installs 100000 --out lake` | 30 to 60 minutes | 2.8 GB |
 | 6 | `docker compose run --rm sim --identity --installs 30000 --out lake_identity` | 10 to 20 minutes | 0.8 GB |
+| 8 | the Chapter 4 command, then `pipeline.py lake`, `mess.py lake lake_messy`, and `pipeline.py lake_messy` | a few minutes after the simulation | 5 GB more |
+| 9 | after Chapter 8, `metrics.py lake` and `dashboard.py lake` | under a minute | small |
+| 10 | the Chapter 6 command, then the Chapter 10 scripts on `lake_identity` | a few minutes after the simulation | 2.5 GB more |
 
 Then run the same scripts as above. With 100,000 installs, expect 11,358,639
 heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229
@@ -284,7 +436,12 @@ installs with seven days of data and AUCs of 0.675 for logistic regression
 and 0.689 for boosted trees; and from `attempt_summary.py`, 62,229 attempts,
 with wins making 29.5 power-ups and losses 17.5. With 30,000 people, expect
 38,813 install IDs and day-30 retention of 2.6% by install, 4.9% by resolved
-player, and 5.8% by true person.
+player, and 5.8% by true person. From Chapter 10's scripts on the same
+run, expect 19 of 20 checks to pass, with 16,679 gameplay events after a
+withdrawal; 145 payers with no client install event ($1,242.00 of
+$10,163.06); 300 deletion requests resolving to 367 installs; 165 replay
+rows found after the rebuild; 25 of 392 installs missed; and 816 levels
+and 43.9% of attempts failing the check against a 40-level dictionary.
 
 The simulator runs on one core, so time grows with the number of installs.
 Anything in between works too, and the shape of every result holds well

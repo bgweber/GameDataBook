@@ -19,12 +19,11 @@ player would have done without an offer. So this book builds its own game,
 Gem Garden, small enough to read in an afternoon and rich enough that the
 analysis in later chapters has something real to find.
 
-I've worked on match-3 games before, from the data side. At Zynga, I worked
-on level generation for Crazy Cake Swap, which meant studying how the
-game's rules interacted closely enough to write them again for a separate
-simulator, so bots could test the levels our generator made. Building Gem
-Garden turned that around. We had to decide every rule, and most decisions
-came from playing. Over a week of playtests in December 2026, I changed how
+I've worked on match-3 games before, from the data side, on level
+generation for a Zynga match-3 game, a story
+@sec-determinism-headless-play-and-replays tells. Building Gem Garden
+turned that around. We had to decide every rule, and most decisions came
+from playing. Over a week of playtests in December 2026, I changed how
 lives work, slowed down falling gems, made the Sprinkler bigger, and made
 every obstacle on a board count toward the level's goals, each time after
 playing the version without the change.
@@ -207,7 +206,7 @@ something to tell apart:
 | Storm cloud | Clear its gem before the countdown ends | A second way to lose |
 | Hummingbird | A match beside it or a blast; it hops every move | Luck |
 
-: Gem Garden's board pieces. Obstacles block falling gems, so clearing them makes room. {#tbl-board-pieces}
+: Gem Garden's board pieces. Obstacles block falling gems, so clearing them makes room. {#tbl-board-pieces tbl-colwidths="[18,50,32]"}
 
 Candy Crush's designers describe introducing their blockers on a
 "complexity staircase," with simple blockers for new players and harder
@@ -383,8 +382,9 @@ at the goal, make them feel fair. Eleven board pieces each add a different
 kind of difficulty, every obstacle on a board counts toward the goal, and
 50 levels introduce them one at a time before mixing them. A small economy
 of lives, coins, and hammers gives the later chapters spending and churn to
-study. And the rules live in an engine that knows nothing about drawing, so
-the web game only animates what the engine reports.
+study. And the rules live in one engine that knows nothing about drawing,
+so the web game only animates what the engine reports. That's the first
+place this book keeps one copy of a definition, and it isn't the last.
 
 That engine is about to run far more games than anyone will play by hand.
 Next, we make sure every copy of it plays the same game.

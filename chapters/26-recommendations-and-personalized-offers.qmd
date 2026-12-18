@@ -19,6 +19,10 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Example to discuss (Ben, Dec 17): Zynga's RL-Bakery, from Patrick Halina and Curren Pangler's talk (posted by Databricks, likely Spark + AI Summit 2020; confirm the event when drafting), "Productionizing Deep Reinforcement Learning with Spark and MLflow" (slides: https://www.slideshare.net/slideshow/productionizing-deep-reinforcement-learning-with-spark-and-mlflow/236692042; library: https://github.com/zynga/rl-bakery). RL personalization of difficulty, game modes, and daily message timing for 60M+ MAU; trained from logged play on real users, not a simulator ("humans are hard to simulate"), with pretraining on historic data or simple hand-built scenarios; Words With Friends message timing beat a hand-tuned system on CTR; contextual bandits named as the simpler alternative. Ben didn't work on it (he worked with Patrick on other projects), so cite it as the team's public talk, not first person. Also a counterpoint on the limits of simulation (Ch 4 left unchanged for now).
+
+- Thread from Ch 1 (Ben, Dec 17): the arc's last step, AI that personalizes a game. Authored offers combined with learned targeting. One sentence, or save it for the conclusion.
+
 What it will cover:
 
 - Content-based and collaborative filtering.

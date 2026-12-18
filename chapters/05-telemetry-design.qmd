@@ -10,8 +10,8 @@ code/ch05/example_event.py and attempt_summary.py (outputs in out/ch05). The
 example's seq and session ID are the simulator's own. The event counts in
 the event table are from out/ch04/population.json. -->
 
-Every chapter after this one depends on decisions made here. A retention
-curve, a difficulty estimate, an LTV model, and a red alert are all built
+Most of what this book measures depends on decisions made before any data
+exists. A retention curve, a difficulty estimate, an LTV model, and a red alert are all built
 from events that someone decided to log, in a shape someone chose, months
 or years before the analysis. When the event wasn't logged, no amount of
 modeling recovers it. When it was logged in the wrong shape, every analyst
@@ -127,7 +127,9 @@ buy installs and report on the business, tend to work from MMP data. Studio
 teams, who design and tune the game, tend to work from custom telemetry.
 The two views disagree in small ways, such as which day an install happened
 and what counts as revenue, and a good data team knows which fits each
-question.
+question. They're the studio's and the publisher's seats from
+@sec-data-science-for-games, looking at the same players through different
+data.
 
 ## How Events Get Logged
 
@@ -535,7 +537,10 @@ An event contract is a file that describes one event: its name, its source,
 its owner, whether the game has the feature yet, its fields, their types,
 and what every value means. Contracts are the fix for most of this
 chapter's failure list, because they make the event list something you can
-read, check, and generate code from. Here's the contract for `level_end`,
+read, check, and generate code from. They apply the rule from
+@sec-determinism-headless-play-and-replays to events. The description
+lives in one place, and everything else is generated from it, so there's
+no second copy to drift. Here's the contract for `level_end`,
 abbreviated.
 
 ```yaml
