@@ -97,6 +97,11 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - "Incremental Data Science for Mobile Game Development". <!-- https://medium.com/data-science/incremental-data-science-for-mobile-game-development-955bb059e8a6 -->
 - Drachen, Mirza-Babaei, and Nacke (eds.), *Games User Research*, Oxford University Press, 2018. <!-- https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research -->
 - AIPT, review of *The Secret Science of Games*. <!-- https://aiptcomics.com/2023/07/21/secret-science-of-games-video-review/ -->
+- Ben Weber and Michael John, "Mining the Madden Experience: Applying Machine Learning to Telemetry" (slides). <!-- https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412 -->
+- Ben Weber, "Productizing ML Models with Dataflow," Medium. <!-- https://medium.com/p/99a224ce9f19 -->
+- Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015." Includes Rovio's case study on reactivating lapsing Angry Birds players. <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
+- Bill Grosso (Scientific Revenue), "Knowing How People Are Playing Your Game Gives You the Winning Hand" (slides). Predicting churn and finding high spenders early. <!-- https://www.slideshare.net/slideshow/knowing-how-people-are-playing-your-game-gives-you-the-winning-hand/126734682 -->
+- Nick Lim (Sonamine), "Predicting Player Behaviors: Lessons from TelCo's & Finance," GDC. Churn and upsell prediction borrowed from telecoms and finance. <!-- https://www.gdcvault.com/play/1015110 -->
 - Zixiao Kang (NetEase), churn analysis in Naraka: Bladepoint, GDC 2022. <!-- https://gdcvault.com/play/1027557/All-Roads-Lead-to-Rome -->
 - Michael Lenz (InnoGames), "Beyond Spreadsheets," GDC Europe 2014. <!-- https://gdcvault.com/play/1020883/Beyond-Spreadsheets-How-to-Generate -->
 - Mathew Varghese (Activision), "Machine Learning Aimbot Detection in Call of Duty," Data + AI Summit 2025. <!-- https://databricks.com/dataaisummit/session/machine-learning-aimbot-detection-call-duty -->

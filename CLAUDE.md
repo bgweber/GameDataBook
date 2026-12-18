@@ -52,6 +52,7 @@ reference for every style and build question).
 | Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
 | Ch 11, The Same Pipeline at Scale | First draft (Dec 18) | Ben's Windfall Data story (2017 to 2018, Dataflow, two-person team with the CTO), his GameAnalytics pipeline (2018, before Zynga), and Windfall today (Vertex AI Pipelines, two-tower model with conversion and amount heads, BigQuery ML scoring ONNX); scale estimate in `code/ch11/scale.py`; the pipeline as dbt models generated from Ch 8 and 9's SQL and tested from the contracts (`code/ch11/dbt_run.py`, `code/ch11/dbt/`); numbers from `lake_ref` and `lake_ref_messy` (`out/ch11/`); figures from `ch11_figures.py` and `ch11_flow.py` (the phone-to-destination flow, Ben's request Dec 18, no chapter numbers on it); `try 11` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
+| Ch 14, Retention and Churn | First draft (Dec 18) | Ben's SOE story (Sonamine replaced by an in-house churn model in DC Universe Online, paired with a membership conversion model, discount offers by email and in-game message, a simplified uplift model), AutoModel limited to churn, first purchase, and repeat purchase, Madden from the paper only; every number from `code/ch14/retention.py` (simulator in memory, `out/ch14/retention.json`); figures from `ch14_figures.py`; `try 14` |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
 
@@ -261,6 +262,46 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
 - **Open for Ben:** whether the equivalents table should stay (product
   names age); the Netflix Games session page no longer resolves (moved to
   Appendix B as listed).
+
+### Ch 14, Retention and Churn (Dec 18, 2026)
+
+- **Opening (Ben, Dec 18):** at SOE, Sonamine was the churn vendor; Ben
+  built the in-house replacement, deployed in DC Universe Online. The
+  churn model chose who got subscription discount offers (email and
+  in-game messages), with a membership conversion model to skip players
+  likely to renew anyway ("a simplified uplift model"). Public sources:
+  the 2017 Game Developer post (Ben owned the DCUO churn model; best
+  productizing experience) and the UCSC CMPM 146 lecture slides (weekly
+  target lists, persuadables, control and test, incremental revenue).
+  Nothing public about emails or Sonamine; that's Ben's account.
+  AutoModel: only churn, first purchase, repeat purchase (Ben); full story
+  in Ch 16. Madden: only what's in the paper (Ben: no deployment).
+- **Simulator changes (sim/gemsim/play.py), off by default:** `offer`, a
+  dict (`days` from install day, `refills` free refills a day, `ease`
+  added to effective skill), and `reseed` (day from install, seed): the
+  player's RNG restarts from that seed that day, so paired runs with and
+  without the offer share history and luck. Verified the base run is
+  byte-identical without them (3,000 players hashed against the old file).
+- **Code:** `code/ch14/retention.py` runs the reference players (100,000,
+  seed 4, sample 0, rules v10) in memory 11 times: base, easier and harder
+  (shift -/+0.05 from day 0), and 4 replicate pairs with and without the
+  offer (easier levels, ease 0.10, days 7 to 20). About 13 minutes, peak
+  about 4.5 GB. Population for labels, model, and targeting: installs with
+  35 days of data that played on days 4 to 6 (30,994). Pilot = installs to
+  day 14, half offered at random (replicate 1), T-learner with boosted
+  trees; targeted = later installs (12,980), 10% per rule.
+- **Numbers (reference):** label precision 70%, 91%, 98%, 99.5% for 3, 7,
+  14, 28 idle days (2,905 on a break at 3 days); churn AUC 0.733 logistic,
+  0.757 boosted trees, lift 2.7, against truth (quit by day 21) 0.603;
+  drivers: in-sample correlation 0.63, sessions +0.31 and win rate -0.56
+  days per SD; easier: model -0.07, true -0.05; harder: model 0.00, true
+  -0.08; offer by reason: frustration +0.80, boredom -1.24; rules:
+  everyone -0.31, random -0.37, top churn -0.32 (60% already gone), likely
+  to come back -0.29, predicted uplift +0.39; pilot -0.32; revenue -$0.15
+  a player for everyone, -$0.17 for the uplift rule.
+- **Design choice:** the offer is easier levels, not free refills (tried
+  first: free refills barely moved anything, +0.05 days, and cut revenue).
+  Easier levels have the uplift story: frustrated players gain, bored lose.
 
 ### Threads from Ch 1 (Dec 17, 2026)
 

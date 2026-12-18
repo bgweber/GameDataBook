@@ -104,12 +104,22 @@ def sigmoid(x: float) -> float:
 
 def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     rng: np.random.Generator, log: Log, sample: float = 0.0,
-                    trace: list | None = None) -> None:
+                    trace: list | None = None, offer: tuple | None = None,
+                    reseed: tuple | None = None) -> None:
     """Plays one player from install to the end of the simulation or to quitting.
 
     With `trace`, also records the player's hidden state as it changes (after
     each attempt, each time they run out of lives, and each quit decision), for
-    following one player closely; the result is the same with or without it."""
+    following one player closely; the result is the same with or without it.
+
+    With `offer`, a dict, the player gets help on days `offer["days"]`
+    (a pair counted from the install day, the second excluded), Chapter 14's
+    retention offer: up to `refills` free refills of lives a day when they
+    run out, and levels made easier by `ease` (added to effective skill).
+    Without it, nothing changes: the offer check draws no random numbers. With `reseed`, a day counted from
+    the install day and a seed, the player's random numbers start again from
+    that seed on that day, so runs with and without an offer share the same
+    history before it and the same luck after it."""
     end = days * 86400.0
     lives, life_clock, coins = MAX_LIVES, None, STARTING_COINS
     level, tries, total = 1, 0, 0
@@ -118,6 +128,7 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     spent = 0.0
     quit_ts, quit_reason = None, None
     first_day = int(p.install_ts // 86400)
+    gifted, gifts = None, 0                # the day and count of offer refills used
 
     def regen(now: float) -> None:
         nonlocal lives, life_clock
@@ -132,6 +143,8 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     for day in range(first_day, days):
         if quit_ts is not None:
             break
+        if reseed is not None and day - first_day == reseed[0]:
+            rng = np.random.default_rng(reseed[1])
         # The install day always has a session; later days only some of the time.
         if day > first_day and rng.random() > p.play_days:
             continue
@@ -147,7 +160,14 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
             budget = 1 + rng.poisson(p.session_attempts - 1)
             for _ in range(budget):
                 if lives == 0:
-                    if coins >= REFILL_COINS and rng.random() < 0.6:
+                    if (offer and offer["days"][0] <= day - first_day < offer["days"][1]
+                            and (gifted != day or gifts < offer.get("refills", 0))
+                            and offer.get("refills", 0) > 0):
+                        gifts = gifts + 1 if gifted == day else 1
+                        gifted = day
+                        log.lives.append((k, t, MAX_LIVES, MAX_LIVES, "offer", None))
+                        lives, life_clock = MAX_LIVES, None
+                    elif coins >= REFILL_COINS and rng.random() < 0.6:
                         coins -= REFILL_COINS
                         log.coins.append((k, t, -REFILL_COINS, coins, "lives_refill", None))
                         log.lives.append((k, t, MAX_LIVES, MAX_LIVES, "refill", None))
@@ -172,6 +192,8 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                 tries += 1
                 total += 1
                 skill = min(1.0, p.skill + p.learning * math.log1p(total)) - shift
+                if offer and offer["days"][0] <= day - first_day < offer["days"][1]:
+                    skill += offer.get("ease", 0.0)
                 base = lv.base(level)
                 allowed = lv.moves[base]
                 seed = score = None

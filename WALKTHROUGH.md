@@ -52,6 +52,7 @@ docker compose run --rm try 9     # the core metrics, the user walk, and the das
 docker compose run --rm try 10    # lineage, checks between layers, and deletion requests
 docker compose run --rm try 11    # what the lake weighs at scale, and the pipeline as dbt models
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
+docker compose run --rm try 14    # churn labels, a churn model, retention drivers, and who to target
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
 
@@ -160,6 +161,16 @@ What to expect, and how long each takes on a laptop:
   `level_end` fails, on 12,039 rows.
 - **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
   3.20 after weighting.
+- **`try 14`** (about three minutes): on 20,000 installs, the churn label
+  is right for 68.7%, 90.4%, 97.2%, and 99.3% of labeled players with 3,
+  7, 14, and 28 idle days (589 on a break at 3 days); the churn model's
+  AUC is 0.718 against the label and 0.568 against who truly quits by day
+  21; for easier levels the driver model predicts -0.10 days played and
+  the truth is -0.07, for harder levels +0.05 and -0.07; two weeks of
+  easier levels cost 0.45 days a player in the pilot, +0.76 for players
+  who would quit from frustration and -1.32 for boredom; and offered to
+  250 players by each rule, only the highest predicted uplift gains,
+  +0.39 days a player.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
   of 12 campaign decisions agreeing.
 
@@ -504,6 +515,28 @@ docker compose run --rm python survey.py
 ```
 
 Expected: `truth 3.10`, `survey 3.61`, and `weighted 3.20`.
+
+## Chapter 14: Retention and Churn
+
+Chapter 14 runs the simulator in memory instead of reading a lake, because
+it needs the same players played again with one thing changed:
+
+```
+docker compose run --rm python code/ch14/retention.py --installs 20000 --out retention_try.json
+```
+
+Expected: the numbers in the `try 14` summary above, in
+`out/ch14/retention_try.json`. The reference run, 100,000 installs, takes
+about 13 minutes and about 4.5 GB of memory:
+
+```
+docker compose run --rm python code/ch14/retention.py
+python scripts/figures/ch14_figures.py
+```
+
+It writes `out/ch14/retention.json`, which every number in the chapter
+comes from. To try another offer, change `OFFER` at the top of the script
+(`refills` gives free refills of lives a day; `ease` makes levels easier).
 
 ## Chapter 27: Predicting LTV
 

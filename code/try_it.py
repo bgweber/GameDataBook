@@ -469,6 +469,33 @@ def ch11(a) -> None:
           + (f" ({', '.join(failed)}; {c['contract_violations']:,} rows outside the contract)" if failed else ""))
 
 
+# Chapter 14: churn labels, a churn model, a driver analysis, and who to
+# target with an offer, graded against the simulator's truth.
+def ch14(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs four ways, in memory: as they are, with easier and harder "
+          "levels, and with and without two weeks of easier levels from day 7 "
+          "(about 3 minutes)...", flush=True)
+    check(run(PY, "code/ch14/retention.py", "--installs", str(n), "--out", "retention_try.json"))
+    r = json.loads((OUT / "ch14" / "retention_try.json").read_text())
+    for row in r["labels"]:
+        print(f"  churned after {row['days']:>2} idle days: {pct(row['precision'])} of those labeled "
+              f"had really quit ({row['on_a_break']:,} were on a break)")
+    c = r["churn"]["boosted trees"]
+    print(f"  churn model (boosted trees): AUC {c['auc_label']:.3f} against the label, "
+          f"{c['auc_true']:.3f} against who truly quits by day 21")
+    arms = r["drivers"]["arms"]
+    for k in ("easier", "harder"):
+        print(f"  {k} levels: the driver model predicts {arms[k]['model_says']:+.2f} days played, "
+              f"the truth is {arms[k]['true_change']:+.2f}")
+    t = r["targeting"]
+    print(f"  easier levels for two weeks, pilot effect {t['pilot_effect_days']:+.2f} days a player; "
+          f"by why players quit: " + ", ".join(f"{k} {v['extra_days']:+.2f}" for k, v in t["by_reason"].items()))
+    for name, v in t["rules"].items():
+        print(f"  offer to {name}: {v['extra_days_per_player']:+.2f} days a player, "
+              f"{v['revenue_change_per_player']:+.2f} dollars a player")
+
+
 def ch13(a) -> None:
     check(run(PY, "code/ch13/survey.py", quiet=False))
 
@@ -479,6 +506,7 @@ def ch27(a) -> None:
 
 
 CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 13: ch13,
+            14: ch14,
             27: ch27}
 
 
@@ -486,7 +514,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
     ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
     ap.add_argument("--installs", type=int, default=5000,
-                    help="installs to simulate (Chapter 4) or people (Chapters 6 and 10); default 5,000")
+                    help="installs to simulate (Chapter 4, and 14 where the default is 20,000) or people (Chapters 6 and 10); default 5,000")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")
