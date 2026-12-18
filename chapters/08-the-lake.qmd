@@ -573,7 +573,7 @@ consent on every row, and matches the simulator's truth exactly.
 With clean tables in hand, we can count. Next, we define the core metrics
 of a free-to-play game and build the dashboard that reports them.
 
-[^c08-platform-evolution]: Ben Weber, "The Platform Evolution of Game Analytics," Medium. <!-- https://medium.com/p/4b9efcb4a093 TODO: add the year (2018?) -->
+[^c08-platform-evolution]: Ben Weber, "The Platform Evolution of Game Analytics," Medium, April 8, 2018. <!-- https://medium.com/p/4b9efcb4a093 -->
 
 [^c08-bf1-beta]: Electronic Arts, "Thank You for Playing the Battlefield 1 Open Beta," EA News, September 15, 2016. 13.2 million players, the biggest beta in EA's history. <!-- https://www.ea.com/news/thank-you-for-playing-the-battlefield-1-open-beta --> The dates August 30 to September 8 are from GameSpot, "Battlefield 1 Beta Was Most Successful in EA History, Had More Than 13 Million Players," 2016. <!-- https://gamespot.com/articles/battlefield-1-beta-was-most-successful-in-ea-histo/1100-6443621/ -->
 

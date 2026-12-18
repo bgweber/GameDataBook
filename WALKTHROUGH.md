@@ -50,6 +50,7 @@ docker compose run --rm try 7     # replay simulated players through the game se
 docker compose run --rm try 8     # build the lake's silver and gold, then again on messy events
 docker compose run --rm try 9     # the core metrics, the user walk, and the dashboard
 docker compose run --rm try 10    # lineage, checks between layers, and deletion requests
+docker compose run --rm try 11    # what the lake weighs at scale, and the pipeline as dbt models
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
@@ -64,6 +65,8 @@ to the server's day. `try 8 --offline 0.2` sends a fifth of
 sessions late instead of 4%, and `try 9 --as-of 2026-01-20` shows the
 dashboard earlier in the game's first month. `try 10 --stale-levels 40`
 also checks the lake against a level dictionary from an older build.
+`try 11 --replay-days 5 --window-days 1` adds five incremental days, each
+reading one day back.
 
 What to expect, and how long each takes on a laptop:
 
@@ -140,6 +143,15 @@ What to expect, and how long each takes on a laptop:
   found, with 3 requests leaving 3 installs behind; and all 20 checks pass
   on the cleaned lake. With `--stale-levels 40`, the dictionary check
   also fails, on 578 levels and 45.2% of attempts.
+- **`try 11`** (about a minute): one active player-day is 55.0 events,
+  30.2 KB as JSON and 4.9 KB as Parquet, and the busiest minute is 2.50
+  times the day's average; at 10 million DAU that's 549,533,324 events a
+  day, 15,901 a second at peak, and 17.79 TB of Parquet a year; rebuilding
+  everything reads 8.6 times the bronze of a 3-day window over 61 days (44
+  times on the last day); the dbt project has 14 models and 76 tests, and
+  a full build through March 4 plus incremental runs through March 7 pass
+  every test; gold and silver match the scripts row for row; and one
+  day's arrivals reach back up to 7 event dates, 9 days at most.
 - **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
   3.20 after weighting.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
@@ -449,6 +461,33 @@ To reproduce the chapter's figures:
 python scripts/figures/ch10_figures.py
 ```
 
+## Chapter 11: The Same Pipeline at Scale
+
+Chapter 11 works on the 5,000-install lake from Chapter 4 and its messy
+copy from Chapter 8. Measure what a player-day weighs and what a daily run
+reads, then run the pipeline as dbt models:
+
+```
+docker compose run --rm python code/ch11/scale.py lake
+docker compose run --rm python code/ch11/dbt_run.py lake_messy --replay-days 3
+```
+
+`dbt_run.py` writes the dbt project's models into `code/ch11/dbt/models/`
+from Chapter 8 and 9's SQL and the event contracts; don't edit them by
+hand. Expected: the numbers in the `try 11` summary above. Results are in
+`out/ch11/`: `scale_<lake>.json`, `dbt_<lake>.json`, and the DuckDB file
+dbt built, in `dbt/`. To run dbt yourself on the generated project:
+
+```
+docker compose run --rm --entrypoint dbt python build --project-dir code/ch11/dbt --profiles-dir code/ch11/dbt --vars "{lake: lake_messy}"
+```
+
+To reproduce the chapter's figures:
+
+```
+python scripts/figures/ch11_figures.py
+```
+
 ## Chapter 13: Mixed Methods
 
 Save the chapter's survey snippet as `survey.py` and run it:
@@ -484,6 +523,7 @@ longer. To reproduce them, raise the sizes:
 | 8 | the Chapter 4 command, then `pipeline.py lake`, `mess.py lake lake_messy`, and `pipeline.py lake_messy` | a few minutes after the simulation | 5 GB more |
 | 9 | after Chapter 8, `metrics.py lake` and `dashboard.py lake` | under a minute | small |
 | 10 | the Chapter 6 command, then the Chapter 10 scripts on `lake_identity` | a few minutes after the simulation | 2.5 GB more |
+| 11 | after Chapter 8, `scale.py lake` and `dbt_run.py lake_messy --replay-days 3` | about 6 minutes | 3.5 GB more |
 
 Then run the same scripts as above. With 100,000 installs, expect 11,358,639
 heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229
@@ -498,6 +538,12 @@ withdrawal; 145 payers with no client install event ($1,242.00 of
 $10,163.06); 300 deletion requests resolving to 367 installs; 165 replay
 rows found after the rebuild; 25 of 392 installs missed; and 816 levels
 and 43.9% of attempts failing the check against a 40-level dictionary.
+From Chapter 11's scripts on the 100,000-install lake and its messy copy,
+expect 53.6 events, 29.5 KB of JSON, and 4.7 KB of Parquet per active
+player-day, a busiest minute 1.78 times the average, and 93 GB of bronze
+read over 61 days by full rebuilds against 10.9 GB with a 3-day window;
+then 14 models and 76 tests passing on every run, every table matching
+the scripts, and arrivals reaching back up to 12 event dates, 14 days.
 
 The simulator runs on one core, so time grows with the number of installs.
 Anything in between works too, and the shape of every result holds well

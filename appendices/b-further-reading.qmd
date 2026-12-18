@@ -85,6 +85,9 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Snowplow, Supercell case study. <!-- https://snowplow.io/customers/supercell -->
 - AWS, Supercell case study. <!-- https://aws.amazon.com/solutions/case-studies/supercell/ -->
 - Census, Activision customer story. <!-- https://www.getcensus.com/customer-stories/activision -->
+- Ben Weber, "Approaches for Building Real-Time ML Systems," Medium. <!-- https://medium.com/p/79ea0e340269 -->
+- Ben Weber, "OnPrem vs Public Cloud for AdTech ML," Medium. <!-- https://medium.com/p/3fb4568bd589 -->
+- "Lessons Learned: Building a Scalable Game Analytics Platform at Netflix," Data + AI Summit. <!-- https://www.databricks.com/dataaisummit/session/lessons-learned-building-scalable-game-analytics-platform-netflix -->
 
 ## Understanding Players, Quantitative and Qualitative
 

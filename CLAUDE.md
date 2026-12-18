@@ -50,6 +50,7 @@ reference for every style and build question).
 | Ch 8, The Lake | First draft (Dec 17) | Ben's Battlefield 1 beta story (EA, 2016); pipeline in `code/ch08/` (DuckDB), numbers from the 100,000-install lake and its messy copy (`out/ch08/`); figures from `ch08_figures.py`; `try 8` |
 | Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
 | Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
+| Ch 11, The Same Pipeline at Scale | First draft (Dec 18) | Ben's Windfall Data story (2017 to 2018, Dataflow, two-person team with the CTO), his GameAnalytics pipeline (2018, before Zynga), and Windfall today (Vertex AI Pipelines, two-tower model with conversion and amount heads, BigQuery ML scoring ONNX); scale estimate in `code/ch11/scale.py`; the pipeline as dbt models generated from Ch 8 and 9's SQL and tested from the contracts (`code/ch11/dbt_run.py`, `code/ch11/dbt/`); numbers from `lake_ref` and `lake_ref_messy` (`out/ch11/`); figures from `ch11_figures.py`; `try 11` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
@@ -198,6 +199,44 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   `server/test_ch07.ps1` passes everything else on Ben's laptop in 15
   minutes; try 7 --flood took 255 s there, 128 s after keep-alive.
 
+### Ch 11, The Same Pipeline at Scale (Dec 18, 2026)
+
+- **Opening (Ben, Dec 18):** Windfall Data 2017 to 2018 (Ben corrected
+  2016): first hands-on work in production pipeline code; Cloud Dataflow
+  on GCP; read raw sources on Cloud Storage instead of waiting for a data
+  engineering team, because it was Ben and the CTO; before Spark, now his
+  default. GameAnalytics (repo commit March 2018; Game Developer post
+  April 1, 2018), built before Zynga (June 2018): a small studio from zero
+  to production; Dataflow because fully managed and its parts fit
+  (Pub/Sub, BigQuery, GCS sinks); never tested at scale. Windfall today:
+  Vertex AI Pipelines; a two-tower model co-trained with conversion and
+  amount heads; Spark prep, GPU training, model registry for champion and
+  challenger; some pipelines use BigQuery for prep and BigQuery ML to
+  score the ONNX model with no Spark and no GPU scoring. Keep Windfall
+  general: no clients, data, or results.
+- **Code:** `code/ch11/scale.py` (events and bytes per active player-day,
+  JSON from a 20,000-row sample per event, busiest minute against the
+  day's mean, scaled to 0.1M, 1M, 10M DAU; bronze read by daily runs,
+  full against a 3-day window of arrival partitions). `code/ch11/dbt_run.py`
+  generates `code/ch11/dbt/models/` from `pipeline.py` and `metrics.py`
+  SQL (silver events incremental, `delete+insert` on event_id, window by
+  arrival date, an anti-join keeps first copies from before the window),
+  generates `models/silver/contracts.yml` from `events/contracts/`
+  (unique and not-null event_id, required not-null, enum accepted_values),
+  and keeps Ch 10's checks as SQL tests in `dbt/tests/`. It builds through
+  the day before the last N arrival days, adds N incremental runs, and
+  compares every gold and silver table with the scripts' (EXCEPT ALL).
+  dbt-core 1.12.8 and dbt-duckdb 1.12.0 pinned in tools/requirements.txt
+  (checked with pip check in Python 3.11): **rebuild the image**.
+- **Numbers:** 31,281,435 events, 583,287 active player-days, 53.6 events,
+  29.5 KB JSON, 4.7 KB Parquet per player-day, peak minute 1.78x; 93 GB
+  against 10.9 GB over 61 days (8.5x; 43x on the last day). dbt on
+  `lake_ref_messy`: 14 models, 76 tests, all pass, all 12 tables equal to
+  the scripts'; arrivals reach back up to 12 event dates, 14 days.
+- **Open for Ben:** whether the equivalents table should stay (product
+  names age); the Netflix Games session page no longer resolves (moved to
+  Appendix B as listed).
+
 ### Threads from Ch 1 (Dec 17, 2026)
 
 Ch 1 opens with Ben's dissertation: EISBot, mining Brood War replays of
@@ -333,8 +372,9 @@ have their own stories and don't need it.
 - **Numbers** come from the 100,000-install lake (seed 4) and its messy
   copy; `out/ch08/pipeline_<lake>.json`. Fill script was ad hoc; to
   refresh, rerun both and update the chapter by hand.
-- **Open for Ben:** the year of "The Platform Evolution of Game
-  Analytics"; the year of Databricks's lineage announcement; whether the
+- **Open for Ben:** the year of Databricks's lineage announcement
+  ("The Platform Evolution of Game Analytics" is April 8, 2018, found
+  Dec 18); whether the
   "four eras" summary of that post is fair.
 
 ### Public web build of the game (Dec 15, 2026)

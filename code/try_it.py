@@ -410,6 +410,44 @@ def ch10(a) -> None:
     quality("lake_identity_deleted")
 
 
+def ch11(a) -> None:
+    ensure_lake()
+    if not (ROOT / "lake_messy" / "bronze").exists():
+        sys.path.insert(0, str(ROOT / "code" / "ch08"))
+        import mess
+        print("Copying the lake with offline phones and retries (Chapter 8)...", flush=True)
+        mess.mess(ROOT / "lake", ROOT / "lake_messy")
+    print("Measuring what one player-day weighs, and scaling it up...", flush=True)
+    check(run(PY, "code/ch11/scale.py", "lake"))
+    s = json.loads((OUT / "ch11" / "scale_lake.json").read_text())
+    pd_ = s["per_player_day"]
+    print(f"  one active player-day: {pd_['events']:.1f} events, {pd_['json_bytes'] / 1000:.1f} KB as JSON, "
+          f"{pd_['parquet_bytes'] / 1000:.1f} KB as Parquet; the busiest minute is "
+          f"{s['peak_to_mean']:.2f} times the day's average")
+    for r in s["scaled"]:
+        print(f"  at {r['dau']:>10,} DAU: {r['events_per_day']:>12,} events a day, "
+              f"{r['events_per_second_peak']:>7,} a second at peak, "
+              f"{r['parquet_tb_per_year']:>6,.2f} TB of Parquet a year")
+    print(f"  a daily run that rebuilds everything reads {s['full_to_window']:.1f} times as much bronze over "
+          f"{s['days']} days as one that reads a {s['window_days']}-day window "
+          f"({s['last_day_full_to_window']:.0f} times on the last day)")
+    print(f"Running the pipeline as dbt models on the messy copy, then {a.replay_days} incremental days...",
+          flush=True)
+    check(run(PY, "code/ch11/dbt_run.py", "lake_messy", "--replay-days", str(a.replay_days),
+              "--window-days", str(a.window_days)))
+    d = json.loads((OUT / "ch11" / "dbt_lake_messy.json").read_text())
+    for r in d["runs"]:
+        failed = f", FAILED: {', '.join(r['failed'])}" if r["failed"] else ""
+        print(f"  {r['kind']:<11} through {r['through']}: {r['models']} models, {r['tests']} tests"
+              f"{failed} ({r['seconds']:.0f} s)")
+    diff = {k: v for k, v in d["gold_vs_scripts"].items() if v.get("only_dbt") or v.get("only_scripts")}
+    print("  gold and silver match Chapter 8 and 9's scripts row for row" if not diff
+          else f"  tables that differ from the scripts: {diff}")
+    tch = d["touched"]
+    print(f"  one day's arrivals reach back into up to {tch['max_event_dates_per_arrival_day']} event dates "
+          f"({tch['max_days_late']} days at most); those are the gold days each run rebuilds")
+
+
 def ch13(a) -> None:
     check(run(PY, "code/ch13/survey.py", quiet=False))
 
@@ -419,7 +457,7 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
-CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 13: ch13,
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 13: ch13,
             27: ch27}
 
 
@@ -443,6 +481,10 @@ def main() -> None:
                     help="Chapter 9: the dashboard's date, such as 2026-01-20 (default: the last day of installs)")
     ap.add_argument("--stale-levels", type=int, default=None,
                     help="Chapter 10: also check against a level dictionary from an older build with this many levels")
+    ap.add_argument("--replay-days", type=int, default=3,
+                    help="Chapter 11: days to add one at a time as incremental dbt runs (default 3)")
+    ap.add_argument("--window-days", type=int, default=3,
+                    help="Chapter 11: how many days back each incremental run reads (default 3)")
     a = ap.parse_args()
     t = time.time()
     CHAPTERS[a.chapter](a)

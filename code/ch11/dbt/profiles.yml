@@ -1,0 +1,9 @@
+gem_garden:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('GEM_DBT_DB', 'out/ch11/dbt/gem_garden.duckdb') }}"
+      threads: 2
+      settings:
+        TimeZone: UTC
