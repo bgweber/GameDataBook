@@ -40,11 +40,17 @@ competition.[^c01-alphastar] It took a large research team, and a newer
 StarCraft, to build the kind of bot I had set out to make.
 
 This book collects what I've learned in the fifteen years since, working
-on game data from several seats: as an analyst alongside user researchers
-at Microsoft Studios and Twitch, on e-commerce analytics at Sony Online
-Entertainment and Electronic Arts, on publishing analytics at Zynga, and
-building acquisition models in mobile ad tech. Each seat saw the same game
-data from a different side. The researcher asks why players do what they
+on game data from several seats. At Microsoft Studios and Twitch, I was an
+analyst alongside user researchers who combined lab studies with telemetry
+to learn why players behave as they do. At Sony Online Entertainment and
+Electronic Arts, I worked on e-commerce analytics: subscriptions,
+purchases, and the players who drive them. At Zynga, I worked on
+publishing analytics across a portfolio of mobile games, from level design
+to user acquisition and lifetime value. Most recently in games, at
+Chartboost and Aarki, I built the ad tech models that decide which players
+to acquire and how much to pay for them.
+
+Each seat saw the same game data from a different side. The researcher asks why players do what they
 do, the analyst asks how much, the publisher asks which game to back, and
 the ad buyer asks which player to pay for. A game data team answers all
 four. Along the way I hit problems that have better solutions now, and
