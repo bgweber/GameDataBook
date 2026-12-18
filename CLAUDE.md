@@ -233,6 +233,31 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   against 10.9 GB over 61 days (8.5x; 43x on the last day). dbt on
   `lake_ref_messy`: 14 models, 76 tests, all pass, all 12 tables equal to
   the scripts'; arrivals reach back up to 12 event dates, 14 days.
+- **Expansion (Ben, Dec 18: "Doing 1, 2, and 4, plus a short version of
+  3"; he has no schema-break story, so none is told):** sections "When the
+  Schema Changes" and "Backfills" (with a short orchestration passage),
+  and a lineage paragraph in the dbt section.
+  - `code/ch11/schema_change.py <lake>` hard-links bronze into
+    `<lake>_schema/` (gitignored), rewrites `level_end` from arrival day 35
+    (additive `hints_shown`) and day 45 (`win` renamed `won`,
+    `schema_version` 2) for 50% of installs by `hash(install_id)`, and
+    measures silver with the first file's schema against `union_by_name`,
+    the win rate ignoring and reading the version, and dbt's contract test
+    (`--select level_end --indirect-selection cautious`). Writes
+    `out/ch11/schema_<lake>.json`; the backfill estimate reads
+    `scale_lake_ref.json`. Reference numbers (`lake_ref_messy`): hints in
+    silver on 826,849 attempts and absent with the first file's schema;
+    win rate after Feb 19 66.7% true, 33.8% ignoring the version, 66.7%
+    by version; 252,320 rows outside the contract; 23 arrival days since
+    the rename, about 1,083 GB at 10M DAU against 17 TB a year.
+  - Ch 8's pipeline reads bronze with `union_by_name = true` (gold
+    unchanged on the 5,000 lake); Ch 8's listing and bullets say so.
+  - `dbt_run.py` declares bronze as dbt sources (`models/silver/bronze.yml`,
+    `external_location`), so dbt's lineage equals Ch 10's: 26 edges in
+    both (18 before, missing bronze to silver). `rerun_check` hashes every
+    table, reruns the last day, and compares: none of 14 changed.
+  - Sources: Square Enix's mutating JSON schemas post (Feb 26, 2018),
+    DuckDB's "Combining Schemas", Airflow's "Dag Runs".
 - **Open for Ben:** whether the equivalents table should stay (product
   names age); the Netflix Games session page no longer resolves (moved to
   Appendix B as listed).

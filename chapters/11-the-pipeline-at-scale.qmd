@@ -54,8 +54,8 @@ Then we measure what one Gem Garden player weighs and scale it up, look at
 when streaming is worth it, and cut what a daily run reads by rebuilding a
 window of days instead of everything. We rebuild the pipeline as dbt
 models, generated from the same SQL and tested against the event
-contracts, and end with the models the pipeline feeds, trained and scored
-at scale.
+contracts. We break the schema on purpose, rebuild past days with a
+backfill, and end with the models the pipeline feeds.
 
 ## A Pipeline From Zero
 
@@ -253,7 +253,7 @@ layers come along as SQL tests: every distinct event in bronze is one row
 in silver, every level start is one attempt, attempts and revenue add up
 from silver to gold, and no player who declined analytics has gameplay
 rows. The dbt project ends up with 14 models and 76
-tests, and none of them is a second copy of a definition.
+tests, and none is a second copy of a definition.
 
 The one change is what makes the silver models incremental. Here's the
 window from the previous section, as the generated model for `level_end`
@@ -280,20 +280,114 @@ first copy, which is the rule Chapter 8's silver follows.
 
 The script then replays the end of the messy reference lake the way a
 studio runs it. It builds everything that arrived before the last three
-days of arrivals in one full build, which took 154 seconds, then adds each of
-the three days with an incremental run of 46 to 49 seconds. All
+days of arrivals in one full build, which took 168 seconds, then adds each of
+the three days with an incremental run of 45 to 47 seconds. All
 76 tests passed after every run. Most of an incremental run's time went
 to the session and gold tables and to the tests, which still read all of
 silver. At a studio's size, those would be windowed too. At the end, every gold table and
 every silver event table matched what Chapter 8 and 9's scripts built by
-rebuilding everything, row for row. The incremental runs did the same
-work with a window, and came out the same.
+rebuilding everything, row for row. The incremental runs read a window
+and came out the same.
 
 That's also the answer to the promotion review in @sec-the-lake, where a
 data engineering team checked every new table by hand. With the models
 and tests in version control, a new table is a pull request, `dbt build`
 runs its tests on the way in, and people review the logic, not the
 plumbing.
+
+dbt also draws the lineage graph, so it's worth checking against the one
+@sec-governance-lineage-quality-and-privacy parsed from the SQL. dbt
+writes its graph to `manifest.json`, and `dbt_run.py` compares the two,
+table by table. The first time, dbt's graph had 18 edges and the parsed
+SQL had 26. The 8 missing were the edges from bronze to silver, because
+the silver models read bronze files with `read_parquet()`, a path dbt
+can't see. Declaring each bronze folder as a dbt source, and reading it
+with `source()`, closed the gap. Both graphs then had the same 26 edges.
+A catalog's lineage is only as complete as what it can see, and a table
+read by path is invisible to it.
+
+## When the Schema Changes
+
+A game's events change with every release. Most changes add something.
+Some rename or redefine something, and the old clients don't update the
+day the new one ships. For weeks, bronze holds both versions. A Square
+Enix team building a streaming pipeline on Google Cloud described a
+custom Dataflow step that merged a new JSON schema into the BigQuery
+table's whenever a field was added, in real time.[^c11-square-enix] The
+contracts in @sec-telemetry-design settle the rules before any code runs.
+Adding an optional field is safe and keeps the same version. Anything
+else is breaking. It bumps the version, and the pipeline reads both
+versions until the old one stops arriving.
+
+Gem Garden hasn't shipped a release, so `code/ch11/schema_change.py`
+simulates two on a copy of the messy reference lake. Each goes to half
+the installs, chosen by install ID, as a staged rollout would. From
+February 9, the new client sends `hints_shown` on `level_end`, an
+optional field its contract already allows. From February 19, it renames
+the result `win` to `won` and sends `schema_version` 2, as the contract's
+rules require. The simulator produces neither change; the script
+rewrites bronze to add them, and leaves the original lake alone.
+
+The additive change is the quiet one. Read with the first file's schema,
+which is DuckDB's default when files differ,[^c11-duckdb-schemas] silver
+had no `hints_shown` column at all, and nothing failed. The new field
+just wasn't there. Read with `union_by_name`, as @sec-the-lake's pipeline
+now does, silver kept it on 826,849 attempts and left it empty on the
+rest. A field that vanishes without an error is the worst kind of
+problem, because nobody looks for it.
+
+The breaking change is loud, if something is listening. Silver that
+ignores the version counts `won` as a loss. The daily win rate after
+February 19 fell from 66.7% to 33.8%, and on a dashboard that looks like
+a difficulty problem, not a data problem. The contract's test caught it
+first. The `accepted_values` test that dbt generated from the contract
+failed on 252,320 rows with a value the contract doesn't list. In a
+full `dbt build`, a failing test skips the gold tables that depend on
+it, so the wrong rate never reaches them. The fix is a line in silver
+that reads by version:
+
+```sql
+CASE WHEN schema_version >= 2 AND result = 'won'
+     THEN 'win' ELSE result END AS result
+```
+
+With it, the win rate after February 19 came back to 66.7%, the rate in
+the original lake. The contract for version 2 would list `won`, and silver
+keeps the mapping until version 1 is gone.
+
+## Backfills
+
+A backfill rebuilds past days. The mapping above fixes every run from
+now on, but the 23 arrival days since the rename were built wrong, and
+something has to rebuild them. The same happens after a bug fix, a new
+column, or a changed definition. A backfill is just the daily run, pointed
+at an older range, and that only works if two things hold.
+
+The first is that a run can be repeated. A run that appends rows doubles
+them when it runs twice. Gem Garden's runs replace what they build, by
+event ID in silver and by date in gold, so a second run gives the same
+tables. `dbt_run.py` checks this by hashing every table, running the last
+day again, and hashing them again. On the messy reference lake, none of
+the 14 tables changed.
+
+The second is that a run is parameterized by its dates, not by today. The
+dbt models take the last arrival day as a variable, `through`, so a run
+for February 19 builds February 19 whenever it runs. A run that reads
+"yesterday" from the clock can't be pointed at the past.
+
+Backfills cost more than daily runs, because they read more. On the
+reference lake, the full build took 168 seconds and each incremental day
+45 to 47. At 10 million daily players, the 23 days since the rename are
+about 1,083 GB of bronze in Parquet, against 17 TB for a full year. A
+backfill sized to what changed is a cost someone can approve. A full
+rebuild every time something changes isn't.
+
+A scheduler runs all this. Airflow, Dagster, and the managed versions in
+@tbl-scale-equivalents run each day's job on a schedule, retry failed
+steps, and create a run for every interval that was missed. Airflow calls
+running a DAG for a past range of dates a backfill, and has a command for
+it.[^c11-airflow] The scheduler doesn't need to know what the job does,
+only which dates it covers. That's why the dates belong in its parameters.
 
 ## Catalogs and Platforms at a Studio's Scale
 
@@ -313,8 +407,8 @@ visibility in Unity Catalog.[^c11-riot-serverless-2]
 
 The services change from one cloud to the next, but the jobs don't.
 @tbl-scale-equivalents maps each stage of @fig-scale-architecture to the
-services that do it on Google Cloud, on AWS, with open-source tools, and
-on Databricks.
+services for it on Google Cloud, AWS, open-source tools, and
+Databricks.
 
 | Stage | Google Cloud | AWS | Open source | Databricks |
 |---|---|---|---|---|
@@ -340,8 +434,8 @@ serverless, so there's no cluster to manage.[^c11-vertex] One example is
 a new recommendation model with a two-tower architecture, trained with
 two heads, one predicting conversion and one predicting the amount.
 Those pipelines use
-Spark to prepare the training set and GPU machines to train, and they
-track champion and challenger models in the model registry.
+Spark to prepare the training set and GPU machines to train, and
+track champion and challenger models in the registry.
 
 Some of the pipelines I build now don't need Spark at all
 (@fig-scale-model-pipelines). BigQuery prepares the training set in SQL.
@@ -405,6 +499,15 @@ Pointers to the state of the art:
 - **Porting the SQL by hand.** A pipeline moved to a new tool by retyping
   its queries now has two definitions of every table. Generate the new
   form from the old, or move it once and delete the original.
+- **Reading bronze with one file's schema.** A field a new release adds
+  is dropped without an error. Read files by name, and test that new
+  contract fields arrive in silver.
+- **Renaming a value without a version.** Old and new clients send both
+  for weeks, and a metric halves with nothing failing. Bump the version,
+  map it in silver, and test enum values against the contract.
+- **Backfills that read the clock.** A run that builds "yesterday" can't
+  rebuild last month. Pass the dates in, and make each run replace what
+  it builds, so running it twice is safe.
 - **Cost nobody owns.** A shared warehouse with open access and no tags
   makes spikes impossible to trace. Tag every job and query with its team
   from the first day.
@@ -422,16 +525,20 @@ generates the dbt project from Chapter 8 and 9's SQL and the event
 contracts, builds the messy copy of the lake up to three days before the
 end, adds the last three days as incremental runs with all tests, and
 checks every gold and silver table against Chapter 8 and 9's scripts.
+It reruns the last day to show nothing changes, and compares dbt's
+lineage graph with Chapter 10's. Last, it simulates a release on a copy
+of the lake that adds `hints_shown` and renames `win` to `won`, and prints
+what each change does to silver, the win rate, and the contract's test.
 `--replay-days` and `--window-days` change the replay. To see a contract
 become a test, delete `storm` from the `result` values in
 `events/contracts/level_end.yaml` and run it again. The `accepted_values`
 test on `level_end` fails and names the column. Put the value back
 afterward.
 
-*Status: runs today with Docker. The first run after this chapter's
+*Status: runs today with Docker. The first run after this
 change needs `docker compose build` to add dbt to the tools image. Tested
-with dbt-core 1.12.8, dbt-duckdb 1.12.0, and DuckDB 2.0.1, in under
-a minute in the cloud.*
+with dbt-core 1.12.8, dbt-duckdb 1.12.0, and DuckDB 2.0.1, in about
+a minute and a half in the cloud.*
 :::
 
 ## Conclusion
@@ -446,7 +553,10 @@ reading history again, so a daily run should read a window of arrival
 partitions, which on the reference lake read 8.5 times less than a full
 rebuild over 61 days. dbt runs the same SQL as tested, incremental
 models, generated from the pipeline and the contracts, and its
-incremental runs matched the full rebuild row for row. Models train and
+incremental runs matched the full rebuild row for row. Reading bronze
+by name keeps a new field, a version-aware line in silver absorbs a
+renamed value, and runs that take their dates and replace what they
+build make backfills safe. Models train and
 score in managed services too, some inside the warehouse. That
 completes Part II. Part III puts the pipeline to work, starting with the
 first minutes of play, in @sec-funnels-and-the-first-time-user-experience.
@@ -465,4 +575,7 @@ first minutes of play, in @sec-funnels-and-the-first-time-user-experience.
 [^c11-vertex]: Google Cloud, "Introduction to Vertex AI Pipelines," Vertex AI documentation. <!-- https://docs.cloud.google.com/vertex-ai/docs/pipelines/introduction -->
 [^c11-bqml-onnx]: Google Cloud, "The CREATE MODEL statement for importing ONNX models," BigQuery documentation. <!-- https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-onnx -->
 [^c11-bq-iceberg]: Google Cloud, "Use BigLake tables for Apache Iceberg in BigQuery," BigQuery documentation. <!-- https://docs.cloud.google.com/bigquery/docs/biglake-iceberg-tables-in-bigquery -->
+[^c11-square-enix]: Reza Rokni (Google Cloud), "How to handle mutating JSON schemas in a streaming pipeline, with Square Enix," Google Cloud Blog, February 26, 2018. <!-- https://cloud.google.com/blog/products/gcp/how-to-handle-mutating-json-schemas-in-a-streaming-pipeline-with-square-enix -->
+[^c11-duckdb-schemas]: DuckDB, "Combining Schemas," DuckDB documentation. <!-- https://duckdb.org/docs/stable/data/multiple_files/combining_schemas -->
+[^c11-airflow]: Apache Airflow, "Dag Runs," Airflow documentation. <!-- https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html -->
 [^c11-bqml-import]: Google Cloud, "End-to-end user journeys for imported models," BigQuery documentation. <!-- https://docs.cloud.google.com/bigquery/docs/e2e-journey-import -->

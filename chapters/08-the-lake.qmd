@@ -323,14 +323,15 @@ COPY (
     CAST(COALESCE(client_ts, server_ts) AS DATE)
       AS event_date
   FROM read_parquet('lake/bronze/level_end/*/*.parquet',
-                    hive_partitioning = true)
+                    hive_partitioning = true,
+                    union_by_name = true)
   QUALIFY row_number() OVER (
     PARTITION BY event_id ORDER BY server_ts) = 1
 ) TO 'lake/silver/level_end'
   (FORMAT parquet, PARTITION_BY (event_date));
 ```
 
-Four things happen in it:
+Five things happen in it:
 
 - `payload.*` turns the event's payload, a nested structure that differs
   for each event, into ordinary columns: `level_id`, `result`, `score`,
@@ -347,6 +348,10 @@ Four things happen in it:
   30 days behind it.
 - `analytics_consent` and `signed_in` are carried as columns on every
   row, for reasons covered below.
+- `union_by_name` builds one schema from every file's columns. Without
+  it, DuckDB takes the schema of the first file and drops any field that
+  only later files have, which is what happens to a field a new release
+  adds. @sec-the-pipeline-at-scale shows it on a simulated release.
 
 The rest of silver follows the same pattern. Sessions come from the
 heartbeat query in @sec-telemetry-design, run on silver heartbeats. Each

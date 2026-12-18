@@ -417,6 +417,9 @@ def ch11(a) -> None:
         import mess
         print("Copying the lake with offline phones and retries (Chapter 8)...", flush=True)
         mess.mess(ROOT / "lake", ROOT / "lake_messy")
+    if not (ROOT / "lake" / "gold" / "player_days.parquet").exists():
+        print("Building the lake's silver, gold, and player_days first (Chapters 8 and 9)...", flush=True)
+        check(run(PY, "code/ch10/build.py", "lake"))
     print("Measuring what one player-day weighs, and scaling it up...", flush=True)
     check(run(PY, "code/ch11/scale.py", "lake"))
     s = json.loads((OUT / "ch11" / "scale_lake.json").read_text())
@@ -446,6 +449,24 @@ def ch11(a) -> None:
     tch = d["touched"]
     print(f"  one day's arrivals reach back into up to {tch['max_event_dates_per_arrival_day']} event dates "
           f"({tch['max_days_late']} days at most); those are the gold days each run rebuilds")
+    rr, ln = d["rerun"], d["lineage"]
+    print(f"  running the last day again changed {len(rr['changed'])} of {rr['tables']} tables"
+          + (f" ({', '.join(rr['changed'])})" if rr["changed"] else ""))
+    print(f"  lineage: dbt's graph has {ln['dbt_edges']} edges, Chapter 10's parsed SQL {ln['sql_edges']}, "
+          f"{ln['both']} in both")
+    print("Simulating a release that adds a field and renames a value, for half the installs...", flush=True)
+    check(run(PY, "code/ch11/schema_change.py", "lake_messy"))
+    c = json.loads((OUT / "ch11" / "schema_lake_messy.json").read_text())
+    k = c["hints_shown_kept"]
+    yn = lambda b: "kept" if b else "dropped"
+    print(f"  new field hints_shown, from {c['add_day']}: {yn(k['by_name'])} when bronze is read by name, "
+          f"{yn(k['first_file'])} with the first file's schema")
+    t_, ig, fx = c["win_rate_true"], c["win_rate_ignoring_version"], c["win_rate_by_version"]
+    print(f"  'win' renamed 'won' from {c['break_day']}: win rate after it {ig['after']:.1%} ignoring the "
+          f"version, {fx['after']:.1%} reading by version, {t_['after']:.1%} true")
+    failed = [n.split("__")[0].replace("_level_end_", " on level_end.") for n in c["dbt"]["failed"]]
+    print(f"  contract tests on level_end: {len(failed)} of {c['dbt']['tests']} failed"
+          + (f" ({', '.join(failed)}; {c['contract_violations']:,} rows outside the contract)" if failed else ""))
 
 
 def ch13(a) -> None:

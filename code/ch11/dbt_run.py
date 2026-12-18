@@ -34,6 +34,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "code" / "ch08"), str(ROOT / "code" / "ch09"),
                 str(ROOT / "code" / "ch10")]
 import build as ch10_build  # noqa: E402
+import lineage as ch10_lineage  # noqa: E402
 import metrics  # noqa: E402
 import pipeline  # noqa: E402
 
@@ -64,11 +65,11 @@ def silver_event_model(event: str) -> str:
     window, and replaces silver rows with the same event_id."""
     sql = unwrap(pipeline.SILVER_EVENT)
     source = ("read_parquet('{bronze}/*/*.parquet',\n"
-              "                      hive_partitioning = true)")
+              "                      hive_partitioning = true,\n"
+              "                      union_by_name = true)")
     assert source in sql, "SILVER_EVENT changed: update dbt_run.py"
     window = (
-        f"read_parquet('{{{{ var('lake') }}}}/bronze/{event}/*/*.parquet',\n"
-        "                      hive_partitioning = true)\n"
+        f"{{{{ source('bronze', '{event}') }}}}\n"
         "    WHERE date <= DATE '{{ var('through') }}'\n"
         "    {% if is_incremental() %}\n"
         "    {% set start %}(SELECT max(arrival_date) FROM {{ this }})\n"
@@ -82,6 +83,17 @@ def silver_event_model(event: str) -> str:
     head = ("{{ config(materialized='incremental', unique_key='event_id',\n"
             "           incremental_strategy='delete+insert') }}\n")
     return head + sql.replace(source, window)
+
+
+def bronze_sources(events: list[str]) -> dict:
+    """Bronze as dbt sources, so dbt's lineage starts where the data does.
+    Each source reads its event's Parquet folder, the way Chapter 8 does."""
+    location = ("read_parquet('{{ var(\"lake\") }}/bronze/{name}/*/*.parquet', "
+                "hive_partitioning = true, union_by_name = true)")
+    return {"version": 2, "sources": [{
+        "name": "bronze", "description": "What the collector wrote, as sent.",
+        "meta": {"external_location": location},
+        "tables": [{"name": ev} for ev in events]}]}
 
 
 def contract_tests(events: list[str]) -> dict:
@@ -125,6 +137,9 @@ def generate(events: list[str]) -> None:
                            ("player_days", metrics.PLAYER_DAYS, src9)]:
         (gold / f"{name}.sql").write_text(
             GENERATED.format(src=src) + table + to_refs(unwrap(sql)))
+    (silver / "bronze.yml").write_text(
+        "# " + GENERATED.format(src="the lake's bronze folders")[3:]
+        + yaml.safe_dump(bronze_sources(events), sort_keys=False))
     (silver / "contracts.yml").write_text(
         "# " + GENERATED.format(src="events/contracts/*.yaml")[3:]
         + yaml.safe_dump(contract_tests(events), sort_keys=False))
@@ -194,6 +209,50 @@ def touched(db: pathlib.Path, events: list[str]) -> dict:
             "mean_share_late": round(rows[3], 5)}
 
 
+def lineage_compare(events: list[str]) -> dict:
+    """dbt's lineage, from the refs in its manifest, against Chapter 10's,
+    parsed from the pipeline's SQL with sqlglot."""
+    manifest = json.loads((OUT / "dbt" / "target" / "manifest.json").read_text())
+    layer = {**{e: "silver" for e in events}, "sessions": "silver", "attempts": "silver",
+             **{g: "gold" for g in GOLD}}
+    dbt_edges = set()
+    for node in manifest["nodes"].values():
+        if node["resource_type"] != "model":
+            continue
+        dst = f"{layer[node['name']]}.{node['name']}"
+        for up in node["depends_on"]["nodes"]:
+            name = up.split(".")[-1]
+            src = f"bronze.{name}" if up.startswith("source.") else f"{layer[name]}.{name}"
+            dbt_edges.add((src, dst))
+    sql_edges = set()
+    for _, sql in ch10_lineage.jobs(events):
+        reads, writes = ch10_lineage.edges(sql)
+        sql_edges |= {(r, writes) for r in reads}
+    return {"dbt_edges": len(dbt_edges), "sql_edges": len(sql_edges),
+            "both": len(dbt_edges & sql_edges),
+            "only_sql": sorted(f"{a} -> {b}" for a, b in sql_edges - dbt_edges),
+            "only_dbt": sorted(f"{a} -> {b}" for a, b in dbt_edges - sql_edges)}
+
+
+def rerun_check(db: pathlib.Path, base: dict, day: str) -> dict:
+    """Runs the last day again, as a retried job would, and checks that
+    nothing changed."""
+    con = duckdb.connect(str(db), read_only=True)
+    tables = [r[0] for r in con.execute(
+        "SELECT table_name FROM information_schema.tables").fetchall()]
+    before = {t: con.execute(f"SELECT count(*), sum(hash(x)::HUGEINT) FROM "
+                             f"(SELECT CAST(COLUMNS(*) AS VARCHAR) FROM {t}) x").fetchall()[0]
+              for t in tables}
+    con.close()
+    run = dbt(["build"], db, {**base, "through": day})
+    con = duckdb.connect(str(db), read_only=True)
+    changed = [t for t in tables if con.execute(
+        f"SELECT count(*), sum(hash(x)::HUGEINT) FROM "
+        f"(SELECT CAST(COLUMNS(*) AS VARCHAR) FROM {t}) x").fetchall()[0] != before[t]]
+    con.close()
+    return {**run, "through": day, "tables": len(tables), "changed": changed}
+
+
 def main(argv: list[str]) -> dict:
     ap = argparse.ArgumentParser()
     ap.add_argument("lake", nargs="?", default="lake")
@@ -222,10 +281,12 @@ def main(argv: list[str]) -> dict:
     for d in days[len(days) - a.replay_days:]:
         runs.append({"through": d, "kind": "incremental",
                      **dbt(["build"], db, {**base, "through": d})})
+    rerun = rerun_check(db, base, runs[-1]["through"])
     result = {"lake": rel, "events": events, "days": len(days),
               "window_days": a.window_days, "replay_days": a.replay_days,
               "runs": runs, "gold_vs_scripts": compare_gold(db, lake),
-              "touched": touched(db, events)}
+              "touched": touched(db, events), "rerun": rerun,
+              "lineage": lineage_compare(events)}
     (OUT / f"dbt_{lake.name}.json").write_text(json.dumps(result, indent=1) + "\n")
     return result
 

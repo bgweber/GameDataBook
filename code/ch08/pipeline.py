@@ -65,7 +65,8 @@ COPY (
              OR client_ts < server_ts - INTERVAL 30 DAY
            THEN server_ts ELSE client_ts END AS event_ts
     FROM read_parquet('{bronze}/*/*.parquet',
-                      hive_partitioning = true)
+                      hive_partitioning = true,
+                      union_by_name = true)
   )
   QUALIFY row_number() OVER (
     PARTITION BY event_id ORDER BY server_ts) = 1

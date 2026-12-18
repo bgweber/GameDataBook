@@ -15,8 +15,7 @@ SELECT
              OR client_ts > server_ts + INTERVAL 5 MINUTE
              OR client_ts < server_ts - INTERVAL 30 DAY
            THEN server_ts ELSE client_ts END AS event_ts
-    FROM read_parquet('{{ var('lake') }}/bronze/install/*/*.parquet',
-                      hive_partitioning = true)
+    FROM {{ source('bronze', 'install') }}
     WHERE date <= DATE '{{ var('through') }}'
     {% if is_incremental() %}
     {% set start %}(SELECT max(arrival_date) FROM {{ this }})

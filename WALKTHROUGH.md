@@ -143,15 +143,21 @@ What to expect, and how long each takes on a laptop:
   found, with 3 requests leaving 3 installs behind; and all 20 checks pass
   on the cleaned lake. With `--stale-levels 40`, the dictionary check
   also fails, on 578 levels and 45.2% of attempts.
-- **`try 11`** (about a minute): one active player-day is 55.0 events,
+- **`try 11`** (one to two minutes): one active player-day is 55.0 events,
   30.2 KB as JSON and 4.9 KB as Parquet, and the busiest minute is 2.50
   times the day's average; at 10 million DAU that's 549,533,324 events a
   day, 15,901 a second at peak, and 17.79 TB of Parquet a year; rebuilding
   everything reads 8.6 times the bronze of a 3-day window over 61 days (44
   times on the last day); the dbt project has 14 models and 76 tests, and
   a full build through March 4 plus incremental runs through March 7 pass
-  every test; gold and silver match the scripts row for row; and one
-  day's arrivals reach back up to 7 event dates, 9 days at most.
+  every test; gold and silver match the scripts row for row; one day's
+  arrivals reach back up to 7 event dates, 9 days at most; running the
+  last day again changes 0 of 14 tables; dbt's lineage and Chapter 10's
+  both have 26 edges; and the simulated release keeps `hints_shown` when
+  bronze is read by name and drops it with the first file's schema, the
+  win rate after the rename is 35.2% ignoring the version and 67.0%
+  reading by version (67.0% true), and 1 of 14 contract tests on
+  `level_end` fails, on 12,039 rows.
 - **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
   3.20 after weighting.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
@@ -470,12 +476,13 @@ reads, then run the pipeline as dbt models:
 ```
 docker compose run --rm python code/ch11/scale.py lake
 docker compose run --rm python code/ch11/dbt_run.py lake_messy --replay-days 3
+docker compose run --rm python code/ch11/schema_change.py lake_messy
 ```
 
 `dbt_run.py` writes the dbt project's models into `code/ch11/dbt/models/`
 from Chapter 8 and 9's SQL and the event contracts; don't edit them by
 hand. Expected: the numbers in the `try 11` summary above. Results are in
-`out/ch11/`: `scale_<lake>.json`, `dbt_<lake>.json`, and the DuckDB file
+`out/ch11/`: `scale_<lake>.json`, `dbt_<lake>.json`, `schema_<lake>.json`, and the DuckDB file
 dbt built, in `dbt/`. To run dbt yourself on the generated project:
 
 ```
@@ -523,7 +530,7 @@ longer. To reproduce them, raise the sizes:
 | 8 | the Chapter 4 command, then `pipeline.py lake`, `mess.py lake lake_messy`, and `pipeline.py lake_messy` | a few minutes after the simulation | 5 GB more |
 | 9 | after Chapter 8, `metrics.py lake` and `dashboard.py lake` | under a minute | small |
 | 10 | the Chapter 6 command, then the Chapter 10 scripts on `lake_identity` | a few minutes after the simulation | 2.5 GB more |
-| 11 | after Chapter 8, `scale.py lake` and `dbt_run.py lake_messy --replay-days 3` | about 6 minutes | 3.5 GB more |
+| 11 | after Chapter 8, `scale.py lake`, `dbt_run.py lake_messy --replay-days 3`, and `schema_change.py lake_messy` | about 12 minutes | 3.5 GB more |
 
 Then run the same scripts as above. With 100,000 installs, expect 11,358,639
 heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229
@@ -543,7 +550,12 @@ expect 53.6 events, 29.5 KB of JSON, and 4.7 KB of Parquet per active
 player-day, a busiest minute 1.78 times the average, and 93 GB of bronze
 read over 61 days by full rebuilds against 10.9 GB with a 3-day window;
 then 14 models and 76 tests passing on every run, every table matching
-the scripts, and arrivals reaching back up to 12 event dates, 14 days.
+the scripts, arrivals reaching back up to 12 event dates, 14 days, no
+table changed by a rerun, and 26 lineage edges in both graphs. From
+`schema_change.py lake_ref_messy`, expect `hints_shown` on 826,849
+attempts in silver, a win rate after February 19 of 33.8% ignoring the
+version and 66.7% reading by version, and 252,320 rows outside the
+contract.
 
 The simulator runs on one core, so time grows with the number of installs.
 Anything in between works too, and the shape of every result holds well
