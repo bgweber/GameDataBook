@@ -339,7 +339,9 @@ recorded game. The events are also the raw material for telemetry, which
   cell back where the engine says it is.
 - **Mechanics combine in ways nobody planned.** Seed pods built into a
   wall set each other off, so one burst cleared the whole wall in a single
-  move. Weeds left alone overgrew a board until no swap was possible. Play
+  move. A burst also used to wait for the board to refill before it
+  cleared, so a power-up that fell into it fired with nothing touching it
+  (@sec-determinism-headless-play-and-replays). Weeds left alone overgrew a board until no swap was possible. Play
   every pair of mechanics together, and let a bot play many games of every
   level before players do.
 - **Input has more states than it seems.** A drag that's cancelled, a

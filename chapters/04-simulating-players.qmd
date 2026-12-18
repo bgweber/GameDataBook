@@ -133,7 +133,13 @@ One more check guards the table. It records the rules version and a hash of
 the level files it was measured on, and the simulator refuses to run if
 either has changed. This is the drift problem from
 @sec-determinism-headless-play-and-replays one level up. A table measured
-on last week's game describes last week's game.
+on last week's game describes last week's game. When the seed pod fix in
+@sec-determinism-headless-play-and-replays moved the rules to v10, the
+simulator stopped until the table was measured again. Only the 17 levels
+with seed pods changed, but some changed a lot. On levels 4, 23, 26, and
+28, the skill bot's win rate fell about 7 to 9 points, averaged across skills,
+because a burst no longer cleared the gems that fell into it. A bug fix is
+a difficulty change too.
 
 It's tempting to build two simulators, one that plays levels for tuning and
 one that models players for analytics. One simulator with two speeds is
