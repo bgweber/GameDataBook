@@ -38,7 +38,8 @@ Generate 1,000 levels with an evolutionary search, keep those that fit a target 
 
 Sources this chapter will draw on, starting with my own earlier work:
 
-- Procedural level generation for a legacy match-3 game, with Luke Dicken's team at Zynga (my notes) <!-- Author's notes or a source to link. -->
+- Crazy Cake Swap at Zynga: the Java simulator, REST service, and lookahead bot I built for testing generated levels, on the team that became the Applied AI team (@sec-determinism-headless-play-and-replays and @sec-simulating-players tell it; my notes) <!-- Author's notes or a source to link. -->
+- The Applied AI team's later level-generation work on Spell Forest and other titles (my notes; refer to it as the Applied AI team's work, not mine) <!-- Author's notes or a source to link. -->
 - Emergent Mind, "Procedural Content Generation via Machine Learning (PCGML)". Overview of methods, including MRFs for match-3 boards (Volz et al., 2020). <!-- https://www.emergentmind.com/topics/procedural-content-generation-via-machine-learning-pcgml -->
 - Summerville et al., "Procedural Content Generation via Machine Learning (PCGML)," IEEE Transactions on Games, 2018. <!-- https://arxiv.org/abs/1702.00539 -->
 - GamesIndustry.biz, Luke Dicken on generative AI in games. <!-- https://www.gamesindustry.biz/my-worry-is-that-generative-ai-is-poisoning-the-well-take-twos-former-head-of-ai-shares-his-concerns-on-the-current-hype-cycle -->
