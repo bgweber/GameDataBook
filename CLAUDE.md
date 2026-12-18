@@ -54,7 +54,7 @@ reference for every style and build question).
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
 
-The game (Rust engine, web client, Docker) is built at rules v9. The player
+The game (Rust engine, web client, Docker) is built at rules v10. The player
 simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below),
 with an identity layer for Chapter 6 (Dec 16; see "Identity layer" below).
 The game server (`server/gemserver`, Ch 7) is built (Dec 17), and the
@@ -836,6 +836,28 @@ Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
   walled levels 84% of lone Butterflies land on something a goal counts;
   the random bot's average win rate rose from 32% to 35%. Golden replays
   regenerated; Chapter 5's example says rules_version 9.
+- **Seed pod bursts clear before gravity, rules v10 (Ben, Dec 18: a
+  Sprinkler fired during the refill on a Pixel 9a):** through v9 a broken
+  pod marked its 3x3 *cells* to clear next cascade, after gravity and
+  refill, so a power-up that fell into those cells fired with nothing
+  touching it. `engine/core/examples/orphan_fire.rs` found it: in 116,914
+  random-bot moves, 406 power-ups fired in a cascade with no match, all
+  after a burst, 250 of them having fallen into the burst area. Fix (Ben
+  chose option 1): the burst clears in the same cascade, before gravity,
+  in a loop in `step` (a burst can fire power-ups and break more pods);
+  obstacles hit earlier in the cascade aren't hit again, and power-ups
+  created this cascade stay protected. After the fix, 0 in 117,378 moves.
+  New test `no_power_up_fires_in_a_cascade_without_a_match`; the seed pod
+  test now expects the burst in cascade 1. Golden replays regenerated,
+  `sim/data/skill_rates.csv` re-measured and stamped at v10 (only the 17
+  levels with seed pods changed; the skill bot's mean win rate across the
+  table went from 71.4% to 69.7%, and levels 4, 23, 26, and 28 fell 7 to 9
+  points, because a burst no longer also clears the gems that fell in), and the
+  hard-coded version bumped in `sim/gemsim/lake.py`, `server/gemserver/app.py`,
+  `server/check.py`, `server/smoke_http.py`, `code/ch07/replay_clients.py`.
+  Not redone (Ben: rebuild rule-dependent figures near the end): chapter
+  numbers and figures measured at v9, and Ch 5's example event, which says
+  rules_version 9.
 - **Board size limit (Ben):** always 9 columns, 8 to 11 rows (already
   enforced by `levels_load`; every set complies).
 - **The levels are deliberately untuned (Ben, Dec 13):** the walled 50 are

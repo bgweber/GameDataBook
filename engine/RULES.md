@@ -1,4 +1,4 @@
-# Game rules (rules version 9)
+# Game rules (rules version 10)
 
 This is the specification of **Gem Garden**, the book's match-3 game. The Rust engine in
 `engine/core` implements it, the web game and the simulator both call that
@@ -50,7 +50,7 @@ with an obstacle holds no gem, and gems can't fall through it.
 |---|---|---|---|
 | **Log** | `1` `2` `3` | 1 to 3 | a match next to it, or a blast |
 | **Stone** | `4` `5` `6` | 1 to 3 | a blast only (power-ups, hammer) |
-| **Seed Pod** | `7` `8` `9` | 1 to 3 | a match next to it, or a blast; its last hit bursts the 3 x 3 around it, which clears in the next cascade |
+| **Seed Pod** | `7` `8` `9` | 1 to 3 | a match next to it, or a blast; its last hit bursts the 3 x 3 around it, which clears in the same cascade (the next cascade through v9) |
 | **Flower** | `F` | 4 petals | a match next to it opens the petal of the match's color (colors 0 to 3); a blast opens the first closed petal; it clears when all four are open |
 | **Planter Box** | `P` (a 2 x 2 or 2 x 3 block of them) | one per cell of the box | a match next to any of its cells, or a blast on any of them; the box takes one hit at a time and clears as a whole |
 | **Weed** | `W` | 1 | a match next to it, or a blast. At the end of a move that hit no weed, one weed grows onto a neighboring plain gem |
@@ -155,8 +155,12 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
    Activation repeats until no new specials are hit.
 6. **Jelly.** Each cleared cell with jelly loses 1 strength.
 6b. **Obstacles.** Obstacles take their hits, vines and birds in the
-   clear are freed (see Obstacles), and seed pods that broke mark their 3 x 3
-   to clear in the next cascade.
+   clear are freed (see Obstacles). A seed pod that broke bursts: its 3 x 3
+   clears now, in the same cascade, before gravity (rules v10; through v9 it
+   cleared in the next cascade, after the refill, so a power-up that fell
+   into those cells fired with nothing touching it). The burst activates
+   power-ups in it, except ones created this cascade, and hits obstacles in
+   it that haven't been hit this cascade; a pod it breaks bursts too.
 7. **Gravity and refill.** Repeat until nothing moves: gems fall straight
    down to the lowest empty cell they can reach (they pass holes, but not
    obstacles or pinned gems); new gems enter at the top of each column, down
@@ -166,8 +170,8 @@ Each move resolves in this order. Each pass through steps 3 to 8 is one
    (lowest row first, left to right) takes a gem sliding in diagonally from
    the row above, from the left if it can, else from the right. Acorns on
    the bottom row are then collected, and gravity runs again.
-   Then go back to step 3. When step 3 finds no matches and no seed pod
-   burst is waiting, the move is resolved.
+   Then go back to step 3. When step 3 finds no matches, the move is
+   resolved.
 9. **Shuffle.** If the board has no legal swap, its tiles are shuffled
    (specials and jelly stay in place, normal tiles move) until it has a legal
    swap and no matches. If even that leaves nothing to play (no swap, no

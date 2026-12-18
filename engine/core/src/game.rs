@@ -8,7 +8,7 @@ use crate::level::{BlockerKind, Goal, Level};
 use crate::rng::Pcg32;
 
 /// Bumped whenever a rule change can change the result of a replay.
-pub const RULES_VERSION: u32 = 9;
+pub const RULES_VERSION: u32 = 10;
 
 /// Color value of a power-up (special), which has no color.
 pub const NO_COLOR: u8 = 255;
@@ -1319,8 +1319,8 @@ impl Game {
     /// color on a flower next to it. Stones only take blasts. Each obstacle
     /// (a whole planter box) takes at most one hit per cascade. Vines on a
     /// cleared gem break, and a hummingbird in a blast or next to a match is
-    /// caught. Returns the cells burst open by seed pods (they clear next
-    /// cascade) and whether any weed was hit.
+    /// caught. Returns the cells burst open by seed pods (the caller clears
+    /// them in the same cascade) and whether any weed was hit.
     fn hit_blockers(
         &mut self,
         clear: &BTreeSet<(usize, usize)>,
@@ -1833,9 +1833,54 @@ impl Game {
                 cascade,
                 &mut events,
             );
-            let (burst, hit_weed) = self.hit_blockers(&clear, &runs, cascade, &mut events);
-            fired.extend(burst);
+            let (mut burst, hit_weed) = self.hit_blockers(&clear, &runs, cascade, &mut events);
             weed_hit |= hit_weed;
+            // A seed pod's burst clears in the same cascade, before gravity
+            // (rules v10). Through v9 it marked cells to clear next cascade,
+            // after the refill, so a power-up that fell into them fired with
+            // nothing touching it. A burst can fire power-ups and break more
+            // pods, so repeat until no new pod bursts. Obstacles already hit
+            // this cascade aren't hit again, and new power-ups stay protected.
+            while !burst.is_empty() {
+                let hit_now: BTreeSet<(usize, usize)> = events
+                    .iter()
+                    .filter_map(|e| match e {
+                        Event::BlockerHit { cascade: k, cell, .. } if *k == cascade => {
+                            Some((cell[0] as usize, cell[1] as usize))
+                        }
+                        _ => None,
+                    })
+                    .collect();
+                let mut more: BTreeSet<(usize, usize)> = burst
+                    .into_iter()
+                    .filter(|&(r, c)| {
+                        !clear.contains(&(r, c))
+                            && !protected.contains(&(r, c))
+                            && (self.tile(r, c).is_some() || self.blocker(r, c).is_some())
+                    })
+                    .collect();
+                if more.is_empty() {
+                    break;
+                }
+                // Everything already cleared counts as used up, so a power-up
+                // never fires twice.
+                self.expand_activations(
+                    &mut more,
+                    &protected,
+                    &clear,
+                    &BTreeMap::new(),
+                    &BTreeMap::new(),
+                    cascade,
+                    &mut events,
+                );
+                let new: BTreeSet<(usize, usize)> = more.difference(&clear).copied().collect();
+                clear.extend(new.iter().copied());
+                let fresh: BTreeSet<(usize, usize)> =
+                    new.iter().copied().filter(|p| !hit_now.contains(p)).collect();
+                let (b, w) = self.hit_blockers(&fresh, &[], cascade, &mut events);
+                burst = b;
+                weed_hit |= w;
+            }
             moved = self.clear_and_refill(&clear, &created, cascade, &mut events);
             cascade += 1;
             if cascade > MAX_CASCADES {

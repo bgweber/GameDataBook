@@ -987,12 +987,50 @@ fn a_seed_pod_bursts_and_clears_around_it() {
     let burst: Vec<[u8; 2]> = ev
         .iter()
         .find_map(|e| match e {
-            Event::Cleared { cascade: 2, tiles } => Some(tiles.iter().map(|t| t.cell).collect()),
+            // Rules v10: the burst clears in the same cascade, before gravity.
+            Event::Cleared { cascade: 1, tiles } => Some(tiles.iter().map(|t| t.cell).collect()),
             _ => None,
         })
         .unwrap();
     for cell in [[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2], [3, 3]] {
         assert!(burst.contains(&cell), "{cell:?}");
+    }
+}
+
+/// Through rules v9 a seed pod's burst cleared its cells in the next
+/// cascade, after the refill, so a power-up that fell into them fired with
+/// nothing touching it. Now every power-up that fires after cascade 1 does so
+/// in a cascade that has a match (bug report, Dec 18, 2026).
+#[test]
+fn no_power_up_fires_in_a_cascade_without_a_match() {
+    for (name, lv) in levels_in("") {
+        if !lv.layout.iter().any(|row| row.contains(['7', '8', '9'])) {
+            continue;
+        }
+        for seed in 0..40 {
+            let mut g = Game::new(lv.clone(), seed).unwrap();
+            let mut pick = Pcg32::new(seed, 7);
+            while g.status == Status::InProgress {
+                let swaps = g.legal_swaps();
+                let mv = swaps[pick.below(swaps.len() as u32) as usize];
+                let ev = g.step(&mv).unwrap();
+                let matched: std::collections::BTreeSet<u32> = ev
+                    .iter()
+                    .filter_map(|e| match e {
+                        Event::Matched { cascade, .. } => Some(*cascade),
+                        _ => None,
+                    })
+                    .collect();
+                for e in &ev {
+                    if let Event::SpecialActivated { cascade, cell, .. } = e {
+                        assert!(
+                            *cascade < 2 || matched.contains(cascade),
+                            "{name} seed {seed}: {cell:?} fired in cascade {cascade} with no match"
+                        );
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -336,7 +336,7 @@ def flood(port: int, when: str = "2026-02-10T12:00:00Z", seconds: int = 300, fps
     c.call("POST", "/v1/hello", {"install_id": install, "platform": "web", "country": "US",
                                  "consent": {"analytics": True}}, t)
     base = {"event_name": "heartbeat", "schema_version": 1, "install_id": install, "account_id": None,
-            "client_session_id": "flood", "app_version": "1.0.1", "rules_version": 9, "platform": "web",
+            "client_session_id": "flood", "app_version": "1.0.1", "rules_version": 10, "platform": "web",
             "consent": {"analytics": True}}
     seq, by_second = 0, []
     for s in range(seconds):
