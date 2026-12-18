@@ -1,0 +1,42 @@
+event: purchase_reversed
+version: 1
+tier: 1
+source: server
+owner: game-analytics
+feature: in_game
+description: >
+  Money from an earlier purchase went back to the player: the store
+  refunded it, or the card issuer reversed it as a chargeback.
+  Reversals arrive days or weeks after the purchase, so revenue for
+  a purchase date stays provisional until they've had time to
+  arrive. Joins to purchase by transaction_id. The coins taken back
+  appear as coins_changed with reason refund or chargeback. Gem
+  Garden's store is a stand-in, and its reversal rates and delays
+  are made up.
+fields:
+  transaction_id:
+    type: string
+    required: true
+    description: The purchase's transaction_id.
+  kind:
+    type: enum
+    required: true
+    values:
+      refund: The store refunded the purchase.
+      chargeback: The card issuer reversed the payment.
+  price_usd_gross:
+    type: float
+    required: true
+    min: 0
+    description: The purchase's gross price in USD, now reversed.
+  coins_reversed:
+    type: int
+    required: true
+    min: 0
+    description: >
+      Paid coins taken back. Can be less than the purchase granted,
+      if the player already spent them.
+  purchase_ts:
+    type: timestamp
+    required: true
+    description: When the original purchase was made.

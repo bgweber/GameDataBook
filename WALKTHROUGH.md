@@ -46,6 +46,7 @@ docker compose run --rm try 3     # break a rule and watch the golden replays ca
 docker compose run --rm try 4     # simulate 5,000 installs and train the churn model
 docker compose run --rm try 5     # check the events against the contracts
 docker compose run --rm try 6     # simulate with identity on and compare retention
+docker compose run --rm try 7     # replay simulated players through the game server
 docker compose run --rm try 8     # build the lake's silver and gold, then again on messy events
 docker compose run --rm try 9     # the core metrics, the user walk, and the dashboard
 docker compose run --rm try 10    # lineage, checks between layers, and deletion requests
@@ -58,7 +59,8 @@ runs a larger sample (about ten minutes; AUC against true quits of 0.684
 for logistic regression and 0.692 for boosted trees, which now pull
 ahead), `try 5 --break` breaks a few events for the
 validator to find, and `try 6 --identity-scale 2` doubles the reinstall,
-browser, and storage-reset rates. `try 8 --offline 0.2` sends a fifth of
+browser, and storage-reset rates. `try 7 --flood` adds a runaway client
+to the server's day. `try 8 --offline 0.2` sends a fifth of
 sessions late instead of 4%, and `try 9 --as-of 2026-01-20` shows the
 dashboard earlier in the game's first month. `try 10 --stale-levels 40`
 also checks the lake against a level dictionary from an older build.
@@ -95,6 +97,17 @@ What to expect, and how long each takes on a laptop:
   signed-in players bring in 53.8% of revenue. With `--identity-scale 2`,
   7,845 install IDs, and D30 falls to 1.3% by install ID, against 4.4% by
   the map and 5.8% by true person.
+- **`try 7`** (about two minutes on a laptop with the lake from `try 4`): 1,000
+  players, all 188 payers among them, replayed through the server: 34,544
+  calls and 328,520 client events, with 2,606 resent events dropped as
+  duplicates and 2,793 refused after 2 deletion requests; $1,625.33 gross
+  from 267 purchases, with 15 refunds and chargebacks by the last day and
+  1 more after it, leaving $1,521.49 net; the server's coins and lives
+  agree with the simulator's on 948 of 948 graded installs (2 deleted and
+  50 tangled installs aren't graded); 67 installs exposed to the level 12 test, 41 control and 26
+  treatment. With `--flood`, 18,003 events in five minutes from one
+  client: 50 accepted, 17,950 over budget, one alert, and the three bad
+  events rejected with their reasons.
 - **`try 8`** (under a minute with the lake from `try 4`): gold finds all
   5,000 installs, 317,461 attempts, and $1,625.33 of revenue, matching
   the truth, with no install's levels cleared different; on the messy
@@ -282,6 +295,49 @@ Turn up the reinstall, browser, and storage-reset rates and measure again:
 docker compose run --rm sim --identity --identity-scale 2 --installs 5000 --out lake_identity
 docker compose run --rm python code/ch06/identity_metrics.py lake_identity
 ```
+
+## Chapter 7: The Game Server
+
+Start the server on its own (Ctrl+C stops it and writes its events), and
+ask it something from another terminal:
+
+```
+docker compose run --rm --service-ports server
+curl -s -X POST localhost:8081/v1/hello -d '{"install_id": "00000000-0000-4000-8000-000000000001", "platform": "web", "country": "US"}'
+```
+
+Replay the Chapter 4 lake's players through it, and check the routes the
+replay doesn't use (hammers, receipts, linking, scores, deletion):
+
+```
+docker compose run --rm python code/ch07/replay_clients.py lake --players 1000 --flood
+docker compose run --rm python server/check.py
+```
+
+Test the server end to end over HTTP (54 checks; it exits 1 if any fail).
+On its own, the test starts a fresh server of its own; to test the Docker
+service instead, start it with a lake of its own in one terminal and point
+the test at it from another, then stop the server with Ctrl+C:
+
+```
+docker compose run --rm python server/smoke_http.py
+docker compose run --rm --service-ports server --lake lake_smoke
+docker compose run --rm python server/smoke_http.py --url http://host.docker.internal:8081
+```
+
+On Windows, `server\test_ch07.ps1` runs all of this, starting and ending
+with `try 7 --flood`, and checks each result (about 10 minutes):
+
+```
+powershell -ExecutionPolicy Bypass -File server\test_ch07.ps1
+```
+
+The server is Python's standard library (`http.server` and SQLite) in
+`server/gemserver/`; its settings are versioned files in `server/config/`.
+Results are in `out/ch07/server.json`, and the server's events in
+`lake_server/bronze/`, in the same layout as the simulator's, so
+`code/ch08/pipeline.py lake_server` and `code/ch09/metrics.py lake_server`
+run on it.
 
 ## Chapter 8: The Lake
 

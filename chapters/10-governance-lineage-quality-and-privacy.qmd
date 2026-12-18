@@ -478,8 +478,9 @@ check against a level dictionary from an older build and watch 45.2% of
 attempts fail.
 
 *Status: lineage, checks, and deletion work today on the simulator's
-events; `WALKTHROUGH.md` has the scripts one by one. The server endpoint
-that takes requests comes with @sec-the-game-server. Tested with the
+events; `WALKTHROUGH.md` has the scripts one by one. The game server
+(@sec-the-game-server) takes requests and queues them in this chapter's
+format; here the queue is made from the simulator's people. Tested with the
 tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2, sqlglot 30.41).*
 :::
 

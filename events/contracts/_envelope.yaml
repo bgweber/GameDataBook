@@ -119,6 +119,16 @@ fields:
       ISO 3166-1 alpha-2, derived from the request at the
       collector. Never sent by the client. The IP address
       itself is not stored.
+  config_version:
+    type: string
+    required: false
+    set_by: collector
+    description: >
+      The remote config version the player had when the event was
+      received (client events) or created (server events), such as
+      v2. Stamped by the server, never sent by the client, so an
+      analysis can tell which settings produced each event. Absent
+      on events the simulator writes directly.
   payload:
     type: object
     required: true

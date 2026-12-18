@@ -22,12 +22,10 @@ Aarki's post as the public source for the stack. The pipeline numbers
 come from code/ch08/pipeline.py on the 100,000-install reference lake
 (seed 4) and on its messy copy from code/ch08/mess.py (seed 8);
 results in out/ch08/. The offline and retry rates in mess.py are
-assumptions, stated as such. When the Ch 7 server and its collector are
-built, update this chapter's Try it Status line, which says the collector
-arrives with the game server, to match Ch 7's own Status line. Figures come from
-scripts/figures/ch08_figures.py. Revenue reversals (Ch 7) wait for the
-game server's fake store; the gold tables report gross revenue until
-then. -->
+assumptions, stated as such. Figures come from
+scripts/figures/ch08_figures.py. The Ch 7 server writes purchase_reversed
+(Dec 17), but the simulator doesn't, so the gold tables report gross
+revenue; netting reversals in gold is part of the Ch 8 to 10 Try it pass. -->
 
 At several studios where I've worked, the data problem that hurt most
 wasn't missing events. The events were there. They were in the wrong
@@ -454,10 +452,12 @@ into a test that runs on every build. A real studio has no truth table, so its t
 layers to each other instead, for example that every purchase in silver
 appears in gold's revenue.
 
-Revenue here is gross, before store fees and refunds. Gem Garden's server,
-when it's built, will issue refunds through its fake store, and the
-pipeline will record them as reversals joined to the original purchase, as
-@sec-the-game-server describes.
+Revenue here is gross, before store fees and refunds. Gem Garden's server
+issues refunds and chargebacks through its fake store and records each as
+a `purchase_reversed` event (@sec-the-game-server). The simulator's lake
+has none, so the pipeline doesn't net them out yet. When it does, each
+reversal joins to its original purchase and comes off that purchase's
+revenue.
 
 ## The Same Lake at a Studio's Scale
 
@@ -550,8 +550,9 @@ become final.
 
 *Status: the pipeline and the mess script work today, on the simulator's
 events; `WALKTHROUGH.md` has them one by one, with DuckDB queries to
-explore each layer. The collector that will write bronze from the live
-game arrives with the game server (@sec-the-game-server). Tested with the
+explore each layer. The game server's collector (@sec-the-game-server)
+writes bronze in the same layout, and `code/ch08/pipeline.py lake_server`
+builds silver and gold from it. Tested with the
 tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 

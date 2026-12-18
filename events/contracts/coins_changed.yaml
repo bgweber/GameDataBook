@@ -33,7 +33,8 @@ fields:
       purchase: Bought in the store with money.
       starting_grant: Coins every new player starts with.
       support_grant: Granted by support or live ops.
-      refund: A purchase was refunded.
+      refund: A purchase was refunded by the store; its paid coins are taken back.
+      chargeback: A payment was reversed by the card issuer; its paid coins are taken back.
   ref_id:
     type: string
     required: false
@@ -46,3 +47,13 @@ fields:
     type: int
     required: false
     min: 1
+  paid_balance_after:
+    type: int
+    required: false
+    min: 0
+    description: >
+      The part of balance_after bought with money. The server keeps
+      paid and earned coins apart and spends earned coins first, so a
+      refund can take back what it bought and revenue can be
+      recognized as paid coins are spent. Absent on events the
+      simulator writes directly.

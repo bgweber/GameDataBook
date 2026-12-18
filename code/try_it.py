@@ -266,6 +266,37 @@ def ch06(a) -> None:
     print(f"  signed-in players bring in {pct(r['coverage']['signed_in']['revenue'])} of revenue")
 
 
+# Chapter 7: the simulated players replayed through the game server.
+def ch07(a) -> None:
+    ensure_lake()
+    print(f"Replaying {a.players:,} simulated players (all the payers among them) through the game server...",
+          flush=True)
+    check(run(PY, "code/ch07/replay_clients.py", "lake", "--players", str(a.players), *(["--flood"] if a.flood else [])))
+    r = json.loads((OUT / "ch07" / "server.json").read_text())
+    st, g, lk = r["stats"], r["grade"], r["lake"]
+    c = st["collector"]
+    print(f"  {r['calls']:,} calls; {r['events_sent']:,} client events sent, {r['events_resent']:,} sent twice")
+    print(f"  collector: {c.get('accepted', 0):,} accepted, {c.get('duplicate', 0):,} duplicates dropped, "
+          f"{c.get('no_consent', 0):,} refused after {r['deletion_requests']} deletion requests")
+    end, rv = r["revenue_at_end"], st["revenue"]
+    print(f"  revenue: ${end['gross_usd']:,.2f} gross from {end['purchases']} purchases; {end['reversed']} refunds and "
+          f"chargebacks by the last day,\n  {r['reversals_after_end']} more in the 60 days after, net ${lk['net_usd']:,.2f}")
+    print(f"  the ledger against the simulator: coins agree on {g['coins_match']:,} of {g['graded']:,} installs, "
+          f"lives on {g['lives_match']:,}")
+    print(f"    (not graded: {g['deleted']} deleted, {g['tangled']} the simulator tangled; see the chapter)")
+    print(f"  events by config: " + ", ".join(f"{k} {v:,}" for k, v in lk["events_by_config"].items())
+          + "; level 12 exposures: " + ", ".join(f"{k} {v}" for k, v in lk["exposures"].items()))
+    if a.flood:
+        f = r["flood"]
+        fc = f["stats"]["collector"]
+        print(f"  the flood: {f['sent']:,} events in {f['seconds']} s; {fc.get('accepted', 0)} accepted, "
+              f"{fc.get('over_budget', 0):,} over budget, {len(f['stats']['alerts'])} alert")
+        for why, n in f["stats"]["rejected"].items():
+            print(f"    rejected: {why}")
+    print("The server's lake is in lake_server/; Chapters 8 and 9 run on it too:")
+    print("  docker compose run --rm python code/ch08/pipeline.py lake_server")
+
+
 # Chapter 8: build silver and gold, then again on a messy copy of bronze.
 def ch08(a) -> None:
     ensure_lake()
@@ -388,7 +419,7 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
-CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 8: ch08, 9: ch09, 10: ch10, 13: ch13,
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 13: ch13,
             27: ch27}
 
 
@@ -402,6 +433,10 @@ def main() -> None:
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")
     ap.add_argument("--break", dest="broken", action="store_true",
                     help="Chapter 5: break a few events and run the validator on them")
+    ap.add_argument("--players", type=int, default=1000,
+                    help="Chapter 7: players to replay through the server, all payers included (default 1,000)")
+    ap.add_argument("--flood", action="store_true",
+                    help="Chapter 7: also send a runaway client's flood of heartbeats and bad events")
     ap.add_argument("--offline", type=float, default=None,
                     help="Chapter 8: the share of sessions played offline and sent late (default 0.04)")
     ap.add_argument("--as-of", default=None,

@@ -1,31 +1,33 @@
 # The Game Server {#sec-the-game-server}
 
 <!-- Sources and status, kept out of the rendered book. First draft, Dec 16,
-2026. The EverQuest Landmark, Zynga (EOS, FarmVille 2: Country Escape guild
-personalization, LTV lookups), and Aarki (models served in the bidder)
-stories are from Ben's account; the paid-and-free coin refund example is
-Ben's, kept generic, and the paid-first rule was one company's, not
-general practice (Dec 17); Ben observed the Battlefield 1 matchmaking
-weights (a linear skill model whose weights the data science team fit and
-the live servers used) and didn't work on it
-(Dec 16, 2026). The Landmark algorithm and evaluation are from Ben's Game AI Pro 3
-chapter (2017) and GDC 2015 slides: user-based collaborative filtering;
-purchase, like, and view signals; recall at 6 suggestions about 40%
-against about 22% for top sellers; recommendations drove over 10% of item
-sales. The slides say the implementation was in-house; the C++ rewrite on
-the server is Ben's account. The achievement flood and the chargeback anecdotes were
-removed (Ben, Dec 17). ZTrack's experiment assignment is from Kendall Willets's
-account. EOS's name and design now have public sources (Dec 17): Anshul
-Dhawan's "Experimentation & Optimization Service" project page and Zynga's
-US Patent 9,737,815; Ch 9 cites both. Its use here is Ben's account. Gem Garden's server is designed here and not built yet;
-the section on it says so, and its Try it (try 7) is planned. Decisions
-(Ben, Dec 16): Python, SQLite, the server is the authority on coins but
-not hammers, the public game stays free and open with no collection, fake
-store receipts only as far as the examples need, and the live ops
-calendar and MMP postbacks move to Chapters 29 and 28. Figures come from
-scripts/figures/ch07_figures.py; the flood and revenue charts are
-illustrations from a fixed seed, labeled as such in their captions, until
-the server exists and they can be drawn from its data. -->
+2026; the server built Dec 17. The EverQuest Landmark, Zynga (EOS,
+FarmVille 2: Country Escape guild personalization, LTV lookups), and Aarki
+(models served in the bidder) stories are from Ben's account; the
+paid-and-free coin refund example is Ben's, kept generic, and the
+paid-first rule was one company's, not general practice (Dec 17). Refunds
+stay general, with no industry examples (Ben, Dec 17). Ben observed the
+Battlefield 1 matchmaking weights (a linear skill model whose weights the
+data science team fit and the live servers used) and didn't work on it
+(Dec 16). The Landmark recommender was user-to-user neighborhood
+collaborative filtering (Ben, Dec 17); its evaluation is from Ben's Game AI
+Pro 3 chapter (2017) and GDC 2015 slides: purchase, like, and view
+signals; recall at 6 suggestions about 40% against about 22% for top
+sellers; recommendations drove over 10% of item sales. The slides say the
+implementation was in-house; the C++ rewrite on the server is Ben's
+account. The achievement flood stays unnamed (Ben, Dec 17: don't say
+where). ZTrack's experiment assignment is from Kendall Willets's account.
+EOS's public sources are Anshul Dhawan's project page and Zynga's US
+Patent 9,737,815; Ch 9 cites both. Decisions (Ben, Dec 16 and 17): Python
+with the standard library and SQLite, FastAPI mentioned but not used; the
+server is the authority on coins, lives, and hammers (the industry
+standard); the public game stays free and open with no collection; the
+live ops calendar and MMP postbacks' analysis move to Chapters 29 and 28.
+Every number in "Gem Garden's Server" and the two charts comes from
+code/ch07/replay_clients.py lake --flood (out/ch07/server.json, seed 7,
+on the 5,000-install Chapter 4 lake); figures from
+scripts/figures/ch07_figures.py. The store's refund and chargeback rates
+and delays are made up, in server/gemserver/store.py. -->
 
 A game's backend is where the game keeps its promises. When a player buys
 coins, spends them, links an account, or finishes a level that unlocks the
@@ -39,7 +41,8 @@ Entertainment. We wanted the game's marketplace, which sold items made by
 players as well as by the studio, to recommend items to each player.
 Players made many of the items through the Player Studio program, so the
 catalog was large and carried little metadata. That pointed to user-based
-collaborative filtering, which recommends what similar players bought and
+collaborative filtering, the user-to-user neighborhood kind, which finds
+the players most like each player and recommends what they bought. It
 needs no description of the items. It could also measure similarity with
 what players did in the game, such as the resources they
 collected.[^c07-recsys] I built and tested it in Apache Mahout, an
@@ -90,8 +93,9 @@ A game's systems split cleanly by who is accountable when they break:
 
 - **Game engineering** owns the client and the server: the rules, the
   ledger of currency and purchases, player progress, accounts, and the
-  services that hand out config and content. The server is always the
-  source of truth. If the client and the server disagree about how many
+  services that hand out config and content, along with the servers'
+  operational metrics, such as players online, errors, and latency. The
+  server is always the source of truth. If the client and the server disagree about how many
   coins a player has, the server is right by definition, and the client
   is corrected.
 - **Analytics** owns what happens after the data leaves the game: the
@@ -113,13 +117,14 @@ service the server calls.
 ![Who owns what. Game engineering owns the client and the server's ledger, analytics owns the pipeline and the models, and product sits between them. Three things cross between engineering and analytics: client events, server events, and scores the server reads.](../assets/server-teams.png){#fig-server-teams fig-alt="A diagram. At the top, a green Product box that sets priorities, asks questions, and runs flags and config, with two-way arrows down to a blue Game engineering area labeled priorities, config, flags, and to an orange Analytics area labeled questions, decisions. A dotted line separates the two areas. In engineering, a Game client box feeds a Game server and ledger box holding coins, purchases, progress, and accounts. In analytics, a Pipeline and lake box feeds a Models, metrics, and analysis box. Arrows cross the dotted line: client events and server events from engineering to the lake, and scores the server reads from the models back to the server."}
 
 Gem Garden keeps the same boundary, even though one book writes both
-sides. The server is the authority on coins, the game's soft currency.
-Real money only ever buys coins, and coins buy everything else, so every
+sides. The server is the authority on everything a player could want to
+fake. That means coins, the game's soft currency, along with lives and
+hammers, the one booster, which is the industry's standard practice. Real
+money only ever buys coins, and coins buy everything else, so every
 transaction that matters to revenue passes through the server's ledger.
-Hammers, the one booster, stay in the browser's inventory: buying them
-with coins is a coin spend the server records, but using one is the
-client's business. The analytics code in this book never imports the
-server's code. It reads the server's events, writes config for the
+The client can say it used a hammer, but only the server decides how many
+are left. The analytics code in this book never imports the server's
+code. It reads the server's events, writes config for the
 product team to apply, and fills tables the server reads.
 
 ## The Server's Own Events
@@ -160,10 +165,16 @@ Garden's collector does five things to each batch
    client's `seq` within an install and by server time across installs.
 3. **Removes duplicates.** Phones retry when they don't hear back, so the
    same event can arrive twice. The collector keeps the first copy of each
-   `event_id`.
+   `event_id`. A production collector remembers IDs for a few days, not
+   forever, so a retry that comes back much later still gets through, and
+   @sec-the-lake removes duplicates again. Gem Garden's small server
+   remembers them all.
 4. **Limits what one install can send.** Each install gets a budget of
-   events per minute, per event type. Anything over the budget is counted
-   and dropped, and the count is an alert.
+   events per minute, per event type, counted by the client's own clock.
+   A phone that comes back online with three hours of saved play sends
+   them all at once, and that's honest; no honest client plays sixty
+   heartbeats into one minute. Anything over the budget is counted and
+   dropped, and the count is an alert.
 5. **Respects consent.** An install that declined analytics sends only the
    service events @sec-identity describes, and the collector rejects
    anything else from it.
@@ -175,10 +186,13 @@ game, a bug made the client send an achievement event every frame after a
 player unlocked the achievement, from every player who had unlocked it.
 Without a limit on what one install can send, a flood like that reaches
 the warehouse and everything that reads it. A per-install budget at the
-collector turns that into one alert and a rejected batch
-(@fig-server-flood).
+collector turns it into one alert. Gem Garden's server lets an install
+send 10 heartbeats a minute. When one simulated client sent 60 a second
+for five minutes, 18,003 events in all, the collector kept 50, dropped
+and counted 17,950, raised one alert, and the rest of the day's data went
+on as before (@fig-server-flood).
 
-![An illustration, not data: a runaway client against a per-install budget. When a bad build starts sending an event every frame, the events arriving at the collector jump by more than an order of magnitude; with a budget, what reaches the lake stays at its usual daily rhythm, and the excess is dropped and counted.](../assets/server-flood.png){#fig-server-flood fig-alt="A line chart over 72 hours with a log scale. A blue line, events accepted with a per-install budget, follows a daily cycle throughout. A red line, events arriving, matches it until hour 30, when a bad build ships, then jumps more than ten times higher and stays there. The shaded area between the lines is labeled dropped and counted."}
+![A runaway client against the per-install budget, from the Chapter 7 replay. One client sends 60 heartbeats a second for five minutes; events arriving at the collector jump about fifty-fold for that hour, while what's written to the lake keeps the day's usual rhythm.](../assets/server-flood.png){#fig-server-flood fig-alt="A step chart of client events per hour over one day, February 10, on a log scale. A blue line, events written to the lake, stays between about 50 and 400 an hour all day. A red line, events arriving at the collector, matches it except at hour 12, when it jumps to about 18,000; the shaded gap between them is labeled over budget, dropped and counted. A note says one client sends 60 heartbeats a second for 5 minutes."}
 
 Gem Garden's public game, the one at the book's website, stays free and
 open: it sends nothing and asks for nothing. The collector runs only in
@@ -214,12 +228,14 @@ with two obligations:
   a player saw. Without it, a change made on a Tuesday looks like a trend.
 - **Every assignment is logged where it happens.** The server records an
   `experiment_exposure` event when a player first meets an experiment, and
-  the assignment is computed by one function, shared by the server and the
-  simulator (@fig-server-assignment), from the install ID and the experiment's name. Assigning
+  the assignment is computed by one function, from the install ID and the
+  experiment's name (@fig-server-assignment). Gem Garden's lives in
+  `events/assign.py`, outside the server, so the simulator and the
+  analysis code can import the same one. Assigning
   groups in two places, with two pieces of code, is the most common way an
   experiment breaks before anyone analyzes it.
 
-![One function assigns experiment groups. The server and the simulator both call it with an install ID and an experiment name; it hashes them to a number from 0 to 100, and the number decides the group, the same one every time it's called.](../assets/server-assignment.png){#fig-server-assignment fig-alt="A diagram. Boxes for the Game server and the Simulator both point to one green function box, assign install ID and experiment, which hashes to a number from 0 to 100 and is logged as experiment exposure. Below, a number line from 0 to 100 is split into treatment from 0 to 10, control from 10 to 20, and not in this experiment from 20 to 100. An arrow from the function marks one install at 7.3, in treatment, with the note the same group, every time."}
+![One function assigns experiment groups. The server calls it, and so can the simulator, with an install ID and an experiment name; it hashes them to a number from 0 to 100, and the number decides the group, the same one every time it's called.](../assets/server-assignment.png){#fig-server-assignment fig-alt="A diagram. Boxes for the Game server and the Simulator both point to one green function box, assign install ID and experiment, which hashes to a number from 0 to 100 and is logged as experiment exposure. Below, a number line from 0 to 100 is split into treatment from 0 to 10, control from 10 to 20, and not in this experiment from 20 to 100. An arrow from the function marks one install at 7.3, in treatment, with the note the same group, every time."}
 
 @sec-experiments analyzes experiments, and @sec-live-ops covers the live
 ops calendar of events, sales, and content drops, which runs on the same
@@ -248,7 +264,10 @@ the 1,500, and the game has to decide which coins to take back, and how
 many, from a balance that's now a mix of paid and free. A ledger that
 keeps paid and free coins apart, and records which kind each purchase
 added and each spend used, can answer that. A ledger with one balance
-can't.
+can't. Gem Garden's ledger keeps the two apart, spends earned coins
+before paid ones, and on a reversal takes back paid coins only, as many as
+the player still has. If they've already spent them, the reversal event
+shows the shortfall, and no balance goes below zero.
 
 The lesson for analytics is to treat revenue as provisional
 (@fig-server-revenue). A day's
@@ -256,11 +275,19 @@ revenue is a first estimate, revised as refunds and chargebacks arrive, so
 the pipeline records reversals as their own server events, joined to the
 original purchase, and reports net revenue by purchase date. A model that
 trains on gross revenue learns to value the players most likely to reverse
-their payments. Gem Garden's server validates receipts from a stand-in
-store, clearly marked as fake, which issues refunds at a known rate, so the
-pipeline in @sec-the-lake has reversals to handle.
+their payments.
 
-![An illustration, not data: one purchase date's revenue as it's reported over the following two months. Store refunds arrive in the first days, and chargebacks keep arriving for weeks, so the first report is the highest the number will ever be.](../assets/server-revenue.png){#fig-server-revenue fig-alt="A line chart of revenue for one purchase date, indexed so the first report is 100, over 60 days. A dashed gray line, gross as first reported, stays at 100. A green line, after store refunds, falls quickly over the first ten days and levels off a few points lower. An orange line, net after chargebacks, follows it and then keeps falling for weeks, ending several points lower still."}
+Gem Garden's server checks receipts from a stand-in store, clearly marked
+as fake. It signs each receipt, so a client can't make one up or reuse
+one, and it later refunds or charges back some purchases at rates and
+delays made up for the book: refunds within 10 days, chargebacks from 20
+to 60 days after. In the replay, 267 purchases brought in $1,625.33.
+Fourteen refunds took back $99.86 and two chargebacks $3.98, so net
+revenue settled at $1,521.49, 93.6% of the first report
+(@fig-server-revenue). The server records each reversal as a
+`purchase_reversed` event, and @sec-the-lake has them to handle.
+
+![Revenue revised as reversals arrive, from the Chapter 7 replay: the $1,625.33 of 267 purchases, by days since each purchase. Refunds arrive in the first ten days and chargebacks weeks later, so the first report is the highest the number will ever be.](../assets/server-revenue.png){#fig-server-revenue fig-alt="A step chart over 60 days of revenue as a percentage of the $1,625.33 first reported. A dashed gray line, gross, stays at 100. A green line, after store refunds, drops in steps over the first ten days to about 93.9 and stays there. An orange line, net after chargebacks, follows it and then steps down twice more, near day 29 and day 57, ending about 93.6."}
 
 ## Getting Models into the Game
 
@@ -340,14 +367,14 @@ collection from that moment.
 
 Gem Garden's server is small on purpose. It's a Python web service with
 its state in SQLite, a single file, and it has six parts, each matching a
-section of this chapter:
+section of this chapter (@tbl-server-parts).
 
 | Part | What it does | Who changes it |
 |---|---|---|
-| Ledger | Holds coins, paid and free apart; grants them for verified purchases and first wins; records each change | Engineering |
-| Collector | Checks client events against their contracts, stamps server time, removes duplicates, enforces budgets and consent | Engineering |
+| Ledger | Holds coins, paid and free apart, along with lives and hammers; applies the game's rules to each; records every change | Engineering |
+| Collector | Checks client events against their contracts, stamps server time and config version, removes duplicates, enforces budgets and consent | Engineering |
 | Config | Serves versioned settings and experiment assignments | Product |
-| Store | Validates receipts from a fake store and records refunds | Engineering |
+| Store | A fake store that signs receipts, then refunds or charges back some purchases later | Engineering |
 | Scores | Serves precomputed model results by player | Analytics fills it |
 | Identity | Keeps account links and takes deletion requests | Engineering |
 
@@ -356,6 +383,51 @@ section of this chapter:
 The "who changes it" column is the point of the table. Even in a book
 where one person writes every part, the analytics code reaches the server
 only through events, config, and the scores table.
+
+It's built with nothing but Python's standard library: a small HTTP
+server, a table that maps each route to a function, and SQLite. A
+production team would more likely reach for a framework such as
+FastAPI,[^c07-fastapi] which checks requests and documents the API for
+free. For a dozen routes, the lighter version is easier to read end to
+end, and it adds nothing to the book's Docker image. Each request can
+carry the time it should be treated as arriving, so a replay can run two
+months of a game in a couple of minutes, with refunds landing weeks after
+their purchases.
+
+To test it, I replayed the simulator's players through it. The replay
+takes 1,000 players from the Chapter 4 lake, all 188 payers among them,
+and makes each call their game would have made, in order: a hello when a
+session opens, batches of events, refills, purchases through the fake
+store, and the MMP's attribution postbacks. Like a real phone, it sometimes
+doesn't hear back and sends a batch again, and two players ask to be
+deleted partway through. That came to 34,544 calls and 328,520 client
+events. The collector dropped 2,606 resent events as duplicates and
+refused 2,793 from the two deleted players. Remote config moved from
+version 1 to version 2 on January 19, when a test of extra moves on level
+12 began for a fifth of players. Of those, 67 reached level 12 after that
+and were exposed, 41 in control and 26 in treatment.
+
+Then came the real test. The server keeps its own books, from the events
+alone, so its balances can be checked against the simulator's, which knows
+the truth. They agreed on every coin and every lost life for every graded
+install, 948 of 948. The two deleted players aren't graded, since the
+server stopped listening to them.
+
+The other 50 found a bug. Sorted by time, the way the server receives
+them, their levels went backward, or a level started before the last one
+ended. One player's levels ran up to 40 and then dropped back to 24. The
+simulator plans each day's sessions from a player's favorite hour and
+never checks whether the previous day's play ran past it, so for some
+players two stretches of play interleave, as if one person played on two
+phones at once. Every chapter from
+@sec-simulating-players on had used these events, and none of their
+checks caught it, because the totals were right. Only the order was
+wrong, and a server that keeps a running balance notices order. The replay
+reports those installs and leaves them out of the grade.
+
+The server's events land in the same layout as the simulator's, so the
+pipeline in @sec-the-lake and the metrics in
+@sec-core-metrics-and-the-dashboard run on its lake unchanged.
 
 ## Frontier Methods
 
@@ -406,18 +478,26 @@ Pointers to the state of the art:
   Bring the change to product.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
-Open the event contracts in `events/contracts/`. Eight of them declare
-`source: server`, among them `purchase`, `coins_changed`, and
-`account_linked`, and the rest come from the client. For each server
-event, write down what the server has to check before it records it,
-and for each client event, what the collector should reject. Then pick a
-model from a later chapter, such as churn risk or an offer, and decide
-which of the four paths it should take to reach the server.
+Replay the simulator's players through the server, with a runaway client
+at the end:
 
-*Status: the server is designed in this chapter and not built yet. Its
-Try it command, `docker compose run --rm try 7`, will run the simulator's
-players against it, change a setting through config, and send a flood
-from a runaway client to show the budget at work.*
+```
+docker compose run --rm try 7 --flood
+```
+
+It takes about two minutes and prints what the collector accepted and
+refused, revenue before and after reversals, how the server's ledger
+compares with the simulator's, and what the budget did to the flood. Then
+open `server/config/v2.json`, give the level 12 test 25% of players in
+each group instead of 10%, and run it again. Before you look, guess which
+numbers will move and by how much. The exposures should, and the ledger's
+grade shouldn't.
+
+*Status: the server, its replay, and the flood work today, on the
+simulator's players; `WALKTHROUGH.md` has the scripts one by one, and
+`server/check.py` tests the routes the replay doesn't use. The web game
+doesn't send events to the server, by design. Tested with the tools image
+(Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
 ## Conclusion
@@ -431,7 +511,9 @@ run by the product team, let decisions reach players without a release,
 as long as every event says which config produced it. Revenue stays
 provisional until refunds and chargebacks have had time to arrive. And a
 model reaches players as weights in config, a table the server reads, or
-a model it runs live, not as a translation nobody checks.
+a model it runs live, not as a translation nobody checks. And a server
+that keeps its own books checks everything upstream of it. On its first
+run, Gem Garden's caught a bug in the simulator.
 
 Everything the server and the collector write has to land somewhere. Next,
 we build the place where it lands, the lake.
@@ -446,6 +528,8 @@ we build the place where it lands, the lake.
 
 [^c07-aarki]: Ben Weber (Aarki), "Aarki's Bidding Brain Evolution, Part 1: Deep Learning for Mobile Growth," Aarki Insights, August 22, 2025. <!-- https://www.aarki.com/insights/aarkis-bidding-brain-evolution-part-1-deep-learning-for-mobile-growth/ -->
 
+[^c07-fastapi]: FastAPI, a Python web framework. <!-- https://fastapi.tiangolo.com/ -->
+
 [^c07-openfeature]: Cloud Native Computing Foundation, "OpenFeature Becomes a CNCF Incubating Project," December 19, 2023. <!-- https://www.cncf.io/blog/2023/12/19/openfeature-becomes-a-cncf-incubating-project/ -->
 [^c07-feast]: Feast, the open-source feature store. <!-- https://github.com/feast-dev/feast -->
 [^c07-metaplay]: Metaplay, "For game programming" and FAQ. Shared C# game logic on client and server, with the server as the authority. <!-- https://www.metaplay.io/game-programming https://www.metaplay.io/faq -->
@@ -453,21 +537,23 @@ we build the place where it lands, the lake.
 
 <!-- Planning notes, kept out of the rendered book:
 
-- Build the server to match "Gem Garden's Server" (FastAPI or similar,
-  SQLite): ledger for coins only (hammers stay in the browser), collector
-  with contracts, server time, event_id dedupe, per-install budgets, and
-  consent; versioned config with one shared assignment function
-  (server and sim); fake store with refunds at a known rate; scores table;
-  identity links and the deletion endpoint.
-- Contracts to revisit when building: inventory_changed is marked
-  source: server, but hammers stay in the browser (Ben, Dec 16), so it
-  should probably move to the client or be limited to coin purchases of
-  hammers. Lives (lives_changed, source: server) need a call from Ben:
-  server or client authority. Add a refund or chargeback event, and the
-  config version to the envelope.
-- Try it: docker compose run --rm try 7 runs simulated players against the
-  server, changes one setting through config, and shows the change and an
-  exposure in the events; with --flood, a runaway client hits the budget.
+- Built (Dec 17): server/gemserver/ (stdlib http.server and SQLite),
+  server/config/v1.json and v2.json, events/assign.py shared with the
+  simulator, code/ch07/replay_clients.py, server/check.py, try 7, and the
+  server service in docker-compose.yml.
+- Decision for Ben: the simulator's interleaved days (play.py's day loop
+  sets t from the preferred hour without max(t, ...)). 225 of the 5,000
+  installs in the Chapter 4 lake (levels go backward, or an attempt starts
+  before the last one ends; code/ch07/replay_clients.py tangled()). Fixing it
+  changes every simulated number in Chapters 4 to 10. The replay excludes
+  those installs from its grade and reports them.
+- The simulator regenerates lives only at a session's start; the server
+  regenerates them whenever it looks, as the web game does. The grade
+  compares lost lives and refills, not regenerated ones.
+- Ch 10's deletion job runs on lake_identity and makes its own queue; the
+  server writes requests in the same format to lake_server/requests/.
+  Joining the two is part of the Ch 8 to 10 Try it pass.
 - Moved out (Ben, Dec 16, "make it digestible throughout the book"): the
-  live ops calendar to Chapter 29, MMP postbacks to Chapter 28.
+  live ops calendar to Chapter 29, MMP postbacks' analysis to Chapter 28.
+  The server takes the postbacks so the lake has attribution.
 -->

@@ -1,0 +1,19 @@
+{
+  "version": "v1",
+  "published": "2026-01-01T00:00:00Z",
+  "note": "Launch settings: the web game's economy, the collector's budgets, no experiments.",
+  "economy": {
+    "starting_coins": 200,
+    "starting_hammers": 3,
+    "max_lives": 5,
+    "life_minutes": 30,
+    "refill_coins": 500,
+    "first_win_coins": {"normal": 50, "hard": 80, "super_hard": 120},
+    "first_win_hammers": 1,
+    "hammer_pack": {"hammers": 3, "coins": 600},
+    "coin_packs": {"coins_1000": [1.99, 1000], "coins_5500": [9.99, 5500], "coins_12000": [19.99, 12000]}
+  },
+  "levels": {"later_from": 26},
+  "collector": {"budget_per_minute": {"heartbeat": 10, "default": 60}},
+  "experiments": []
+}

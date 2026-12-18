@@ -211,7 +211,7 @@ happens to the progress on each side. If only one side has progress, the
 game keeps it; if both do, it asks the player which to keep. Its contract
 is `account_linked`, a server event with the install, the account, and what
 happened to the progress (@sec-telemetry-design), which the game server
-will send (@sec-the-game-server).
+sends (@sec-the-game-server).
 
 The web game is one player's view of identity. To measure what identity
 does to a game's metrics, we need many players behaving the way real ones
@@ -498,7 +498,7 @@ measurements work today, on a separate run, so the main lake behind
 @sec-simulating-players and @sec-telemetry-design still has one install
 per person. The chapter's numbers come from 30,000 people, and
 `WALKTHROUGH.md` shows how to scale up to them. The game server
-(@sec-the-game-server) will keep the identity map. Tested with the tools
+(@sec-the-game-server) keeps the account links. Tested with the tools
 image (Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
 

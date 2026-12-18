@@ -1,16 +1,17 @@
 """Figures for Chapter 7, The Game Server.
 
 Diagrams of who owns what, the collector, experiment assignment, and the
-three ways a model reaches the game; and two illustrative charts (a
-runaway client against a per-install budget, and revenue revised as
-refunds and chargebacks arrive), drawn from a fixed random seed and labeled
-illustrative in their captions, since Gem Garden's server isn't built yet.
+four ways a model reaches the game; and two charts from the server's
+replay (a runaway client against the per-install budget, and revenue
+revised as refunds and chargebacks arrive). Run the replay first:
 
+    python code/ch07/replay_clients.py lake --flood
     python scripts/figures/ch07_figures.py
 
 Arrows and lines touch their boxes (shrinkA=0, shrinkB=0, endpoints on box
 edges); multi-stage figures run top to bottom at full width.
 """
+import json
 import pathlib
 
 import matplotlib
@@ -22,6 +23,9 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets"
+RUN = ROOT / "out" / "ch07" / "server.json"      # from code/ch07/replay_clients.py lake --flood
+LAKE = ROOT / "lake_server"
+FLOOD_INSTALL = "f100d000-0000-4000-8000-000000000001"
 BLUE, ORANGE, AQUA, PURPLE = "#257de0", "#f47230", "#00b894", "#7b61c9"
 RED = "#d64545"
 INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
@@ -153,26 +157,42 @@ def collector():
 
 
 def flood():
-    """Illustrative: a runaway client against a per-install budget."""
-    rng = np.random.default_rng(7)
-    hours = np.arange(0, 72, 0.25)
-    base = 40 + 18 * np.sin((hours - 6) / 24 * 2 * np.pi) + rng.normal(0, 2.5, hours.size)
-    bad = np.where(hours >= 30, 40 * (1 - np.exp(-(hours - 30) / 3)) * 30, 0)
-    arriving = base + bad
-    budget = base * 1.35
-    accepted = np.minimum(arriving, budget + 0 * bad)
-    accepted = np.where(bad > 0, base + np.minimum(bad, 2.0), base)
-    fig, ax = plt.subplots(figsize=(6.6, 3.6))
-    ax.fill_between(hours, accepted, arriving, color=LIGHT[RED], lw=0, label="dropped and counted")
-    ax.plot(hours, arriving, color=RED, lw=1.6, label="arriving: one build fires an event every frame")
-    ax.plot(hours, accepted, color=BLUE, lw=1.8, label="accepted with a per-install budget")
-    ax.axvline(30, color=INK2, lw=0.9, ls=(0, (3, 2)))
-    ax.text(30.8, 18, "bad build ships", fontsize=FS - 0.5, color=INK2, va="bottom")
+    """A runaway client against the per-install budget, from the Chapter 7
+    replay: one day of the server's client events by hour, with
+    the flood's five minutes added."""
+    import duckdb
+    import pandas as pd
+    r = json.loads(RUN.read_text())["flood"]
+    sec = pd.DataFrame(r["by_second"], columns=["ts", "sent", "accepted", "over"])
+    sec["ts"] = pd.to_datetime(sec.ts, utc=True)
+    day = sec.ts.min().floor("D")
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    honest = con.execute(f"""
+        SELECT server_ts FROM read_parquet('{LAKE}/bronze/*/*/*.parquet', union_by_name = true)
+        WHERE client_ts IS NOT NULL AND install_id <> '{FLOOD_INSTALL}'
+          AND server_ts >= '{day.isoformat()}' AND server_ts < '{(day + pd.Timedelta(days=1)).isoformat()}'""").df()
+    bins = pd.date_range(day, day + pd.Timedelta(days=1), freq="1h")
+    h = pd.cut(honest.server_ts, bins, right=False).value_counts().sort_index().values
+    f = sec.groupby(pd.cut(sec.ts, bins, right=False), observed=False)[["sent", "accepted"]].sum().values
+    arriving, written = h + f[:, 0], h + f[:, 1]
+    x = (bins - day).total_seconds() / 3600                 # bin edges; the last value is repeated to close the step
+    arriving, written = np.append(arriving, arriving[-1]), np.append(written, written[-1])
+    fig, ax = plt.subplots(figsize=(6.6, 3.5))
+    ax.fill_between(x, written, arriving, step="post", color=LIGHT[RED], lw=0, label="over budget: dropped and counted")
+    ax.step(x, arriving, where="post", color=RED, lw=1.5, label="arriving at the collector")
+    ax.step(x, written, where="post", color=BLUE, lw=1.8, label="written to the lake")
+    t0 = (sec.ts.min() - day).total_seconds() / 3600
+    ax.annotate(f"one client sends {r['per_second']}\nheartbeats a second\nfor {r['seconds'] // 60} minutes",
+                xy=(np.floor(t0) + 1, arriving.max() * 0.5), xytext=(np.floor(t0) + 2.5, arriving.max() * 0.15),
+                fontsize=FS - 0.5, color=INK2, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8,
+                                                              shrinkA=0, shrinkB=0))
     ax.set_yscale("log")
-    ax.set_xlabel("Hours")
-    ax.set_ylabel("Events per second\n(thousands, log scale)")
-    ax.set_xlim(0, 72)
-    ax.set_xticks(range(0, 73, 12))
+    ax.set_ylim(1, arriving.max() * 3)
+    ax.set_xlabel(f"Hour of {day:%B} {day.day}, UTC")
+    ax.set_ylabel("Client events per hour\n(log scale)")
+    ax.set_xlim(0, 24)
+    ax.set_xticks(range(0, 25, 3))
     ax.legend(frameon=False, fontsize=FS - 0.5, loc="upper center", bbox_to_anchor=(0.45, -0.24), ncol=1)
     fig.tight_layout()
     save(fig, "server-flood")
@@ -208,22 +228,33 @@ def assignment():
 
 
 def revenue():
-    """Illustrative: one day's revenue as reported over the following weeks."""
-    rng = np.random.default_rng(11)
-    days = np.arange(0, 61)
-    gross = np.full(days.size, 100.0)
-    refunds = 3.0 * (1 - np.exp(-days / 4))
-    charge = 4.0 * (1 - np.exp(-np.clip(days - 10, 0, None) / 14))
-    net = gross - refunds - charge
+    """Revenue revised as refunds and chargebacks arrive, from the server's
+    purchase and purchase_reversed events in the Chapter 7 replay."""
+    import duckdb
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    gross = con.execute(f"SELECT sum(payload.price_usd_gross) FROM read_parquet('{LAKE}/bronze/purchase/*/*.parquet')"
+                        ).fetchone()[0]
+    rev = con.execute(f"""SELECT payload.kind AS kind, payload.price_usd_gross AS usd,
+                            (epoch(server_ts) - epoch(payload.purchase_ts)) / 86400 AS days
+                          FROM read_parquet('{LAKE}/bronze/purchase_reversed/*/*.parquet')""").df()
+    days = np.linspace(0, 60, 601)
+
+    def after(kind):
+        d = rev[rev.kind == kind]
+        return np.array([d.usd[d.days <= x].sum() for x in days]) / gross * 100
+
+    refunds, charge = after("refund"), after("chargeback")
     fig, ax = plt.subplots(figsize=(6.6, 3.0))
-    ax.plot(days, gross, color=INK2, lw=1.5, ls=(0, (4, 2)), label="gross, as first reported")
-    ax.plot(days, gross - refunds, color=AQUA, lw=1.6, label="after store refunds")
-    ax.plot(days, net, color=ORANGE, lw=2.0, label="net, after chargebacks")
-    ax.set_xlabel("Days since the purchase date")
-    ax.set_ylabel("Revenue for one purchase date\n(first report = 100)")
+    ax.plot(days, np.full(days.size, 100.0), color=INK2, lw=1.5, ls=(0, (4, 2)), label="gross, as first reported")
+    ax.step(days, 100 - refunds, where="post", color=AQUA, lw=1.6, label="after store refunds")
+    ax.step(days, 100 - refunds - charge, where="post", color=ORANGE, lw=2.0, label="net, after chargebacks")
+    ax.set_xlabel("Days since each purchase")
+    ax.set_ylabel(f"Revenue, % of the\n${gross:,.2f} first reported")
     ax.set_xlim(0, 60)
-    ax.set_ylim(90, 101.5)
-    ax.legend(frameon=False, fontsize=FS - 0.5, loc="lower left")
+    lo = 100 - refunds[-1] - charge[-1]
+    ax.set_ylim(np.floor(lo) - 1, 100.8)
+    ax.legend(frameon=False, fontsize=FS - 0.5, loc="center right", bbox_to_anchor=(1.0, 0.6))
     fig.tight_layout()
     save(fig, "server-revenue")
 
