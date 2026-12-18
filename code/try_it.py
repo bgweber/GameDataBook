@@ -10,6 +10,8 @@
     docker compose run --rm try 5 --break          # break a few events and watch the validator report them
     docker compose run --rm try 6                  # simulate with identity on and measure it
     docker compose run --rm try 6 --identity-scale 2
+    docker compose run --rm try 8                  # build the lake's silver and gold, then again on messy events
+    docker compose run --rm try 8 --offline 0.2    # the same with a fifth of sessions sent late
     docker compose run --rm try 13                 # the survey and its nonresponse correction
     docker compose run --rm try 27                 # the LTV walkthrough
 
@@ -260,6 +262,44 @@ def ch06(a) -> None:
     print(f"  signed-in players bring in {pct(r['coverage']['signed_in']['revenue'])} of revenue")
 
 
+# Chapter 8: build silver and gold, then again on a messy copy of bronze.
+def ch08(a) -> None:
+    ensure_lake()
+    sys.path.insert(0, str(ROOT / "code" / "ch08"))
+    import mess
+    import pipeline
+    if a.offline is not None:
+        mess.OFFLINE_SHARE = a.offline
+    print("Building silver and gold from the simulator's bronze...", flush=True)
+    check(run(PY, "code/ch08/pipeline.py", "lake"))
+    r = json.loads((OUT / "ch08" / "pipeline_lake.json").read_text())
+    t = r["truth"]
+    print(f"  {t['gold_installs']:,} of {t['truth_installs']:,} installs, {t['gold_attempts']:,} of "
+          f"{t['truth_attempts']:,} attempts, and ${t['gold_revenue']:,.2f} of ${t['truth_revenue']:,.2f} "
+          f"revenue match the truth;")
+    print(f"  {t['cleared_mismatch']} installs with a different count of levels cleared")
+    print(f"Adding offline phones ({pct(mess.OFFLINE_SHARE)} of sessions) and retries "
+          f"({pct(mess.RETRY_SHARE)} of events) to a copy...", flush=True)
+    s = mess.mess(ROOT / "lake", ROOT / "lake_messy")
+    print(f"  {s['offline_sessions']:,} sessions sent late, a median of {s['delay_hours_p50']:.1f} hours "
+          f"and a 99th percentile of {s['delay_hours_p99'] / 24:.1f} days")
+    check(run(PY, "code/ch08/pipeline.py", "lake_messy"))
+    m = json.loads((OUT / "ch08" / "pipeline_lake_messy.json").read_text())
+    rows = m["rows"]
+    extra = sum(rows[e]["bronze"] - rows[e]["silver"] for e in mess.CLIENT_EVENTS)
+    print(f"  bronze has {extra:,} repeated events; silver keeps the first copy of each")
+    starts = rows["level_start"]
+    print(f"  counted from bronze, attempts would be {starts['bronze'] / starts['silver'] - 1:.1%} too high")
+    lt = m["lateness"]
+    print(f"  {pct(lt['share_late'])} of client events land after their day; closing each day at midnight")
+    print(f"  undercounts DAU by {pct(lt['dau_undercount_day0']['mean'])} on average "
+          f"({pct(lt['dau_undercount_day0']['max'])} at worst), waiting one day by "
+          f"{pct(lt['dau_undercount_day1']['mean'])}, three days by {pct(lt['dau_undercount_day3']['mean'])}")
+    same = pipeline.gold_equal(ROOT / "lake", ROOT / "lake_messy")
+    print("Gold from the messy copy, rebuilt in full: "
+          + ", ".join(f"{k} {'identical' if v else 'DIFFERENT'}" for k, v in same.items()) + ".")
+
+
 def ch13(a) -> None:
     check(run(PY, "code/ch13/survey.py", quiet=False))
 
@@ -269,7 +309,7 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
-CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 13: ch13, 27: ch27}
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 8: ch08, 13: ch13, 27: ch27}
 
 
 def main() -> None:
@@ -282,6 +322,8 @@ def main() -> None:
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")
     ap.add_argument("--break", dest="broken", action="store_true",
                     help="Chapter 5: break a few events and run the validator on them")
+    ap.add_argument("--offline", type=float, default=None,
+                    help="Chapter 8: the share of sessions played offline and sent late (default 0.04)")
     a = ap.parse_args()
     t = time.time()
     CHAPTERS[a.chapter](a)

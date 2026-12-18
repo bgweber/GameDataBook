@@ -25,7 +25,7 @@ The tools image pins the versions in [`tools/requirements.txt`](tools/requiremen
 which are the versions the book's numbers come from. The expected results
 below are what those versions produce.
 
-To start over, delete the `lake`, `lake_identity`, and `out` folders. To
+To start over, delete the `lake`, `lake_messy`, `lake_identity`, and `out` folders. To
 rebuild the tools image after changing the engine or the requirements, run
 `docker compose build sim`.
 
@@ -45,6 +45,7 @@ docker compose run --rm try 3     # break a rule and watch the golden replays ca
 docker compose run --rm try 4     # simulate 5,000 installs and train the churn model
 docker compose run --rm try 5     # check the events against the contracts
 docker compose run --rm try 6     # simulate with identity on and compare retention
+docker compose run --rm try 8     # build the lake's silver and gold, then again on messy events
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
@@ -54,7 +55,8 @@ runs a larger sample (about ten minutes; AUC against true quits of 0.684
 for logistic regression and 0.692 for boosted trees, which now pull
 ahead), `try 5 --break` breaks a few events for the
 validator to find, and `try 6 --identity-scale 2` doubles the reinstall,
-browser, and storage-reset rates.
+browser, and storage-reset rates. `try 8 --offline 0.2` sends a fifth of
+sessions late instead of 4%.
 
 What to expect, and how long each takes on a laptop:
 
@@ -88,6 +90,16 @@ What to expect, and how long each takes on a laptop:
   signed-in players bring in 53.8% of revenue. With `--identity-scale 2`,
   7,845 install IDs, and D30 falls to 1.3% by install ID, against 4.4% by
   the map and 5.8% by true person.
+- **`try 8`** (under a minute with the lake from `try 4`): gold finds all
+  5,000 installs, 317,461 attempts, and $1,625.33 of revenue, matching
+  the truth, with no install's levels cleared different; on the messy
+  copy, 2,462 sessions sent late (a median of 5.8 hours, a 99th
+  percentile of 4.1 days) and 12,087 repeated events, which would make
+  attempts 1.0% too high if counted from bronze; 1.7% of client events
+  land after their day, so closing each day at midnight undercounts DAU
+  by 0.7% on average (1.8% at worst), waiting one day by 0.2%, and three
+  days by 0.0%; and gold from the messy copy identical to the clean
+  lake's.
 - **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
   3.20 after weighting.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
@@ -244,6 +256,55 @@ docker compose run --rm sim --identity --identity-scale 2 --installs 5000 --out 
 docker compose run --rm python code/ch06/identity_metrics.py lake_identity
 ```
 
+## Chapter 8: The Lake
+
+Build silver and gold from the Chapter 4 lake's bronze, and check gold
+against the truth (seconds):
+
+```
+docker compose run --rm python code/ch08/pipeline.py lake
+```
+
+Expected: every event's bronze and silver counts equal (the simulator
+sends no duplicates); 62,205 sessions and 317,461 attempts in silver; no
+client events landing after their day; and 5,000 of 5,000 installs,
+317,461 of 317,461 attempts, 0 installs with a different count of levels
+cleared, and $1,625.33 of $1,625.33 revenue. Results are in
+`out/ch08/pipeline_lake.json`, and the tables in `lake/silver/` and
+`lake/gold/`.
+
+Copy bronze with offline sessions and retries added, and build that copy
+(seconds each):
+
+```
+docker compose run --rm python code/ch08/mess.py lake lake_messy
+docker compose run --rm python code/ch08/pipeline.py lake_messy
+```
+
+Expected: 2,462 of 62,446 client sessions sent late, a median of 5.8
+hours; bronze has more rows than silver for the four client events
+(heartbeat 585,776 against 580,070); 1.65% of client events land after
+their day, and DAU closed at midnight is short by 0.74% on average and
+1.80% at most. The offline share, delays, and retry rate are constants at
+the top of `mess.py`.
+
+To explore the layers by hand, open a Python prompt
+(`docker compose run --rm python`) and query them with DuckDB:
+
+```python
+import duckdb
+con = duckdb.connect()
+con.execute("SET TimeZone = 'UTC'")
+con.sql("""
+  SELECT level_id, attempts, win_rate
+  FROM 'lake/gold/levels.parquet'
+  ORDER BY win_rate LIMIT 5""")
+con.sql("""
+  SELECT result, count(*)
+  FROM 'lake/silver/attempts/*/*.parquet'
+  GROUP BY result""")
+```
+
 ## Chapter 13: Mixed Methods
 
 Save the chapter's survey snippet as `survey.py` and run it:
@@ -276,6 +337,7 @@ longer. To reproduce them, raise the sizes:
 |---|---|---|---|
 | 4 and 5 | `docker compose run --rm sim --installs 100000 --out lake` | 30 to 60 minutes | 2.8 GB |
 | 6 | `docker compose run --rm sim --identity --installs 30000 --out lake_identity` | 10 to 20 minutes | 0.8 GB |
+| 8 | the Chapter 4 command, then `pipeline.py lake`, `mess.py lake lake_messy`, and `pipeline.py lake_messy` | a few minutes after the simulation | 5 GB more |
 
 Then run the same scripts as above. With 100,000 installs, expect 11,358,639
 heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229

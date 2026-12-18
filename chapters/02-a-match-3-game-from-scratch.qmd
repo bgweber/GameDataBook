@@ -207,7 +207,7 @@ something to tell apart:
 | Storm cloud | Clear its gem before the countdown ends | A second way to lose |
 | Hummingbird | A match beside it or a blast; it hops every move | Luck |
 
-: Gem Garden's board pieces. Obstacles block falling gems, so clearing them makes room. {#tbl-board-pieces}
+: Gem Garden's board pieces. Obstacles block falling gems, so clearing them makes room. {#tbl-board-pieces tbl-colwidths="[18,50,32]"}
 
 Candy Crush's designers describe introducing their blockers on a
 "complexity staircase," with simple blockers for new players and harder

@@ -1,47 +1,627 @@
 # The Lake {#sec-the-lake}
 
-::: {.callout-note}
-## Coming soon
+<!-- Sources and status, kept out of the rendered book. First draft, Dec 17,
+2026. The Battlefield 1 story is Ben's account (Dec 17, 2026): the data
+science team needed beta data to tune the matchmaking model; the raw logs
+were in Pond; analytics wrote the HiveQL and a separate data engineering
+team reviewed and promoted it into the SQL data warehouse; it took
+executive escalation to finish before launch. Ben observed the model
+tuning and was involved in the escalation; he didn't write the HiveQL.
+Ben asked that the warehouse not be named (EA was migrating warehouses at
+the time) and that the matchmaking model be kept general. The beta and
+launch dates and player count are from EA and press coverage; the
+matchmaking factors are from DICE's own post, which is undated. EA's
+platform names (Pond, Hive) are from Ben and his useR! 2016 talk; Navid
+Aghdaie's 2015 EA deck is on the book's excluded list and isn't cited.
+The Microsoft Studios and Zynga count-table stories are told in Ch 5 and
+only pointed to here. Zynga's Vertica cluster and the count table's few
+weeks of retention are Ben's account; GAM301 calls the old system the
+"legacy warehouse" without naming it. Aarki's open-source Spark on
+premises and training on over a billion records are Ben's account, with
+Aarki's post as the public source for the stack. The pipeline numbers
+come from code/ch08/pipeline.py on the 100,000-install reference lake
+(seed 4) and on its messy copy from code/ch08/mess.py (seed 8);
+results in out/ch08/. The offline and retry rates in mess.py are
+assumptions, stated as such. When the Ch 7 server and its collector are
+built, update this chapter's Try it Status line, which says the collector
+arrives with the game server, to match Ch 7's own Status line. Figures come from
+scripts/figures/ch08_figures.py. Revenue reversals (Ch 7) wait for the
+game server's fake store; the gold tables report gross revenue until
+then. -->
 
-This chapter is a placeholder. It takes up one question: How do raw events become tables that analysts and models can trust?
+At several studios where I've worked, the data problem that hurt most
+wasn't missing events. The events were there. They were in the wrong
+place, in the wrong shape, or behind the wrong door. This chapter is
+about the system that fixes that, the lake: where raw events land, how
+they become tables that analysts and models can trust, and who gets to
+query each layer.
 
-It will cover:
+The clearest example I have is from Electronic Arts in 2016. Battlefield
+1's open beta ran from August 30 to September 8, and 13.2 million people
+played it, the biggest beta in EA's history.[^c08-bf1-beta] The game
+launched on October 21.[^c08-bf1-dates] The data science team needed the
+beta's data to tune the game's matchmaking model before launch. DICE has
+described what its matchmaking weighs, including a player's region,
+servers with full teams, teams balanced by skill, and matches that had
+just started.[^c08-bf1-matchmaking] Tuning a model like that needs
+match-level events, which players were put in which match and how it went,
+and that's not the kind of data a daily summary keeps.
 
-- Bronze, silver, and gold layers
-- Where a single events table belongs, and where the warehouse begins
-- Deduplication, late-arriving events, and sessions
-- Parquet as the source of truth, queried in place with DuckDB
-- Consent and login state carried as columns from bronze to gold
+The raw logs existed. They were in Pond, EA's Hadoop cluster, where we
+queried telemetry with Hive, a SQL layer that ran each query as a batch
+job.[^c08-ruser] Pond held everything, but it wasn't built for an analyst
+to explore with quick queries. What analysts and data scientists used day
+to day was a SQL data warehouse of prebuilt aggregate tables, summarizing
+activity by game, date, and player. The match-level events the team
+needed weren't in it.
 
-It draws on the sources below.
+Getting them there wasn't mainly a technology problem. It was a process.
+The analytics team wrote the HiveQL to surface the data, and a separate
+data engineering team reviewed each query and promoted it into the
+production system that loaded the warehouse. The review existed for good
+reasons. A bad query could slow a shared cluster, and a wrong table could
+mislead every analyst who used it. But a review designed for steady,
+careful changes couldn't keep up with a beta that ended six weeks before
+launch. I observed the model tuning, and I was involved in the effort to
+get the queries through the promotion process in time. It took executive
+escalation. It worked, and the data arrived in time to tune the model
+before launch. But a path that needs an executive to clear it isn't one a
+studio can use for every question, and most questions never get one.
+
+This chapter is about building a lake where that escalation isn't needed.
+It covers the gap between the lake and the warehouse that I saw at three
+studios, the three changes in tools that closed it, and the bronze,
+silver, and gold layers that organize a lake today. Then we build Gem
+Garden's lake with Parquet files and DuckDB, handle duplicate and late
+events, derive sessions and attempts, carry consent on every row, and
+check the result against the simulator's ground truth.
+
+## The Gap Between the Lake and the Warehouse
+
+Battlefield 1 wasn't unusual. I've seen the same split at every studio
+where I worked on data, in different forms (@fig-lake-gap).
+
+At Microsoft Studios, around the Xbox One launch, game events were staged
+in Cosmos as raw text and loaded into SQL Server for analysts, which
+@sec-telemetry-design describes. Cosmos had everything, but loading a new
+table took work from several engineering teams. At EA in 2016, the raw
+telemetry was in Pond, and analysts worked from aggregates in the SQL
+warehouse, with a promotion process between them. Zynga went the other
+way. Its raw count table, every event from every game, lived inside the
+Vertica warehouse that analysts used, so the raw data was always within
+reach. But limits of the Vertica cluster meant the table kept only a few
+weeks of history, and in 2018, with every analyst querying that one
+large table, it was slow and a frequent pain point.
+
+![Where raw events lived and where analysts could query them, at three studios. At Microsoft Studios and EA, the raw data was complete but out of analysts' reach, with a bottleneck between it and the tables analysts used. At Zynga, the raw table was inside the warehouse but kept only a few weeks.](../assets/lake-gap.png){#fig-lake-gap fig-pos="p" fig-alt="A diagram in three stages stacked top to bottom. Stage 1, Microsoft Studios around 2013: Games (Xbox One launch titles) lead to Cosmos (raw events staged as delimited text; batch jobs only), then to an orange Bottleneck box (loading tables took work from several engineering teams; lineage by hand), then to SQL Server (tables built for analysts). A bracket under SQL Server reads what analysts could query, and a note under Cosmos reads complete, but out of analysts' reach. Stage 2, Electronic Arts 2016, the Battlefield 1 beta: Games (13.2 million beta players) lead to Pond (Hadoop and Hive: all raw telemetry; batch HiveQL, not interactive), then to an orange Bottleneck box (analytics writes the HiveQL; a separate team reviews and promotes it), then to the SQL data warehouse (daily aggregates by game, date, and player). A note under Pond reads the match-level events matchmaking needed. Stage 3, Zynga 2018, the raw table inside the warehouse: Games (dozens of games, one table) lead into a Vertica warehouse box that holds an orange Count table (every event from every game, but only a few weeks of it) and Aggregates (daily summaries). A note reads reachable, but short on history, and slow with every analyst on one table. A closing line reads: stages 1 and 2, complete raw data that analysts couldn't reach; stage 3, raw data they could reach, but not for long."}
+
+The three look different, but they fail in one of two ways:
+
+- **Complete but unreachable.** The raw events are kept, but in a system
+  analysts can't explore, so every new question waits on someone else to
+  build a table. Microsoft and EA were here.
+- **Reachable but thin.** Analysts can query the raw events, but only a
+  short window of them, or only through aggregates that dropped the
+  detail a model needs. Zynga's count table was here, and so was EA's
+  warehouse for any question its aggregates didn't anticipate.
+
+Both come from the same constraint. When storage was expensive and
+queries over raw events were slow, a studio had to choose between keeping
+everything and making it fast to use, and it built a warehouse of
+summaries to get the second. The summaries answered the questions the
+studio knew to ask when it built them. A beta, a new feature, or a new
+model brings questions nobody anticipated, and those need the events.
+
+The promotion process at EA is worth a closer look, because every studio
+has one in some form. Somebody has to decide what reaches production
+tables, and someone has to check it. The cost of doing it by hand is
+time, and the cost of skipping it is tables nobody can trust.
+@sec-governance-lineage-quality-and-privacy covers how to make that
+decision with tests and lineage rather than a queue.
+
+## What Closed the Gap
+
+In an earlier post, I described game analytics platforms as moving
+through four eras: flat files on game servers, databases loaded from those
+files, data lakes feeding analytics databases, and managed services that
+store and query data with no cluster to run.[^c08-platform-evolution]
+Looking back from the lake's side, three changes in tools did most of the
+work of closing the gap (@fig-lake-shifts). Each removes one reason a
+studio had to choose between keeping events and using them.
+
+![The three shifts that closed the gap between the lake and the warehouse, with the stories in this chapter for reference. Interactive compute came first, with Hive and then Spark; separate storage and compute arrived in cloud warehouses around 2019; catalogs with lineage are the most recent.](../assets/lake-shifts.png){#fig-lake-shifts fig-alt="A timeline from 2008 to 2026 with four horizontal lanes. The top lane, where this chapter's stories happened, marks Microsoft Studios in 2013, EA's Battlefield 1 beta in 2016, and Zynga's count table in 2018. Lane 1, interactive compute on the lake, marks Hive, SQL on Hadoop, in 2008; Spark open sourced in 2010; Databricks founded in 2013; Riot and Zynga on Databricks in 2017; and EA moving its ETL to Spark on EMR in 2023. Lane 2, storage separate from compute, marks Redshift RA3 managed storage at the end of 2019 and Zynga moving to RA3 in 2020. Lane 3, catalogs and lineage, marks the Hive Metastore in 2008, EA's Glue catalog in 2023, Unity Catalog open sourced in 2024, and DuckLake 1.0 in 2026."}
+
+### Interactive Compute on the Lake
+
+Hive brought SQL to Hadoop. Facebook built it to let analysts query data
+in its Hadoop cluster without writing MapReduce programs, and opened its
+source in 2008.[^c08-hive] But each Hive query still ran as a batch of
+MapReduce jobs, so a question took minutes or more to answer. That was
+fine for a nightly job that loaded a warehouse, and too slow for an
+analyst exploring a beta.
+
+Spark changed that. It started at UC Berkeley's AMPLab in 2009 and was
+open sourced in 2010,[^c08-spark] and the team behind it founded
+Databricks in 2013.[^c08-databricks] Spark keeps data in memory between
+steps of a query, which made it fast enough to explore raw events
+directly, and it ran Python and machine learning code on the same data as
+SQL. EA had its own Spark cluster while I was there, but it was early in
+the days of HDFS, Hadoop's file system, and the setup wasn't yet ready for
+the kind of interactive queries analysts needed.
+
+What made Spark spread in games, more than anything, was Databricks. It
+was a managed platform that just worked, so a studio didn't have to run
+its own cluster to use it. At Spark Summit 2017, Riot Games described its player
+behavior work, and Riot's Wesley Kerr said, "We rely on DataBricks for all
+of our deployments."[^c08-riot-kerr] Zynga started using Databricks as its
+Spark environment the same year.[^c08-zynga-platform] In 2019, I presented
+our first portfolio-scale machine learning project at Spark + AI Summit,
+which built predictive models across dozens of games with
+PySpark.[^c08-zynga-2019] By 2020, we had opened PySpark to the whole
+analytics team, more than 50 people, and I presented the growing pains and
+the results at that year's summit.[^c08-zynga-pyspark] That's the change the
+Battlefield 1 story was missing. An analyst could query the raw events
+directly, with no table to request and no promotion to wait for.
+
+Spark doesn't need Databricks. At Aarki, a mobile ad tech company, we ran
+our machine learning pipelines in our own data centers on open-source
+Spark and Hadoop,[^c08-aarki] and I trained models on more than a billion
+records there. That was workable because Spark, HDFS, and file formats
+like Parquet have improved a great deal in the past fifteen years. In my
+view, Databricks drove much of that progress, and the open-source stack
+benefited from it. Riot's architecture went through the same steps, from
+its own collector writing to cloud storage and Hive, to Databricks on
+AWS.[^c08-riot-reinvent] So did EA's. By 2023, its platform processed more
+than 30 billion events a day, and it moved off its own Hadoop cluster to
+cloud storage, with more than 500 ETL jobs rewritten for Spark.[^c08-ea-emr]
+
+### Storage Separate from Compute
+
+The second shift is behind the count table's few weeks. In a warehouse like
+Zynga's Vertica cluster, each node holds part of the data on its own disks
+and does part of the work. Storage and compute grow together, so keeping
+twice the history means buying twice the nodes, whether or not anyone
+needs the extra compute (@fig-storage-compute). Retention becomes a
+hardware decision, and raw events, the bulkiest data a studio has, are
+the first thing trimmed.
+
+![Storage and compute together and apart. When each node holds data and does the work, more history means more nodes. When data sits in object storage, keeping history costs storage only, and compute is sized to the work, with several engines reading the same files.](../assets/storage-compute.png){#fig-storage-compute fig-alt="A diagram in two stages. Stage 1, together, each node holds data and does the work: six node boxes, each with a CPU and a disk, the last two dashed, with a note that twice the history means twice the nodes, used or not, and that a warehouse like Zynga's Vertica cluster grows in whole nodes, so the count table kept a few weeks. Stage 2, apart, one copy of the data, compute sized to the work: three compute boxes, a SQL warehouse, Spark jobs, and a laptop with DuckDB, each with arrows to and from one wide object storage box holding Parquet files with years of history, priced by the gigabyte. A note says keeping more history costs storage only, compute starts and stops with the work, and several engines read the same files."}
+
+Cloud warehouses separated the two. Amazon announced Redshift's RA3 nodes
+with managed storage at the end of 2019,[^c08-ra3-launch] which let a team
+add data without adding compute, or compute without adding
+data.[^c08-ra3] Zynga moved its warehouse to RA3 and described the
+migration at re:Invent in 2020. The talk lists the old system's problems as high maintenance, no way to
+scale storage and compute, inflexible capacity, and cost, and the results
+included support for long trend analysis.[^c08-gam301] A lake takes the
+same idea further. Events sit in object storage as open files, priced by
+the gigabyte, and any engine can read them: a warehouse, a Spark job, or a
+laptop. Keeping years of raw events stops being a hardware decision.
+
+### Catalogs and Lineage
+
+The third shift is the newest, and it's the one that would have changed
+the promotion process at EA. A lake of files needs a catalog, a list of
+which tables exist, where their files are, and what their columns mean.
+For most of the past fifteen years, that was Hive's metastore, the system
+catalog Hive introduced, which kept table schemas and statistics for the
+whole cluster.[^c08-hive-paper] Engines other than Hive used it too, which
+made it the de facto catalog of the Hadoop world, long after Hive itself
+stopped being the main way to query.
+
+Newer catalogs add what the promotion process did by hand. They record
+lineage, which tables each table was built from, and they enforce who can
+read what. Databricks open sourced Unity Catalog in 2024, under the Apache
+2.0 license, and it speaks both the Hive metastore's API and Apache
+Iceberg's REST catalog API, so older engines can use it.[^c08-uc] It
+records lineage across every workspace that shares a
+catalog.[^c08-uc-lineage] Snowflake announced the same month that it
+would open source its own catalog, Polaris.[^c08-polaris] EA's 2023 migration replaced its Hive metastore with
+a cloud catalog too.[^c08-ea-emr-2]
+
+Look again at the review at EA with this in mind. A data engineer was
+checking, by hand, which raw tables a query read, whether its output was
+correct, and whether it was safe to run on a shared cluster. A catalog
+with lineage answers the first question automatically, tests answer the
+second, and compute that's separate from storage makes the third matter
+less. Most of what took an executive escalation in 2016 is now a property
+of the platform.
+
+## Bronze, Silver, and Gold
+
+The design that came out of these shifts is usually described in three
+layers, the medallion architecture (@tbl-lake-layers). Databricks's
+documentation gives the standard definitions.[^c08-medallion]
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+| Layer | What it holds | Partitioned by | Who reads it |
+|---|---|---|---|
+| Bronze | Events exactly as they arrived, never edited | The day each event arrived | The pipeline, and anyone auditing or reprocessing |
+| Silver | One clean row per event, with typed columns; sessions and attempts | The day each event happened | Analysts, data scientists, and models |
+| Gold | Tables that answer a question: daily metrics, level difficulty, one row per player | Whatever the question needs | Dashboards, reports, and models in production |
+
+: The three layers of a lake. {#tbl-lake-layers}
+
+**Bronze** keeps everything, unchanged, which makes it the record you can
+rebuild from. When a silver table has a bug, you fix the query and rebuild
+it from bronze; nothing is lost. It's partitioned by the date each event
+arrived, because that's what the collector knows when it writes.
+
+**Silver** is where the work happens. Each event appears once, its fields
+are real columns with real types, and it's filed under the day it
+happened, not the day it arrived. Silver is also where derived tables
+that are still one row per thing live: sessions from heartbeats, and
+attempts from level starts and ends.
+
+**Gold** answers questions. A dashboard's daily numbers, a table of win
+rates by level, and a table of features for a churn model are all gold.
+Gold is cheap to rebuild from silver, so it can change as the questions
+do.
+
+The layer that matters most for this chapter's story is silver. EA had
+bronze, in Pond, and gold, in the warehouse. What it didn't have was an
+event-level layer that was clean, typed, and open to analysts, so every
+question that gold didn't answer had to go back to bronze, through
+promotion. With a silver layer, the Battlefield 1 team would have queried
+the beta's match events directly the day after the beta ended. The same
+goes for Zynga's count table, which belongs in bronze, as the raw record,
+and not as the table everyone queries. The medallion fix @sec-telemetry-design
+described for the count table is exactly this, a silver table per event
+built from it.
+
+## Gem Garden's Lake
+
+Gem Garden's lake is a folder of Parquet files, laid out in the three
+layers (@fig-lake-layers). Parquet is a columnar file format. It stores
+each column together and compressed, so a query that reads three columns
+of a wide table reads only those three. DuckDB is a SQL database that runs
+inside a Python process, or on its own, and queries Parquet files in place.
+There's no server to run and nothing to load. The same files could be read
+by Spark or a cloud warehouse, which is the point of keeping them open.
+
+![Gem Garden's lake. The collector, or the simulator, writes bronze; SQL builds silver and gold from it; the simulator's truth tables check gold. Each layer has its own readers.](../assets/lake-layers.png){#fig-lake-layers fig-alt="A diagram. At the top left, a Collector or simulator box, which writes each event as it arrives (Chapters 4 and 7), points down to a gray Bronze box: what arrived, untouched; one folder per event; 8 events, as sent; partitioned by the day each event arrived; never edited, the place to rebuild everything from. An arrow leads to a blue Silver box: one row per event; duplicates removed; payload as columns; partitioned by the day each event happened; plus sessions and attempts, consent on every row. Another arrow leads to an orange Gold box: answers, by day or player; daily installs, DAU, sessions, attempts, revenue; levels, attempts and win rates; installs, one row per install, source to revenue. A dashed Truth tables box at the top right, the simulator's answers for grading only, points down to Gold with the label checks. Under the boxes: bronze is read by the pipeline and audits; silver by analysts, data scientists, and models; gold by dashboards (Chapter 9) and difficulty (Chapter 18). A line at the bottom reads lake/{bronze,silver,gold}/ as Parquet, queried with DuckDB."}
+
+The folders look like this:
+
+```text
+lake/
+  bronze/level_end/date=2026-01-05/part-0000-0.parquet
+  silver/level_end/event_date=2026-01-05/data_0.parquet
+  silver/sessions/event_date=2026-01-05/data_0.parquet
+  silver/attempts/event_date=2026-01-05/data_0.parquet
+  gold/daily.parquet
+  gold/levels.parquet
+  gold/installs.parquet
+  truth/players.parquet
+```
+
+The `date=` and `event_date=` folder names are Hive-style partitions, a
+convention from Hive that almost every engine still reads. A query that
+filters on the date skips every other folder.
+
+The whole pipeline is `code/ch08/pipeline.py`, about 200 lines of SQL in a
+Python file. Each layer is rebuilt in full from the one below it, so
+running it twice gives the same tables. On the 100,000-install reference
+lake, it builds every silver and gold table in about 110 seconds on a
+two-core machine.
+
+### One Row per Event
+
+Silver's first job is to turn each bronze event into one clean row. This
+is the query for one event type, `level_end`, simplified slightly from
+the script:
+
+```sql
+COPY (
+  SELECT
+    * EXCLUDE (payload, consent, date),
+    payload.*,
+    consent.analytics AS analytics_consent,
+    account_id IS NOT NULL AS signed_in,
+    date AS arrival_date,
+    CAST(COALESCE(client_ts, server_ts) AS DATE)
+      AS event_date
+  FROM read_parquet('lake/bronze/level_end/*/*.parquet',
+                    hive_partitioning = true)
+  QUALIFY row_number() OVER (
+    PARTITION BY event_id ORDER BY server_ts) = 1
+) TO 'lake/silver/level_end'
+  (FORMAT parquet, PARTITION_BY (event_date));
+```
+
+Four things happen in it:
+
+- `payload.*` turns the event's payload, a nested structure that differs
+  for each event, into ordinary columns: `level_id`, `result`, `score`,
+  and the rest, with the types the contract gives them.
+- `QUALIFY` keeps only the first copy of each `event_id`, which removes
+  duplicates. Ordering by `server_ts` keeps the earliest arrival. Two
+  copies that arrived at the same instant are the same row, so which one
+  survives doesn't change the table, and reruns give the same result.
+- `event_date` comes from the client's clock, the time the player
+  actually played, with the server's clock for the server's own events.
+  The full script, `code/ch08/pipeline.py`, adds a check this simplified
+  query leaves out. It falls back to the server's clock when the
+  client's can't be right, because it's ahead of the server or more than
+  30 days behind it.
+- `analytics_consent` and `signed_in` are carried as columns on every
+  row, for reasons covered below.
+
+The rest of silver follows the same pattern. Sessions come from the
+heartbeat query in @sec-telemetry-design, run on silver heartbeats. Each
+session gets a start, a length, and a count of heartbeats. Attempts join
+each `level_start` to its `level_end` by `attempt_id`, and a start without
+an end is kept as an abandoned attempt rather than dropped. On the
+reference lake, the 11,358,639 heartbeats make 1,239,076 sessions,
+against 1,244,067 session IDs from the client, which counts a
+new one every time the game starts. The two disagree because a player who
+reopens the game within half an hour is in the same session by the
+pipeline's rule and a new one by the client's.
+
+### Duplicates and Late Events
+
+The simulator's events arrive within seconds and exactly once. Real ones
+don't. A phone that loses its connection retries, and sometimes the first
+try got through, so the same event arrives twice. A player on a plane
+plays a few levels offline, and the events reach the server hours or days
+later, in one batch. The collector in @sec-the-game-server removes
+duplicates it sees close together, but a retry that arrives much later,
+or a batch replayed after an outage, gets past it. Silver has to handle
+both.
+
+To test that, `code/ch08/mess.py` copies the reference lake's bronze
+layer and adds two kinds of mess to the client events. It sends
+4% of sessions late, as if played offline, with a delay that
+has a median of 5.9 hours and a long tail; the 99th percentile is
+4.0 days. And it sends 1% of client events twice. These rates are
+assumptions, not measurements, chosen to be plausible for a mobile game,
+and you can change them.
+
+Bronze on the messy copy has 238,657 more events than the original. A
+table built from bronze without removing duplicates would count
+1.0% too many level attempts, and every rate built on attempts
+would be off with it. Silver keeps the first copy of each `event_id`, so
+its row counts match the original exactly.
+
+Late events are subtler, because they're not wrong, just late
+(@fig-late-arrivals). On the messy copy, 1.7% of client events land
+after the day they happened. A daily job that closes each day at midnight
+never sees them, and its DAU for that day comes out short, by
+0.77% on average and up to 1.03% on the worst day. Waiting one
+day before calling a day final cuts the average shortfall to
+0.13%, and waiting three days to 0.02%.
+
+![How late events arrive, from the reference lake with offline sessions and retries added. A: the share of client events by how many days after they happened they arrived, on a log scale. B: how far each day's DAU falls short of its final count when the day is closed at midnight, one day later, or three days later.](../assets/late-arrivals.png){#fig-late-arrivals fig-alt="Two panels. Panel A is a bar chart on a log scale of the percent of client events by days between when an event happened and when it arrived: most arrive the same day, a little over one percent arrive one day late, and the share falls by about a factor of ten for each further day, with a small bar for seven or more days. Panel B is a line chart over the simulation's days of how much each day's DAU is undercounted. The orange line, closed at midnight, varies between about 0.5 and 1 percent. The blue line, closed one day later, is much lower, and the green line, closed three days later, is near zero."}
+
+There are two ways to live with this, and most pipelines use both:
+
+- **Rebuild recent days.** Each run rebuilds silver and gold for the last
+  few days of event dates, not just yesterday, so late events are folded
+  in when they arrive. Gem Garden's pipeline rebuilds everything, which
+  is the simplest way to be right at this size. At a studio's size, it
+  rebuilds a window of days.
+- **Say when a number is final.** A dashboard shows yesterday's DAU as
+  provisional and marks it final after the window closes. That's the same
+  idea as revenue in @sec-the-game-server, where refunds keep arriving for
+  weeks.
+
+Because each layer is rebuilt from bronze, and bronze keeps every event
+whenever it arrived, the messy copy's gold tables come out identical to
+the clean lake's, row for row, in the daily, level, and install tables. That
+property, that the same events give the same tables however they arrived,
+is what makes the pipeline safe to rerun.
+
+### Consent and Sign-In as Columns
+
+Every silver row carries `analytics_consent` and `signed_in`, copied from
+the event's envelope. They cost almost nothing to store, and they let every
+later table answer two questions without a join back to bronze. Was this
+player in the analytics set when this happened? And could this row be tied
+to an account? The gold tables built from client events filter on
+consent, and the identity work in @sec-identity uses `signed_in` to
+measure coverage. @sec-governance-lineage-quality-and-privacy uses the
+same columns to process deletion requests through every layer.
+
+In the reference lake, every player consented, because the identity layer
+from @sec-identity is off. Run the pipeline on the identity lake and the
+filter does real work.
+
+### Gold, Checked Against the Truth
+
+Gem Garden's first three gold tables are small on purpose:
+
+- **`daily`**, one row per day, with installs, DAU, sessions, minutes
+  played, attempts, wins, purchases, payers, and gross revenue. It's the
+  input to the dashboard in @sec-core-metrics-and-the-dashboard.
+- **`levels`**, one row per level, with attempts, players, win rate,
+  abandon rate, and moves to win, the start of @sec-measuring-difficulty.
+- **`installs`**, one row per install, with its platform, country, and
+  attribution, and what it did: sessions, days active, attempts, levels
+  cleared, purchases, and revenue. Retention, churn, and LTV models in
+  @sec-retention-and-churn and @sec-predicting-ltv start from a table like
+  it.
+
+Because the simulator knows what every player did, gold can be checked
+rather than trusted. On the reference lake, the `installs` table finds all
+100,000 installs, counts 6,203,507 attempts, the same as the
+simulator played, gives every install the same number of levels cleared,
+and totals $34,480.11 of gross revenue, matching the simulator to the
+cent. @sec-governance-lineage-quality-and-privacy turns a check like this
+into a test that runs on every build. A real studio has no truth table, so its tests compare
+layers to each other instead, for example that every purchase in silver
+appears in gold's revenue.
+
+Revenue here is gross, before store fees and refunds. Gem Garden's server,
+when it's built, will issue refunds through its fake store, and the
+pipeline will record them as reversals joined to the original purchase, as
+@sec-the-game-server describes.
+
+## The Same Lake at a Studio's Scale
+
+Nothing in Gem Garden's lake is a toy version of the real thing. The
+layers, the queries, and the rules are the ones a studio uses. What
+changes at scale is where the pieces run:
+
+- The folders become object storage in a cloud, and the files are written
+  by a collector or a stream rather than a simulator.
+- The tables are managed by a table format, such as Delta Lake or Apache
+  Iceberg, which adds transactions to a folder of Parquet files, so a
+  table can be updated while others read it, and old versions can be
+  read back.
+- A catalog keeps the list of tables, their owners, who can read them,
+  and their lineage.
+- DuckDB gives way to Spark, a cloud warehouse, or both, reading the same
+  files.
+
+@sec-the-pipeline-at-scale builds the same pipeline that way.
+
+## Frontier Methods
+
+Pointers to the state of the art:
+
+- **Table formats with a database for metadata.** Delta Lake and Iceberg
+  keep a table's metadata in files next to its data. DuckLake, from the
+  DuckDB team, keeps it in an ordinary SQL database instead, which makes
+  small, frequent changes much cheaper; its first production release came
+  out in April 2026.[^c08-ducklake] For a lake the size of Gem Garden's,
+  it's the shortest step from a folder of Parquet files to real tables.
+- **Open catalogs.** Unity Catalog speaks Iceberg's REST catalog API,
+  and Polaris is built on Iceberg, so one catalog can serve several
+  engines.[^c08-uc-2] The open question for a studio is less which engine
+  to use than which catalog holds the lineage and permissions.
+- **Tested transformations.** Riot moved from notebooks and hand-written
+  Spark jobs to dbt, which keeps each table's SQL in version control with
+  tests that run before it's deployed, and cut its compute
+  spend.[^c08-riot-dbt] That's the automated version of EA's promotion
+  review.
+- **The question to answer with the simulator:** how long a lookback
+  window has to be, for a given share of offline play, before a day's DAU
+  is within 0.1% of its final count. `mess.py` makes this a one-line
+  change.
+
+## First-Time Pitfalls
+
+- **Dates in the machine's time zone.** DuckDB, like many databases, casts
+  a timestamp to a date in the time zone of the machine it runs on. The
+  first version of Gem Garden's pipeline, run on a machine set to Pacific
+  time, filed nearly 30% of client events under the wrong day. The fix is
+  one line, `SET TimeZone = 'UTC'`, plus a decision about which day
+  boundary the studio reports in, used everywhere.
+- **Partitioning silver by arrival.** Bronze is filed by the day an event
+  arrived, and copying that into silver makes every daily count move when
+  late events land. Silver is filed by the day the event happened.
+- **Analysts working from bronze.** A single raw table that everyone
+  queries is the count table again. Keep bronze for the pipeline and
+  audits, and give analysts silver.
+- **A warehouse of only summaries.** Gold without silver is EA in 2016.
+  Every question the summaries didn't anticipate becomes a request to
+  someone else.
+- **Trusting the client's sessions.** The client's session ID counts app
+  starts, not play. Derive sessions from heartbeats, in the pipeline.
+- **Closing days too early.** A day's numbers aren't final at midnight.
+  Rebuild a window of recent days and say which numbers are provisional.
+- **Sums that change on rerun.** Floating-point sums can differ in their
+  last digits depending on the order rows are added, so two runs of the
+  same pipeline can produce tables that don't match exactly. Round money
+  to cents and averages to a fixed precision in gold, and checks for
+  identical output keep working.
+- **Dropping consent on the way up.** A gold table built without the
+  consent column can't be filtered later. Carry it from bronze to gold.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Build silver and gold from the simulator's bronze, check gold against the
+truth, then do it again on a copy with offline phones and retries added:
+
+```bash
+docker compose run --rm try 8
+```
+
+It uses the lake from @sec-simulating-players, or simulates one first.
+On 5,000 installs it finds every install, all 317,461 attempts, and
+$1,625.33 of revenue, matching the truth. On the messy copy, a table built
+from bronze would count 1.0% too many attempts, and closing each day at
+midnight undercounts DAU by 0.7% on average. Gold from the messy copy is
+identical to gold from the clean lake. Then add `--offline 0.2`, so a
+fifth of sessions are played offline, and see how long a day takes to
+become final.
+
+*Status: the pipeline and the mess script work today, on the simulator's
+events; `WALKTHROUGH.md` has them one by one, with DuckDB queries to
+explore each layer. The collector that will write bronze from the live
+game arrives with the game server (@sec-the-game-server). Tested with the
+tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
-<!-- Planning notes, kept out of the rendered book:
+## Conclusion
 
-What it will cover:
+In this chapter, we built the lake. At Microsoft, EA, and Zynga, raw
+events were either complete but out of analysts' reach or within reach
+but thin, and the Battlefield 1 beta showed what that gap cost. It took an
+executive escalation to move one beta's data into the warehouse in time.
+Interactive compute on the lake, storage separate from compute, and
+catalogs with lineage closed the gap, and the bronze, silver, and gold
+layers organize what's left. Bronze keeps every event as it arrived,
+silver gives analysts one clean, typed row per event, filed by when it
+happened, and gold answers questions. Gem Garden's lake does all of it
+with Parquet and DuckDB, removes duplicates, absorbs late events, carries
+consent on every row, and matches the simulator's truth exactly.
 
-- Bronze, silver, and gold: raw events, validated typed tables, and business-level aggregates and features.
-- Where a Zynga-style single events table belongs, and where the warehouse begins.
-- Deduplication, late-arriving events, and sessionization.
-- Parquet as the source of truth, written atomically by date and hour, and queried in place with DuckDB.
-- Consent and login state as columns that travel from bronze to gold, so every later table can be filtered or audited by them (Ch 10 handles deletion).
+With clean tables in hand, we can count. Next, we define the core metrics
+of a free-to-play game and build the dashboard that reports them.
 
-Try it on Gem Garden:
+[^c08-platform-evolution]: Ben Weber, "The Platform Evolution of Game Analytics," Medium. <!-- https://medium.com/p/4b9efcb4a093 TODO: add the year (2018?) -->
 
-Build the bronze, silver, and gold layers for a day of simulated play with plain SQL, and check the results against ground truth.
--->
+[^c08-bf1-beta]: Electronic Arts, "Thank You for Playing the Battlefield 1 Open Beta," EA News, September 15, 2016. 13.2 million players, the biggest beta in EA's history. <!-- https://www.ea.com/news/thank-you-for-playing-the-battlefield-1-open-beta --> The dates August 30 to September 8 are from GameSpot, "Battlefield 1 Beta Was Most Successful in EA History, Had More Than 13 Million Players," 2016. <!-- https://gamespot.com/articles/battlefield-1-beta-was-most-successful-in-ea-histo/1100-6443621/ -->
 
-## Sources
+[^c08-bf1-dates]: Electronic Arts, "EA and DICE Announce Battlefield 1 Open Beta Date Slated for August 31," press release, August 15, 2016. <!-- https://s204.q4cdn.com/701424631/files/doc_news/2016/08/1/984370.pdf -->
 
-Sources this chapter will draw on, starting with my own earlier work:
+[^c08-bf1-matchmaking]: Joakim Bodin (DICE), "Finding your Battlefield: Matchmaking in Battlefield 1," EA. Undated. <!-- https://www.ea.com/games/battlefield/news/matchmaking-in-battlefield-1 -->
 
-- The Platform Evolution of Game Analytics <!-- https://medium.com/p/4b9efcb4a093 -->
-- Data Science for Startups: Data Pipelines <!-- https://medium.com/p/786f6746a59a -->
-- Democratizing PySpark for Mobile Game Publishing <!-- https://medium.com/p/cf8ec074b2d9 -->
-- "Democratizing PySpark for Mobile Game Publishing at Zynga," Spark + AI Summit 2020 (slides). Opening Spark to a whole analytics team; propensity models, anomaly detection, and reinforcement learning in production. Zynga's ML engineering team presented its reinforcement learning work at the same summit. <!-- TODO: link the Zynga RL talk. --> <!-- https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221 -->
-- Databricks, "What is the medallion lakehouse architecture?". Bronze, silver, and gold layers. <!-- https://docs.databricks.com/aws/en/lakehouse/medallion -->
-- King and Google Cloud case study. Moving from on-premises Hadoop to BigQuery, and nested fields. <!-- https://cloud.google.com/customers/king -->
-- Silicon Republic, "Games giant King partners with Google Cloud to harness power of data". <!-- https://siliconrepublic.com/enterprise/king-candy-crush-google-cloud -->
-- Riot Games, "How Riot Games is building player-first gaming experiences with Databricks and dbt," Coalesce 2024. Petabytes of telemetry centralized, with analytics engineering on dbt. <!-- https://www.getdbt.com/dbt-summit/on-demand/coalesce-2024-how-riot-games-is-building-player-first-gaming-experiences-with-databricks-and-dbt -->
-- Marco Garcia (Riot Games), "Leveling Up Data Engineering at Riot: How We Rolled Out dbt," Data + AI Summit 2025. Moving from bespoke notebooks and Spark jobs to tested dbt models. A sponsored session, but a practitioner account. <!-- https://www.databricks.com/dataaisummit/session/sponsored-dbt-labs-leveling-data-engineering-riot-how-we-rolled-out-dbt -->
-- Data Engineering Podcast, "A Look at the Data Systems Behind the Gameplay for League of Legends" (Ian Schweer, Riot). <!-- https://www.dataengineeringpodcast.com/a-look-at-the-data-systems-behind-the-gameplay-for-league-of-legends/ -->
+[^c08-ruser]: Ben Weber, "RServer: Operationalizing R at Electronic Arts," useR! 2016, Stanford University, June 28, 2016 (slides). <!-- https://github.com/bgweber/RServer/raw/master/EA%20Rserver.pdf --> <!-- https://user2016.sched.com/2016-06-28/overview/type/Contributed+talk -->
+
+[^c08-hive]: Ashish Thusoo, Joydeep Sen Sarma, Namit Jain, Zheng Shao, Prasad Chakka, Ning Zhang, Suresh Antony, Hao Liu, and Raghotham Murthy (Facebook), "Hive: A Petabyte Scale Data Warehouse Using Hadoop," ICDE, 2010. <!-- https://courses.cs.washington.edu/courses/csep544/21sp/papers/hive-icde-2010.pdf -->
+
+[^c08-spark]: Apache Spark, "History." <!-- https://spark.apache.org/history.html -->
+
+[^c08-databricks]: Databricks, "Apache Spark." <!-- https://databricks.com/spark/about -->
+
+[^c08-riot-kerr]: SiliconANGLE, "A Game of Data Science: The Analytics Architecture Behind Riot Games," July 20, 2017. <!-- https://siliconangle.com/2017/07/20/game-data-science-analytics-architecture-behind-riot-games-sparksummit/ -->
+
+[^c08-zynga-platform]: Ben Weber, "The Zynga Analytics Platform in 2020," Game Developer, October 26, 2020. <!-- https://gamedeveloper.com/programming/the-zynga-analytics-platform-in-2020 -->
+
+[^c08-zynga-2019]: Ben Weber, "Portfolio-Scale Machine Learning at Zynga," Game Developer, on "Automating Predictive Modeling at Zynga with PySpark and Pandas UDFs," Spark + AI Summit, 2019. <!-- https://www.gamedeveloper.com/programming/portfolio-scale-machine-learning-at-zynga -->
+
+[^c08-zynga-pyspark]: Ben Weber, "Democratizing PySpark for Mobile Game Publishing," Game Developer, on "Democratizing PySpark for Mobile Game Publishing at Zynga," Spark + AI Summit, 2020. <!-- https://www.gamedeveloper.com/programming/democratizing-pyspark-for-mobile-game-publishing --> Slides: <!-- https://www.slideshare.net/slideshow/democratizing-pyspark-for-mobile-game-publishing/236340221 -->
+
+[^c08-aarki]: Ben Weber, "Aarki's Bidding Brain Evolution, Part 1: Deep Learning for Mobile Growth," Aarki, August 22, 2025. <!-- https://www.aarki.com/insights/aarkis-bidding-brain-evolution-part-1-deep-learning-for-mobile-growth/ -->
+
+[^c08-riot-reinvent]: Riot Games, "How Riot Games Processes 20 TB of Analytics Data Daily on AWS," AWS re:Invent, 2022 (slides). <!-- https://d1.awsstatic.com/events/Summits/reinvent2022/ANT341_How-Riot-Games-processes-20-TB-of-analytics-data-daily-on-AWS.pdf -->
+
+[^c08-ea-emr]: Alex Ignatius (EA), "How Electronic Arts Modernized Its Data Platform with Amazon EMR," AWS re:Invent, 2023. <!-- https://aws.amazon.com/awstv/watch/71f9263f5f8/ --> The session abstract gives 30 billion events a day, HDFS moved to Amazon S3, and more than 500 ETL jobs moved to Spark. <!-- https://dev.classmethod.jp/articles/reinvent-2023-session-report-ant320/ -->
+
+[^c08-ra3-launch]: AWS Big Data Blog, "Amazon Redshift at re:Invent 2019." <!-- https://aws.amazon.com/blogs/big-data/amazon-redshift-at-reinvent-2019 -->
+
+[^c08-ra3]: Corina Radovanovich and Himanshu Raja (AWS), "Scale Your Cloud Data Warehouse and Reduce Costs with the New Amazon Redshift RA3 Nodes with Managed Storage," AWS Big Data Blog, 2020. <!-- https://aws.amazon.com/blogs/big-data/scale-your-cloud-data-warehouse-and-reduce-costs-with-the-new-amazon-redshift-ra3-nodes-with-managed-storage -->
+
+[^c08-gam301]: Bharath Anandaram (Zynga) and Gena Gizzi (AWS), "How Zynga Modernized Mobile Analytics with Amazon Redshift RA3," AWS re:Invent, 2020 (slides). <!-- https://d1.awsstatic.com/events/reinvent/2020/How_Zynga_modernized_mobile_analytics_with_Amazon_Redshift_RA3_GAM301.pdf -->
+
+[^c08-hive-paper]: Ashish Thusoo et al. (Facebook), "Hive: A Warehousing Solution Over a Map-Reduce Framework," VLDB, 2009. <!-- https://www.vldb.org/pvldb/vol2/vldb09-938.pdf -->
+
+[^c08-uc]: Databricks, "Open Sourcing Unity Catalog," 2024. <!-- https://www.databricks.com/blog/open-sourcing-unity-catalog -->
+
+[^c08-uc-lineage]: Databricks, "Announcing the Public Preview of Data Lineage in Unity Catalog." <!-- https://www.databricks.com/blog/announcing-public-preview-data-lineage-unity-catalog TODO: add the year -->
+
+[^c08-polaris]: Anirban Ghoshal, "Databricks Races with Snowflake to Open Up Data Catalog Source Code," InfoWorld, June 12, 2024. <!-- https://www.infoworld.com/article/3715510/databricks-races-with-snowflake-to-open-up-data-catalog-source-code.html -->
+
+[^c08-ea-emr-2]: Ignatius, "How Electronic Arts Modernized Its Data Platform with Amazon EMR." The abstract says EA adopted the AWS Glue Data Catalog to replace the Hive metastore. <!-- https://dev.classmethod.jp/articles/reinvent-2023-session-report-ant320/ -->
+
+[^c08-medallion]: Databricks, "What Is the Medallion Lakehouse Architecture?," documentation. <!-- https://docs.databricks.com/aws/en/lakehouse/medallion -->
+
+[^c08-ducklake]: DuckDB Labs, "DuckLake v1.0: The Lakehouse Format Built on SQL Reaches Production-Readiness," April 13, 2026. <!-- https://ducklake.select/2026/04/13/ducklake-10/ -->
+
+[^c08-uc-2]: Databricks, "Open Sourcing Unity Catalog," and Ghoshal, "Databricks Races with Snowflake." <!-- https://www.databricks.com/blog/open-sourcing-unity-catalog -->
+
+[^c08-riot-dbt]: Marco Garcia (Riot Games), "Leveling Up Data Engineering at Riot: How We Rolled Out dbt and Transformed the Developer Experience," Data + AI Summit, 2025. A sponsored session, but a practitioner account. <!-- https://www.databricks.com/dataaisummit/session/sponsored-dbt-labs-leveling-data-engineering-riot-how-we-rolled-out-dbt -->

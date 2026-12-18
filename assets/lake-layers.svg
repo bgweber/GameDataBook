@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="475.2pt" height="284.4pt" viewBox="0 0 475.2 284.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T11:49:23.560831</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 284.4 
+L 475.2 284.4 
+L 475.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 73.622535 61.898824 
+Q 73.622535 76.955294 73.622535 90.446517 
+" clip-path="url(#p84f87ccb38)" style="fill: none; stroke: #6b6b6b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 75.822535 86.046517 
+L 73.622535 90.446517 
+L 71.422535 86.046517 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 150.591549 138.854118 
+Q 158.121127 138.854118 164.085457 138.854118 
+" clip-path="url(#p84f87ccb38)" style="fill: none; stroke: #6b6b6b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 159.685457 136.654118 
+L 164.085457 138.854118 
+L 159.685457 141.054118 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 309.549296 138.854118 
+Q 317.078873 138.854118 323.043203 138.854118 
+" clip-path="url(#p84f87ccb38)" style="fill: none; stroke: #6b6b6b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 318.643203 136.654118 
+L 323.043203 138.854118 
+L 318.643203 141.054118 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 400.740845 61.898824 
+Q 400.740845 76.955294 400.740845 90.446517 
+" clip-path="url(#p84f87ccb38)" style="fill: none; stroke-dasharray: 4.2,2.8; stroke-dashoffset: 0; stroke: #6b6b6b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 402.940845 86.046517 
+L 400.740845 90.446517 
+L 398.540845 86.046517 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #6b6b6b; stroke-dasharray: 4.2,2.8; stroke-dashoffset: 0; stroke: #6b6b6b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 10.039437 61.898824 
+L 137.205634 61.898824 
+Q 140.552113 61.898824 140.552113 58.552941 
+L 140.552113 11.710588 
+Q 140.552113 8.364706 137.205634 8.364706 
+L 10.039437 8.364706 
+Q 6.692958 8.364706 6.692958 11.710588 
+L 6.692958 58.552941 
+Q 6.692958 61.898824 10.039437 61.898824 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #ededed; stroke: #6b6b6b; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 336.321127 61.898824 
+L 465.160563 61.898824 
+Q 468.507042 61.898824 468.507042 58.552941 
+L 468.507042 11.710588 
+Q 468.507042 8.364706 465.160563 8.364706 
+L 336.321127 8.364706 
+Q 332.974648 8.364706 332.974648 11.710588 
+L 332.974648 58.552941 
+Q 332.974648 61.898824 336.321127 61.898824 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #ededed; stroke-dasharray: 5.6,3.5; stroke-dashoffset: 0; stroke: #6b6b6b; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 10.039437 232.538824 
+L 147.24507 232.538824 
+Q 150.591549 232.538824 150.591549 229.192941 
+L 150.591549 95.357647 
+Q 150.591549 92.011765 147.24507 92.011765 
+L 10.039437 92.011765 
+Q 6.692958 92.011765 6.692958 95.357647 
+L 6.692958 229.192941 
+Q 6.692958 232.538824 10.039437 232.538824 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #ededed; stroke: #6b6b6b; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 168.997183 232.538824 
+L 306.202817 232.538824 
+Q 309.549296 232.538824 309.549296 229.192941 
+L 309.549296 95.357647 
+Q 309.549296 92.011765 306.202817 92.011765 
+L 168.997183 92.011765 
+Q 165.650704 92.011765 165.650704 95.357647 
+L 165.650704 229.192941 
+Q 165.650704 232.538824 168.997183 232.538824 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #e5effb; stroke: #257de0; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 327.95493 232.538824 
+L 465.160563 232.538824 
+Q 468.507042 232.538824 468.507042 229.192941 
+L 468.507042 95.357647 
+Q 468.507042 92.011765 465.160563 92.011765 
+L 327.95493 92.011765 
+Q 324.608451 92.011765 324.608451 95.357647 
+L 324.608451 229.192941 
+Q 324.608451 232.538824 327.95493 232.538824 
+z
+" clip-path="url(#p84f87ccb38)" style="fill: #feeee6; stroke: #f47230; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 9.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f1f1f" x="73.622535" y="21.164586" transform="rotate(-0 73.622535 21.164586)">Collector or simulator</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(23.595223 34.544044)">writes each event as it</text>
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(15.771473 44.691544)">arrives (Chapters 4 and 7)</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f1f1f" x="400.740845" y="21.164586" transform="rotate(-0 400.740845 21.164586)">Truth tables</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(346.822283 34.095107)">the simulator's answers;</text>
+    <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(365.69072 44.691544)">for grading only</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 11.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f1f1f" x="78.642254" y="105.874551" transform="rotate(-0 78.642254 105.874551)">Bronze</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(22.126222 118.120884)">what arrived, untouched</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(78.642254 126.660353)"/>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(31.598629 140.698978)">one folder per event</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(39.208754 152.539665)">8 events, as sent</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(27.329254 163.698978)">partitioned by the day</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(35.250597 176.090228)">each event arrived</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(25.00841 186.698978)">never edited; the place</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(18.173097 198.198978)">to rebuild everything from</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 11.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f1f1f" x="237.6" y="105.875426" transform="rotate(-0 237.6 105.875426)">Silver</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(195.543781 117.433759)">one row per event</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(237.6 126.660353)"/>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(192.059281 140.698978)">duplicates removed</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(191.837906 152.198978)">payload as columns</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(186.287 163.698978)">partitioned by the day</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(187.408969 175.198978)">each event happened</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(197.088375 186.698978)">plus sessions and</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(188.423125 197.933759)">attempts, consent on</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(214.774656 208.779697)">every row</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 11.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f1f1f" x="396.557746" y="105.875426" transform="rotate(-0 396.557746 105.875426)">Gold</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(336.966184 117.698978)">answers, by day or player</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(396.557746 126.660353)"/>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(352.338809 140.698978)">daily: installs, DAU,</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(331.595684 152.198978)">sessions, attempts, revenue</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(349.237403 163.698978)">levels: attempts and</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(375.400621 176.090228)">win rates</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(349.890028 186.698978)">installs: one row per</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(338.214653 198.620884)">install, source to revenue</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #6b6b6b" x="405.760563" y="79.293536" transform="rotate(-0 405.760563 79.293536)">checks</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(28.577722 248.81499)">Read by: the pipeline,</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(54.393785 259.857506)">and audits</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(186.992812 248.81499)">Read by: analysts and</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(184.505937 259.857506)">data scientists, models</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(348.484871 248.81499)">Read by: dashboards</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: #1f1f1f" transform="translate(341.139965 259.857506)">(Ch 9), difficulty (Ch 18)</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #6b6b6b" x="237.6" y="275.05156" transform="rotate(-0 237.6 275.05156)">lake/{bronze,silver,gold}/ as Parquet, queried with DuckDB</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p84f87ccb38">
+   <rect x="0" y="0" width="475.2" height="284.4"/>
+  </clipPath>
+ </defs>
+</svg>

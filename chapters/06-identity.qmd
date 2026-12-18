@@ -76,6 +76,10 @@ A game can identify a player with several kinds of ID, each set by someone
 different and each surviving different things. @tbl-id-layers summarizes
 them.
 
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
 | Identifier | Scope | Set by | After a reinstall | On a second device |
 |---|---|---|---|---|
 | Account ID | A person who signs in | The game | Same, once they sign in again | Same, once they sign in |

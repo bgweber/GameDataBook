@@ -46,6 +46,7 @@ reference for every style and build question).
 | Ch 4, Simulating Players | First draft (Dec 14) | Real simulator run (100,000 installs, seed 4); numbers from `code/ch04/*.py` in `out/ch04/` |
 | Ch 5, Telemetry Design | First draft | Contracts in `events/`; figures from `ch05_figures.py` |
 | Ch 6, Identity | First draft (Dec 16) | Ben's Zynga ZID, SOE, and Twitch stories; numbers from `code/ch06/identity_metrics.py` on a separate 30,000-person run with `--identity` (`lake_identity/`, `out/ch06/identity.json`); figures from `ch06_figures.py` |
+| Ch 8, The Lake | First draft (Dec 17) | Ben's Battlefield 1 beta story (EA, 2016); pipeline in `code/ch08/` (DuckDB), numbers from the 100,000-install lake and its messy copy (`out/ch08/`); figures from `ch08_figures.py`; `try 8` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
@@ -53,13 +54,49 @@ reference for every style and build question).
 The game (Rust engine, web client, Docker) is built at rules v9. The player
 simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below),
 with an identity layer for Chapter 6 (Dec 16; see "Identity layer" below).
-There's no game server or pipeline code yet. The web edition publishes from
+There's no game server yet; the lake's pipeline (bronze to silver to gold,
+`code/ch08/pipeline.py`) runs on the simulator's events (Dec 17). The web edition publishes from
 `main` so readers can give feedback as chapters land.
 
 Good next chapters: 5 can now use real simulator events, and 14 (retention
 and churn) and 17 (measuring difficulty) can build on the simulator. Others
 that don't depend on new code: 31 and 32 (team and function), 6 (identity),
 10 (governance), 24 (experiments).
+
+### Ch 8, The Lake (Dec 17, 2026)
+
+- **Opening story (Ben, Dec 17):** Battlefield 1's open beta (Aug 30 to
+  Sep 8, 2016, 13.2 million players; launch Oct 21). The DS team needed
+  beta data to tune the matchmaking model; the raw logs were in Pond
+  (Hadoop, Hive); analytics wrote the HiveQL and a separate data
+  engineering team reviewed and promoted it into the SQL data warehouse
+  (don't name Teradata: EA was migrating warehouses). It took executive
+  escalation. Ben "observed" the tuning and was involved in the
+  escalation; he didn't write the HiveQL. Keep the model general (no
+  EOMM). Treat the review team fairly: the review had good reasons.
+- **Arc:** the gap at Microsoft (2013, Cosmos to SQL Server), EA (2016),
+  and Zynga (2018, the count table inside Vertica with a few weeks of
+  history); three shifts that closed it (interactive compute: Hive,
+  Spark, Databricks, Riot and Zynga in 2017, Aarki on open-source Spark;
+  storage separate from compute: Redshift RA3, Zynga's GAM301; catalogs
+  and lineage: Hive Metastore to Unity Catalog, EA's Glue catalog);
+  then the medallion layers and Gem Garden's lake.
+- **Code:** `code/ch08/pipeline.py` (silver per event with `QUALIFY`
+  dedup and payload flattening, event date from the client clock with a
+  sanity check; silver sessions and attempts; gold `daily`, `levels`,
+  `installs`; lateness and truth checks), `code/ch08/mess.py` (copies
+  bronze with 4% of sessions sent late, lognormal delay median 6 h, and
+  1% retries; assumptions, constants at the top). `try 8` runs both.
+  DuckDB casts timestamps to dates in the machine's time zone: every
+  connection sets `TimeZone = 'UTC'` (found on a Pacific-time machine;
+  it's a pitfall in the chapter). Gold rounds money and averages so
+  reruns match exactly.
+- **Numbers** come from the 100,000-install lake (seed 4) and its messy
+  copy; `out/ch08/pipeline_<lake>.json`. Fill script was ad hoc; to
+  refresh, rerun both and update the chapter by hand.
+- **Open for Ben:** the year of "The Platform Evolution of Game
+  Analytics"; the year of Databricks's lineage announcement; whether the
+  "four eras" summary of that post is fair.
 
 ### Public web build of the game (Dec 15, 2026)
 
