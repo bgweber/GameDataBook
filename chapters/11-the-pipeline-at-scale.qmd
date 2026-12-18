@@ -95,6 +95,17 @@ is the one Gem Garden's silver layer already takes, keeping the first
 copy of each event ID (@sec-the-lake). A studio starting today could drop
 the Dataflow job from my 2018 design and lose nothing it needed.
 
+@fig-scale-event-flow follows one event through that design as a studio
+would run it today. The phone batches its events and sends them to the
+collector within seconds, or later if it was offline, and the game server
+sends its own events server to server. Pub/Sub holds them, and within
+minutes they land in bronze, as files in Cloud Storage and as rows in
+BigQuery. Once a day, dbt builds silver and gold from bronze. Everything
+downstream reads gold: analysts, dashboards, alerts, and models, whose
+scores go back to the game server as a table it reads.
+
+![How one event travels from a player's phone to the places that use it, at a studio's scale on Google Cloud. Events arrive in seconds, land in bronze in minutes, and reach silver and gold in a daily batch.](../assets/scale-event-flow.png){#fig-scale-event-flow fig-pos="p" fig-alt="A diagram read top to bottom. At the top left, a drawing of a phone showing a match-3 board, labeled a player's phone: the game batches its events, such as level_end and heartbeat, and sends them every minute, or later if it's offline. At the top right, an orange Game server box: purchases, coins, lives, and sign-ins, sent server to server. Arrows from both, the phone's labeled HTTPS, seconds, lead to a blue Collector box, which checks each event against its contract, stamps the server time, and publishes it. An arrow leads down to a blue Pub/Sub box, which holds every event until a reader takes it. Two arrows, labeled streamed, minutes, lead to two purple boxes: bronze in Cloud Storage, Parquet files with one folder per event and arrival day, and bronze in BigQuery, written by a BigQuery subscription or Dataflow. Arrows from both, labeled daily batch, lead to an aqua box: silver and gold in BigQuery, where dbt runs the same SQL as the laptop pipeline, reading a window of recent arrivals. Four arrows lead down to four boxes: analysts, with notebooks and SQL; dashboards, with daily metrics; alerts, when a metric drops; and models, in Vertex AI and BigQuery ML. A dashed orange line runs from the models box up the right margin into the game server, labeled scores the server reads, as a table."}
+
 ## What a Player Weighs
 
 Before choosing services, it helps to know the size of the problem.
