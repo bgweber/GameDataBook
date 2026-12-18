@@ -18,8 +18,9 @@ base run and the replicates, from the simulator's day-clock quirk (see
 
 At Sony Online Entertainment, we used a vendor, Sonamine, for churn
 prediction, and I built an in-house model to replace it. We deployed it in
-*DC Universe Online*, and when I looked back on it a few years later, it
-was the best experience I'd had with taking a model into production.[^c14-dcuo] The churn model wasn't the
+*DC Universe Online*, and it was the first time I put a machine learning
+model into production that changed what players experienced.[^c14-dcuo]
+The churn model wasn't the
 product on its own. It decided who should be offered a discount on a
 subscription, by email and by a message in the game, and it worked with a
 second model that predicted who would convert to a membership. The second
@@ -160,8 +161,12 @@ Gem Garden can run the same analysis and then check it. A boosted-tree
 model predicts the days a player plays on days 7 to 34 from their first
 week, for the 86,004 installs with 35 days of data. In sample, its
 predictions correlate with the truth at 0.63. Panel 1 of
-@fig-churn-drivers shows each feature's unique effect, the change in
-predicted days played when the feature rises by one standard deviation.
+@fig-churn-drivers shows each feature's unique effect in a short form,
+the change in predicted days played when the feature rises by one
+standard deviation and the others stay as they are. The paper's version
+swept each feature across its whole range and added up how far the
+prediction moved, so this is a simpler cut of the same idea, not a
+reproduction of it.
 
 ![A driver analysis of Gem Garden, and a check against the truth. 1, the unique effect of each first-week feature on predicted days played. 2, what the model predicts if every level were a little easier or harder, against what the simulator says happens.](../assets/churn-drivers.png){#fig-churn-drivers fig-alt="Two panels stacked. Panel 1, horizontal bars of the change in predicted days played per standard deviation of each feature: sessions plus 0.31, days played plus 0.22, purchases 0, refills with coins about 0, levels cleared minus 0.03, times out of lives minus 0.06, level attempts minus 0.09, wins on the first try minus 0.26, win rate minus 0.56. Panel 2, two pairs of bars. Easier levels, win rate up 6.1 points: model minus 0.07, true minus 0.05. Harder levels, win rate down 6.7 points: model 0.00, true minus 0.08. A note reads simulated data, 100,000 installs."}
 
@@ -188,8 +193,11 @@ and it's something a model of the existing game can't show. It never saw
 the game at another difficulty.
 
 A driver analysis describes the model, not the game. Partial dependence
-and SHAP values are good tools for asking what a model learned, and a
-model learns associations. Where a change can be tested, with the experiments of
+is one tool for asking what a model learned. SHAP values are another. They
+split each prediction into a contribution from each feature, using
+Shapley values from game theory.[^c14-shap] Both are good at that
+question, and both inherit the model's limit. A model learns
+associations. Where a change can be tested, with the experiments of
 @sec-experiments, test it. Where it can't, read the drivers as hypotheses.
 
 ## From Churn Risk to an Offer
@@ -377,6 +385,7 @@ look for the ones who aren't playing fair.
 [^c14-madden]: Ben G. Weber, Michael John, Michael Mateas, and Arnav Jhala, "Modeling Player Retention in Madden NFL 11," IAAI, 2011. <!-- https://ojs.aaai.org/index.php/AAAI/article/view/18864 -->
 [^c14-madden-2]: Ben G. Weber, Michael John, Michael Mateas, and Arnav Jhala, "Modeling Player Retention in Madden NFL 11," IAAI, 2011. <!-- https://ojs.aaai.org/index.php/AAAI/article/view/18864 -->
 [^c14-royal]: Dream Games, "Using Boosters," Royal Match help center. <!-- https://dreamgames.helpshift.com/hc/az/3-royal-match/faq/8-using-boosters -->
+[^c14-shap]: Scott M. Lundberg and Su-In Lee, "A Unified Approach to Interpreting Model Predictions," NeurIPS, 2017. <!-- https://arxiv.org/abs/1705.07874 -->
 [^c14-kunzel]: Sören R. Künzel, Jasjeet S. Sekhon, Peter J. Bickel, and Bin Yu, "Metalearners for Estimating Heterogeneous Treatment Effects Using Machine Learning," *PNAS*, 2019. <!-- https://doi.org/10.1073/pnas.1804597116 -->
 [^c14-perianez]: África Periáñez, Alain Saas, Anna Guitart, and Colin Magne (Silicon Studio), "Churn Prediction in Mobile Social Games: Towards a Complete Assessment Using Survival Ensembles," IEEE DSAA, 2016. <!-- https://arxiv.org/abs/1710.02264 -->
 [^c14-kristensen]: Jeppe Theiss Kristensen and Paolo Burelli (IT University of Copenhagen and Tactile Games), "Combining Sequential and Aggregated Data for Churn Prediction in Casual Freemium Games," IEEE Conference on Games, 2019. <!-- https://arxiv.org/abs/2209.03184 -->

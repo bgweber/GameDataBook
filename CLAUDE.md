@@ -316,6 +316,14 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   of 0.10 ("easier levels"), which Ben replaced since a real game can't
   raise a player's skill.
 
+- **Ch 14 follow-ups (Ben, Dec 18):** opening says DCUO was the first time
+  Ben put an ML model into production that changed what players
+  experienced; `try 14` stays at 20,000 installs with the note that the
+  uplift rule loses days there. Left for later chapters: events as
+  re-engagement and the post-event hangover (Ch 29); logging who got an
+  offer with `experiment_exposure` (Ch 17); start boosters in the web game
+  and store (Ch 24).
+
 ### Threads from Ch 1 (Dec 17, 2026)
 
 Ch 1 opens with Ben's dissertation: EISBot, mining Brood War replays of
