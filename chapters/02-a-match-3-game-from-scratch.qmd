@@ -19,12 +19,11 @@ player would have done without an offer. So this book builds its own game,
 Gem Garden, small enough to read in an afternoon and rich enough that the
 analysis in later chapters has something real to find.
 
-I've worked on match-3 games before, from the data side. At Zynga, I worked
-on level generation for Crazy Cake Swap, which meant studying how the
-game's rules interacted closely enough to write them again for a separate
-simulator, so bots could test the levels our generator made. Building Gem
-Garden turned that around. We had to decide every rule, and most decisions
-came from playing. Over a week of playtests in December 2026, I changed how
+I've worked on match-3 games before, from the data side, on level
+generation for a Zynga match-3 game, a story
+@sec-determinism-headless-play-and-replays tells. Building Gem Garden
+turned that around. We had to decide every rule, and most decisions came
+from playing. Over a week of playtests in December 2026, I changed how
 lives work, slowed down falling gems, made the Sprinkler bigger, and made
 every obstacle on a board count toward the level's goals, each time after
 playing the version without the change.
