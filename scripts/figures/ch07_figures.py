@@ -229,11 +229,12 @@ def revenue():
 
 
 def model_paths():
-    """Three ways a model reaches a server the data team doesn't own."""
-    fig, axes = plt.subplots(3, 1, figsize=(6.6, 7.4))
+    """Four ways a model reaches a server the data team doesn't own."""
+    fig, axes = plt.subplots(4, 1, figsize=(6.6, 9.6))
     titles = ["1. Translate the model into server code (EverQuest Landmark)",
-              "2. Precompute results; the server looks them up (Zynga's guilds and LTV)",
-              "3. Serve the model behind an endpoint (the modern default)"]
+              "2. Ship the model as weights through config (Battlefield 1 matchmaking)",
+              "3. Precompute results; the server looks them up (Zynga's guilds and LTV)",
+              "4. Serve the model live (Aarki's bidder)"]
     for ax, title in zip(axes, titles):
         ax.set_xlim(0, 20)
         ax.set_ylim(0, 7)
@@ -247,21 +248,28 @@ def model_paths():
     arrow(ax, b.right(), c.left(), col=INK2)
     label(ax, 10.0, 1.3, "Two implementations, and nothing checks that they agree", col=RED)
     ax = axes[1]
+    a = Box(ax, 3.0, 4.4, 5.2, 2.2, "Data science team\nfits the weights", ORANGE)
+    b = Box(ax, 10.0, 4.4, 5.2, 2.2, "Versioned config", PURPLE)
+    c = Box(ax, 17.0, 4.4, 5.2, 2.2, "Game server computes\na weighted sum", BLUE, bold=True)
+    arrow(ax, a.right(), b.left(), col=ORANGE)
+    arrow(ax, c.left(), b.right(), col=BLUE)
+    label(ax, 10.0, 1.3, "No code change; the form is fixed, and features must match training", col=INK)
+    ax = axes[2]
     a = Box(ax, 3.0, 4.4, 5.2, 2.2, "Batch model scores\nevery player", ORANGE)
     b = Box(ax, 10.0, 4.4, 5.2, 2.2, "Key-value store\n(Couchbase)", PURPLE)
     c = Box(ax, 17.0, 4.4, 5.2, 2.2, "Game server\nlooks up a player", BLUE, bold=True)
     arrow(ax, a.right(), b.left(), col=ORANGE)
     arrow(ax, c.left(), b.right(), col=BLUE)
     label(ax, 10.0, 1.3, "Simple and fast; scores are as fresh as the last batch", col=INK)
-    ax = axes[2]
+    ax = axes[3]
     c = Box(ax, 3.0, 4.4, 5.2, 2.2, "Game server\nasks for a player", BLUE, bold=True)
-    b = Box(ax, 10.0, 4.4, 5.2, 2.2, "Model service,\nrun by analytics", ORANGE)
+    b = Box(ax, 10.0, 4.4, 5.2, 2.2, "Model, as a service\nor a file (ONNX)", ORANGE)
     d = Box(ax, 17.0, 4.4, 5.2, 2.2, "The server's default,\nif the answer is late", INK2, dashed=True)
     arrow(ax, c.right(0.45), b.left(0.45), col=BLUE)
     arrow(ax, b.left(-0.45), c.right(-0.45), col=ORANGE)
     arrow(ax, b.right(), d.left(), col=INK2, dashed=True)
     label(ax, 10.0, 1.3, "Fresh and in one place; needs a deadline and a fallback", col=INK)
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.96, bottom=0.01, hspace=0.22)
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.97, bottom=0.01, hspace=0.22)
     save(fig, "server-model-paths")
 
 
