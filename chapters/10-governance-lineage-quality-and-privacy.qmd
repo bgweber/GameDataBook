@@ -205,7 +205,9 @@ play on it, "Cougar Cross," in the playbook, and Cummings said it might
 have been renamed Titans Cross.[^c10-kotaku]
 
 My takeaway is that the dictionaries in a data warehouse have to be kept
-in sync with the game's definition. Zynga had the same problem on the
+in sync with the game's definition. It's the failure from
+@sec-determinism-headless-play-and-replays in another place, a second copy
+of a definition drifting from the first. Zynga had the same problem on the
 tracking side. Its telemetry definitions lived in Google Sheets, and the
 sheets could drift out of sync with the tracking the games actually
 implemented. @sec-telemetry-design keeps Gem Garden's event contracts as

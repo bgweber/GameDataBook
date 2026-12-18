@@ -6,7 +6,7 @@ engine/core/examples/skill_rates.rs) as of rules v9 (December 2026). Every
 number comes from one run of 100,000 installs (seed 4) and the scripts in
 code/ch04 (population.py, grid_check.py, one_player.py,
 trace_player.py, bot_speed.py, churn.py, and sweep.py), whose outputs are in out/ch04. The Zynga paragraphs are from
-Ben's account (December 14, 2026). External claims are from the cited
+Ben's account (December 14 and 17, 2026). External claims are from the cited
 papers. -->
 
 Every chapter after this one needs players. A retention curve needs players
@@ -17,13 +17,17 @@ and never what they would have done otherwise. A player who stops opening
 the game might have quit, or might be on vacation, and the data looks the
 same.
 
-I've relied on simulated players at several points in my career, for that
-reason, and the first time taught me what a simulator has to get right. At
-Zynga, on Crazy Cake Swap, bots played our generated levels many times each
-before players saw them. But they played in a separate simulator with its
-own copy of the game's rules, and the copy drifted away from the game
-(@sec-determinism-headless-play-and-replays). Every verdict the bots gave
-was a verdict on the copy. The fix is to have no copy. Gem Garden's
+Simulated players have been part of my work since my first project at
+Zynga, and that project taught me what a simulator has to get right. On
+Crazy Cake Swap, a bot played each generated level hundreds or thousands of
+times in the Java simulator I wrote
+(@sec-determinism-headless-play-and-replays). It chose each move by
+looking two or three moves ahead, and mixing bots that looked ahead
+different distances stood in for players of different strengths. Two
+things were hard. The first was choosing an objective function that made
+the bot play well. The second was that the simulator had its own copy of
+the game's rules, and the copy drifted away from the game. Every verdict
+the bots gave was a verdict on the copy. The fix is to have no copy. Gem Garden's
 simulated players play the real engine, the same one the browser runs, and
 the simulator checks its fast estimates against games played move by move,
 so it can tell when the two disagree. Later, I worked on
@@ -70,7 +74,9 @@ move. A bot of skill 0 is the random bot from
 @sec-determinism-headless-play-and-replays, and a bot of skill 1 always
 looks ahead. A skill of 0.3 means a player who sees the good move about a
 third of the time, which is a fair description of how most people play a
-match-3 game on a bus. Skill here is the bot's setting, not human skill.
+match-3 game on a bus. The Crazy Cake Swap bot varied its strength by how
+far it looked ahead. Gem Garden's bot varies it by how often it looks at
+all. Skill here is the bot's setting, not human skill.
 Real players differ in more ways than how often they look ahead, and
 @sec-measuring-difficulty measures skill from what players do. We built the
 simulator in two layers, shown in @fig-sim-architecture: one that plays
