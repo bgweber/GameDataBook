@@ -63,7 +63,10 @@ and its ledger of currency, purchases, and progress, and it doesn't take
 code from the analytics team, for good reasons: a bug in the ledger loses
 players' money, and the server team is the one paged when it breaks.
 Analytics is a consumer. It reads what the server records, helps tune and
-calibrate the game, and builds models, but it doesn't touch the ledger. My
+calibrate the game, and builds models, but it doesn't touch the ledger.
+I'd been on the asking side of a line like this before, on *Ryse*
+(@sec-telemetry-design), where the events I needed belonged to a studio
+with other priorities. My
 previous book drew the same line between the team that runs an ad
 platform's bidder and the machine learning team that feeds it
 models.[^c07-adtech] The two teams still have to talk, and in a studio the

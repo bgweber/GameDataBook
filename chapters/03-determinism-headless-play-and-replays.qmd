@@ -455,6 +455,8 @@ seed and a list of moves, and a state hash after each move shows where two
 engines first part ways. Golden replays catch changes to the common
 mechanics at once, but the rare ones need a bigger suite and targeted
 tests, and a change to the rules has to be a deliberate, versioned event.
+The same rule, one copy of each definition, comes back for events,
+metrics, and dictionaries in the chapters ahead.
 
 With a fast game we can trust, we can fill it with players. Next, we build
 the simulated players who install Gem Garden, play it, pay, and leave.

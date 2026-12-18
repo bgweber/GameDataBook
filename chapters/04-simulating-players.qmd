@@ -9,10 +9,9 @@ trace_player.py, bot_speed.py, churn.py, and sweep.py), whose outputs are in out
 Ben's account (December 14 and 17, 2026). External claims are from the cited
 papers. -->
 
-Every chapter after this one needs players. A retention curve needs players
-who come back or don't, a difficulty model needs players who pass levels or
-fail them, and an LTV model needs players who spend. Real players come with
-a problem beyond privacy. Their data shows what they did, but never why,
+The engine from @sec-determinism-headless-play-and-replays can play Gem
+Garden as fast as a computer allows, but a game needs players, and real
+players come with a problem beyond privacy. Their data shows what they did, but never why,
 and never what they would have done otherwise. A player who stops opening
 the game might have quit, or might be on vacation, and the data looks the
 same.
@@ -27,8 +26,9 @@ different distances stood in for players of different strengths. Two
 things were hard. The first was choosing an objective function that made
 the bot play well. The second was that the simulator had its own copy of
 the game's rules, and the copy drifted away from the game. Every verdict
-the bots gave was a verdict on the copy. The fix is to have no copy. Gem Garden's
-simulated players play the real engine, the same one the browser runs, and
+the bots gave was a verdict on the copy. The fix is to have no copy. Gem
+Garden's simulated players play the real engine, the same one the browser
+runs, and
 the simulator checks its fast estimates against games played move by move,
 so it can tell when the two disagree.
 
@@ -42,11 +42,13 @@ this chapter needs all of that. It isn't enough for it to play the game.
 It has to play the way the people it stands in for play, carry what
 happened in one session into the next, and quit for the reasons people
 quit. The simulator has to show how close it gets.
+
 In my previous book, every model ran against a simulated ad market whose
 true click and install rates were known, so each prediction could be
 checked against the truth rather than only against attributed
-outcomes.[^c04-adtech] This chapter builds the same thing for Gem Garden, a population of simulated players who install the game, play it, pay, and
-leave, along with a record of the truth behind each one.
+outcomes.[^c04-adtech] This chapter builds the same thing for Gem
+Garden, a population of simulated players who install the game, play it,
+pay, and leave, along with a record of the truth behind each one.
 
 This chapter covers the simulator, starting with how it plays the real game
 at two speeds and checks one against the other. It then describes who

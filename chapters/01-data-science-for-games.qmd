@@ -408,6 +408,22 @@ The book follows the life of a game's data, from the first event to the
 decisions it informs. Part I builds Gem Garden and its simulated players,
 and Part II builds the pipeline. The preface covers all six.
 
+Three ideas come back in almost every chapter. The first is to keep one
+copy of every definition. Gem Garden has one engine for every program that
+plays it (@sec-determinism-headless-play-and-replays), one contract for
+each event (@sec-telemetry-design), one definition for each metric
+(@sec-core-metrics-and-the-dashboard), and a level dictionary built from
+the game's own files (@sec-governance-lineage-quality-and-privacy). The
+second copies I've seen kept by hand drifted from the first, from a game's
+rules to a dictionary of play names. The second idea is that a data team
+rarely owns the systems it depends on. A studio owns its telemetry,
+engineering owns the server and the privacy systems, and data engineering
+often owns the path into the warehouse. Much of the work is knowing what
+to ask for and what you can build on your own side. The third is the
+truth. Every result in the book is checked against what the simulator
+knows, so each chapter shows not only what a method says but how close it
+gets.
+
 Parts III and IV lean toward studio analytics, which means understanding
 how one game's players behave and tuning the game. The exception is chapter
 16, which builds player features across a portfolio of games and is

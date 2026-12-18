@@ -216,7 +216,8 @@ Without shared definitions, a game ends up with more than one DAU. The
 dashboard computes it one way, a notebook another, and an alert a third,
 and each is defensible. The fix is the one the golden metric already
 implies. Define each metric once, and make everything else read the
-definition.
+definition. It's the rule Gem Garden's engine follows for the game's rules
+and its contracts follow for events, applied to numbers.
 
 At Sony Online Entertainment, we built standardized dashboards for
 standardized metrics across the live titles, in Tableau.[^c09-soe]
