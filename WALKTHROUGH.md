@@ -46,6 +46,7 @@ docker compose run --rm try 4     # simulate 5,000 installs and train the churn 
 docker compose run --rm try 5     # check the events against the contracts
 docker compose run --rm try 6     # simulate with identity on and compare retention
 docker compose run --rm try 8     # build the lake's silver and gold, then again on messy events
+docker compose run --rm try 9     # the core metrics, the user walk, and the dashboard
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
@@ -56,7 +57,8 @@ for logistic regression and 0.692 for boosted trees, which now pull
 ahead), `try 5 --break` breaks a few events for the
 validator to find, and `try 6 --identity-scale 2` doubles the reinstall,
 browser, and storage-reset rates. `try 8 --offline 0.2` sends a fifth of
-sessions late instead of 4%.
+sessions late instead of 4%, and `try 9 --as-of 2026-01-20` shows the
+dashboard earlier in the game's first month.
 
 What to expect, and how long each takes on a laptop:
 
@@ -100,6 +102,15 @@ What to expect, and how long each takes on a laptop:
   by 0.7% on average (1.8% at worst), waiting one day by 0.2%, and three
   days by 0.0%; and gold from the messy copy identical to the clean
   lake's.
+- **`try 9`** (seconds with the lake from `try 8`): day 30 has DAU 827,
+  DAU/MAU 0.17, ARPDAU $0.042 net, conversion 0.8%, and 10.9 level
+  attempts per DAU; D1, D7, and D30 retention of 34.8%, 19.2%, and 5.6%
+  on Android and 36.6%, 20.0%, and 6.3% on iOS; the user walk into Feb 3,
+  890 - 375 lapsed + 148 new + 164 reactivated = 827; revenue $1,625.33,
+  matching the truth; golden-metric AUCs led by session days (0.717),
+  then sessions (0.705), minutes (0.692), level attempts (0.689), levels
+  cleared (0.674), and revenue (0.505); and the dashboard in
+  `out/try/ch09/dashboard.html`.
 - **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
   3.20 after weighting.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
@@ -305,6 +316,31 @@ con.sql("""
   GROUP BY result""")
 ```
 
+## Chapter 9: Core Metrics and the Dashboard
+
+After Chapter 8's pipeline has built `lake/gold/`, compute the metrics
+from their definitions, then write the dashboard (seconds each):
+
+```
+docker compose run --rm python code/ch09/metrics.py lake
+docker compose run --rm python code/ch09/dashboard.py lake
+```
+
+Expected: the numbers in the `try 9` summary above. `metrics.py` writes
+`lake/gold/player_days.parquet` and, in `out/ch09/`, `daily.parquet`,
+`retention.parquet`, `walk.parquet`, and `metrics.json` (headline numbers,
+the checks, the golden-metric candidates, and the definitions).
+`dashboard.py lake --as-of 2026-01-20` draws the dashboard for an earlier
+day. The definitions are the `METRICS` dictionary at the top of
+`code/ch09/metrics.py`; change one and rerun both scripts.
+
+To reproduce the chapter's figures (the dashboard screenshot needs
+Playwright and Chrome, outside the tools image):
+
+```
+python scripts/figures/ch09_figures.py
+```
+
 ## Chapter 13: Mixed Methods
 
 Save the chapter's survey snippet as `survey.py` and run it:
@@ -338,6 +374,7 @@ longer. To reproduce them, raise the sizes:
 | 4 and 5 | `docker compose run --rm sim --installs 100000 --out lake` | 30 to 60 minutes | 2.8 GB |
 | 6 | `docker compose run --rm sim --identity --installs 30000 --out lake_identity` | 10 to 20 minutes | 0.8 GB |
 | 8 | the Chapter 4 command, then `pipeline.py lake`, `mess.py lake lake_messy`, and `pipeline.py lake_messy` | a few minutes after the simulation | 5 GB more |
+| 9 | after Chapter 8, `metrics.py lake` and `dashboard.py lake` | under a minute | small |
 
 Then run the same scripts as above. With 100,000 installs, expect 11,358,639
 heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229

@@ -7,8 +7,9 @@ lookups), chargeback, and achievement-event stories are from Ben's account
 which calls the algorithm user-based collaborative filtering; Ben
 remembers item-to-item, so the text says collaborative filtering (Ben to
 confirm). ZTrack's experiment assignment is from Kendall Willets's
-account. No public source was found for EOS, so it is described only as
-Ben remembers it. Gem Garden's server is designed here and not built yet;
+account. EOS's name and design now have public sources (Dec 17): Anshul
+Dhawan's "Experimentation & Optimization Service" project page and Zynga's
+US Patent 9,737,815; Ch 9 cites both. Its use here is Ben's account. Gem Garden's server is designed here and not built yet;
 the section on it says so, and its Try it (try 7) is planned. Decisions
 (Ben, Dec 16): Python, SQLite, the server is the authority on coins but
 not hammers, the public game stays free and open with no collection, fake

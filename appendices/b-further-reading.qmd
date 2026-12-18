@@ -55,6 +55,7 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 ## Instrumentation and the Analytics Pipeline
 
 - Ben Weber, "Data Science for Startups: Data Pipelines," Medium. <!-- https://medium.com/p/786f6746a59a -->
+- Ben Weber, "Data Science for Startups: Business Intelligence," Medium. <!-- https://medium.com/p/f4a2ba728e75 -->
 - Data Engineering Podcast, "A Look at the Data Systems Behind the Gameplay for League of Legends" (Ian Schweer, Riot Games). <!-- https://www.dataengineeringpodcast.com/a-look-at-the-data-systems-behind-the-gameplay-for-league-of-legends/ -->
 - Kendall Willets, "The Zynga Analytics System, Part 2: ZTrack and Semi-Structured Data". <!-- https://medium.com/@kendallwillets/the-zynga-analytics-system-part-2-ztrack-and-semi-structured-data-d2a0f81445cc -->
 - Yaroslav Tkachenko, "Building Scalable and Extendable Data Pipelines for Call of Duty Games" (slides). <!-- https://events19.linuxfoundation.org/wp-content/uploads/2017/11/Building-Scalable-and-Extendable-Data-Pipelines-For-Call-Of-Duty-Games-Lessons-Learned-Yaroslav-Tkachenko.pdf -->

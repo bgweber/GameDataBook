@@ -47,6 +47,7 @@ reference for every style and build question).
 | Ch 5, Telemetry Design | First draft | Contracts in `events/`; figures from `ch05_figures.py` |
 | Ch 6, Identity | First draft (Dec 16) | Ben's Zynga ZID, SOE, and Twitch stories; numbers from `code/ch06/identity_metrics.py` on a separate 30,000-person run with `--identity` (`lake_identity/`, `out/ch06/identity.json`); figures from `ch06_figures.py` |
 | Ch 8, The Lake | First draft (Dec 17) | Ben's Battlefield 1 beta story (EA, 2016); pipeline in `code/ch08/` (DuckDB), numbers from the 100,000-install lake and its messy copy (`out/ch08/`); figures from `ch08_figures.py`; `try 8` |
+| Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
 | Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
@@ -62,6 +63,36 @@ Good next chapters: 5 can now use real simulator events, and 14 (retention
 and churn) and 17 (measuring difficulty) can build on the simulator. Others
 that don't depend on new code: 31 and 32 (team and function), 6 (identity),
 10 (governance), 24 (experiments).
+
+### Ch 9, Core Metrics and the Dashboard (Dec 17, 2026)
+
+- **Opening (Ben):** Mark Pincus's "golden metric" at Zynga, one atomic
+  action per title (hands played in Poker, moves in Words With Friends),
+  the yardstick for A/B tests in EOS (Experimentation and Optimization
+  Service; cite Dhawan's project page and US Patent 9,737,815, not the
+  engineer's portfolio site). Twitch: five-minute plays (Twitch blog
+  2015, Mixpanel). EA: session days (UK Parliament testimony, June 19,
+  2019; FUT Lunar New Year rewards); Ben argues it was a golden metric.
+  No public source says "golden metric" for Zynga. A proxy-statement
+  claim about EA session days in executive bonuses did not check out
+  (the 2024 proxy measures play time); don't use it.
+- **Dashboards (Ben):** broad strokes only, no timeline. Tableau (MS,
+  SOE standardized dashboards, Zynga EDA), R/R Markdown/Shiny at EA (not
+  recommended), Mode at Twitch (query visible; Tableau hid it),
+  Databricks dashboards at Zynga, Redash at Aarki, now Claude (the
+  AdtechBook DSP console). SOE built the dashboards; the meetings talk
+  came after the Daybreak rename. Ops metrics: short, engineering-owned;
+  Grafana, Google Cloud Monitoring (formerly Stackdriver), Datadog.
+- **Code:** `METRICS` dict (SQL over `gold/player_days`, one row per
+  install per day with a heartbeat or purchase), `metric_query()`, MAU
+  and cohort retention apart, user walk with an add-up check, golden
+  candidates graded by AUC against truth (still playing at day 30).
+  STORE_FEE = 0.30 is an assumption. The dashboard defaults to the last
+  day of installs (Feb 3), because the simulator stops installs after
+  30 days. DuckDB 2.0: DATE + BIGINT fails, so day_n is cast to INTEGER.
+- **Findings:** session days in week 1 best predicts still playing at day
+  30 (AUC 0.723), revenue near chance (0.506); Gem Garden's golden metric
+  stays level attempts per DAU, with session days alongside.
 
 ### Ch 8, The Lake (Dec 17, 2026)
 

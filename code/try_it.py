@@ -12,6 +12,8 @@
     docker compose run --rm try 6 --identity-scale 2
     docker compose run --rm try 8                  # build the lake's silver and gold, then again on messy events
     docker compose run --rm try 8 --offline 0.2    # the same with a fifth of sessions sent late
+    docker compose run --rm try 9                  # the core metrics, the user walk, and the dashboard
+    docker compose run --rm try 9 --as-of 2026-01-20
     docker compose run --rm try 13                 # the survey and its nonresponse correction
     docker compose run --rm try 27                 # the LTV walkthrough
 
@@ -300,6 +302,33 @@ def ch08(a) -> None:
           + ", ".join(f"{k} {'identical' if v else 'DIFFERENT'}" for k, v in same.items()) + ".")
 
 
+# Chapter 9: the metrics layer, the user walk, golden-metric candidates, and the dashboard.
+def ch09(a) -> None:
+    ensure_lake()
+    if not (ROOT / "lake" / "gold" / "installs.parquet").exists():
+        print("Building the lake's silver and gold tables first (Chapter 8)...", flush=True)
+        check(run(PY, "code/ch08/pipeline.py", "lake"))
+    print("Computing the metrics from their definitions...", flush=True)
+    check(run(PY, "code/ch09/metrics.py", "lake"))
+    r = json.loads((OUT / "ch09" / "metrics.json").read_text())
+    h, c, g = r["headline"], r["checks"], r["golden"]
+    d = h["day30"]
+    print(f"  day 30: DAU {d['dau']:,.0f}, DAU/MAU {d['stickiness']:.2f}, ARPDAU ${d['arpdau']:.3f} (net), "
+          f"conversion {pct(d['conversion'])}, golden metric {d['attempts_per_dau']:.1f} attempts per DAU")
+    for p, v in h["retention"].items():
+        print(f"  {p:8s} D1 {pct(v['d1'])}, D7 {pct(v['d7'])}, D30 {pct(v['d30'])}")
+    w = h["walk_day30"]
+    print(f"  user walk into {w['date']}: {w['dau_before']:,} - {w['lapsed']:,} lapsed + {w['new']:,} new "
+          f"+ {w['reactivated']:,} reactivated = {w['dau_after']:,} ({'adds up' if c['walk_adds_up'] else 'MISMATCH'})")
+    print(f"  revenue ${c['gross_usd']:,.2f}, against ${c['truth_revenue']:,.2f} in the truth")
+    print("  golden-metric candidates, first week against still playing at day 30 (AUC):")
+    for k, v in sorted(g["auc"].items(), key=lambda kv: -kv[1]):
+        print(f"    {g['labels'][k]:16s} {r3(v)}")
+    extra = ["--as-of", a.as_of] if a.as_of else []
+    check(run(PY, "code/ch09/dashboard.py", "lake", *extra))
+    print("The dashboard is out/try/ch09/dashboard.html: open it in a browser.")
+
+
 def ch13(a) -> None:
     check(run(PY, "code/ch13/survey.py", quiet=False))
 
@@ -309,7 +338,7 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
-CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 8: ch08, 13: ch13, 27: ch27}
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 8: ch08, 9: ch09, 13: ch13, 27: ch27}
 
 
 def main() -> None:
@@ -324,6 +353,8 @@ def main() -> None:
                     help="Chapter 5: break a few events and run the validator on them")
     ap.add_argument("--offline", type=float, default=None,
                     help="Chapter 8: the share of sessions played offline and sent late (default 0.04)")
+    ap.add_argument("--as-of", default=None,
+                    help="Chapter 9: the dashboard's date, such as 2026-01-20 (default: the last day of installs)")
     a = ap.parse_args()
     t = time.time()
     CHAPTERS[a.chapter](a)
