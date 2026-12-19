@@ -51,6 +51,7 @@ reference for every style and build question).
 | Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
 | Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
 | Ch 11, The Same Pipeline at Scale | First draft (Dec 18) | Ben's Windfall Data story (2017 to 2018, Dataflow, two-person team with the CTO), his GameAnalytics pipeline (2018, before Zynga), and Windfall today (Vertex AI Pipelines, two-tower model with conversion and amount heads, BigQuery ML scoring ONNX); scale estimate in `code/ch11/scale.py`; the pipeline as dbt models generated from Ch 8 and 9's SQL and tested from the contracts (`code/ch11/dbt_run.py`, `code/ch11/dbt/`); numbers from `lake_ref` and `lake_ref_messy` (`out/ch11/`); figures from `ch11_figures.py` and `ch11_flow.py` (the phone-to-destination flow, Ben's request Dec 18, no chapter numbers on it); `try 11` |
+| Ch 12, Funnels and the First-Time User Experience | First draft (Dec 18) | Ben's Sunset Overdrive story (telemetry from the vertical slice, Xbox One pipeline, arena encounter, playtests and telemetry confirmed players weren't using traversal as intended, constrained early areas, x/y/z of jumps and heartbeats in playtest builds only, paths vs Ryse's heatmap, interactions used vs areas reached), Jet Grind Radio via Drew Murray, Fable II's trail and Hopson's quoted line; numbers from `code/ch12/ftue.py` (`out/ch12/ftue.json`); figures from `ch12_figures.py`; `try 12` |
 | Ch 13, Mixed Methods | First draft, revised Dec 18 | Ben's *Ryse* story told in full (Crytek's launch deadline, research alone not enough, Microsoft test engineers getting the telemetry hooks in, the heatmap that got the spike fixed; Sunset Overdrive dropped); survey and drop-off on simulated players from `code/ch13/research.py` (`out/ch13/research.json`, survey figure from `ch13_research_figures.py`); segment profile still stand-in; `try 13` |
 | Ch 14, Retention and Churn | First draft (Dec 18) | Ben's SOE story (Sonamine replaced by an in-house churn model in DC Universe Online, paired with a membership conversion model, discount offers by email and in-game message, a simplified uplift model), AutoModel limited to churn, first purchase, and repeat purchase, Madden from the paper only; every number from `code/ch14/retention.py` (simulator in memory, `out/ch14/retention.json`); figures from `ch14_figures.py`; `try 14` |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
@@ -364,6 +365,19 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   quits 17.3% to 9.3%, boredom 19.5% to 29.3%.
 - `match3.bot_play` also returns `power_ups_made`, `power_ups_fired`, and
   `combos` (a replay of the bot's moves), the playtest build's detail.
+- **Ch 12 draft (Dec 18, Ben away: "start draft when ready"):** simulator
+  options added, off by default, base output unchanged (hash check):
+  `crash=dict(seed, levels, p, frustration)` (a level start crashes, logged
+  in `log.crashes`, session ends) and `keep_playing` (a playtest: the quit
+  draw still happens, the player never quits). `code/ch12/ftue.py`:
+  release run (100,000, seed 4, combos on, bug in build 1.1.0 from install
+  day 14 on made-up "phone C", p 0.7 at level 3), the bug's players rerun
+  without it, everyone rerun without learning, and a 400-player week-long
+  playtest with sample 1.0 and keep_playing (bot_play's power-up counts
+  captured by wrapping `Levels.play`). About 11 minutes. Reference: see
+  WALKTHROUGH. Ch 13's drop-off table is referenced, not repeated. Not
+  done (Ben's rule on ripples): the lake writer still has one app version
+  and one device per platform.
 - **For level tuning later (Ben, Dec 18):** tuning will add more
   obstacles so levels take more moves; in those more constrained boards
   combos are harder to set up. Remeasure skill_rates_combo.csv after
@@ -1942,10 +1956,9 @@ book as it ends up:
   grew and parity problems cascaded).
 - Ch 24: Ben's Ascend: Hand of Kul story (one currency, players ran out a
   few hours in); details to come, note in Ch 24's planning comment.
-- Ch 12: opening story is Sunset Overdrive's traversal FTUE (Ben, Dec 18;
-  details to come), compared to Jet Grind Radio, not Mirror's Edge. The
-  golden path is Fable II's trail plus Hopson's quoted line, verified
-  sources only (planning comment).
+- Ch 12 (drafted Dec 18): review the Sunset Overdrive telling, the
+  learning assumptions (30% never, median 40 attempts, setting 0.2), and
+  whether Hopson's chapter says more than the quoted line.
 - Ch 21: how to describe the book's own LLM-assisted bot building.
 - Ch 29: anything from Zynga's side of Empires & Puzzles to share.
 - Ch 13: the intended reading of the Halo 3 point ("we shouldn't take

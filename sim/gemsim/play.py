@@ -108,6 +108,7 @@ class Log:
     coins: list = field(default_factory=list)        # (player, ts, delta, balance, reason, level)
     purchases: list = field(default_factory=list)    # (player, ts, product, usd, coins, first)
     truth: list = field(default_factory=list)        # one dict per player
+    crashes: list = field(default_factory=list)      # (player, ts, level): a level that crashed on start (Chapter 12)
 
 
 def sigmoid(x: float) -> float:
@@ -117,7 +118,8 @@ def sigmoid(x: float) -> float:
 def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     rng: np.random.Generator, log: Log, sample: float = 0.0,
                     trace: list | None = None, offer: tuple | None = None,
-                    reseed: tuple | None = None, combos: dict | None = None) -> None:
+                    reseed: tuple | None = None, combos: dict | None = None,
+                    crash: dict | None = None, keep_playing: bool = False) -> None:
     """Plays one player from install to the end of the simulation or to quitting.
 
     With `trace`, also records the player's hidden state as it changes (after
@@ -144,7 +146,17 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     sigma `spread`). Once learned, attempts use the combo win rates and
     played attempts plan combos. These draws come from their own random
     stream (`seed`, player), so the player's other draws are unchanged until
-    learning changes a result; without `combos`, nothing changes."""
+    learning changes a result; without `combos`, nothing changes.
+
+    With `crash`, a dict (Chapter 12's bug in one build), starting a level in
+    `crash["levels"]` crashes the game with chance `crash["p"]`, from its own
+    random stream (`seed`, player): no attempt is played or logged (a level
+    start with no level end, in `log.crashes`), the session ends, and the
+    player's frustration rises by `crash["frustration"]` (default 1).
+
+    With `keep_playing`, the player never quits (a playtest, where people
+    play for the session they signed up for); the quit draw still happens,
+    so the rest of the run's random numbers are unchanged."""
     end = days * 86400.0
     lives, life_clock, coins = MAX_LIVES, None, STARTING_COINS
     level, tries, total = 1, 0, 0
@@ -154,6 +166,7 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     quit_ts, quit_reason = None, None
     first_day = int(p.install_ts // 86400)
     gifted, gifts = None, 0                # the day and count of offer refills used
+    crash_rng = np.random.default_rng([crash["seed"], k, 13]) if crash is not None else None
     learned_at, learn_p, learn_rng = None, 0.0, None
     if combos is not None:
         learn_rng = np.random.default_rng([combos["seed"], k, 12])
@@ -220,6 +233,11 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                         if trace is not None:
                             trace.append({"kind": "stopped", "t": t, "frustration": frustration, "boredom": boredom})
                         break
+                if crash_rng is not None and level in crash["levels"] and crash_rng.random() < crash["p"]:
+                    log.crashes.append((k, t, level))
+                    frustration += crash.get("frustration", 1.0)
+                    t += 20.0                       # the load, then the crash
+                    break
                 tries += 1
                 total += 1
                 if learn_rng is not None and learned_at is None and learn_p > 0 and learn_rng.random() < learn_p:
@@ -288,7 +306,7 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
             f = FRUSTRATION_QUIT * max(0.0, frustration - p.patience) / p.patience
             b = BOREDOM_QUIT * max(0.0, boredom - p.boredom_tolerance) / p.boredom_tolerance
             q = min(0.95, base_q + f + b)
-            if rng.random() < q:
+            if rng.random() < q and not keep_playing:
                 quit_ts = t
                 quit_reason = ["drift", "frustration", "boredom"][int(rng.choice(3, p=np.array([base_q, f, b]) / (base_q + f + b)))]
             if trace is not None:

@@ -93,6 +93,9 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 
 - Nathan Blau (Riot Games), "Data Informed Decisions with the Champions of League of Legends," GDC. Telemetry on more than 140 champions combined with player sentiment from a survey. <!-- https://gdcvault.com/play/1026252 -->
 - John Hopson, *The Secret Science of Games* (2023), "Fable's Golden Path". <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
+- Ben Weber, "Data Science for Startups: Exploratory Data Analysis," Medium. <!-- https://medium.com/p/70ac1815ddec -->
+- Ben Weber, "10 Years of Data Science Visualizations," Medium. <!-- https://medium.com/p/af1dd8e443a7 -->
+- Apple, "Onboarding for Games," App Store developer guidance. <!-- https://developer.apple.com/app-store/onboarding-for-games/ -->
 - Amplitude, "Zynga Analytics at its Peak". <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
 - "Incremental Data Science for Mobile Game Development". <!-- https://medium.com/data-science/incremental-data-science-for-mobile-game-development-955bb059e8a6 -->
 - Drachen, Mirza-Babaei, and Nacke (eds.), *Games User Research*, Oxford University Press, 2018. <!-- https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research -->

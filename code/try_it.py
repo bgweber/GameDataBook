@@ -496,6 +496,33 @@ def ch14(a) -> None:
               f"{v['revenue_change_per_player']:+.2f} dollars a player")
 
 
+# Chapter 12: a first-week funnel with a bug in one build, and a playtest
+# that measures whether new players learn to combine power-ups.
+def ch12(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs and a 100-player playtest in memory (a few minutes)...", flush=True)
+    check(run(PY, "code/ch12/ftue.py", "--installs", str(n), "--playtest", "100", "--out", "ftue_try.json"))
+    r = json.loads((OUT / "ch12" / "ftue_try.json").read_text())
+    print("  First-week funnel, share of installs:")
+    for step, v in r["funnel"]["reached"].items():
+        print(f"    {step:<20} {pct(v)}")
+    print("  Won level 3, of those who started it, by build and phone:")
+    for g, v in r["split"].items():
+        print(f"    {g:<14} {pct(v['finished level 3 of started']):>6}   "
+              f"({v['n']:,} players; level 3 starts with no end: {pct(r['level 3 starts with no end'][g]['with no end'])})")
+    b = r["bug cost"]
+    print(f"  The bug's {b['players']:,} players, with it and without it (truth): won level 3 "
+          f"{pct(b['won level 3 with bug'])} vs {pct(b['won level 3 without'])}, revenue "
+          f"${b['revenue with bug']:,.0f} vs ${b['revenue without']:,.0f}")
+    p = r["playtest"]
+    by = {x["attempt"]: x for x in p["by attempt"]}
+    print(f"  Playtest, {p['players']} players: {pct(by[3]['combined'])} had combined two power-ups by attempt 3, "
+          f"but {pct(by[3]['learned (truth)'])} had truly learned to plan combos")
+    print(f"  Combos per attempt: {p['combos per attempt']['before learning']} before learning, "
+          f"{p['combos per attempt']['after learning']} after; a player's own rate finds learners with "
+          f"AUC {p['own rate, last 10 attempts, AUC for learned']}")
+
+
 # Chapter 13: a day-7 survey and a drop-off analysis on simulated players,
 # with the truth beside both.
 def ch13(a) -> None:
@@ -525,7 +552,7 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
-CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 13: ch13,
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 12: ch12, 13: ch13,
             14: ch14,
             27: ch27}
 
@@ -534,7 +561,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
     ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
     ap.add_argument("--installs", type=int, default=5000,
-                    help="installs to simulate (Chapter 4, and 13 and 14 where the default is 20,000) or people (Chapters 6 and 10); default 5,000")
+                    help="installs to simulate (Chapter 4, and 12, 13, and 14 where the default is 20,000) or people (Chapters 6 and 10); default 5,000")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")

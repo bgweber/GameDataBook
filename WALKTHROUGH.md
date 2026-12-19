@@ -159,6 +159,16 @@ What to expect, and how long each takes on a laptop:
   win rate after the rename is 35.2% ignoring the version and 67.0%
   reading by version (67.0% true), and 1 of 14 contract tests on
   `level_end` fails, on 12,039 rows.
+- **`try 12`** (about two minutes): on 20,000 installs, 96.4% win level 1,
+  77.3% win level 3, 46.9% win level 10, and 19.1% play on day 7; won
+  level 3 of those who started it is 94.6% to 96.4% in every build and
+  phone except build 1.1.0 on phone C, at 55.5%, where 69.7% of level 3
+  starts have no end; the bug's 1,321 players won level 3 46.6% of the
+  time against 79.7% without it (their revenue, $341 against $257, is
+  noise at this size); in the 100-player playtest, 93.0% had combined two
+  power-ups by attempt 3 but 3.0% had learned to plan combos, combos per
+  attempt were 0.858 before learning and 1.564 after, and a player's own
+  rate finds learners with AUC 0.821.
 - **`try 13`** (under a minute): on 20,000 installs, 3,931 players are
   shown the day-7 survey and 627 answer (16.0%), from 1.8% of players who
   played one day of their first week to 28.8% of those who played all
@@ -513,6 +523,29 @@ To reproduce the chapter's figures:
 ```
 python scripts/figures/ch11_figures.py
 ```
+
+## Chapter 12: Funnels and the First-Time User Experience
+
+Chapter 12 runs the simulator in memory: the released game (100,000
+installs, with a crash on level 3 in build 1.1.0 on phone C, and players
+learning to combine power-ups), the same players without the bug, the
+same players with no one learning, and a playtest of 400 players with
+every attempt played on the engine:
+
+```
+docker compose run --rm python code/ch12/ftue.py
+python scripts/figures/ch12_figures.py
+```
+
+It takes about 11 minutes and writes `out/ch12/ftue.json` and the
+playtest's attempts (`ftue_playtest.parquet`). Expected: the funnel at
+96.5%, 89.3%, 84.1%, 78.2%, 62.9%, 47.9%, 36.3%, and 19.6%; won level 3
+of started at 55.3% for build 1.1.0 on phone C and about 95% elsewhere,
+with 69.8% of that group's level 3 starts unended; the bug's 6,462
+players at 46.7% against 80.4% won level 3 and $996 against $1,549; 27.7%
+learn to combine, adding 5.1 levels for them (74.8 against 69.7); in the
+playtest, 0.854 combos per attempt before learning and 1.592 after, AUC
+0.846. `try 12` runs the quick version (20,000 installs, 100 playtesters).
 
 ## Chapter 13: Mixed Methods
 
