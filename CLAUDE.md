@@ -324,6 +324,42 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   offer with `experiment_exposure` (Ch 17); start boosters in the web game
   and store (Ch 24).
 
+### Ch 12, combos (Dec 18, 2026)
+
+- **Why (Ben, Dec 18):** players in Gem Garden need to learn to combine
+  power-ups, sometimes with moves that don't help the goal but bring two
+  power-ups together; the Sunset Overdrive story (learning traversal
+  moves, measured by the interactions players used, not areas reached).
+- **Engine:** `bot_play_combo(level, seed, skill, bot_seed, combo)` in
+  `core/src/bot.rs`; `bot_play` is it with combo 0 and plays exactly as
+  before (test). On a share `combo` of moves (its own random stream) the
+  planner combines two adjacent power-ups if any, else plays the gem swap
+  that brings two power-ups closest (ties by goal score), never firing a
+  lone power-up while waiting; otherwise the bot plays as usual. It judges
+  setup moves by the board after the whole move (a small peek at refills,
+  documented). `Game::power_up_cells()` added (reads only). Three new
+  tests; 66 pass; golden replays unchanged. Python: `match3.bot_play(...,
+  combo=0.0)`. `skill_rates.rs` takes combo as a fifth argument (`-` as
+  start for none).
+- **Table:** `sim/data/skill_rates_combo.csv` at combo 0.5
+  (`COMBO_SETTING` in play.py), 100 games, same skills and seeds, about 5
+  minutes on 2 cores; stamped (`gemsim --stamp` writes it too). Mean win
+  rate 69.7% to 86.3%; at skill 0.2, 51.7% to 79.8%; at 0.8, 97.2% to
+  98.0%. Pilot at combo 1: skill 0.2 from 56% to 90%.
+- **Simulator:** `simulate_player(..., combos=dict(seed, never=0.3,
+  median=40, spread=0.8))`, off by default: 30% never learn; the rest
+  learn on an attempt with a per-player chance set so half have learned
+  after `median` attempts times a lognormal factor; own random stream
+  ([seed, player, 12]); learned players use the combo table and played
+  attempts plan combos; truth gains `combo_learned_attempt` and
+  `combo_never` only with the option. Base output byte-identical
+  (1,500 players, sample 0.02, hashed against the old code).
+- **First result (4,000 players, 60 days):** 28% learn (median attempt 15
+  among them). Learners' frustration quits 17.3% to 2.5%, boredom quits
+  19.5% to 45.4% (the simulator's boredom from easy first-try wins), so
+  overall quits rise slightly and revenue falls ($0.41 to $0.23 a player).
+  Open for Ben: whether the learned setting (0.5) is too strong.
+
 ### Threads from Ch 1 (Dec 17, 2026)
 
 Ch 1 opens with Ben's dissertation: EISBot, mining Brood War replays of
@@ -1890,6 +1926,12 @@ book as it ends up:
 - Ch 3: answered Dec 14 (Crazy Cake Swap: Unity game, separate Java
   simulator for testing generated levels, no headless mode; the mismatch
   grew and parity problems cascaded).
+- Ch 24: Ben's Ascend: Hand of Kul story (one currency, players ran out a
+  few hours in); details to come, note in Ch 24's planning comment.
+- Ch 12: opening story is Sunset Overdrive's traversal FTUE (Ben, Dec 18;
+  details to come), compared to Jet Grind Radio, not Mirror's Edge. The
+  golden path is Fable II's trail plus Hopson's quoted line, verified
+  sources only (planning comment).
 - Ch 21: how to describe the book's own LLM-assisted bot building.
 - Ch 29: anything from Zynga's side of Empires & Puzzles to share.
 - Ch 13: the intended reading of the Halo 3 point ("we shouldn't take

@@ -34,6 +34,11 @@ COIN_PACKS = [("coins_1000", 1.99, 1000), ("coins_5500", 9.99, 5500), ("coins_12
 FRUSTRATION_QUIT = 0.15
 BOREDOM_QUIT = 0.10
 
+# Planning combos (Chapter 12): a player who has learned to combine power-ups
+# plays like the bot planning combos on this share of moves; the win rates
+# for it are in data/skill_rates_combo.csv, measured at this same setting.
+COMBO_SETTING = 0.5
+
 # The book has 50 levels; a live game keeps adding more. Past level 50, a
 # player gets new levels that play like the hard half of the set (26 to 50),
 # as if the studio shipped a new batch every week.
@@ -53,6 +58,8 @@ class Levels:
     count: int = 0
     boost_win: dict = field(default_factory=dict)        # level -> win rate by skill with start power-ups
     boost_moves_won: dict = field(default_factory=dict)
+    combo_win: dict = field(default_factory=dict)        # level -> win rate by skill when planning combos
+    combo_moves_won: dict = field(default_factory=dict)
     text: dict = field(default_factory=dict)   # level -> level JSON, for attempts played move by move
     start_goals: dict = field(default_factory=dict)
 
@@ -64,15 +71,17 @@ class Levels:
         span = self.count - start + 1
         return start + (level - self.count - 1) % span
 
-    def p_win(self, level: int, skill: float, boost: bool = False) -> float:
-        table = self.boost_win if boost else self.win
+    def p_win(self, level: int, skill: float, boost: bool = False, combo: bool = False) -> float:
+        # A player with start power-ups uses the boosted table; one who plans
+        # combos, the combo table. Neither table was measured with both.
+        table = self.boost_win if boost else self.combo_win if combo else self.win
         return float(np.interp(min(max(skill, 0.0), 1.0), self.skills, table[self.base(level)]))
 
-    def play(self, base: int, skill: float, rng: np.random.Generator) -> dict:
+    def play(self, base: int, skill: float, rng: np.random.Generator, combo: float = 0.0) -> dict:
         """Plays one attempt move by move with the engine's skill bot."""
         import match3
         seed = int(rng.integers(0, 2**31))
-        r = match3.bot_play(self.text[base], seed, skill, bot_seed=seed)
+        r = match3.bot_play(self.text[base], seed, skill, bot_seed=seed, combo=combo)
         if base not in self.start_goals:
             self.start_goals[base] = sum(goal_amount(g) for g in match3.Game(self.text[base], seed).view()["goals"])
         r["seed"] = seed
@@ -108,7 +117,7 @@ def sigmoid(x: float) -> float:
 def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     rng: np.random.Generator, log: Log, sample: float = 0.0,
                     trace: list | None = None, offer: tuple | None = None,
-                    reseed: tuple | None = None) -> None:
+                    reseed: tuple | None = None, combos: dict | None = None) -> None:
     """Plays one player from install to the end of the simulation or to quitting.
 
     With `trace`, also records the player's hidden state as it changes (after
@@ -126,7 +135,16 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     Without it, nothing changes: the offer check draws no random numbers. With `reseed`, a day counted from
     the install day and a seed, the player's random numbers start again from
     that seed on that day, so runs with and without an offer share the same
-    history before it and the same luck after it."""
+    history before it and the same luck after it.
+
+    With `combos`, a dict, players learn to combine power-ups (Chapter 12).
+    A share `never` never learn; for the rest, each attempt has a chance of
+    being the one where it clicks, so that half of such players have learned
+    after about `median` attempts, times a per-player factor (lognormal,
+    sigma `spread`). Once learned, attempts use the combo win rates and
+    played attempts plan combos. These draws come from their own random
+    stream (`seed`, player), so the player's other draws are unchanged until
+    learning changes a result; without `combos`, nothing changes."""
     end = days * 86400.0
     lives, life_clock, coins = MAX_LIVES, None, STARTING_COINS
     level, tries, total = 1, 0, 0
@@ -136,6 +154,12 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     quit_ts, quit_reason = None, None
     first_day = int(p.install_ts // 86400)
     gifted, gifts = None, 0                # the day and count of offer refills used
+    learned_at, learn_p, learn_rng = None, 0.0, None
+    if combos is not None:
+        learn_rng = np.random.default_rng([combos["seed"], k, 12])
+        if learn_rng.random() >= combos.get("never", 0.3):
+            factor = math.exp(learn_rng.normal(0.0, combos.get("spread", 0.8)))
+            learn_p = 1.0 - 0.5 ** (1.0 / (combos.get("median", 40) * factor))
 
     def regen(now: float) -> None:
         nonlocal lives, life_clock
@@ -198,6 +222,11 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                         break
                 tries += 1
                 total += 1
+                if learn_rng is not None and learned_at is None and learn_p > 0 and learn_rng.random() < learn_p:
+                    learned_at = total
+                    if trace is not None:
+                        trace.append({"kind": "learned_combos", "t": t, "attempt": total, "level": level})
+                combo = learned_at is not None
                 skill = min(1.0, p.skill + p.learning * math.log1p(total)) - shift
                 boosted = False
                 if offer and offer["days"][0] <= day - first_day < offer["days"][1]:
@@ -209,9 +238,9 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                 if sample and rng.random() < sample:
                     # The slow speed: the bot plays this attempt on the real engine.
                     bot_skill = min(max(skill, 0.0), 1.0)
-                    r = lv.play(base, bot_skill, rng)
+                    r = lv.play(base, bot_skill, rng, COMBO_SETTING if combo else 0.0)
                     won, used, seed, score = r["status"] == "won", r["moves_used"], r["seed"], r["score"]
-                    log.played.append((len(log.attempts), bot_skill, lv.p_win(level, skill), won,
+                    log.played.append((len(log.attempts), bot_skill, lv.p_win(level, skill, combo=combo), won,
                                        r["moves"], r["state_hash"]))
                     if won:
                         result, left = "win", 0.0
@@ -219,9 +248,10 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                         result, left = ("storm" if used < allowed else "out_of_moves"), r["left_share"]
                 else:
                     # The fast speed: the result comes from the table.
-                    won = rng.random() < lv.p_win(level, skill, boosted)
+                    won = rng.random() < lv.p_win(level, skill, boosted, combo)
                     if won:
-                        mw = lv.boost_moves_won[base] if boosted else lv.moves_won[base]
+                        mw = (lv.boost_moves_won[base] if boosted else lv.combo_moves_won[base] if combo
+                              else lv.moves_won[base])
                         used = int(np.clip(round(rng.normal(mw, 3.0)), 3, allowed))
                         result, left = "win", 0.0
                     elif lv.storm[base] and rng.random() < 0.3:
@@ -276,3 +306,6 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
         "quit_ts": quit_ts, "quit_reason": quit_reason, "levels_cleared": level - 1,
         "attempts": total, "revenue_usd": round(spent, 2),
     })
+    if combos is not None:
+        log.truth[-1]["combo_learned_attempt"] = learned_at
+        log.truth[-1]["combo_never"] = learn_p == 0.0

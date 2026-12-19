@@ -641,6 +641,20 @@ impl Game {
         out
     }
 
+    /// Cells holding a power-up (not acorns), row by row. Used by the bot's
+    /// combo planner; reads the board only.
+    pub fn power_up_cells(&self) -> Vec<(usize, usize)> {
+        let mut out = Vec::new();
+        for r in 0..self.rows {
+            for c in 0..self.cols {
+                if matches!(self.tile(r, c), Some(t) if t.is_special()) {
+                    out.push((r, c));
+                }
+            }
+        }
+        out
+    }
+
     pub fn is_legal(&self, mv: &Move) -> bool {
         if self.status != Status::InProgress {
             return false;

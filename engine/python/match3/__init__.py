@@ -28,15 +28,18 @@ def load_level(path: str | Path) -> dict:
     return json.loads(Path(path).read_text())
 
 
-def bot_play(level: dict | str, seed: int, skill: float, bot_seed: int = 0) -> dict:
+def bot_play(level: dict | str, seed: int, skill: float, bot_seed: int = 0, combo: float = 0.0) -> dict:
     """Plays a whole level as the engine's skill bot, in Rust.
 
-    Skill runs from 0 (random moves) to 1 (always looks one move ahead). Returns
-    the status, moves used, score, the moves played (with the level and seed, a
-    replay), the final goals, and the state hash.
+    Skill runs from 0 (random moves) to 1 (always looks one move ahead).
+    Combo, 0 to 1, is the share of moves on which the bot plans power-up
+    combos (Chapter 12); 0 plays exactly as before. Returns the status, moves
+    used, score, the moves played (with the level and seed, a replay), the
+    final goals, and the state hash.
     """
     text = level if isinstance(level, str) else json.dumps(level)
-    return json.loads(bot_play_json(text, seed, max(0.0, min(1.0, skill)), bot_seed))
+    return json.loads(bot_play_json(text, seed, max(0.0, min(1.0, skill)), bot_seed,
+                                    max(0.0, min(1.0, combo))))
 
 
 class Game:

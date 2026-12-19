@@ -11,6 +11,9 @@
 //! With `start`, a comma-separated list such as hose,rainbow, every level
 //! starts with those power-ups on the board (a start booster, Chapter 14),
 //! played on the same seeds as without them.
+//! With `combo` (a fifth argument, 0 to 1; give `-` as `start` for none), the
+//! bot plans power-up combos on that share of moves (Chapter 12), again on
+//! the same seeds.
 use match3_core::*;
 use std::sync::{Arc, Mutex};
 
@@ -31,9 +34,9 @@ fn goal_units(g: &Game) -> f64 {
     left
 }
 
-fn play(level: &Level, seed: u64, skill: f64) -> (bool, u32, f64) {
+fn play(level: &Level, seed: u64, skill: f64, combo: f64) -> (bool, u32, f64) {
     let start = goal_units(&Game::new(level.clone(), seed).unwrap()).max(1.0);
-    let (g, _) = bot_play(level, seed, skill, seed);
+    let (g, _) = bot_play_combo(level, seed, skill, seed, combo);
     let won = g.status == Status::Won;
     let left = if won { 0.0 } else { goal_units(&g) / start };
     (won, g.moves_made, left)
@@ -50,7 +53,9 @@ fn main() {
         .collect();
     let start: Option<Vec<String>> = std::env::args()
         .nth(4)
+        .filter(|a| a != "-")
         .map(|a| a.split(',').map(|s| s.to_string()).collect());
+    let combo: f64 = std::env::args().nth(5).and_then(|a| a.parse().ok()).unwrap_or(0.0);
     let mut names: Vec<String> = std::fs::read_dir(&dir)
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
@@ -82,7 +87,7 @@ fn main() {
                 }
                 let (mut wins, mut moves_won, mut left_lost) = (0u64, 0u64, 0.0f64);
                 for seed in 0..games {
-                    let (won, moves, left) = play(&level, 1000 + seed, skill);
+                    let (won, moves, left) = play(&level, 1000 + seed, skill, combo);
                     if won {
                         wins += 1;
                         moves_won += moves as u64;

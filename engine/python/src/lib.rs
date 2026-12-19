@@ -1,7 +1,7 @@
 //! Thin PyO3 wrapper. Everything crosses the boundary as JSON strings so the
 //! Python API matches the WASM API; match3/__init__.py adds the Python face.
 
-use match3_core::{bot_play, Game, Level, Move, RULES_VERSION};
+use match3_core::{bot_play_combo, Game, Level, Move, RULES_VERSION};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -93,9 +93,10 @@ impl RawGame {
 /// returns the outcome as JSON: status, moves used, score, the moves played,
 /// the final view's goals, and the state hash.
 #[pyfunction]
-fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64) -> PyResult<String> {
+#[pyo3(signature = (level_json, seed, skill, bot_seed, combo=0.0))]
+fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64, combo: f64) -> PyResult<String> {
     let level = Level::from_json(level_json).map_err(err)?;
-    let (g, moves) = bot_play(&level, seed, skill, bot_seed);
+    let (g, moves) = bot_play_combo(&level, seed, skill, bot_seed, combo);
     let view = g.view();
     Ok(serde_json::json!({
         "status": g.status,

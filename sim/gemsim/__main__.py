@@ -71,9 +71,21 @@ def load_levels(rates_csv: pathlib.Path, levels_csv: pathlib.Path) -> Levels:
             g = g.set_index("skill").reindex(skills)
             boost_win[lvl] = (g.wins / g.games).values
             boost_moves[lvl] = float(np.nanmean(g.mean_moves_won.values))
+    combo_win, combo_moves = {}, {}
+    combo_csv = rates_csv.with_name("skill_rates_combo.csv")
+    if combo_csv.exists():
+        # Win rates for a bot that plans power-up combos (Chapter 12), at
+        # play.COMBO_SETTING; measured the same way, on the same seeds.
+        check_stamp(combo_csv)
+        rc = pd.read_csv(combo_csv).sort_values(["level", "skill"])
+        for lvl, g in rc.groupby("level"):
+            g = g.set_index("skill").reindex(skills)
+            combo_win[lvl] = (g.wins / g.games).values
+            combo_moves[lvl] = float(np.nanmean(g.mean_moves_won.values))
     return Levels(moves=meta.moves.to_dict(), tier=meta.tier.to_dict(), storm=meta.storm.to_dict(),
                   skills=skills, win=win, moves_won=moves_won, left_lost=left_lost, count=len(win), text=text,
-                  boost_win=boost_win, boost_moves_won=boost_moves)
+                  boost_win=boost_win, boost_moves_won=boost_moves,
+                  combo_win=combo_win, combo_moves_won=combo_moves)
 
 
 def calibration(replays: pd.DataFrame) -> dict:
@@ -136,7 +148,7 @@ def main() -> None:
                     help="record that data/skill_rates.csv matches the current rules and levels, then exit")
     a = ap.parse_args()
     if a.stamp:
-        for name in ("skill_rates", "skill_rates_boost"):
+        for name in ("skill_rates", "skill_rates_boost", "skill_rates_combo"):
             (HERE.parent / "data" / f"{name}.stamp.json").write_text(json.dumps(game_stamp()) + "\n")
         print(game_stamp())
         return

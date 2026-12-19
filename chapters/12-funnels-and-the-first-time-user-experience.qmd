@@ -24,6 +24,101 @@ What it will cover:
 - The golden path through a game's first minutes.
 - Exploratory analysis habits for game data.
 
+Golden path (Dec 18, verified): cite Fable II's golden breadcrumb trail
+from 2008 coverage (GamesRadar preview, Molyneux quoted; Engadget, GDC
+2008 demo, the dog leads you off the trail), and Hopson's line "A good
+tutorial or hint system is one that guides the player as completely as
+they need, while offering them the opportunity to turn away from the
+path," footnoted as the book quoted in Paolo Gambardella's review
+(paolos.blog/review-of-the-book-the-secret-science-of-games/). Nothing
+else about Hopson's chapter: Gemini's summary (players got lost in
+playtests, the trail as a tether that encouraged exploring) has no
+source. Ben: use whichever is more authoritative.
+Gem Garden's version: the next-level button and the 6-second idle hint.
+
+Opening story (Ben, Dec 18): Sunset Overdrive (Insomniac, Microsoft
+Studios, Xbox One, October 2014). It introduced many kinds of traversal;
+part of the FTUE challenge was getting players to understand the
+traversal modes and use them in what we now call mob encounters.
+Ben's account (Dec 18), the story to tell:
+- Not a launch title, but it had a release window to meet.
+- Unlike Crytek on Ryse (Ch 13), Insomniac designed for telemetry from
+  the start: they wanted to prove their approach to traversal worked for
+  players, and tracking events went into the vertical slice early.
+- It used the new Xbox One telemetry pipeline (Ch 10: on Xbox One one
+  stream of events feeds the platform's stats and the game's analytics;
+  the Xbox 360 split is Zimmermann et al. 2012), so coverage of what
+  players did was good, and the data landed in a data warehouse where Ben
+  could work with it.
+- The vertical slice centered on an arena encounter, open-world elements
+  early, built to show off many mechanics quickly.
+- Early playtests: players didn't use traversal in as many ways as the
+  designers intended; telemetry confirmed it, with data, early.
+- Not a design fix: the data confirmed a challenge the designers had
+  expected. Building toward the full game, they made early areas more
+  constrained, showcased simple traversal first and then more complex
+  interactions, and made it more intuitive to discover the basics and how
+  actions chain together to complete tasks.
+- Takeaway: good tracking confirmed that dropping players straight into
+  an open world wouldn't lead to the desired outcome, and the design used
+  that to dial in the tutorial. The contrast with Ryse (Ch 13): here the
+  data confirmed the designers' intuition (more constraint early); on
+  Ryse the recommendation went against it.
+- What was logged (Ben, Dec 18): the x, y, z location of each jump,
+  bounce, and grind start, plus a heartbeat every few seconds with
+  position, stitched together into paths. Detailed playtest telemetry,
+  disabled or heavily sampled in the released game. (Ties to Ch 5: rich
+  telemetry in playtests, lean telemetry in production; and to Gem
+  Garden's played-attempt sample, 1% of attempts with full moves.)
+- Method contrast with Ryse (Ben, Dec 18): on Sunset Overdrive we looked
+  at individual players' paths to see whether each matched the designers'
+  intent; on Ryse we aggregated, a heatmap, to see whether the design
+  intent was met. Individual paths versus aggregation is a teaching point
+  for the chapter (a funnel is an aggregate; paths show how).
+- Why moves, not areas (Ben, Dec 18): focusing on the moves helped,
+  because players who didn't chain moves together might not be able to
+  reach certain areas. But in an open world you don't have to explore
+  everything, so we measured which interactions players used, rather
+  than thresholds of areas reached. (Gem Garden: measure the mechanics
+  new players use, power-ups made and fired, combos, hammer, not only
+  the level reached.)
+Compare to Jet Grind Radio (Ben): Drew Murray said the designer who
+pushed for the traversal was a big fan of Jet Grind Radio, and he and
+Marcus Smith of Tony Hawk (GameRevolution interview,
+gamerevolution.com/?p=9181). Drop Mirror's Edge (Ben): no source says
+Insomniac learned from it. Public sources found: Liz England, "Level
+Design in a Day: The Worlds of Sunset Overdrive," GDC 2015 (free);
+Adam Noonchester, "AI in the Awesomepocalypse," GDC 2015; Marcus Smith
+on the pinball learning curve (GameSpot, "How Sunset Overdrive Is Like
+Pinball"); Time's E3 2014 hands-on (surrounded by mutants, failing to
+grasp traversal); Digital Trends E3 preview ("doesn't hold your hand");
+Game Spark E3 2014 (control sheet: traversal is your lifeline);
+Shacknews review (awkward traversal-combat learning curve). No public
+talk on its user research found. Check Jet Grind Radio's release facts
+before citing.
+Found Dec 18 (Ben asked for two details):
+- MS user research credit: Drew Murray on Twitter, Sept 29, 2015, "MS's
+  user-research labs are incredible and the marketing they did for
+  @SunsetOverdrive was nuts (in a very good way)," replying to a fan
+  about a PS4 version; reported by Wccftech, Sept 30, 2015
+  (wccftech.com/sunset-overdrive-ps4-advantages-microsoft-game-director/).
+  Cite Wccftech (or the tweet), not the VGChartz forum. No Insomniac
+  talk found that credits user research.
+- Linear opening before the open world: no Insomniac source states it
+  as a design rule. Closest: Liz England, "Transitioning from Linear to
+  Open World Design with Sunset Overdrive," GDC 2015, slides at
+  lizengland.com/resources/England_Liz_TransitioningFromLinear.pdf: in a
+  linear game the designer knows time into game, story progress,
+  tutorials, combat, and pacing; in Sunset Overdrive the one known is
+  "Completed tutorial," everything else (time played, missions,
+  abilities, areas explored, pacing, difficulty) unknown. Reviews:
+  Trusted Reviews (opening hour introduces the movement system in
+  stages, then a weapon tutorial blending bouncing and grinding with
+  shooting); Digital Trends review (gradual, clearly signposted tutorial
+  moments); Windows Central (a tutorial teaches traversal; no run button,
+  walking makes you easy prey). Ben's account supplies the rest.
+
+
 Try it on Gem Garden:
 
 Inject a tutorial bug into one build in the simulator and find it from the funnel alone.
