@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Weber
     given-names: Ben G
-version: 0.1.1
+version: 0.1.2
 url: "https://bgweber.github.io/GameDataBook/"
 repository-code: "https://github.com/bgweber/GameDataBook"
 license:
