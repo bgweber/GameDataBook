@@ -1577,7 +1577,7 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   table (@tbl-mm-dropoff): levels 1 to 4 lose 7 to 10% but 89 to 96% "no
   game reason"; levels 10, 30, 49 frustration 31%, 45%, 66%; last attempt
   lost 93% for frustration quitters, 37% for drift. Ryse release facts:
-  CRYENGINE showcase and Xbox Wire (Nov 22, 2013), Pure Xbox (launch
+  Wikipedia (Crytek, Nov 22, 2013), Pure Xbox (launch
   title from May 2013). `code/ch13/survey.py` (the stand-in snippet)
   removed. The Halo 3 note for Ben is still open.
 

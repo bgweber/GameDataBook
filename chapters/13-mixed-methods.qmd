@@ -507,7 +507,7 @@ research, and named for the designers who use them.
 Research explains why players leave, and telemetry shows when they leave.
 Next, we measure retention and churn.
 
-[^c13-ryse]: Crytek, "Ryse: Son of Rome," CRYENGINE showcase; and Microsoft, "Ryse: Son of Rome Story Trailer," Xbox Wire, October 18, 2013. <!-- https://www.cryengine.com/showcase/view/ryse-son-of-rome https://news.xbox.com/en-us/2013/10/18/games-ryse-story-trailer/ -->
+[^c13-ryse]: Wikipedia, "Ryse: Son of Rome." <!-- https://en.wikipedia.org/wiki/Ryse:_Son_of_Rome -->
 [^c13-ryse-history]: Pure Xbox, "Ryse: Son of Rome - The Story Behind This Classic Xbox One Launch Title." <!-- https://purexbox.com/features/ryse-son-of-rome-the-story-behind-this-classic-xbox-one-launch-title -->
 [^c13-jonathan-knopf]: Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015." <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
 [^c13-aleksandar-mirkovic]: Aleksandar Mirkovic (Blizzard), "Context and Game Analytics: Hearthstone and Overwatch Gotchas," #gamesUR. <!-- https://www.youtube.com/watch?v=wOdtkKEIlfs -->
