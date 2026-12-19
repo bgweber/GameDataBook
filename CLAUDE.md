@@ -1956,9 +1956,12 @@ book as it ends up:
   grew and parity problems cascaded).
 - Ch 24: Ben's Ascend: Hand of Kul story (one currency, players ran out a
   few hours in); details to come, note in Ch 24's planning comment.
-- Ch 12 (drafted Dec 18): review the Sunset Overdrive telling, the
-  learning assumptions (30% never, median 40 attempts, setting 0.2), and
-  whether Hopson's chapter says more than the quoted line.
+- Ch 12 (drafted Dec 18): Ben to review the Sunset Overdrive telling.
+  Hopson's "Fable's Golden Path" is about the breadcrumb trail (Ben, from
+  the book; now said in the text). The learning assumptions (30% never,
+  median 40 attempts, setting 0.2) are provisional: the game is rebuilt in
+  the tuning chapters, nothing is locked in (Ben, Dec 18); rerun Ch 12
+  then.
 - Ch 21: how to describe the book's own LLM-assisted bot building.
 - Ch 29: anything from Zynga's side of Empires & Puzzles to share.
 - Ch 13: the intended reading of the Halo 3 point ("we shouldn't take

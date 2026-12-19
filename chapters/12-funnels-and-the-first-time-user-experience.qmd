@@ -15,7 +15,8 @@ heatmap; interactions used, not areas reached. Public sources: Drew
 Murray's Jet Grind Radio and Tony Hawk quote (GameRevolution), Murray's
 2015 tweet on Microsoft's user research labs (Wccftech), Liz England's GDC
 2015 slides, and reviews of the opening. Fable II's trail from 2008
-coverage; Hopson only through the line quoted in Paolo Gambardella's
+coverage; Hopson's "Fable's Golden Path" chapter is about the trail
+(Ben, Dec 18, from the book); his line is quoted from Paolo Gambardella's
 review. Every Gem Garden number comes from code/ch12/ftue.py
 (out/ch12/ftue.json), with assumptions stated in the script and the text:
 the bug, the phone models (made up), and how players learn to combine
@@ -293,8 +294,9 @@ next objective, which Peter Molyneux called the breadcrumb trail. Players
 who wanted the story could follow it, and players who wanted to explore
 could leave it, and the trail would update.[^c12-fable-gr] At GDC in 2008,
 Molyneux added that the dog's job was to try to lead the player off
-it.[^c12-fable-engadget] John Hopson, a longtime games user researcher, put
-the principle this way: "A good tutorial or hint system is one
+it.[^c12-fable-engadget] John Hopson, a longtime games user researcher, gives
+a chapter of *The Secret Science of Games* to Fable's trail, and put the
+principle this way: "A good tutorial or hint system is one
 that guides the player as completely as they need, while offering them
 the opportunity to turn away from the path."[^c12-hopson]
 
