@@ -410,8 +410,141 @@ def ch10(a) -> None:
     quality("lake_identity_deleted")
 
 
+def ch11(a) -> None:
+    ensure_lake()
+    if not (ROOT / "lake_messy" / "bronze").exists():
+        sys.path.insert(0, str(ROOT / "code" / "ch08"))
+        import mess
+        print("Copying the lake with offline phones and retries (Chapter 8)...", flush=True)
+        mess.mess(ROOT / "lake", ROOT / "lake_messy")
+    if not (ROOT / "lake" / "gold" / "player_days.parquet").exists():
+        print("Building the lake's silver, gold, and player_days first (Chapters 8 and 9)...", flush=True)
+        check(run(PY, "code/ch10/build.py", "lake"))
+    print("Measuring what one player-day weighs, and scaling it up...", flush=True)
+    check(run(PY, "code/ch11/scale.py", "lake"))
+    s = json.loads((OUT / "ch11" / "scale_lake.json").read_text())
+    pd_ = s["per_player_day"]
+    print(f"  one active player-day: {pd_['events']:.1f} events, {pd_['json_bytes'] / 1000:.1f} KB as JSON, "
+          f"{pd_['parquet_bytes'] / 1000:.1f} KB as Parquet; the busiest minute is "
+          f"{s['peak_to_mean']:.2f} times the day's average")
+    for r in s["scaled"]:
+        print(f"  at {r['dau']:>10,} DAU: {r['events_per_day']:>12,} events a day, "
+              f"{r['events_per_second_peak']:>7,} a second at peak, "
+              f"{r['parquet_tb_per_year']:>6,.2f} TB of Parquet a year")
+    print(f"  a daily run that rebuilds everything reads {s['full_to_window']:.1f} times as much bronze over "
+          f"{s['days']} days as one that reads a {s['window_days']}-day window "
+          f"({s['last_day_full_to_window']:.0f} times on the last day)")
+    print(f"Running the pipeline as dbt models on the messy copy, then {a.replay_days} incremental days...",
+          flush=True)
+    check(run(PY, "code/ch11/dbt_run.py", "lake_messy", "--replay-days", str(a.replay_days),
+              "--window-days", str(a.window_days)))
+    d = json.loads((OUT / "ch11" / "dbt_lake_messy.json").read_text())
+    for r in d["runs"]:
+        failed = f", FAILED: {', '.join(r['failed'])}" if r["failed"] else ""
+        print(f"  {r['kind']:<11} through {r['through']}: {r['models']} models, {r['tests']} tests"
+              f"{failed} ({r['seconds']:.0f} s)")
+    diff = {k: v for k, v in d["gold_vs_scripts"].items() if v.get("only_dbt") or v.get("only_scripts")}
+    print("  gold and silver match Chapter 8 and 9's scripts row for row" if not diff
+          else f"  tables that differ from the scripts: {diff}")
+    tch = d["touched"]
+    print(f"  one day's arrivals reach back into up to {tch['max_event_dates_per_arrival_day']} event dates "
+          f"({tch['max_days_late']} days at most); those are the gold days each run rebuilds")
+    rr, ln = d["rerun"], d["lineage"]
+    print(f"  running the last day again changed {len(rr['changed'])} of {rr['tables']} tables"
+          + (f" ({', '.join(rr['changed'])})" if rr["changed"] else ""))
+    print(f"  lineage: dbt's graph has {ln['dbt_edges']} edges, Chapter 10's parsed SQL {ln['sql_edges']}, "
+          f"{ln['both']} in both")
+    print("Simulating a release that adds a field and renames a value, for half the installs...", flush=True)
+    check(run(PY, "code/ch11/schema_change.py", "lake_messy"))
+    c = json.loads((OUT / "ch11" / "schema_lake_messy.json").read_text())
+    k = c["hints_shown_kept"]
+    yn = lambda b: "kept" if b else "dropped"
+    print(f"  new field hints_shown, from {c['add_day']}: {yn(k['by_name'])} when bronze is read by name, "
+          f"{yn(k['first_file'])} with the first file's schema")
+    t_, ig, fx = c["win_rate_true"], c["win_rate_ignoring_version"], c["win_rate_by_version"]
+    print(f"  'win' renamed 'won' from {c['break_day']}: win rate after it {ig['after']:.1%} ignoring the "
+          f"version, {fx['after']:.1%} reading by version, {t_['after']:.1%} true")
+    failed = [n.split("__")[0].replace("_level_end_", " on level_end.") for n in c["dbt"]["failed"]]
+    print(f"  contract tests on level_end: {len(failed)} of {c['dbt']['tests']} failed"
+          + (f" ({', '.join(failed)}; {c['contract_violations']:,} rows outside the contract)" if failed else ""))
+
+
+# Chapter 14: churn labels, a churn model, a driver analysis, and who to
+# target with an offer, graded against the simulator's truth.
+def ch14(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs four ways, in memory: as they are, with easier and harder "
+          "levels, and with and without two weeks of start boosters from day 7 "
+          "(about 3 minutes)...", flush=True)
+    check(run(PY, "code/ch14/retention.py", "--installs", str(n), "--out", "retention_try.json"))
+    r = json.loads((OUT / "ch14" / "retention_try.json").read_text())
+    for row in r["labels"]:
+        print(f"  churned after {row['days']:>2} idle days: {pct(row['precision'])} of those labeled "
+              f"had really quit ({row['on_a_break']:,} were on a break)")
+    c = r["churn"]["boosted trees"]
+    print(f"  churn model (boosted trees): AUC {c['auc_label']:.3f} against the label, "
+          f"{c['auc_true']:.3f} against who truly quits by day 21")
+    arms = r["drivers"]["arms"]
+    for k in ("easier", "harder"):
+        print(f"  {k} levels: the driver model predicts {arms[k]['model_says']:+.2f} days played, "
+              f"the truth is {arms[k]['true_change']:+.2f}")
+    t = r["targeting"]
+    print(f"  start boosters for two weeks, pilot effect {t['pilot_effect_days']:+.2f} days a player; "
+          f"by why players quit: " + ", ".join(f"{k} {v['extra_days']:+.2f}" for k, v in t["by_reason"].items()))
+    for name, v in t["rules"].items():
+        print(f"  offer to {name}: {v['extra_days_per_player']:+.2f} days a player, "
+              f"{v['revenue_change_per_player']:+.2f} dollars a player")
+
+
+# Chapter 12: a first-week funnel with a bug in one build, and a playtest
+# that measures whether new players learn to combine power-ups.
+def ch12(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs and a 100-player playtest in memory (a few minutes)...", flush=True)
+    check(run(PY, "code/ch12/ftue.py", "--installs", str(n), "--playtest", "100", "--out", "ftue_try.json"))
+    r = json.loads((OUT / "ch12" / "ftue_try.json").read_text())
+    print("  First-week funnel, share of installs:")
+    for step, v in r["funnel"]["reached"].items():
+        print(f"    {step:<20} {pct(v)}")
+    print("  Won level 3, of those who started it, by build and phone:")
+    for g, v in r["split"].items():
+        print(f"    {g:<14} {pct(v['finished level 3 of started']):>6}   "
+              f"({v['n']:,} players; level 3 starts with no end: {pct(r['level 3 starts with no end'][g]['with no end'])})")
+    b = r["bug cost"]
+    print(f"  The bug's {b['players']:,} players, with it and without it (truth): won level 3 "
+          f"{pct(b['won level 3 with bug'])} vs {pct(b['won level 3 without'])}, revenue "
+          f"${b['revenue with bug']:,.0f} vs ${b['revenue without']:,.0f}")
+    p = r["playtest"]
+    by = {x["attempt"]: x for x in p["by attempt"]}
+    print(f"  Playtest, {p['players']} players: {pct(by[3]['combined'])} had combined two power-ups by attempt 3, "
+          f"but {pct(by[3]['learned (truth)'])} had truly learned to plan combos")
+    print(f"  Combos per attempt: {p['combos per attempt']['before learning']} before learning, "
+          f"{p['combos per attempt']['after learning']} after; a player's own rate finds learners with "
+          f"AUC {p['own rate, last 10 attempts, AUC for learned']}")
+
+
+# Chapter 13: a day-7 survey and a drop-off analysis on simulated players,
+# with the truth beside both.
 def ch13(a) -> None:
-    check(run(PY, "code/ch13/survey.py", quiet=False))
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs in memory, with a survey on day 7 (under a minute)...", flush=True)
+    check(run(PY, "code/ch13/research.py", "--installs", str(n), "--out", "research_try.json"))
+    r = json.loads((OUT / "ch13" / "research_try.json").read_text())
+    s = r["survey"]
+    print(f"  {s['shown']:,} shown the survey, {s['answered']:,} answered ({pct(s['response_rate'])}); "
+          f"{pct(s['response_by_days']['1'])} of players with 1 day in week one, "
+          f"{pct(s['response_by_days']['7'])} with 7")
+    for key, label, f in (("rating", "enjoyment, 1 to 5", "{:.2f}"), ("too_hard", "saying too hard", "{:.1%}")):
+        v = s[key]
+        print(f"  {label}: truth {f.format(v['truth'])}, survey {f.format(v['raw'])}, "
+              f"weighted {f.format(v['weighted'])}, doubly robust {f.format(v['doubly_robust'])}")
+    for k, v in r["links"]["by_difficulty_answer"].items():
+        print(f"  said {k}: won {pct(v['week_one_win_rate'])} in week one; within 14 days "
+              f"{pct(v['quit_from_frustration'])} quit from frustration, {pct(v['quit_from_boredom'])} from boredom")
+    for lvl, v in r["dropoff"]["levels"].items():
+        print(f"  level {lvl:>2}: {pct(v['drop'])} of those who reached it quit there, win rate "
+              f"{pct(v['win_rate'])}, last attempt lost {pct(v['last_attempt_lost'])}; truly "
+              f"{pct(v['frustration'])} frustrated, {pct(v['no_game_reason'])} no game reason")
 
 
 def ch27(a) -> None:
@@ -419,7 +552,8 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
-CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 13: ch13,
+CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 12: ch12, 13: ch13,
+            14: ch14,
             27: ch27}
 
 
@@ -427,7 +561,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
     ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
     ap.add_argument("--installs", type=int, default=5000,
-                    help="installs to simulate (Chapter 4) or people (Chapters 6 and 10); default 5,000")
+                    help="installs to simulate (Chapter 4, and 12, 13, and 14 where the default is 20,000) or people (Chapters 6 and 10); default 5,000")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")
@@ -443,6 +577,10 @@ def main() -> None:
                     help="Chapter 9: the dashboard's date, such as 2026-01-20 (default: the last day of installs)")
     ap.add_argument("--stale-levels", type=int, default=None,
                     help="Chapter 10: also check against a level dictionary from an older build with this many levels")
+    ap.add_argument("--replay-days", type=int, default=3,
+                    help="Chapter 11: days to add one at a time as incremental dbt runs (default 3)")
+    ap.add_argument("--window-days", type=int, default=3,
+                    help="Chapter 11: how many days back each incremental run reads (default 3)")
     a = ap.parse_args()
     t = time.time()
     CHAPTERS[a.chapter](a)

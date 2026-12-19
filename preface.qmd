@@ -72,7 +72,6 @@ mind:
 
 Much of it also applies to consumer apps outside games, which share the
 same funnels, retention curves, experiments, and lifetime value problems.
-
 The book's center is free-to-play, live-service games, taught through a
 mobile-style puzzle game. The methods carry over to other genres and
 platforms, but the examples stay in that business, and the book doesn't
@@ -176,7 +175,6 @@ built (confirmed Dec 17; Ch 3 tells it). -->
 
 Four lessons kept repeating over my career in games, and they're the
 reasons for this book.
-
 **You learn game data by working on a game.** Most of the job happens
 before any model: deciding what to log, keeping the game and the data in
 step, tying events to players, and defining a metric everyone agrees on.
@@ -209,7 +207,7 @@ monetization, live ops, and the team itself.
 
 Three books pair well with this one on the games side: one for the science
 of games, one for the business of games, and one for the analytics practice
-behind them.
+behind them:
 
 - **The science of games:** John Hopson, *The Secret Science of Games*, 2023. <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
   Lessons from games research on Halo, Destiny, Age of Empires, and more,
@@ -284,12 +282,29 @@ devices that install the game, the players behind them, and every event
 they produce, and it knows the ground truth behind each one. Figures built
 from simulated data say so.
 
+A few simulator runs stand behind the book's numbers, and
+@tbl-reference-runs lists them. Each chapter's text says which one it
+uses. The reference runs are big enough that the results are stable. The
+Try it exercises use smaller runs, so they finish in a few minutes, and
+their results differ a little.
+
+| Run | Size | Used in | Why |
+|---|---|---|---|
+| Reference lake | 100,000 installs, seed 4 | Chapters 4, 5, 8, 9, and 11 | The main population, one install per person |
+| Messy copy | The reference lake, with late and repeated events | Chapters 8 and 11 | Offline phones and retries, for the pipeline to handle |
+| Identity run | 30,000 people, identity layer on | Chapters 6 and 10 | Reinstalls, second devices, sign-ins, and consent |
+| Exercise lake | 5,000 installs | Chapter 7 and the Try it exercises | Small enough to run in a few minutes |
+
+: The simulator runs behind the book's numbers. {#tbl-reference-runs tbl-colwidths="[17,29,24,30]"}
+
 You can play Gem Garden in your browser at
 <https://bgweber.github.io/GameDataBook/play/>, with nothing to install.
-Everything else runs locally with Docker. Today, `docker compose up
---build` starts the same game on your machine, where you can change its
-levels and rules. The game server, simulator, pipeline, and dashboard are
-added to the same command as their chapters are written. Google Cloud is
+Everything else runs locally with Docker. `docker compose up --build`
+starts the same game on your machine, where you can change its levels and
+rules, and each chapter's exercise is one command,
+`docker compose run --rm try` followed by the chapter's number. The
+browser game, online or local, sends no telemetry. The game server,
+pipeline, and dashboard run on the simulated players' events. Google Cloud is
 the reference architecture, and the chapters on the pipeline show how each
 local piece maps to a managed service.
 
@@ -331,7 +346,6 @@ how.
 Thank you to my dissertation advisors at UC Santa Cruz, Michael Mateas and
 Arnav Jhala, who showed me that games were a serious place to do research,
 and gave me room to follow the data wherever it led.
-
 Thank you to Michael John and Richard Hilleman for supporting my internship
 at Electronic Arts. The work we did on Madden NFL 11 was my first look at
 what player data could tell a game team, and the start of my work in game
@@ -348,7 +362,6 @@ room, and helped bridge a divide that is still too wide.
 Thank you to the user research groups I was part of at Microsoft Studios
 and at Twitch, where I learned that the numbers only tell you what players
 do, and that someone still has to find out why.
-
 Thank you to the analytics community at Zynga, spanning Chartboost, Zynga
 Analytics and Applied AI. Much of what this book teaches about running
 models in live games, I learned there.

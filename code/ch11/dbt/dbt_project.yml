@@ -1,0 +1,29 @@
+# Chapter 11: Gem Garden's pipeline from Chapters 8 and 9 as a dbt
+# project. Same SQL, now as models dbt can order, test, and rebuild in a
+# window of days. Run it with code/ch11/dbt_run.py.
+name: gem_garden
+version: "1.0.0"
+profile: gem_garden
+config-version: 2
+
+flags:
+  send_anonymous_usage_stats: false
+
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "../../../out/ch11/dbt/target"
+log-path: "../../../out/ch11/dbt/logs"
+clean-targets: ["../../../out/ch11/dbt/target"]
+
+vars:
+  lake: "lake"              # folder of the lake, from the repo's top
+  window_days: 3            # Chapter 8's rebuild window
+  through: "2099-12-31"     # last arrival date to read (to replay days)
+  session_gap_min: 30
+
+models:
+  gem_garden:
+    silver:
+      +materialized: incremental
+    gold:
+      +materialized: table

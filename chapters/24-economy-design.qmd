@@ -19,6 +19,18 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+Possible opening story (Ben, Dec 18; details to come): Ascend: Hand of
+Kul (Signal Studios, Microsoft Studios, XBLA Sept 25, 2013, one of the
+first free-to-play Xbox 360 games). It had a single in-game currency, and
+we found a point a few hours in where players often ran out of currency
+and had trouble progressing. Ask Ben: how it was found (funnel, balances,
+playtests), his role and the team's, what changed, and whether it helped.
+If it was found from a progression funnel, a short version can also go in
+Ch 12. Public facts checked Dec 18 (Wikipedia, Giant Bomb, Delisted Games,
+Engadget, Game Informer); GamesIndustry.biz launch interview "Getting a
+better Signal: Bringing F2P to 360 with Ascend" not yet read. Gem Garden
+can reproduce it: coins from first wins against refills and hammers.
+
 What it will cover:
 
 - Sources and sinks, cost curves, and reward pacing.

@@ -334,6 +334,24 @@ consistently, and golden replays recorded from it lock the mistake in.
 Replays guard against change nobody meant to make. Rule tests, written from
 `engine/RULES.md`, check that the behavior is right in the first place,
 and playtests check it's what the designer wanted.
+
+Gem Garden had a bug of exactly this kind until rules v10. Playing on my
+phone, I saw a Sprinkler go off while the board was refilling, after the
+last match of the move, with nothing touching it. The engine's events for
+the move showed the activation, so the client wasn't at fault. When a seed
+pod broke, the engine marked the 3 x 3 around it to clear in the next
+cascade, after gravity and refill. Whatever fell into those cells was
+cleared, and a power-up that fell in fired. That's what `RULES.md` said to
+do, so every replay of those games played back the same and every golden
+replay passed.
+
+A property found the size of it, the kind that property-based testing
+checks (see Frontier Methods). No power-up should fire in a cascade that
+has no match. A random bot played 116,914 moves across every level, and
+406 power-ups broke the rule, all after a seed pod burst. In 250 of them,
+the power-up had fallen into the burst during the refill. Rules v10 clears
+the burst in the same cascade, before gravity, and the same check finds
+none in 117,378 moves. A smaller version now runs with the engine's tests.
 <!-- To do in the engine: add a rule test for the rainbow tie-break, and
 grow the golden suite with bot-generated replays that cover the specials.
 Then update this section. -->

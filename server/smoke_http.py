@@ -79,7 +79,7 @@ def event(install, name, payload, minutes, session, seq, consent=True, **extra):
     e = {"event_id": str(uuid.uuid4()), "event_name": name, "schema_version": 1,
          "client_ts": (BASE + timedelta(minutes=minutes)).isoformat().replace("+00:00", "Z"),
          "seq": seq, "install_id": install, "account_id": None, "client_session_id": session,
-         "app_version": "1.0.1", "rules_version": 9, "platform": "ios",
+         "app_version": "1.0.1", "rules_version": 10, "platform": "ios",
          "consent": {"analytics": consent}, "payload": payload}
     e.update(extra)
     return e

@@ -1,0 +1,17 @@
+version: 2
+
+# Tests on the tables built from silver. The tests on each event's own
+# columns are generated from its contract (models/silver/contracts.yml).
+models:
+  - name: attempts
+    columns:
+      - name: attempt_id
+        data_tests: [unique, not_null]
+  - name: installs
+    columns:
+      - name: install_id
+        data_tests: [unique, not_null]
+  - name: daily
+    columns:
+      - name: event_date
+        data_tests: [unique, not_null]

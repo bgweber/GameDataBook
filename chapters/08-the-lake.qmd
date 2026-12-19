@@ -323,14 +323,15 @@ COPY (
     CAST(COALESCE(client_ts, server_ts) AS DATE)
       AS event_date
   FROM read_parquet('lake/bronze/level_end/*/*.parquet',
-                    hive_partitioning = true)
+                    hive_partitioning = true,
+                    union_by_name = true)
   QUALIFY row_number() OVER (
     PARTITION BY event_id ORDER BY server_ts) = 1
 ) TO 'lake/silver/level_end'
   (FORMAT parquet, PARTITION_BY (event_date));
 ```
 
-Four things happen in it:
+Five things happen in it:
 
 - `payload.*` turns the event's payload, a nested structure that differs
   for each event, into ordinary columns: `level_id`, `result`, `score`,
@@ -347,6 +348,10 @@ Four things happen in it:
   30 days behind it.
 - `analytics_consent` and `signed_in` are carried as columns on every
   row, for reasons covered below.
+- `union_by_name` builds one schema from every file's columns. Without
+  it, DuckDB takes the schema of the first file and drops any field that
+  only later files have, which is what happens to a field a new release
+  adds. @sec-the-pipeline-at-scale shows it on a simulated release.
 
 The rest of silver follows the same pattern. Sessions come from the
 heartbeat query in @sec-telemetry-design, run on silver heartbeats. Each
@@ -463,7 +468,8 @@ revenue.
 
 Nothing in Gem Garden's lake is a toy version of the real thing. The
 layers, the queries, and the rules are the ones a studio uses. What
-changes at scale is where the pieces run:
+changes at scale is where the pieces run, which
+@sec-the-pipeline-at-scale builds out in full:
 
 - The folders become object storage in a cloud, and the files are written
   by a collector or a stream rather than a simulator.
@@ -475,8 +481,6 @@ changes at scale is where the pieces run:
   and their lineage.
 - DuckDB gives way to Spark, a cloud warehouse, or both, reading the same
   files.
-
-@sec-the-pipeline-at-scale builds the same pipeline that way.
 
 ## Frontier Methods
 
@@ -573,7 +577,7 @@ consent on every row, and matches the simulator's truth exactly.
 With clean tables in hand, we can count. Next, we define the core metrics
 of a free-to-play game and build the dashboard that reports them.
 
-[^c08-platform-evolution]: Ben Weber, "The Platform Evolution of Game Analytics," Medium. <!-- https://medium.com/p/4b9efcb4a093 TODO: add the year (2018?) -->
+[^c08-platform-evolution]: Ben Weber, "The Platform Evolution of Game Analytics," Medium, April 8, 2018. <!-- https://medium.com/p/4b9efcb4a093 -->
 
 [^c08-bf1-beta]: Electronic Arts, "Thank You for Playing the Battlefield 1 Open Beta," EA News, September 15, 2016. 13.2 million players, the biggest beta in EA's history. <!-- https://www.ea.com/news/thank-you-for-playing-the-battlefield-1-open-beta --> The dates August 30 to September 8 are from GameSpot, "Battlefield 1 Beta Was Most Successful in EA History, Had More Than 13 Million Players," 2016. <!-- https://gamespot.com/articles/battlefield-1-beta-was-most-successful-in-ea-histo/1100-6443621/ -->
 

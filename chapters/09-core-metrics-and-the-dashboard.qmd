@@ -170,7 +170,9 @@ Each definition hides a decision:
   retention was 2.6%, against 5.8% for the people behind those installs.
 - **Gross or net.** ARPDAU and ARPPU here use net revenue: what players
   paid, less the store's share. The store fee is an assumption, 30% in
-  Gem Garden's code, and it's one constant to change. The book uses net
+  Gem Garden's code, and it's one constant to change. Net here is before
+  refunds and chargebacks. The simulator's lake has none, and
+  @sec-the-lake describes how the pipeline would take them off. The book uses net
   revenue wherever revenue is compared to cost, as @sec-predicting-ltv
   and @sec-user-acquisition-and-attribution do.
 

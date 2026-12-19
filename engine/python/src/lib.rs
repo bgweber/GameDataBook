@@ -1,7 +1,7 @@
 //! Thin PyO3 wrapper. Everything crosses the boundary as JSON strings so the
 //! Python API matches the WASM API; match3/__init__.py adds the Python face.
 
-use match3_core::{bot_play, Game, Level, Move, RULES_VERSION};
+use match3_core::{bot_play_combo, Event, Game, Level, Move, RULES_VERSION};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -93,9 +93,24 @@ impl RawGame {
 /// returns the outcome as JSON: status, moves used, score, the moves played,
 /// the final view's goals, and the state hash.
 #[pyfunction]
-fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64) -> PyResult<String> {
+#[pyo3(signature = (level_json, seed, skill, bot_seed, combo=0.0))]
+fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64, combo: f64) -> PyResult<String> {
     let level = Level::from_json(level_json).map_err(err)?;
-    let (g, moves) = bot_play(&level, seed, skill, bot_seed);
+    let (g, moves) = bot_play_combo(&level, seed, skill, bot_seed, combo);
+    // Power-ups made, fired, and combined, from a replay of the same moves
+    // (the detailed telemetry a playtest build logs, Chapter 12).
+    let (mut made, mut fired, mut combos) = (0u32, 0u32, 0u32);
+    let mut r = Game::new(level.clone(), seed).map_err(err)?;
+    for m in &moves {
+        for e in r.step(m).map_err(err)? {
+            match e {
+                Event::SpecialCreated { .. } => made += 1,
+                Event::SpecialActivated { .. } => fired += 1,
+                Event::Combined { .. } => combos += 1,
+                _ => {}
+            }
+        }
+    }
     let view = g.view();
     Ok(serde_json::json!({
         "status": g.status,
@@ -104,6 +119,9 @@ fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64) -> PyRe
         "moves": moves,
         "goals": view["goals"],
         "state_hash": format!("{:016x}", g.state_hash()),
+        "power_ups_made": made,
+        "power_ups_fired": fired,
+        "combos": combos,
     })
     .to_string())
 }

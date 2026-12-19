@@ -36,6 +36,7 @@ fn blank(rows: usize, cols: usize, moves: u32) -> Level {
         hammers: None,
         storm_moves: None,
         acorn_drops: None,
+        start_powerups: None,
     }
 }
 
@@ -119,6 +120,36 @@ fn initial_board_has_no_matches_and_a_move() {
             }
         }
     }
+}
+
+#[test]
+fn start_powerups_replace_plain_gems() {
+    let mut lv = level("level_004.json");
+    let before = Game::new(lv.clone(), 3).unwrap();
+    lv.start_powerups = Some(vec!["hose".into(), "rainbow".into()]);
+    let a = Game::new(lv.clone(), 3).unwrap();
+    let b = Game::new(lv.clone(), 3).unwrap();
+    assert_eq!(a.state_hash(), b.state_hash(), "the same seed places them the same way");
+    let (mut hoses, mut rainbows, mut changed) = (0, 0, 0);
+    for r in 0..lv.rows {
+        for c in 0..lv.cols {
+            let (t, t0) = (a.tile(r, c), before.tile(r, c));
+            if t != t0 {
+                changed += 1;
+                let t = t.unwrap();
+                assert_eq!(t.color, t0.unwrap().color, "a start power-up keeps the gem's color");
+                match t.special {
+                    Special::LineRow | Special::LineCol => hoses += 1,
+                    Special::Rainbow => rainbows += 1,
+                    s => panic!("unexpected {s:?}"),
+                }
+            }
+        }
+    }
+    assert_eq!((hoses, rainbows, changed), (1, 1, 2), "exactly the two power-ups, nothing else moved");
+    // Without the field nothing is drawn, so the board is the one levels always had.
+    lv.start_powerups = None;
+    assert_eq!(Game::new(lv, 3).unwrap().state_hash(), before.state_hash());
 }
 
 #[test]
@@ -987,12 +1018,50 @@ fn a_seed_pod_bursts_and_clears_around_it() {
     let burst: Vec<[u8; 2]> = ev
         .iter()
         .find_map(|e| match e {
-            Event::Cleared { cascade: 2, tiles } => Some(tiles.iter().map(|t| t.cell).collect()),
+            // Rules v10: the burst clears in the same cascade, before gravity.
+            Event::Cleared { cascade: 1, tiles } => Some(tiles.iter().map(|t| t.cell).collect()),
             _ => None,
         })
         .unwrap();
     for cell in [[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2], [3, 3]] {
         assert!(burst.contains(&cell), "{cell:?}");
+    }
+}
+
+/// Through rules v9 a seed pod's burst cleared its cells in the next
+/// cascade, after the refill, so a power-up that fell into them fired with
+/// nothing touching it. Now every power-up that fires after cascade 1 does so
+/// in a cascade that has a match (bug report, Dec 18, 2026).
+#[test]
+fn no_power_up_fires_in_a_cascade_without_a_match() {
+    for (name, lv) in levels_in("") {
+        if !lv.layout.iter().any(|row| row.contains(['7', '8', '9'])) {
+            continue;
+        }
+        for seed in 0..40 {
+            let mut g = Game::new(lv.clone(), seed).unwrap();
+            let mut pick = Pcg32::new(seed, 7);
+            while g.status == Status::InProgress {
+                let swaps = g.legal_swaps();
+                let mv = swaps[pick.below(swaps.len() as u32) as usize];
+                let ev = g.step(&mv).unwrap();
+                let matched: std::collections::BTreeSet<u32> = ev
+                    .iter()
+                    .filter_map(|e| match e {
+                        Event::Matched { cascade, .. } => Some(*cascade),
+                        _ => None,
+                    })
+                    .collect();
+                for e in &ev {
+                    if let Event::SpecialActivated { cascade, cell, .. } = e {
+                        assert!(
+                            *cascade < 2 || matched.contains(cascade),
+                            "{name} seed {seed}: {cell:?} fired in cascade {cascade} with no match"
+                        );
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -85,15 +85,26 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Snowplow, Supercell case study. <!-- https://snowplow.io/customers/supercell -->
 - AWS, Supercell case study. <!-- https://aws.amazon.com/solutions/case-studies/supercell/ -->
 - Census, Activision customer story. <!-- https://www.getcensus.com/customer-stories/activision -->
+- Ben Weber, "Approaches for Building Real-Time ML Systems," Medium. <!-- https://medium.com/p/79ea0e340269 -->
+- Ben Weber, "OnPrem vs Public Cloud for AdTech ML," Medium. <!-- https://medium.com/p/3fb4568bd589 -->
+- "Lessons Learned: Building a Scalable Game Analytics Platform at Netflix," Data + AI Summit. <!-- https://www.databricks.com/dataaisummit/session/lessons-learned-building-scalable-game-analytics-platform-netflix -->
 
 ## Understanding Players, Quantitative and Qualitative
 
 - Nathan Blau (Riot Games), "Data Informed Decisions with the Champions of League of Legends," GDC. Telemetry on more than 140 champions combined with player sentiment from a survey. <!-- https://gdcvault.com/play/1026252 -->
 - John Hopson, *The Secret Science of Games* (2023), "Fable's Golden Path". <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
+- Ben Weber, "Data Science for Startups: Exploratory Data Analysis," Medium. <!-- https://medium.com/p/70ac1815ddec -->
+- Ben Weber, "10 Years of Data Science Visualizations," Medium. <!-- https://medium.com/p/af1dd8e443a7 -->
+- Apple, "Onboarding for Games," App Store developer guidance. <!-- https://developer.apple.com/app-store/onboarding-for-games/ -->
 - Amplitude, "Zynga Analytics at its Peak". <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
 - "Incremental Data Science for Mobile Game Development". <!-- https://medium.com/data-science/incremental-data-science-for-mobile-game-development-955bb059e8a6 -->
 - Drachen, Mirza-Babaei, and Nacke (eds.), *Games User Research*, Oxford University Press, 2018. <!-- https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research -->
 - AIPT, review of *The Secret Science of Games*. <!-- https://aiptcomics.com/2023/07/21/secret-science-of-games-video-review/ -->
+- Ben Weber and Michael John, "Mining the Madden Experience: Applying Machine Learning to Telemetry" (slides). <!-- https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412 -->
+- Ben Weber, "Productizing ML Models with Dataflow," Medium. <!-- https://medium.com/p/99a224ce9f19 -->
+- Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015." Includes Rovio's case study on reactivating lapsing Angry Birds players. <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
+- Bill Grosso (Scientific Revenue), "Knowing How People Are Playing Your Game Gives You the Winning Hand" (slides). Predicting churn and finding high spenders early. <!-- https://www.slideshare.net/slideshow/knowing-how-people-are-playing-your-game-gives-you-the-winning-hand/126734682 -->
+- Nick Lim (Sonamine), "Predicting Player Behaviors: Lessons from TelCo's & Finance," GDC. Churn and upsell prediction borrowed from telecoms and finance. <!-- https://www.gdcvault.com/play/1015110 -->
 - Zixiao Kang (NetEase), churn analysis in Naraka: Bladepoint, GDC 2022. <!-- https://gdcvault.com/play/1027557/All-Roads-Lead-to-Rome -->
 - Michael Lenz (InnoGames), "Beyond Spreadsheets," GDC Europe 2014. <!-- https://gdcvault.com/play/1020883/Beyond-Spreadsheets-How-to-Generate -->
 - Mathew Varghese (Activision), "Machine Learning Aimbot Detection in Call of Duty," Data + AI Summit 2025. <!-- https://databricks.com/dataaisummit/session/machine-learning-aimbot-detection-call-duty -->

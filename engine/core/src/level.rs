@@ -46,7 +46,17 @@ pub struct Level {
     /// the layout. The acorn goal counts both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acorn_drops: Option<u32>,
+    /// Power-ups placed on the board when the level starts, a start booster:
+    /// "hose" (a Garden Hose, its direction from the game's RNG), "sprinkler",
+    /// "rainbow", or "butterfly". Each replaces a plain gem chosen with the
+    /// game's RNG, never on moss, vines, or an obstacle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_powerups: Option<Vec<String>>,
 }
+
+/// The power-up names a level's `start_powerups` can use.
+pub const START_POWERUPS: [&str; 4] = ["hose", "sprinkler", "rainbow", "butterfly"];
+pub const MAX_START_POWERUPS: usize = 6;
 
 pub const DEFAULT_HAMMERS: u32 = 3;
 
@@ -77,6 +87,14 @@ impl Level {
         }
         if self.colors < MIN_COLORS || self.colors > MAX_COLORS {
             return Err(format!("colors must be {MIN_COLORS} to {MAX_COLORS}"));
+        }
+        if let Some(list) = &self.start_powerups {
+            if list.len() > MAX_START_POWERUPS {
+                return Err(format!("at most {MAX_START_POWERUPS} start power-ups"));
+            }
+            if let Some(bad) = list.iter().find(|n| !START_POWERUPS.contains(&n.as_str())) {
+                return Err(format!("unknown start power-up {bad:?}"));
+            }
         }
         if self.layout.len() != self.rows {
             return Err("layout must have one string per row".into());

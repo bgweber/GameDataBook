@@ -3,9 +3,7 @@
   - research-methods-map: where common games research methods sit, after
     the Nielsen Norman Group's landscape of user research methods
   - death-heatmap: an illustrative heatmap of player deaths on a level
-  - survey-bias: an in-game survey on stand-in data (to be replaced with the
-    simulator's players), showing nonresponse bias and a correction that
-    links answers to telemetry
+  - (survey-bias is drawn by ch13_research_figures.py, from simulated players)
   - segment-profile: segments found by clustering stand-in telemetry, with
     linked survey motivations, as a heatmap of z-scores
 """
@@ -112,44 +110,8 @@ fig.subplots_adjust(left=0.02, right=0.98, top=0.9, bottom=0.04)
 save(fig, "death-heatmap", note="Illustrative, not from a real game")
 print("arena share", round(arena, 3))
 
-# 3. Survey nonresponse bias ---------------------------------------------------
-rng = np.random.default_rng(7)
-N = 20000
-sat = rng.normal(0, 1, N)                                    # true satisfaction
-days = np.clip(np.round(3.5 + 1.4 * sat + rng.normal(0, 1.6, N)), 0, 7)   # days played last week
-spend = rng.random(N) < 1 / (1 + np.exp(-(-3.2 + 0.6 * sat)))             # paid this month
-rating = np.clip(np.round(3.1 + 0.9 * sat + rng.normal(0, 0.6, N)), 1, 5)  # 1 to 5 stars
-# Players see the survey only when they play, and engaged players answer more.
-p_resp = 1 / (1 + np.exp(-(-4.0 + 0.45 * days + 0.25 * sat)))
-resp = rng.random(N) < p_resp
-true_mean, raw_mean = rating.mean(), rating[resp].mean()
-# Correction: model response from telemetry, then weight answers by 1 / p.
-from sklearn.linear_model import LogisticRegression
-X = np.column_stack([days, spend])
-model = LogisticRegression().fit(X, resp)
-w = 1 / model.predict_proba(X[resp])[:, 1]
-corr_mean = np.average(rating[resp], weights=w)
-print(dict(true=round(true_mean, 2), raw=round(raw_mean, 2), corrected=round(corr_mean, 2),
-           response_rate=round(resp.mean(), 3)))
-
-fig, (a, b) = plt.subplots(1, 2, figsize=(6.6, 3.3), dpi=200, gridspec_kw={"width_ratios": [1.1, 1], "wspace": 0.45})
-dd = np.arange(0, 8)
-rate = [resp[days == d].mean() * 100 for d in dd]
-a.bar(dd, rate, color=BLUE, width=0.7)
-a.set_xticks(dd); a.set_xlabel("Days played last week"); a.set_ylabel("Answered the survey (%)")
-a.grid(axis="y", color=GRID); a.set_axisbelow(True)
-a.set_title("A  Who answers", loc="left", fontsize=11.5, fontweight="bold", color=INK)
-vals = [("Everyone\n(truth)", true_mean, INK2), ("Survey\nanswers", raw_mean, ORANGE), ("Weighted by\ntelemetry", corr_mean, AQUA)]
-b.axhline(true_mean, color=INK2, lw=1, ls="--")
-for i, (lab, v, c) in enumerate(vals):
-    b.plot(i, v, "o", ms=11, color=c, mec="white", mew=1.5, zorder=3)
-    b.text(i, v + 0.06, f"{v:.2f}", ha="center", va="bottom", fontsize=10, color=INK)
-b.set_xticks(range(3), [v[0] for v in vals], fontsize=9.5); b.tick_params(axis="x", length=0)
-b.set_xlim(-0.6, 2.6); b.set_ylim(2.8, 3.9); b.set_ylabel("Average rating (1 to 5)")
-b.grid(axis="y", color=GRID); b.set_axisbelow(True)
-b.set_title("B  What they say", loc="left", fontsize=11.5, fontweight="bold", color=INK)
-fig.subplots_adjust(left=0.1, right=0.98, top=0.88, bottom=0.2)
-save(fig, "survey-bias", note="Stand-in data")
+# 3. The survey figure (survey-bias) is drawn from the simulator's players
+#    by scripts/figures/ch13_research_figures.py.
 
 # 4. Segment profile (stand-in data) ---------------------------------------------
 # Four hidden player types generate telemetry. K-means on standardized

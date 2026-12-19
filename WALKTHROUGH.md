@@ -50,7 +50,9 @@ docker compose run --rm try 7     # replay simulated players through the game se
 docker compose run --rm try 8     # build the lake's silver and gold, then again on messy events
 docker compose run --rm try 9     # the core metrics, the user walk, and the dashboard
 docker compose run --rm try 10    # lineage, checks between layers, and deletion requests
+docker compose run --rm try 11    # what the lake weighs at scale, and the pipeline as dbt models
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
+docker compose run --rm try 14    # churn labels, a churn model, retention drivers, and who to target
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
 
@@ -64,6 +66,8 @@ to the server's day. `try 8 --offline 0.2` sends a fifth of
 sessions late instead of 4%, and `try 9 --as-of 2026-01-20` shows the
 dashboard earlier in the game's first month. `try 10 --stale-levels 40`
 also checks the lake against a level dictionary from an older build.
+`try 11 --replay-days 5 --window-days 1` adds five incremental days, each
+reading one day back.
 
 What to expect, and how long each takes on a laptop:
 
@@ -140,8 +144,51 @@ What to expect, and how long each takes on a laptop:
   found, with 3 requests leaving 3 installs behind; and all 20 checks pass
   on the cleaned lake. With `--stale-levels 40`, the dictionary check
   also fails, on 578 levels and 45.2% of attempts.
-- **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
-  3.20 after weighting.
+- **`try 11`** (one to two minutes): one active player-day is 55.0 events,
+  30.2 KB as JSON and 4.9 KB as Parquet, and the busiest minute is 2.50
+  times the day's average; at 10 million DAU that's 549,533,324 events a
+  day, 15,901 a second at peak, and 17.79 TB of Parquet a year; rebuilding
+  everything reads 8.6 times the bronze of a 3-day window over 61 days (44
+  times on the last day); the dbt project has 14 models and 76 tests, and
+  a full build through March 4 plus incremental runs through March 7 pass
+  every test; gold and silver match the scripts row for row; one day's
+  arrivals reach back up to 7 event dates, 9 days at most; running the
+  last day again changes 0 of 14 tables; dbt's lineage and Chapter 10's
+  both have 26 edges; and the simulated release keeps `hints_shown` when
+  bronze is read by name and drops it with the first file's schema, the
+  win rate after the rename is 35.2% ignoring the version and 67.0%
+  reading by version (67.0% true), and 1 of 14 contract tests on
+  `level_end` fails, on 12,039 rows.
+- **`try 12`** (about two minutes): on 20,000 installs, 96.4% win level 1,
+  77.3% win level 3, 46.9% win level 10, and 19.1% play on day 7; won
+  level 3 of those who started it is 94.6% to 96.4% in every build and
+  phone except build 1.1.0 on phone C, at 55.5%, where 69.7% of level 3
+  starts have no end; the bug's 1,321 players won level 3 46.6% of the
+  time against 79.7% without it (their revenue, $341 against $257, is
+  noise at this size); in the 100-player playtest, 93.0% had combined two
+  power-ups by attempt 3 but 3.0% had learned to plan combos, combos per
+  attempt were 0.858 before learning and 1.564 after, and a player's own
+  rate finds learners with AUC 0.821.
+- **`try 13`** (under a minute): on 20,000 installs, 3,931 players are
+  shown the day-7 survey and 627 answer (16.0%), from 1.8% of players who
+  played one day of their first week to 28.8% of those who played all
+  seven; enjoyment is 3.39 true, 3.59 in the survey, and 3.62 weighted and
+  doubly robust; "too hard" is 38.3% true, 29.8% in the survey, 37.3%
+  weighted, and 36.1% doubly robust; players who said too hard won 63.0%
+  in week one and 18.2% quit from frustration within 14 days; and on
+  levels 1 to 4, 89% to 97% of quitters left for no game reason, against
+  68.2% frustrated on level 49.
+- **`try 14`** (about three minutes): on 20,000 installs, the churn label
+  is right for 68.7%, 90.4%, 97.2%, and 99.3% of labeled players with 3,
+  7, 14, and 28 idle days (589 on a break at 3 days); the churn model's
+  AUC is 0.718 against the label and 0.568 against who truly quits by day
+  21; for easier levels the driver model predicts -0.10 days played and
+  the truth is -0.07, for harder levels +0.05 and -0.07; two weeks of
+  start boosters cost 0.64 days a player in the pilot, +0.80 for players
+  who would quit from frustration and -1.83 for boredom; and offered to
+  250 players by each rule, every rule loses days, the uplift rule least
+  of the model-based ones (-0.14), because the pilot is too small. With
+  100,000 installs the uplift rule gains (+0.26).
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
   of 12 campaign decisions agreeing.
 
@@ -449,15 +496,109 @@ To reproduce the chapter's figures:
 python scripts/figures/ch10_figures.py
 ```
 
+## Chapter 11: The Same Pipeline at Scale
+
+Chapter 11 works on the 5,000-install lake from Chapter 4 and its messy
+copy from Chapter 8. Measure what a player-day weighs and what a daily run
+reads, then run the pipeline as dbt models:
+
+```
+docker compose run --rm python code/ch11/scale.py lake
+docker compose run --rm python code/ch11/dbt_run.py lake_messy --replay-days 3
+docker compose run --rm python code/ch11/schema_change.py lake_messy
+```
+
+`dbt_run.py` writes the dbt project's models into `code/ch11/dbt/models/`
+from Chapter 8 and 9's SQL and the event contracts; don't edit them by
+hand. Expected: the numbers in the `try 11` summary above. Results are in
+`out/ch11/`: `scale_<lake>.json`, `dbt_<lake>.json`, `schema_<lake>.json`, and the DuckDB file
+dbt built, in `dbt/`. To run dbt yourself on the generated project:
+
+```
+docker compose run --rm --entrypoint dbt python build --project-dir code/ch11/dbt --profiles-dir code/ch11/dbt --vars "{lake: lake_messy}"
+```
+
+To reproduce the chapter's figures:
+
+```
+python scripts/figures/ch11_figures.py
+```
+
+## Chapter 12: Funnels and the First-Time User Experience
+
+Chapter 12 runs the simulator in memory: the released game (100,000
+installs, with a crash on level 3 in build 1.1.0 on phone C, and players
+learning to combine power-ups), the same players without the bug, the
+same players with no one learning, and a playtest of 400 players with
+every attempt played on the engine:
+
+```
+docker compose run --rm python code/ch12/ftue.py
+python scripts/figures/ch12_figures.py
+```
+
+It takes about 11 minutes and writes `out/ch12/ftue.json` and the
+playtest's attempts (`ftue_playtest.parquet`). Expected: the funnel at
+96.5%, 89.3%, 84.1%, 78.2%, 62.9%, 47.9%, 36.3%, and 19.6%; won level 3
+of started at 55.3% for build 1.1.0 on phone C and about 95% elsewhere,
+with 69.8% of that group's level 3 starts unended; the bug's 6,462
+players at 46.7% against 80.4% won level 3 and $996 against $1,549; 27.7%
+learn to combine, adding 5.1 levels for them (74.8 against 69.7); in the
+playtest, 0.854 combos per attempt before learning and 1.592 after, AUC
+0.846. `try 12` runs the quick version (20,000 installs, 100 playtesters).
+
 ## Chapter 13: Mixed Methods
 
-Save the chapter's survey snippet as `survey.py` and run it:
+Chapter 13 runs the simulator in memory, like Chapter 14, because the
+survey needs each player's hidden frustration and boredom:
 
 ```
-docker compose run --rm python survey.py
+docker compose run --rm python code/ch13/research.py --installs 20000 --out research_try.json
 ```
 
-Expected: `truth 3.10`, `survey 3.61`, and `weighted 3.20`.
+Expected: the numbers in the `try 13` summary above, in
+`out/ch13/research_try.json`. The reference run, 100,000 installs, takes
+about a minute and a half:
+
+```
+docker compose run --rm python code/ch13/research.py
+python scripts/figures/ch13_research_figures.py
+python scripts/figures/ch13_figures.py
+```
+
+The first figure script draws the survey figure from
+`out/ch13/research.json`; the second draws the methods map, the
+illustrative heatmap, and the segment profile (still stand-in data).
+
+## Chapter 14: Retention and Churn
+
+Chapter 14 runs the simulator in memory instead of reading a lake, because
+it needs the same players played again with one thing changed:
+
+```
+docker compose run --rm python code/ch14/retention.py --installs 20000 --out retention_try.json
+```
+
+Expected: the numbers in the `try 14` summary above, in
+`out/ch14/retention_try.json`. The reference run, 100,000 installs, takes
+about 13 minutes and about 4.5 GB of memory:
+
+```
+docker compose run --rm python code/ch14/retention.py
+python scripts/figures/ch14_figures.py
+```
+
+It writes `out/ch14/retention.json`, which every number in the chapter
+comes from. To try another offer, change `OFFER` at the top of the script
+(`start_powerups` is the chapter's start booster; `refills` gives free
+refills of lives a day; `ease` adds to the player's effective skill). The
+start booster's win rates come from the engine, from the `engine/` folder:
+
+```
+docker compose run --rm --entrypoint sh cargo -c "cargo run --release --example skill_rates levels 100 0,0.1,0.2,0.3,0.4,0.5,0.6,0.8,1 hose,rainbow > ../sim/data/skill_rates_boost.csv"
+```
+
+(about 8 minutes on two cores), then `docker compose run --rm sim --stamp`.
 
 ## Chapter 27: Predicting LTV
 
@@ -484,6 +625,7 @@ longer. To reproduce them, raise the sizes:
 | 8 | the Chapter 4 command, then `pipeline.py lake`, `mess.py lake lake_messy`, and `pipeline.py lake_messy` | a few minutes after the simulation | 5 GB more |
 | 9 | after Chapter 8, `metrics.py lake` and `dashboard.py lake` | under a minute | small |
 | 10 | the Chapter 6 command, then the Chapter 10 scripts on `lake_identity` | a few minutes after the simulation | 2.5 GB more |
+| 11 | after Chapter 8, `scale.py lake`, `dbt_run.py lake_messy --replay-days 3`, and `schema_change.py lake_messy` | about 12 minutes | 3.5 GB more |
 
 Then run the same scripts as above. With 100,000 installs, expect 11,358,639
 heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229
@@ -498,6 +640,17 @@ withdrawal; 145 payers with no client install event ($1,242.00 of
 $10,163.06); 300 deletion requests resolving to 367 installs; 165 replay
 rows found after the rebuild; 25 of 392 installs missed; and 816 levels
 and 43.9% of attempts failing the check against a 40-level dictionary.
+From Chapter 11's scripts on the 100,000-install lake and its messy copy,
+expect 53.6 events, 29.5 KB of JSON, and 4.7 KB of Parquet per active
+player-day, a busiest minute 1.78 times the average, and 93 GB of bronze
+read over 61 days by full rebuilds against 10.9 GB with a 3-day window;
+then 14 models and 76 tests passing on every run, every table matching
+the scripts, arrivals reaching back up to 12 event dates, 14 days, no
+table changed by a rerun, and 26 lineage edges in both graphs. From
+`schema_change.py lake_ref_messy`, expect `hints_shown` on 826,849
+attempts in silver, a win rate after February 19 of 33.8% ignoring the
+version and 66.7% reading by version, and 252,320 rows outside the
+contract.
 
 The simulator runs on one core, so time grows with the number of installs.
 Anything in between works too, and the shape of every result holds well

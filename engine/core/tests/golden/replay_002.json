@@ -157,22 +157,22 @@
       "type": "swap"
     }
   ],
-  "rules_version": 9,
+  "rules_version": 10,
   "seed": 2,
   "state_hashes": [
-    "335b83eae5e5e6f5",
-    "b77032da007752d5",
-    "12a3e054b80d502f",
-    "bcad172ae3d0713e",
-    "49df8e354e2986c1",
-    "2c7ef4230cc11a2a",
-    "132dc67f8d5a772d",
-    "226e75ca3335cd4c",
-    "5b35f6b916c7e54c",
-    "29c5ded7cc76ba26",
-    "4a6773dba497fb68",
-    "0ad2d6dc725b90f5",
-    "bbe8c1f1ae8c28e4",
-    "9c169ab49208cc72"
+    "de41f5d994779b62",
+    "fa130c5401d20162",
+    "78b9b05270b1d4bc",
+    "5090bceda6a24791",
+    "0e134a5addd7bd9a",
+    "3d6a736d69d27e41",
+    "7645affd5d057dd6",
+    "741a5061caef9ec3",
+    "c15166ccb1cc4793",
+    "43020a4483da1951",
+    "960208dbecf2dbaf",
+    "1f3678d95584a2f2",
+    "58cf67c72ce224f7",
+    "edd889f2cb105fb5"
   ]
 }

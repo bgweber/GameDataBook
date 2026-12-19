@@ -50,11 +50,14 @@ reference for every style and build question).
 | Ch 8, The Lake | First draft (Dec 17) | Ben's Battlefield 1 beta story (EA, 2016); pipeline in `code/ch08/` (DuckDB), numbers from the 100,000-install lake and its messy copy (`out/ch08/`); figures from `ch08_figures.py`; `try 8` |
 | Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
 | Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
-| Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
+| Ch 11, The Same Pipeline at Scale | First draft (Dec 18) | Ben's Windfall Data story (2017 to 2018, Dataflow, two-person team with the CTO), his GameAnalytics pipeline (2018, before Zynga), and Windfall today (Vertex AI Pipelines, two-tower model with conversion and amount heads, BigQuery ML scoring ONNX); scale estimate in `code/ch11/scale.py`; the pipeline as dbt models generated from Ch 8 and 9's SQL and tested from the contracts (`code/ch11/dbt_run.py`, `code/ch11/dbt/`); numbers from `lake_ref` and `lake_ref_messy` (`out/ch11/`); figures from `ch11_figures.py` and `ch11_flow.py` (the phone-to-destination flow, Ben's request Dec 18, no chapter numbers on it); `try 11` |
+| Ch 12, Funnels and the First-Time User Experience | First draft (Dec 18) | Ben's Sunset Overdrive story (telemetry from the vertical slice, Xbox One pipeline, arena encounter, playtests and telemetry confirmed players weren't using traversal as intended, constrained early areas, x/y/z of jumps and heartbeats in playtest builds only, paths vs Ryse's heatmap, interactions used vs areas reached), Jet Grind Radio via Drew Murray, Fable II's trail and Hopson's quoted line; numbers from `code/ch12/ftue.py` (`out/ch12/ftue.json`); figures from `ch12_figures.py`; `try 12` |
+| Ch 13, Mixed Methods | First draft, revised Dec 18 | Ben's *Ryse* story told in full (Crytek's launch deadline, research alone not enough, Microsoft test engineers getting the telemetry hooks in, the heatmap that got the spike fixed; Sunset Overdrive dropped); survey and drop-off on simulated players from `code/ch13/research.py` (`out/ch13/research.json`, survey figure from `ch13_research_figures.py`); segment profile still stand-in; `try 13` |
+| Ch 14, Retention and Churn | First draft (Dec 18) | Ben's SOE story (Sonamine replaced by an in-house churn model in DC Universe Online, paired with a membership conversion model, discount offers by email and in-game message, a simplified uplift model), AutoModel limited to churn, first purchase, and repeat purchase, Madden from the paper only; every number from `code/ch14/retention.py` (simulator in memory, `out/ch14/retention.json`); figures from `ch14_figures.py`; `try 14` |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
 
-The game (Rust engine, web client, Docker) is built at rules v9. The player
+The game (Rust engine, web client, Docker) is built at rules v10. The player
 simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below),
 with an identity layer for Chapter 6 (Dec 16; see "Identity layer" below).
 The game server (`server/gemserver`, Ch 7) is built (Dec 17), and the
@@ -198,6 +201,188 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   `server/test_ch07.ps1` passes everything else on Ben's laptop in 15
   minutes; try 7 --flood took 255 s there, 128 s after keep-alive.
 
+### Ch 11, The Same Pipeline at Scale (Dec 18, 2026)
+
+- **Opening (Ben, Dec 18):** Windfall Data 2017 to 2018 (Ben corrected
+  2016): first hands-on work in production pipeline code; Cloud Dataflow
+  on GCP; read raw sources on Cloud Storage instead of waiting for a data
+  engineering team, because it was Ben and the CTO; before Spark, now his
+  default. GameAnalytics (repo commit March 2018; Game Developer post
+  April 1, 2018), built before Zynga (June 2018): a small studio from zero
+  to production; Dataflow because fully managed and its parts fit
+  (Pub/Sub, BigQuery, GCS sinks); never tested at scale. Windfall today:
+  Vertex AI Pipelines; a two-tower model co-trained with conversion and
+  amount heads; Spark prep, GPU training, model registry for champion and
+  challenger; some pipelines use BigQuery for prep and BigQuery ML to
+  score the ONNX model with no Spark and no GPU scoring. Keep Windfall
+  general: no clients, data, or results.
+- **Code:** `code/ch11/scale.py` (events and bytes per active player-day,
+  JSON from a 20,000-row sample per event, busiest minute against the
+  day's mean, scaled to 0.1M, 1M, 10M DAU; bronze read by daily runs,
+  full against a 3-day window of arrival partitions). `code/ch11/dbt_run.py`
+  generates `code/ch11/dbt/models/` from `pipeline.py` and `metrics.py`
+  SQL (silver events incremental, `delete+insert` on event_id, window by
+  arrival date, an anti-join keeps first copies from before the window),
+  generates `models/silver/contracts.yml` from `events/contracts/`
+  (unique and not-null event_id, required not-null, enum accepted_values),
+  and keeps Ch 10's checks as SQL tests in `dbt/tests/`. It builds through
+  the day before the last N arrival days, adds N incremental runs, and
+  compares every gold and silver table with the scripts' (EXCEPT ALL).
+  dbt-core 1.12.8 and dbt-duckdb 1.12.0 pinned in tools/requirements.txt
+  (checked with pip check in Python 3.11): **rebuild the image**.
+- **Numbers:** 31,281,435 events, 583,287 active player-days, 53.6 events,
+  29.5 KB JSON, 4.7 KB Parquet per player-day, peak minute 1.78x; 93 GB
+  against 10.9 GB over 61 days (8.5x; 43x on the last day). dbt on
+  `lake_ref_messy`: 14 models, 76 tests, all pass, all 12 tables equal to
+  the scripts'; arrivals reach back up to 12 event dates, 14 days.
+- **Expansion (Ben, Dec 18: "Doing 1, 2, and 4, plus a short version of
+  3"; he has no schema-break story, so none is told):** sections "When the
+  Schema Changes" and "Backfills" (with a short orchestration passage),
+  and a lineage paragraph in the dbt section.
+  - `code/ch11/schema_change.py <lake>` hard-links bronze into
+    `<lake>_schema/` (gitignored), rewrites `level_end` from arrival day 35
+    (additive `hints_shown`) and day 45 (`win` renamed `won`,
+    `schema_version` 2) for 50% of installs by `hash(install_id)`, and
+    measures silver with the first file's schema against `union_by_name`,
+    the win rate ignoring and reading the version, and dbt's contract test
+    (`--select level_end --indirect-selection cautious`). Writes
+    `out/ch11/schema_<lake>.json`; the backfill estimate reads
+    `scale_lake_ref.json`. Reference numbers (`lake_ref_messy`): hints in
+    silver on 826,849 attempts and absent with the first file's schema;
+    win rate after Feb 19 66.7% true, 33.8% ignoring the version, 66.7%
+    by version; 252,320 rows outside the contract; 23 arrival days since
+    the rename, about 1,083 GB at 10M DAU against 17 TB a year.
+  - Ch 8's pipeline reads bronze with `union_by_name = true` (gold
+    unchanged on the 5,000 lake); Ch 8's listing and bullets say so.
+  - `dbt_run.py` declares bronze as dbt sources (`models/silver/bronze.yml`,
+    `external_location`), so dbt's lineage equals Ch 10's: 26 edges in
+    both (18 before, missing bronze to silver). `rerun_check` hashes every
+    table, reruns the last day, and compares: none of 14 changed.
+  - Sources: Square Enix's mutating JSON schemas post (Feb 26, 2018),
+    DuckDB's "Combining Schemas", Airflow's "Dag Runs".
+- **Open for Ben:** whether the equivalents table should stay (product
+  names age); the Netflix Games session page no longer resolves (moved to
+  Appendix B as listed).
+
+### Ch 14, Retention and Churn (Dec 18, 2026)
+
+- **Opening (Ben, Dec 18):** at SOE, Sonamine was the churn vendor; Ben
+  built the in-house replacement, deployed in DC Universe Online. The
+  churn model chose who got subscription discount offers (email and
+  in-game messages), with a membership conversion model to skip players
+  likely to renew anyway ("a simplified uplift model"). Public sources:
+  the 2017 Game Developer post (Ben owned the DCUO churn model; best
+  productizing experience) and the UCSC CMPM 146 lecture slides (weekly
+  target lists, persuadables, control and test, incremental revenue).
+  Nothing public about emails or Sonamine; that's Ben's account.
+  AutoModel: only churn, first purchase, repeat purchase (Ben); full story
+  in Ch 16. Madden: only what's in the paper (Ben: no deployment).
+- **Simulator changes (sim/gemsim/play.py), off by default:** `offer`, a
+  dict (`days` from install day, `refills` free refills a day, `ease`
+  added to effective skill), and `reseed` (day from install, seed): the
+  player's RNG restarts from that seed that day, so paired runs with and
+  without the offer share history and luck. Verified the base run is
+  byte-identical without them (3,000 players hashed against the old file).
+- **Code:** `code/ch14/retention.py` runs the reference players (100,000,
+  seed 4, sample 0, rules v10) in memory 11 times: base, easier and harder
+  (shift -/+0.05 from day 0), and 4 replicate pairs with and without the
+  offer (easier levels, ease 0.10, days 7 to 20). About 13 minutes, peak
+  about 4.5 GB. Population for labels, model, and targeting: installs with
+  35 days of data that played on days 4 to 6 (30,994). Pilot = installs to
+  day 14, half offered at random (replicate 1), T-learner with boosted
+  trees; targeted = later installs (12,980), 10% per rule.
+- **Numbers (reference):** label precision 70%, 91%, 98%, 99.5% for 3, 7,
+  14, 28 idle days (2,905 on a break at 3 days); churn AUC 0.733 logistic,
+  0.757 boosted trees, lift 2.7, against truth (quit by day 21) 0.603;
+  drivers: in-sample correlation 0.63, sessions +0.31 and win rate -0.56
+  days per SD; easier: model -0.07, true -0.05; harder: model 0.00, true
+  -0.08; offer by reason: frustration +0.80, boredom -1.24; rules:
+  everyone -0.31, random -0.37, top churn -0.32 (60% already gone), likely
+  to come back -0.29, predicted uplift +0.39; pilot -0.32; revenue -$0.15
+  a player for everyone, -$0.17 for the uplift rule.
+- **The offer is a start booster (Ben, Dec 18: "do a hose and a
+  rainbow"; Royal Match has pre-level boosters placed at random):** every
+  level the player starts on days 7 to 20 begins with a Garden Hose and a
+  Rainbow on the board. Engine: optional level field `start_powerups`
+  (hose, sprinkler, rainbow, butterfly; up to 6), placed on plain gems
+  (not moss, vines, or obstacles) with the game's RNG after the deal;
+  levels without it are unchanged (no RULES_VERSION bump; golden replays
+  pass; new test `start_powerups_replace_plain_gems`; 63 tests). Measured
+  with `skill_rates.rs` (new 4th argument, `hose,rainbow`, same seeds) into
+  `sim/data/skill_rates_boost.csv` (8 minutes on 2 cores; stamp file too,
+  and `gemsim --stamp` now writes both): mean win rate 69.7% to 79.6%,
+  about +18 points at skill 0.2 down to +2 at 0.8. The simulator uses the
+  boosted table during the offer (`offer["start_powerups"]`). Earlier
+  versions tried: free refills (+0.05 days, cut revenue) and a skill bump
+  of 0.10 ("easier levels"), which Ben replaced since a real game can't
+  raise a player's skill.
+
+- **Ch 14 follow-ups (Ben, Dec 18):** opening says DCUO was the first time
+  Ben put an ML model into production that changed what players
+  experienced; `try 14` stays at 20,000 installs with the note that the
+  uplift rule loses days there. Left for later chapters: events as
+  re-engagement and the post-event hangover (Ch 29); logging who got an
+  offer with `experiment_exposure` (Ch 17); start boosters in the web game
+  and store (Ch 24).
+
+### Ch 12, combos (Dec 18, 2026)
+
+- **Why (Ben, Dec 18):** players in Gem Garden need to learn to combine
+  power-ups, sometimes with moves that don't help the goal but bring two
+  power-ups together; the Sunset Overdrive story (learning traversal
+  moves, measured by the interactions players used, not areas reached).
+- **Engine:** `bot_play_combo(level, seed, skill, bot_seed, combo)` in
+  `core/src/bot.rs`; `bot_play` is it with combo 0 and plays exactly as
+  before (test). On a share `combo` of moves (its own random stream) the
+  planner combines two adjacent power-ups if any, else plays the gem swap
+  that brings two power-ups closest (ties by goal score), never firing a
+  lone power-up while waiting; otherwise the bot plays as usual. It judges
+  setup moves by the board after the whole move (a small peek at refills,
+  documented). `Game::power_up_cells()` added (reads only). Three new
+  tests; 66 pass; golden replays unchanged. Python: `match3.bot_play(...,
+  combo=0.0)`. `skill_rates.rs` takes combo as a fifth argument (`-` as
+  start for none).
+- **Table:** `sim/data/skill_rates_combo.csv` at combo 0.5
+  (`COMBO_SETTING` in play.py), 100 games, same skills and seeds, about 5
+  minutes on 2 cores; stamped (`gemsim --stamp` writes it too). Mean win
+  rate 69.7% to 86.3%; at skill 0.2, 51.7% to 79.8%; at 0.8, 97.2% to
+  98.0%. Pilot at combo 1: skill 0.2 from 56% to 90%.
+- **Simulator:** `simulate_player(..., combos=dict(seed, never=0.3,
+  median=40, spread=0.8))`, off by default: 30% never learn; the rest
+  learn on an attempt with a per-player chance set so half have learned
+  after `median` attempts times a lognormal factor; own random stream
+  ([seed, player, 12]); learned players use the combo table and played
+  attempts plan combos; truth gains `combo_learned_attempt` and
+  `combo_never` only with the option. Base output byte-identical
+  (1,500 players, sample 0.02, hashed against the old code).
+- **First result (4,000 players, 60 days):** 28% learn (median attempt 15
+  among them). Learners' frustration quits 17.3% to 2.5%, boredom quits
+  19.5% to 45.4% (the simulator's boredom from easy first-try wins), so
+  overall quits rise slightly and revenue falls ($0.41 to $0.23 a player).
+  Ben chose 0.2 (Dec 18); table remeasured at 0.2: mean win rate 69.7%
+  to 77.6%, skill 0.2 51.7% to 65.7%, 0.8 97.2% to 97.6%. 4,000 players:
+  learners clear 87.0 levels against 79.6 without combos, frustration
+  quits 17.3% to 9.3%, boredom 19.5% to 29.3%.
+- `match3.bot_play` also returns `power_ups_made`, `power_ups_fired`, and
+  `combos` (a replay of the bot's moves), the playtest build's detail.
+- **Ch 12 draft (Dec 18, Ben away: "start draft when ready"):** simulator
+  options added, off by default, base output unchanged (hash check):
+  `crash=dict(seed, levels, p, frustration)` (a level start crashes, logged
+  in `log.crashes`, session ends) and `keep_playing` (a playtest: the quit
+  draw still happens, the player never quits). `code/ch12/ftue.py`:
+  release run (100,000, seed 4, combos on, bug in build 1.1.0 from install
+  day 14 on made-up "phone C", p 0.7 at level 3), the bug's players rerun
+  without it, everyone rerun without learning, and a 400-player week-long
+  playtest with sample 1.0 and keep_playing (bot_play's power-up counts
+  captured by wrapping `Levels.play`). About 11 minutes. Reference: see
+  WALKTHROUGH. Ch 13's drop-off table is referenced, not repeated. Not
+  done (Ben's rule on ripples): the lake writer still has one app version
+  and one device per platform.
+- **For level tuning later (Ben, Dec 18):** tuning will add more
+  obstacles so levels take more moves; in those more constrained boards
+  combos are harder to set up. Remeasure skill_rates_combo.csv after
+  tuning; the gain from learning combos will likely shrink.
+
 ### Threads from Ch 1 (Dec 17, 2026)
 
 Ch 1 opens with Ben's dissertation: EISBot, mining Brood War replays of
@@ -333,8 +518,9 @@ have their own stories and don't need it.
 - **Numbers** come from the 100,000-install lake (seed 4) and its messy
   copy; `out/ch08/pipeline_<lake>.json`. Fill script was ad hoc; to
   refresh, rerun both and update the chapter by hand.
-- **Open for Ben:** the year of "The Platform Evolution of Game
-  Analytics"; the year of Databricks's lineage announcement; whether the
+- **Open for Ben:** the year of Databricks's lineage announcement
+  ("The Platform Evolution of Game Analytics" is April 8, 2018, found
+  Dec 18); whether the
   "four eras" summary of that post is fair.
 
 ### Public web build of the game (Dec 15, 2026)
@@ -836,6 +1022,28 @@ Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
   walled levels 84% of lone Butterflies land on something a goal counts;
   the random bot's average win rate rose from 32% to 35%. Golden replays
   regenerated; Chapter 5's example says rules_version 9.
+- **Seed pod bursts clear before gravity, rules v10 (Ben, Dec 18: a
+  Sprinkler fired during the refill on a Pixel 9a):** through v9 a broken
+  pod marked its 3x3 *cells* to clear next cascade, after gravity and
+  refill, so a power-up that fell into those cells fired with nothing
+  touching it. `engine/core/examples/orphan_fire.rs` found it: in 116,914
+  random-bot moves, 406 power-ups fired in a cascade with no match, all
+  after a burst, 250 of them having fallen into the burst area. Fix (Ben
+  chose option 1): the burst clears in the same cascade, before gravity,
+  in a loop in `step` (a burst can fire power-ups and break more pods);
+  obstacles hit earlier in the cascade aren't hit again, and power-ups
+  created this cascade stay protected. After the fix, 0 in 117,378 moves.
+  New test `no_power_up_fires_in_a_cascade_without_a_match`; the seed pod
+  test now expects the burst in cascade 1. Golden replays regenerated,
+  `sim/data/skill_rates.csv` re-measured and stamped at v10 (only the 17
+  levels with seed pods changed; the skill bot's mean win rate across the
+  table went from 71.4% to 69.7%, and levels 4, 23, 26, and 28 fell 7 to 9
+  points, because a burst no longer also clears the gems that fell in), and the
+  hard-coded version bumped in `sim/gemsim/lake.py`, `server/gemserver/app.py`,
+  `server/check.py`, `server/smoke_http.py`, `code/ch07/replay_clients.py`.
+  Not redone (Ben: rebuild rule-dependent figures near the end): chapter
+  numbers and figures measured at v9, and Ch 5's example event, which says
+  rules_version 9.
 - **Board size limit (Ben):** always 9 columns, 8 to 11 rows (already
   enforced by `levels_load`; every set complies).
 - **The levels are deliberately untuned (Ben, Dec 13):** the walled 50 are
@@ -1003,6 +1211,22 @@ Decisions (Claude's calls under Ben's go-ahead; reverse any of them):
   threads in OUTLINE.md (ground truth, the analytics loop, the shared
   engine). TOC unchanged: the review's possible bots-before-tuning swap was
   declined, and Ch 20 and 21 notes explain the order.
+- **ChatGPT review of Parts I and II (Dec 18), applied (Ben: "do 1-6"):**
+  the browser game sends no telemetry, now said the same way in the front
+  page, preface, Ch 1 (Fig 1.5 redrawn: no client-to-server arrow, the
+  simulator plays through the server), and Ch 7 (it had said the local
+  build asks for consent and sends events; it doesn't); Ch 4
+  @tbl-sim-validity (correctness, statistical fidelity, behavioral
+  fidelity, predictive validity); preface @tbl-reference-runs (100,000,
+  messy copy, 30,000 identity, 5,000 exercise) and the "Today" paragraph
+  rewritten; Ch 9 net is before refunds and chargebacks; Ch 10
+  @tbl-gov-four-removals (deletion, withdrawal, retention expiry,
+  anonymization) with GDPR Recital 26; Ch 11 says it scales the design,
+  not a deployment. Declined: a mechanics table (Ch 2 has one), a local
+  vs production lake table (Ch 11's equivalents table), a Part II
+  checkpoint page. Later: mark truth tables in pipeline figures at the
+  figure rebuild; use the simulator to show where models fail, in Parts
+  III to V.
 - **Numbered lists (Dec 16):** seven numbered lists (two each in Ch 1, Ch 5,
   and Ch 13, one in Ch 2) had been merged into one paragraph each ("1. A 2. B
   3. C" on running lines), so the PDF printed them as one item. Cause: a
@@ -1300,6 +1524,11 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   first; the old question is kept as a `<!-- Focus: -->` comment for
   drafting. Drafted chapters carry no draft callout (Ben, Dec 14);
   hidden sourcing comments stay.
+- **No one-sentence paragraphs (Ben, Dec 18):** they read oddly in print
+  and don't get taken seriously. Join a one-sentence paragraph to its
+  neighbor. Exception: the connections between parts and chapters (a
+  chapter's closing lead-in to the next, a part's transition). A
+  one-sentence lead-in to a list is fine.
 - **Punctuation:** colons only for literal lists, never for general sentence
   structure. No em dashes. Serial (Oxford) comma in every list of three or
   more, Chicago style, including author lists and chapter titles. Leave
@@ -1395,9 +1624,26 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   at print size); recapture `gameplay.png` at 2x. Ch 1's `level-12-attempts`,
   `ltv-vs-cpi`, and `f2p-dau-walk` are illustrative placeholders, marked
   with `<!-- Placeholder -->` comments, to replace with simulator output.
-- Ch 13's `survey-bias` and `segment-profile` use stand-in data (seeded);
-  rerun on simulator players later. The segment profile's hidden types are
-  a natural ch 15 exercise (can clustering recover them?).
+- Ch 13's `segment-profile` uses stand-in data (seeded); rerun on
+  simulator players later. Its hidden types are a natural ch 15 exercise
+  (can clustering recover them?). `survey-bias` is from simulated players
+  (Dec 18).
+- **Ch 13 revision (Dec 18, Ben: "focus more on the Ryse story"):**
+  survey = day 7, players who play that day; rating 4.0 - 0.8 F/patience -
+  0.6 B/tolerance + N(0, 0.6), difficulty answer from the larger (lead
+  0.2), 15% random; response logit -4.2 + 0.45 days + 4.0 (win - 0.65) +
+  0.45 z(rating) (assumptions, stated in the text). Hidden state from
+  re-simulating each surveyed player to day 7 with `trace`. Reference:
+  19,862 shown, 3,077 answered (15.5%); rating truth 3.38, raw 3.60,
+  weighted 3.61, DR 3.61; too hard 37.9%, raw 29.0%, weighted 38.1%, DR
+  37.9%; too hard won 63%, too easy 78%; frustration quits 17% vs 5%,
+  boredom 29% vs 9%; rating 2 vs 5: 66% vs 54% quit in 14 days. Drop-off
+  table (@tbl-mm-dropoff): levels 1 to 4 lose 7 to 10% but 89 to 96% "no
+  game reason"; levels 10, 30, 49 frustration 31%, 45%, 66%; last attempt
+  lost 93% for frustration quitters, 37% for drift. Ryse release facts:
+  Wikipedia (Crytek, Nov 22, 2013), Pure Xbox (launch
+  title from May 2013). `code/ch13/survey.py` (the stand-in snippet)
+  removed. The Halo 3 note for Ben is still open.
 
 ## Every example runs in Docker (Ben, Dec 16)
 
@@ -1600,6 +1846,11 @@ Docker Desktop and nothing else.
 
 - Ben handles git himself. Never run git commands that change the repo;
   hand over files or patches.
+- **Engine and simulator changes don't ripple (Ben, Dec 18):** when
+  changing the simulator or engine, don't fix other chapters' numbers,
+  text, or figures to match. Hold those corrections until the book is
+  mostly complete and the simulator and engine are stable; log what
+  would change here instead.
 - Game design: talk through one decision at a time and wait for his call;
   don't jump ahead to later rules or build before he says to. Log each
   decision here as it's made.
@@ -1708,6 +1959,14 @@ book as it ends up:
 - Ch 3: answered Dec 14 (Crazy Cake Swap: Unity game, separate Java
   simulator for testing generated levels, no headless mode; the mismatch
   grew and parity problems cascaded).
+- Ch 24: Ben's Ascend: Hand of Kul story (one currency, players ran out a
+  few hours in); details to come, note in Ch 24's planning comment.
+- Ch 12 (drafted Dec 18): Ben to review the Sunset Overdrive telling.
+  Hopson's "Fable's Golden Path" is about the breadcrumb trail (Ben, from
+  the book; now said in the text). The learning assumptions (30% never,
+  median 40 attempts, setting 0.2) are provisional: the game is rebuilt in
+  the tuning chapters, nothing is locked in (Ben, Dec 18); rerun Ch 12
+  then.
 - Ch 21: how to describe the book's own LLM-assisted bot building.
 - Ch 29: anything from Zynga's side of Empires & Puzzles to share.
 - Ch 13: the intended reading of the Halo 3 point ("we shouldn't take

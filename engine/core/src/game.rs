@@ -8,7 +8,7 @@ use crate::level::{BlockerKind, Goal, Level};
 use crate::rng::Pcg32;
 
 /// Bumped whenever a rule change can change the result of a replay.
-pub const RULES_VERSION: u32 = 9;
+pub const RULES_VERSION: u32 = 10;
 
 /// Color value of a power-up (special), which has no color.
 pub const NO_COLOR: u8 = 255;
@@ -338,7 +338,41 @@ impl Game {
         if game.legal_swaps().is_empty() {
             game.shuffle();
         }
+        game.place_start_powerups();
         Ok(game)
+    }
+
+    /// A start booster: the level's `start_powerups` replace plain gems,
+    /// chosen with the game's RNG after the opening board is dealt. Gems on
+    /// moss or vines are skipped. Levels without the field draw nothing, so
+    /// they play exactly as before.
+    fn place_start_powerups(&mut self) {
+        let names = match &self.level.start_powerups {
+            Some(list) if !list.is_empty() => list.clone(),
+            _ => return,
+        };
+        let mut spots: Vec<(usize, usize)> = (0..self.rows)
+            .flat_map(|r| (0..self.cols).map(move |c| (r, c)))
+            .filter(|&(r, c)| {
+                let cell = &self.cells[self.idx(r, c)];
+                cell.jelly == 0 && !cell.vines && cell.blocker.is_none()
+                    && matches!(cell.tile, Some(t) if t.is_plain())
+            })
+            .collect();
+        for name in names {
+            if spots.is_empty() {
+                break;
+            }
+            let (r, c) = spots.swap_remove(self.rng.below(spots.len() as u32) as usize);
+            let special = match name.as_str() {
+                "hose" => if self.rng.below(2) == 0 { Special::LineRow } else { Special::LineCol },
+                "sprinkler" => Special::Bomb,
+                "rainbow" => Special::Rainbow,
+                _ => Special::Propeller,
+            };
+            let color = self.tile(r, c).map(|t| t.color).unwrap_or(NO_COLOR);
+            self.set_tile(r, c, Some(Tile { color, special, storm: 0 }));
+        }
     }
 
     pub fn from_json(json: &str) -> Result<Game, String> {
@@ -601,6 +635,20 @@ impl Game {
                     out.push(Move::Hammer {
                         cell: Self::pos(r, c),
                     });
+                }
+            }
+        }
+        out
+    }
+
+    /// Cells holding a power-up (not acorns), row by row. Used by the bot's
+    /// combo planner; reads the board only.
+    pub fn power_up_cells(&self) -> Vec<(usize, usize)> {
+        let mut out = Vec::new();
+        for r in 0..self.rows {
+            for c in 0..self.cols {
+                if matches!(self.tile(r, c), Some(t) if t.is_special()) {
+                    out.push((r, c));
                 }
             }
         }
@@ -1319,8 +1367,8 @@ impl Game {
     /// color on a flower next to it. Stones only take blasts. Each obstacle
     /// (a whole planter box) takes at most one hit per cascade. Vines on a
     /// cleared gem break, and a hummingbird in a blast or next to a match is
-    /// caught. Returns the cells burst open by seed pods (they clear next
-    /// cascade) and whether any weed was hit.
+    /// caught. Returns the cells burst open by seed pods (the caller clears
+    /// them in the same cascade) and whether any weed was hit.
     fn hit_blockers(
         &mut self,
         clear: &BTreeSet<(usize, usize)>,
@@ -1833,9 +1881,54 @@ impl Game {
                 cascade,
                 &mut events,
             );
-            let (burst, hit_weed) = self.hit_blockers(&clear, &runs, cascade, &mut events);
-            fired.extend(burst);
+            let (mut burst, hit_weed) = self.hit_blockers(&clear, &runs, cascade, &mut events);
             weed_hit |= hit_weed;
+            // A seed pod's burst clears in the same cascade, before gravity
+            // (rules v10). Through v9 it marked cells to clear next cascade,
+            // after the refill, so a power-up that fell into them fired with
+            // nothing touching it. A burst can fire power-ups and break more
+            // pods, so repeat until no new pod bursts. Obstacles already hit
+            // this cascade aren't hit again, and new power-ups stay protected.
+            while !burst.is_empty() {
+                let hit_now: BTreeSet<(usize, usize)> = events
+                    .iter()
+                    .filter_map(|e| match e {
+                        Event::BlockerHit { cascade: k, cell, .. } if *k == cascade => {
+                            Some((cell[0] as usize, cell[1] as usize))
+                        }
+                        _ => None,
+                    })
+                    .collect();
+                let mut more: BTreeSet<(usize, usize)> = burst
+                    .into_iter()
+                    .filter(|&(r, c)| {
+                        !clear.contains(&(r, c))
+                            && !protected.contains(&(r, c))
+                            && (self.tile(r, c).is_some() || self.blocker(r, c).is_some())
+                    })
+                    .collect();
+                if more.is_empty() {
+                    break;
+                }
+                // Everything already cleared counts as used up, so a power-up
+                // never fires twice.
+                self.expand_activations(
+                    &mut more,
+                    &protected,
+                    &clear,
+                    &BTreeMap::new(),
+                    &BTreeMap::new(),
+                    cascade,
+                    &mut events,
+                );
+                let new: BTreeSet<(usize, usize)> = more.difference(&clear).copied().collect();
+                clear.extend(new.iter().copied());
+                let fresh: BTreeSet<(usize, usize)> =
+                    new.iter().copied().filter(|p| !hit_now.contains(p)).collect();
+                let (b, w) = self.hit_blockers(&fresh, &[], cascade, &mut events);
+                burst = b;
+                weed_hit |= w;
+            }
             moved = self.clear_and_refill(&clear, &created, cascade, &mut events);
             cascade += 1;
             if cascade > MAX_CASCADES {

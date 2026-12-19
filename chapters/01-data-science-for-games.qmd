@@ -75,7 +75,9 @@ how game analytics got here.
 ## What a Game Data Team Does
 
 A game data team answers questions about players and builds systems that
-act on the answers. Its work falls into four kinds:[^c01-functions]
+act on the answers. At a small studio one person may do all of it, while
+a large publisher has a team for each kind of work. The work falls into
+four kinds:[^c01-functions]
 <!-- Ben: confirm "Functions of Data Science" is the right post for this
 breakdown. -->
 
@@ -117,14 +119,10 @@ jobs are recognizable:
   and surveys. Analytics tells you what players do. Research tells you why
   (@sec-mixed-methods).
 
-Small studios often have one person doing several of these jobs, while
-large publishers have a team for each.
-
 ### Studio and publishing analytics
 
 At a publisher with many games, analytics usually splits into two
 functions, whatever the org chart calls them.
-
 **Studio analytics** sits with a game team. Analysts and data scientists
 work alongside the game's product managers, designers, and studio leads, on
 the questions that shape one game: difficulty and level tuning, game
@@ -283,15 +281,14 @@ the old version (refine). Now there's a new question. Does an easier level
 
 @fig-level-12 shows what the analyze step might find, and what the refine
 step changed.
-
 Three things make the loop work in practice. The events have to be designed
 before the question is asked, because data the game never recorded can't be
 recovered (@sec-telemetry-design). The answer has to reach the designer in
 a form they can act on. And the refine step needs an experiment, because a
 change shipped to everyone at once can't be separated from everything else
 that changed that week (@sec-experiments). Parts II to VI of this book are
-all, in one way or another, about making this loop run faster and more
-reliably.
+all, in one way or another, about making this loop faster and more
+reliable.
 
 ## Why This Book Uses a Simulated Game
 
@@ -311,16 +308,17 @@ the simulator generates every player, it knows the truth behind each one:
 each level's true difficulty, each player's skill and spending propensity,
 each player's true LTV, and the true effect of every offer. Every metric,
 model, and experiment in the book can be checked against that truth, which
-is something no real game can offer.
+is something no real game can offer. @fig-gem-garden shows the game
+you'll build in Part I.
 
 ![Gem Garden in the browser, on level 42. The board, the level's goals, the moves left, and the storm cloud's countdown are on screen.](../assets/gameplay.png){#fig-gem-garden fig-alt="Screenshot of the Gem Garden match-3 game on level 42, a hard level. A board 9 columns wide with a stepped top edge holds red circles, blue stars, green squares, and yellow diamonds among obstacles: stacked logs, green seed pods, two flowers with four colored petals, a brown planter box, two acorns near the top, and a red gem under a storm cloud showing 16. A green garden hose power-up sits in the middle row. Above the board are lives, coins, a store button, a menu, the player's name, a level picker, and music buttons. The side panel shows 27 moves, a score of 170, goal cards for 12 logs, 6 seed pods, 2 flowers, 1 planter box, and 4 acorns, the line Storm breaks in 16 moves, and a hammer button."}
 
-@fig-gem-garden shows the game you'll build in Part I.
-
-![What you'll build, and the chapters that build each part. The shared engine runs the browser game, the player simulator, and the bots. Events from the game server, the simulator, and the MMP land in the lake, beside truth tables only the simulator writes, and what the analysis learns goes back to the game server.](../assets/book-systems.png){#fig-what-you-build fig-alt="Diagram of the systems in the book. At the top, the shared game engine (Chapters 2 and 3) feeds three systems: the game client (Chapter 2), the player simulator (Chapters 4 and 6), and the bots and level generator (Chapters 18 to 23), which also send levels back to the engine. The game client sends events through the game server (Chapter 7), which holds accounts, the store, and the identity map. The game server, the simulator, and the MMP (Chapter 28) all feed the data lake (Chapters 8, 10, and 11), which holds event tables in bronze, silver, and gold layers, and, in a dashed box, truth tables that only the simulator writes, for grading. Four systems read the lake: metrics and alerts (Chapters 9 and 30), analysis (Chapters 12 to 17), model training (Chapters 16 and 24 to 27), and live ops (Chapter 29). Dashed lines carry experiments, models, and live ops settings from the last three back to the game server."}
+![What you'll build, and the chapters that build each part. The shared engine runs the browser game, the player simulator, and the bots. The browser game sends no events; the simulated players play through the game server, and events from the server, the simulator, and the MMP land in the lake, beside truth tables only the simulator writes. What the analysis learns goes back to the game server.](../assets/book-systems.png){#fig-what-you-build fig-alt="Diagram of the systems in the book. At the top, the shared game engine (Chapters 2 and 3) feeds three systems: the game client (Chapter 2), a browser game that sends no events, the player simulator (Chapters 4 and 6), and the bots and level generator (Chapters 18 to 23), which also send levels back to the engine. The simulator's players play through the game server (Chapter 7), which holds accounts, the store, and the identity map. The game server, the simulator, and the MMP (Chapter 28) all feed the data lake (Chapters 8, 10, and 11), which holds event tables in bronze, silver, and gold layers, and, in a dashed box, truth tables that only the simulator writes, for grading. Four systems read the lake: metrics and alerts (Chapters 9 and 30), analysis (Chapters 12 to 17), model training (Chapters 16 and 24 to 27), and live ops (Chapter 29). Dashed lines carry experiments, models, and live ops settings from the last three back to the game server."}
 
 @fig-what-you-build maps where the book is headed. One engine runs the
-browser game, the simulator, and the bots. Events from the game server, the
+browser game, the simulator, and the bots. The browser game is for playing
+and sends no telemetry. The simulated players are the ones the game server
+serves and the pipeline measures. Events from the game server, the
 simulator, and the MMP land in a lake, next to truth tables that only the
 simulator can write, and everything after reads from there, from the
 dashboard to the models and settings that go back into the game. By the

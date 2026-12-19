@@ -28,7 +28,7 @@ from .state import State
 from .store import FakeStore
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-APP_VERSION, RULES_VERSION = "1.0.0", 9
+APP_VERSION, RULES_VERSION = "1.0.0", 10
 
 
 def ts(now: float) -> str:

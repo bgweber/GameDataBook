@@ -53,3 +53,5 @@ node_modules/
 /lake_identity_deleted/
 /lake_server/
 /lake_smoke/
+/lake_*_schema/
+/code/ch11/dbt/.user.yml

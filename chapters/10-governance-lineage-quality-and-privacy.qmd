@@ -300,6 +300,24 @@ no identifiers, like `daily` and `levels`, can be kept far longer. Every
 limit needs a job that enforces it and a check that proves it ran, the
 same as a deletion.
 
+Four of these words are easy to confuse, and each asks the pipeline for
+something different. @tbl-gov-four-removals sets them side by side.
+
+| | Starts with | What it removes | What can stay |
+|---|---|---|---|
+| Deletion | A player's request | Every row about that person, in every layer and every copy | Aggregates that no longer identify anyone |
+| Consent withdrawal | A player's choice | Analytics events from that moment on | What was collected before, and events the game needs to run |
+| Retention expiry | The studio's own policy | Rows older than each layer's limit | Newer rows, and aggregates kept longer by design |
+| Anonymization | The studio, to keep data | The link from rows to a person, for good | The rows, which are no longer personal data |
+
+: Four ways data leaves the lake, or leaves a person behind. {#tbl-gov-four-removals}
+
+Anonymization is the hardest to do and the easiest to claim. Data that
+can no longer be tied to a person falls outside the GDPR, but data that
+can be tied back with extra information, such as a hashed ID and the map
+that made it, is pseudonymized and still personal.[^c10-gdpr-r26] Hashing
+an install ID doesn't anonymize the rows it's on.
+
 ## Deletion, End to End
 
 @sec-identity showed that a deletion request usually names one ID, and
@@ -549,4 +567,5 @@ batch, and the services studios use to run it.
 
 [^c10-dfa]: Pinsent Masons, "Digital Fairness Act Proposal Puts Video Game Monetisation Models in Focus," November 2026. <!-- https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus -->
 
+[^c10-gdpr-r26]: GDPR Recital 26, "Not applicable to anonymous data"; and European Data Protection Board, guidelines on pseudonymisation, January 2025. <!-- https://gdpr-info.eu/recitals/no-26/ -->
 [^c10-openlineage-cl]: OpenLineage, "Column Level Lineage Dataset Facet," OpenLineage documentation. <!-- https://openlineage.io/docs/spec/facets/dataset-facets/column_lineage_facet -->

@@ -67,7 +67,7 @@ def main() -> None:
     assert gone["installs"] == sorted([A, B]), gone
     hb = {"event_id": "11111111-0000-4000-8000-000000000001", "event_name": "heartbeat", "schema_version": 1, "client_ts": "2026-02-01T12:00:10Z",
           "seq": 1, "install_id": A, "account_id": None, "client_session_id": "22222222-0000-4000-8000-000000000001", "app_version": "1.0.1",
-          "rules_version": 9, "platform": "ios", "consent": {"analytics": True},
+          "rules_version": 10, "platform": "ios", "consent": {"analytics": True},
           "payload": {"interval_s": 60, "screen": "level"}}
     call("POST", "/v1/events", {"events": [hb, dict(hb, event_id="11111111-0000-4000-8000-000000000002", install_id=C)]}, dt=10)
     assert s.collector.counts["accepted"] == 1, (s.collector.counts, s.collector.rejected)  # A is blocked, C is not

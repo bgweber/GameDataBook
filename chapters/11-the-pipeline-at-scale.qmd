@@ -1,49 +1,584 @@
 # The Same Pipeline at Scale {#sec-the-pipeline-at-scale}
 
-::: {.callout-note}
-## Coming soon
+<!-- Sources and status, kept out of the rendered book. First draft, Dec 18,
+2026. Ben's accounts (Dec 18, 2026): Windfall Data, 2017 to 2018, his
+first hands-on work in the production code of the data pipelines a team
+built; Cloud Dataflow on GCP, reading raw sources on Cloud Storage rather
+than tables a data engineering team prepared, because the data and
+modeling pipelines were his and the CTO's; before his exposure to Spark,
+now his go-to for big data and training-set preparation. GameAnalytics
+(built in 2018, before Zynga, which he joined in June 2018): how he'd take
+a small studio's pipeline from zero to production; Dataflow because it's
+fully managed and its parts work together (Pub/Sub, BigQuery, and Cloud
+Storage sinks); never tested at scale. Windfall today: Vertex AI Pipelines
+for training and serving deep learning models, such as a two-tower
+recommendation model that predicts conversion and amount; Spark for
+training-set preparation, GPU machines for training, the model registry
+for champion and challenger models; some pipelines now use BigQuery for
+preparation and BigQuery ML to score an ONNX model, with no Spark and no
+GPU machines for scoring. Keep Windfall general: no clients, data, or
+results. Numbers: code/ch11/scale.py on lake_ref (out/ch11/scale_lake_ref.json)
+and code/ch11/dbt_run.py on lake_ref_messy (out/ch11/dbt_lake_ref_messy.json),
+both simulated at rules v9 (rebuild with the rest near the end). -->
 
-This chapter is a placeholder. It takes up one question: What changes when the same pipeline has to handle billions of events a day?
+When I joined Windfall Data in 2017, it was the first team where I worked
+hands-on in the production code of the data pipelines we built. We ran on
+Google Cloud, and I built pipelines on Cloud Dataflow, a managed service
+for batch and streaming jobs, and enjoyed it. It was before I'd used Spark, which is now
+my default for big data and for preparing training sets. What I liked
+about Dataflow was that it let me go to the raw sources on Cloud Storage
+myself. I didn't have to wait for a data engineering team to prepare
+tables in a warehouse, which mattered, because there was no such team. It
+was me and the CTO, and we built the data pipelines and the models
+between us.
 
-It will cover:
+In early 2018, before I joined Zynga, I asked myself how I'd build a
+game's pipeline from scratch if I were responsible for a small studio's
+data and we had to go from nothing to production. My answer was a small
+open-source project, GameAnalytics.[^c11-ga-repo] It sent events to Pub/Sub, ran a Dataflow job, and wrote
+the events to BigQuery and to files on Cloud Storage. I chose Dataflow
+because it was fully managed, so it would be easier to ship than
+something more bespoke, and because its parts worked well together.
+Pub/Sub, BigQuery, and Cloud Storage each connected to it as a source or
+a sink. What I never did was
+run it at scale. That's where a pipeline gets interesting, and where it
+can get expensive.
 
-- A reference architecture on Google Cloud
-- Streaming versus batch, schema evolution, and the cost of real-time metrics
-- Transformation layers such as dbt, and how the book's SQL maps onto them
-- How studios describe their own data platforms
-- Equivalent services on GCP, AWS, open source, and Databricks
+That's the subject of this chapter. Chapters 8 to 10 built Gem Garden's
+lake on a laptop: bronze, silver, and gold layers in Parquet files, SQL in
+DuckDB, metrics defined once, and checks between the layers. None of that
+is a toy, and none of it changes at scale. What changes is where each
+piece runs, how much data each run reads, and what it costs. The chapter
+scales the design and its processing patterns, not a deployment. The code
+still runs on a laptop, and the cloud services appear as the pieces they
+would replace, without the accounts, networking, and operations a real
+deployment needs. We start
+with the GameAnalytics pipeline and what the same design looks like today.
+Then we measure what one Gem Garden player weighs and scale it up, look at
+when streaming is worth it, and cut what a daily run reads by rebuilding a
+window of days instead of everything. We rebuild the pipeline as dbt
+models, generated from the same SQL and tested against the event
+contracts. We break the schema on purpose, rebuild past days with a
+backfill, and end with the models the pipeline feeds.
 
-It draws on the sources below.
+## A Pipeline From Zero
+
+The GameAnalytics project is small enough to describe in a paragraph
+(@fig-scale-architecture shows where each piece fits). The game, or its
+server, sends each event as JSON to a Pub/Sub topic. Pub/Sub is a managed
+message queue. It holds events until a reader takes them, so a burst of
+traffic waits in the queue instead of overwhelming the pipeline. Every
+event names its type and its schema version. A Java job on Dataflow reads
+the topic in streaming mode and writes each event twice. One copy is
+streamed into a BigQuery table, with the event's type, version, the time
+the pipeline saw it, and the whole JSON message. The other is batched
+into five-minute windows and written to Cloud Storage as Avro files, a
+data lake to reprocess from. I described it at the time as a pipeline a
+small team could run, able to scale to a large volume of events with
+little to operate, and noted that the managed services cost money beyond
+their free tier.[^c11-ga-post]
+
+![Each stage of Gem Garden's pipeline on a laptop, and the managed service that does the same job at a studio's scale on Google Cloud. The layers, the SQL, and the checks are the same in both columns.](../assets/scale-architecture.png){#fig-scale-architecture fig-pos="p" fig-alt="Two columns of seven boxes, joined top to bottom by arrows, with a stage name to the left of each row. The left column, in blue, is Gem Garden on a laptop: the collector checks each batch (Chapter 7); no queue, the collector writes files directly; a folder of Parquet files, one folder per event; SQL in DuckDB, as scripts or dbt models; DuckDB reads the files in place; one command runs it all; scikit-learn on a laptop. The right column, in orange, is a studio's scale on Google Cloud: a collector service checks each batch and publishes it; Pub/Sub holds events until the pipeline reads them; Dataflow or a BigQuery subscription writes bronze; the same SQL as dbt models or Spark jobs; BigQuery, billed by the bytes each query reads; an orchestrator runs it and a catalog keeps lineage and access; Vertex AI Pipelines trains and BigQuery ML can score in SQL. A line at the bottom reads: same layers, same SQL, same checks; what changes is where each piece runs."}
+
+In this book's terms, both outputs were bronze. The BigQuery table held
+raw JSON in one column, and the Avro files held the same messages, as
+sent. Splitting them into one typed table per event was left to a later
+step, which is the silver layer of @sec-the-lake and the event contracts
+of @sec-telemetry-design. The design held up. Land the raw events
+cheaply, in a form you can always reprocess, and build everything else
+from them.
+
+Some of it is simpler today. Pub/Sub can now write to BigQuery directly,
+through a BigQuery subscription, with no pipeline code to write or run.
+Google recommends it when messages need no processing before they're
+stored, and Dataflow when they need transformation, windowing, or
+aggregation first.[^c11-bq-sub] A BigQuery subscription delivers each
+message at least once, so a table it writes can hold duplicates, and
+removing them falls to a later step.[^c11-bq-sub-docs] That later step
+is the one Gem Garden's silver layer already takes, keeping the first
+copy of each event ID (@sec-the-lake). A studio starting today could drop
+the Dataflow job from my 2018 design and lose nothing it needed.
+
+@fig-scale-event-flow follows one event through that design as a studio
+would run it today. The phone batches its events and sends them to the
+collector within seconds, or later if it was offline, and the game server
+sends its own events server to server. Pub/Sub holds them, and within
+minutes they land in bronze, as files in Cloud Storage and as rows in
+BigQuery. Once a day, dbt builds silver and gold from bronze. Everything
+downstream reads gold: analysts, dashboards, alerts, and models, whose
+scores go back to the game server as a table it reads.
+
+![How one event travels from a player's phone to the places that use it, at a studio's scale on Google Cloud. Events arrive in seconds, land in bronze in minutes, and reach silver and gold in a daily batch.](../assets/scale-event-flow.png){#fig-scale-event-flow fig-pos="p" fig-alt="A diagram read top to bottom. At the top left, a drawing of a phone showing a match-3 board, labeled a player's phone: the game batches its events, such as level_end and heartbeat, and sends them every minute, or later if it's offline. At the top right, an orange Game server box: purchases, coins, lives, and sign-ins, sent server to server. Arrows from both, the phone's labeled HTTPS, seconds, lead to a blue Collector box, which checks each event against its contract, stamps the server time, and publishes it. An arrow leads down to a blue Pub/Sub box, which holds every event until a reader takes it. Two arrows, labeled streamed, minutes, lead to two purple boxes: bronze in Cloud Storage, Parquet files with one folder per event and arrival day, and bronze in BigQuery, written by a BigQuery subscription or Dataflow. Arrows from both, labeled daily batch, lead to an aqua box: silver and gold in BigQuery, where dbt runs the same SQL as the laptop pipeline, reading a window of recent arrivals. Four arrows lead down to four boxes: analysts, with notebooks and SQL; dashboards, with daily metrics; alerts, when a metric drops; and models, in Vertex AI and BigQuery ML. A dashed orange line runs from the models box up the right margin into the game server, labeled scores the server reads, as a table."}
+
+## What a Player Weighs
+
+Before choosing services, it helps to know the size of the problem.
+`code/ch11/scale.py` measures it from the 100,000-install lake behind
+@sec-simulating-players. Over 61 simulated days, the lake has
+31,281,435 events from 583,287 active player-days, a player-day being one
+install on one day it played or paid. That's 53.6 events per active
+player-day. Sent as JSON, the way the client and server send them, a
+player-day is about 29.5 KB. Stored as Parquet in bronze, it's
+4.7 KB, because a columnar format compresses repeated values well, and
+JSON spells out every field name in every event. The busiest minute of the
+busiest day carried 1.78 times the day's average rate.
+Those rates scale linearly with players, so @tbl-scale-volume multiplies
+them out for bigger games.
+
+| Daily active players | Events a day | Events a second at peak | JSON a day | Parquet a year |
+|---:|---:|---:|---:|---:|
+| 100,000 | 5.4 million | 110 | 3 GB | 0.17 TB |
+| 1 million | 54 million | 1,105 | 30 GB | 1.7 TB |
+| 10 million | 536 million | 11,049 | 295 GB | 17 TB |
+
+: Gem Garden's event volume at the scale of bigger games, from the rates per active player-day in the simulated lake. Peak rates use the busiest minute of the busiest simulated day. {#tbl-scale-volume}
+
+Two things temper these numbers. Gem Garden logs a summary per level
+attempt and a heartbeat a minute, not every move, which @sec-telemetry-design
+chose to keep volume down. A game that logs every action, or a shooter
+that logs positions, sends far more. Riot Games has described processing
+20 TB of analytics data a day (@sec-data-science-for-games), about 68
+times the JSON a day of a 10-million-player Gem Garden. And real
+traffic is burstier than the simulator's. Players arrive in waves around
+launches, events, and sales. When Supercell launched *Squad Busters*, the
+vendor that collected its web events reported flagging an unusually high
+volume of data during the launch.[^c11-snowplow]
+
+Even so, an analytics pipeline is a modest stream next to the systems a
+game sits beside. At 10 million daily players, Gem Garden peaks near
+11,000 events a second. Aarki's bidder, from @sec-the-game-server,
+handled more than five million requests a second. The hard parts of a
+game's pipeline at scale are rarely the rate of events arriving. They're
+the cost of reading the history again, and the number of people and
+tables that depend on it.
+
+## Streaming or Batch
+
+A streaming job runs all the time and processes events as they arrive. A
+batch job starts, reads what's new, writes its tables, and stops. My
+GameAnalytics pipeline streamed events into bronze as they arrived, and
+left the typed tables to jobs downstream.
+
+Most of what a game data team reports doesn't gain from streaming. DAU,
+retention, revenue by day, and LTV feed daily decisions, and a day's
+numbers aren't final when the day ends anyway. On Chapter 8's messy copy
+of the lake, a day closed at midnight undercounts its DAU by 0.77% on
+average, and waiting three days cuts that to 0.02% (@sec-the-lake). A
+streaming DAU would show a number that's guaranteed to change.
+
+Streaming earns its cost where a decision can't wait. Some examples:
+
+- **Alerts.** A purchase flow that stops working, or a crash spike after a
+  release, should page someone in minutes, not show up in tomorrow's
+  dashboard (@sec-red-alerts).
+- **Numbers players see.** During the *Squad Busters* pre-registration
+  campaign, which reached 40 million pre-registrations in a month,
+  Supercell loaded the data into Databricks in real time and showed
+  players near-real-time counts.[^c11-snowplow-2]
+- **Live ops while an event runs.** A sale or event that misfires on its
+  first day is cheaper to fix in its first hour (@sec-live-ops).
+
+Decisions on a player's own session, such as which offer to show after a
+loss, aren't the pipeline's job at all. They belong to the game server,
+which reads a table or calls a model (@sec-the-game-server). So the
+design this book follows streams into bronze, builds silver and gold in
+batch, and streams only the few numbers that drive a decision within the
+hour.
+
+## Reading Less
+
+At scale, what a pipeline costs depends less on how many events arrive
+than on how much data each run reads. BigQuery's on-demand pricing bills
+each query for the bytes it processes, and partitioning and clustering a
+table reduce the bytes a query has to read.[^c11-bq-pricing] Other
+warehouses bill by compute time instead, which grows with the same thing.
+
+Gem Garden's pipeline in @sec-the-lake rebuilds every table from all of
+bronze on every run. That's the simplest way to be right, and at a
+laptop's size it takes a couple of minutes. But each day's run reads a
+day more than the last. @fig-scale-window replays the 61 days of the
+reference lake as daily runs. A run that rebuilds everything reads 93 GB
+of bronze over the 61 days. A run that reads only the last four days of
+arrivals, today plus three days back, reads 10.9 GB, a factor of 8.5. On
+the last day the gap is a factor of 43, and it keeps growing, because a
+full rebuild's cost grows with the game's history, while a window's cost
+follows the number of players.
+
+![How much bronze a daily run reads on each day of the simulation, for a run that rebuilds everything and one that reads only the last four days of arrivals. Installs stop after day 30, so the window's line falls as players leave, while the full rebuild keeps growing.](../assets/scale-window.png){#fig-scale-window fig-alt="A line chart of gigabytes of bronze read by a daily run, by day of the simulation from 1 to 61. The orange line, rebuild everything, rises steadily from near zero to about 2.7 GB on day 61. The blue line, read the last four days of arrivals, rises to about 0.3 GB around day 30 and then falls slowly to under 0.1 GB. A note at the top reads: over 61 days, 93 GB read against 10.9 GB, 8.5 times as much. A second note reads: simulated data, 100,000 installs."}
+
+The window is safe because of a choice made in @sec-the-lake. Bronze is
+partitioned by the day each event arrived, not the day it happened. A
+late event from a phone that was offline for a week lands in today's
+partition, so a run that reads today's partition sees it. On the messy
+copy of the reference lake, one day's arrivals reached back into as many
+as 12 different event dates, and the latest event arrived
+14 days after it happened. All of them were in the window,
+because the window is measured in arrival days. What the window has to
+cover isn't lateness. It's the runs that fail. A run that fails on
+Saturday is caught up by Sunday's, as long as Sunday's reads back past
+Saturday.
+
+The late events change what a run rebuilds downstream. A silver table
+gains rows for old event dates, so every gold table summed by event date
+has to recompute those dates. At a studio's size, a run rebuilds the gold
+rows for the event dates its new silver rows touched, and leaves the rest
+alone.
+
+Cost also needs an owner. Riot Games moved more than 30 SQL warehouses to
+serverless compute, which it reported saved about $45,000 a month and cut
+startup times from about five minutes to about ten seconds. But opening
+access without enforced tags led to cost spikes nobody could attribute,
+which Riot set out to fix by enforcing tags and reviewing spend by
+organizational pillar.[^c11-riot-serverless] A query that reads a whole table by mistake
+costs the same whoever runs it. Knowing who ran it is what lets someone
+fix it.
+
+## The Same SQL as dbt Models
+
+dbt is a tool for exactly the layers Gem Garden builds. Each table is a
+SQL file in version control, a model, and a model names the tables it
+reads with `ref()`, so dbt knows the order to build them in and can draw
+the lineage graph @sec-governance-lineage-quality-and-privacy parsed by
+hand. Tests are SQL too. A test is a query that returns the rows that
+break a rule, and it passes when it returns none.[^c11-dbt-tests]
+`dbt build` runs the models and their tests in order, and stops a table's
+downstream models when its tests fail. @sec-the-lake described Riot's
+move from notebooks to dbt.
+
+Porting a pipeline to a new tool is where a second copy of the SQL
+usually starts. So `code/ch11/dbt_run.py` doesn't ask you to rewrite
+anything. It generates the dbt models from the SQL in Chapter 8's
+pipeline and Chapter 9's metrics, and it generates the column tests from
+the event contracts of @sec-telemetry-design. Every event ID must be
+unique and present, every required field must be present, and every enum
+field must hold one of its contract's values. Chapter 10's checks between
+layers come along as SQL tests: every distinct event in bronze is one row
+in silver, every level start is one attempt, attempts and revenue add up
+from silver to gold, and no player who declined analytics has gameplay
+rows. The dbt project ends up with 14 models and 76
+tests, and none is a second copy of a definition.
+
+The one change is what makes the silver models incremental. Here's the
+window from the previous section, as the generated model for `level_end`
+has it:
+
+```sql
+WHERE date <= DATE '{{ var('through') }}'
+{% if is_incremental() %}
+{% set start %}(SELECT max(arrival_date) FROM {{ this }})
+    - INTERVAL {{ var('window_days') }} DAY{% endset %}
+  -- only bronze that arrived in the window
+  AND date >= {{ start }}
+  -- a retry of an event kept before the window isn't new
+  AND event_id NOT IN (SELECT event_id FROM {{ this }}
+                       WHERE arrival_date < {{ start }})
+{% endif %}
+```
+
+On a first build, the clause disappears and the model reads all of
+bronze. On every run after that, it reads only the partitions in the
+window and replaces silver's rows for the event IDs it read. The last
+condition keeps a retry that arrives after the window from replacing the
+first copy, which is the rule Chapter 8's silver follows.
+
+The script then replays the end of the messy reference lake the way a
+studio runs it. It builds everything that arrived before the last three
+days of arrivals in one full build, which took 168 seconds, then adds each of
+the three days with an incremental run of 45 to 47 seconds. All
+76 tests passed after every run. Most of an incremental run's time went
+to the session and gold tables and to the tests, which still read all of
+silver. At a studio's size, those would be windowed too. At the end, every gold table and
+every silver event table matched what Chapter 8 and 9's scripts built by
+rebuilding everything, row for row. The incremental runs read a window
+and came out the same.
+
+That's also the answer to the promotion review in @sec-the-lake, where a
+data engineering team checked every new table by hand. With the models
+and tests in version control, a new table is a pull request, `dbt build`
+runs its tests on the way in, and people review the logic, not the
+plumbing.
+
+dbt also draws the lineage graph, so it's worth checking against the one
+@sec-governance-lineage-quality-and-privacy parsed from the SQL. dbt
+writes its graph to `manifest.json`, and `dbt_run.py` compares the two,
+table by table. The first time, dbt's graph had 18 edges and the parsed
+SQL had 26. The 8 missing were the edges from bronze to silver, because
+the silver models read bronze files with `read_parquet()`, a path dbt
+can't see. Declaring each bronze folder as a dbt source, and reading it
+with `source()`, closed the gap. Both graphs then had the same 26 edges.
+A catalog's lineage is only as complete as what it can see, and a table
+read by path is invisible to it.
+
+## When the Schema Changes
+
+A game's events change with every release. Most changes add something.
+Some rename or redefine something, and the old clients don't update the
+day the new one ships. For weeks, bronze holds both versions. A Square
+Enix team building a streaming pipeline on Google Cloud described a
+custom Dataflow step that merged a new JSON schema into the BigQuery
+table's whenever a field was added, in real time.[^c11-square-enix] The
+contracts in @sec-telemetry-design settle the rules before any code runs.
+Adding an optional field is safe and keeps the same version. Anything
+else is breaking. It bumps the version, and the pipeline reads both
+versions until the old one stops arriving.
+
+Gem Garden hasn't shipped a release, so `code/ch11/schema_change.py`
+simulates two on a copy of the messy reference lake. Each goes to half
+the installs, chosen by install ID, as a staged rollout would. From
+February 9, the new client sends `hints_shown` on `level_end`, an
+optional field its contract already allows. From February 19, it renames
+the result `win` to `won` and sends `schema_version` 2, as the contract's
+rules require. The simulator produces neither change; the script
+rewrites bronze to add them, and leaves the original lake alone.
+
+The additive change is the quiet one. Read with the first file's schema,
+which is DuckDB's default when files differ,[^c11-duckdb-schemas] silver
+had no `hints_shown` column at all, and nothing failed. The new field
+just wasn't there. Read with `union_by_name`, as @sec-the-lake's pipeline
+now does, silver kept it on 826,849 attempts and left it empty on the
+rest. A field that vanishes without an error is the worst kind of
+problem, because nobody looks for it.
+
+The breaking change is loud, if something is listening. Silver that
+ignores the version counts `won` as a loss. The daily win rate after
+February 19 fell from 66.7% to 33.8%, and on a dashboard that looks like
+a difficulty problem, not a data problem. The contract's test caught it
+first. The `accepted_values` test that dbt generated from the contract
+failed on 252,320 rows with a value the contract doesn't list. In a
+full `dbt build`, a failing test skips the gold tables that depend on
+it, so the wrong rate never reaches them. The fix is a line in silver
+that reads by version:
+
+```sql
+CASE WHEN schema_version >= 2 AND result = 'won'
+     THEN 'win' ELSE result END AS result
+```
+
+With it, the win rate after February 19 came back to 66.7%, the rate in
+the original lake. The contract for version 2 would list `won`, and silver
+keeps the mapping until version 1 is gone.
+
+## Backfills
+
+A backfill rebuilds past days. The mapping above fixes every run from
+now on, but the 23 arrival days since the rename were built wrong, and
+something has to rebuild them. The same happens after a bug fix, a new
+column, or a changed definition. A backfill is just the daily run, pointed
+at an older range, and that only works if two things hold.
+
+The first is that a run can be repeated. A run that appends rows doubles
+them when it runs twice. Gem Garden's runs replace what they build, by
+event ID in silver and by date in gold, so a second run gives the same
+tables. `dbt_run.py` checks this by hashing every table, running the last
+day again, and hashing them again. On the messy reference lake, none of
+the 14 tables changed.
+
+The second is that a run is parameterized by its dates, not by today. The
+dbt models take the last arrival day as a variable, `through`, so a run
+for February 19 builds February 19 whenever it runs. A run that reads
+"yesterday" from the clock can't be pointed at the past.
+
+Backfills cost more than daily runs, because they read more. On the
+reference lake, the full build took 168 seconds and each incremental day
+45 to 47. At 10 million daily players, the 23 days since the rename are
+about 1,083 GB of bronze in Parquet, against 17 TB for a full year. A
+backfill sized to what changed is a cost someone can approve. A full
+rebuild every time something changes isn't.
+
+A scheduler runs all this. Airflow, Dagster, and the managed versions in
+@tbl-scale-equivalents run each day's job on a schedule, retry failed
+steps, and create a run for every interval that was missed. Airflow calls
+running a DAG for a past range of dates a backfill, and has a command for
+it.[^c11-airflow] The scheduler doesn't need to know what the job does,
+only which dates it covers. That's why the dates belong in its parameters.
+
+## Catalogs and Platforms at a Studio's Scale
+
+At a studio's scale, a catalog takes over the lineage that
+@sec-governance-lineage-quality-and-privacy read from the SQL. It records
+every table, who owns it, who can read it, and which tables it was built
+from. Studios that talk about their platforms in public describe the same
+pieces this chapter built, at a larger size. Supercell, with nearly 300
+million monthly players, described ingestion with Databricks's Auto
+Loader, pipelines in Spark Structured Streaming and declarative pipelines,
+orchestration with Lakeflow Jobs, governance in Unity Catalog, and going
+all in on serverless compute. It converted its Parquet datasets to Delta
+Lake tables and moved from an external Glue metastore to Unity
+Catalog.[^c11-supercell] Riot described its platform team's role shifting
+from gatekeeper to enabler, with lineage, system tables, and cost
+visibility in Unity Catalog.[^c11-riot-serverless-2]
+
+The services change from one cloud to the next, but the jobs don't.
+@tbl-scale-equivalents maps each stage of @fig-scale-architecture to the
+services for it on Google Cloud, AWS, open-source tools, and
+Databricks.
+
+| Stage | Google Cloud | AWS | Open source | Databricks |
+|---|---|---|---|---|
+| Queue | Pub/Sub | Kinesis Data Streams, Amazon MSK | Kafka | Structured Streaming reads Kafka or Kinesis |
+| Land bronze | Dataflow, BigQuery subscription | Amazon Data Firehose | Kafka Connect, Flink | Auto Loader |
+| Store | Cloud Storage, BigQuery | S3 | Parquet with Iceberg or Delta Lake | Delta Lake tables |
+| Transform | dbt or Spark on Dataproc | dbt, Glue, or EMR | dbt, Spark | Declarative pipelines, dbt |
+| Query | BigQuery | Athena, Redshift | Trino, DuckDB | Databricks SQL |
+| Orchestrate | Cloud Composer | Step Functions, MWAA | Airflow, Dagster | Lakeflow Jobs |
+| Catalog | Dataplex | Glue Data Catalog | Unity Catalog OSS, Polaris | Unity Catalog |
+| Train and score | Vertex AI, BigQuery ML | SageMaker, Redshift ML | Kubeflow, MLflow | MLflow, Model Serving |
+
+: The services that do each job in Gem Garden's pipeline, by platform. Names change; the stages don't. {#tbl-scale-equivalents}
+
+## Models at Scale
+
+The pipeline ends in the models it feeds, and those have moved toward
+managed services as much as the pipeline has. Now that I'm back at
+Windfall, I build end-to-end pipelines for training and serving deep
+learning models on Vertex AI Pipelines. It runs machine learning
+workflows defined with the Kubeflow Pipelines SDK, as a graph of steps,
+serverless, so there's no cluster to manage.[^c11-vertex] One example is
+a new recommendation model with a two-tower architecture, trained with
+two heads, one predicting conversion and one predicting the amount.
+Those pipelines use
+Spark to prepare the training set and GPU machines to train, and
+track champion and challenger models in the registry.
+
+Some of the pipelines I build now don't need Spark at all
+(@fig-scale-model-pipelines). BigQuery prepares the training set in SQL.
+After training, the model is exported as ONNX, the format Chapter 7's
+Aarki bidder loaded, and imported into BigQuery ML, which runs
+predictions with SQL over the tables in the warehouse.[^c11-bqml-onnx]
+Scoring a two-tower model no longer means starting GPU machines for the
+run. It's a query. The adoption of ONNX has made deep learning models
+much easier to deploy this way. A model trained in any framework that exports to it can be scored wherever
+there's a runtime that reads it, from a bidder written in Rust to a
+warehouse.
+
+![Two versions of a model pipeline run by Vertex AI Pipelines. In the first, Spark prepares the training set and GPU machines both train and score. In the second, BigQuery prepares the data, the trained model is exported as ONNX, and BigQuery ML scores every row in SQL, so only training needs machines of its own.](../assets/scale-model-pipelines.png){#fig-scale-model-pipelines fig-alt="Two rows of four boxes joined by arrows. Row 1, prepare in Spark, score on GPU machines: Spark reads the raw tables and prepares the training set; train on GPU machines; model registry with champion and challenger; score every row on GPU machines. Row 2, prepare and score in the warehouse: BigQuery SQL prepares the training set; train on GPU machines; model registry, export the model as ONNX; BigQuery ML scores every row in SQL. Under each row: Vertex AI Pipelines runs the steps in order, on a schedule. A note at the bottom reads: orange steps run on machines the pipeline starts; aqua steps run inside the warehouse."}
+
+For a game, this is the third way of getting a model into the game from
+@sec-the-game-server, precompute and look up, done where the data
+already is. A propensity or LTV model scores every player overnight, in
+the warehouse, and the server reads the table. The arc from my first
+Dataflow job in 2017 to these pipelines is the one @sec-the-lake traced
+for storage and compute. There are fewer systems to run, and more of the
+work happens where the data already sits.
+
+## Frontier Methods
+
+Pointers to the state of the art:
+
+- **Open table formats in the warehouse.** BigQuery can manage Apache
+  Iceberg tables whose Parquet files sit in the studio's own storage
+  buckets, so the same copy of the data serves BigQuery and other
+  engines.[^c11-bq-iceberg] With @sec-the-lake's table formats and open
+  catalogs, the trend is one copy of the data with many engines on it,
+  the data's version of keeping one copy of each definition.
+- **Models scored in the warehouse.** Importing trained models into the
+  warehouse, as BigQuery ML does with ONNX, TensorFlow, and XGBoost
+  models, moves batch scoring next to the data.[^c11-bqml-import] It
+  works for the batch scores most game models need; a decision inside a
+  session still needs a model the server calls.
+- **Cost as part of the platform.** Tagging every query and job with the
+  team that ran it, and reviewing spend by team, is becoming part of
+  running a platform, as Riot's account shows.
+- **The question to answer with the simulator:** how much a full rebuild
+  costs over a year compared with a window, as the share of late events
+  grows. `code/ch11/scale.py` and `code/ch08/mess.py` make it a matter of
+  changing two constants.
+
+## First-Time Pitfalls
+
+- **Rebuilding all of history every night.** It's right at the start and
+  ruinous a year later, because the cost grows with the game's age. Read
+  a window of arrival partitions, and rebuild only the gold dates that
+  new rows touch.
+- **Partitioning bronze by event date.** A late event then lands in an old
+  partition that a windowed run never reads. Partition what arrives by
+  when it arrived, and derive the event date in silver.
+- **Treating at-least-once delivery as exactly once.** Queues and direct
+  subscriptions can deliver a message twice. Keep the first copy of each
+  event ID in silver, and test that IDs are unique.
+- **Streaming everything.** A streaming DAU shows a number that will
+  change as late events arrive. Stream into bronze and for the few
+  numbers that drive a decision within the hour; build the rest in batch.
+- **Porting the SQL by hand.** A pipeline moved to a new tool by retyping
+  its queries now has two definitions of every table. Generate the new
+  form from the old, or move it once and delete the original.
+- **Reading bronze with one file's schema.** A field a new release adds
+  is dropped without an error. Read files by name, and test that new
+  contract fields arrive in silver.
+- **Renaming a value without a version.** Old and new clients send both
+  for weeks, and a metric halves with nothing failing. Bump the version,
+  map it in silver, and test enum values against the contract.
+- **Backfills that read the clock.** A run that builds "yesterday" can't
+  rebuild last month. Pass the dates in, and make each run replace what
+  it builds, so running it twice is safe.
+- **Cost nobody owns.** A shared warehouse with open access and no tags
+  makes spikes impossible to trace. Tag every job and query with its team
+  from the first day.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Run the pipeline as dbt models, with incremental days:
+
+```
+docker compose run --rm try 11
+```
+
+It measures what one player-day weighs in the 5,000-install lake and
+scales it to 100,000, 1 million, and 10 million daily players. Then it
+generates the dbt project from Chapter 8 and 9's SQL and the event
+contracts, builds the messy copy of the lake up to three days before the
+end, adds the last three days as incremental runs with all tests, and
+checks every gold and silver table against Chapter 8 and 9's scripts.
+It reruns the last day to show nothing changes, and compares dbt's
+lineage graph with Chapter 10's. Last, it simulates a release on a copy
+of the lake that adds `hints_shown` and renames `win` to `won`, and prints
+what each change does to silver, the win rate, and the contract's test.
+`--replay-days` and `--window-days` change the replay. To see a contract
+become a test, delete `storm` from the `result` values in
+`events/contracts/level_end.yaml` and run it again. The `accepted_values`
+test on `level_end` fails and names the column. Put the value back
+afterward.
+
+*Status: runs today with Docker. The first run after this
+change needs `docker compose build` to add dbt to the tools image. Tested
+with dbt-core 1.12.8, dbt-duckdb 1.12.0, and DuckDB 2.0.1, in about
+a minute and a half in the cloud.*
 :::
 
-<!-- Planning notes, kept out of the rendered book:
+## Conclusion
 
-What it will cover:
+In this chapter, we took Gem Garden's pipeline to a studio's scale
+without changing its design. Managed services let a two-person team at
+Windfall own its pipeline, and my GameAnalytics project landed a game's
+raw events the same way. At 10 million daily players,
+Gem Garden would send about 536 million events a day, a modest stream by
+the standards of the systems around a game. The costs at scale come from
+reading history again, so a daily run should read a window of arrival
+partitions, which on the reference lake read 8.5 times less than a full
+rebuild over 61 days. dbt runs the same SQL as tested, incremental
+models, generated from the pipeline and the contracts, and its
+incremental runs matched the full rebuild row for row. Reading bronze
+by name keeps a new field, a version-aware line in silver absorbs a
+renamed value, and runs that take their dates and replace what they
+build make backfills safe. Models train and
+score in managed services too, some inside the warehouse. That
+completes Part II. Part III puts the pipeline to work, starting with the
+first minutes of play, in @sec-funnels-and-the-first-time-user-experience.
 
-- A GCP reference architecture: Pub/Sub, Dataflow, Cloud Storage, BigQuery, and orchestration.
-- Streaming versus batch, schema evolution, late and duplicate events, and the cost of real-time metrics.
-- Transformation layers such as dbt, and how the book's plain SQL maps onto them.
-- How studios describe their platforms: Riot, Supercell, Second Dinner, and Activision on Databricks.
-- A mapping table of GCP, AWS, open source, and Databricks equivalents.
-
-Try it on Gem Garden:
-
-Optional: run the collector against a Kafka-compatible broker and watch the same events flow through it.
--->
-
-## Sources
-
-Sources this chapter will draw on, starting with my own earlier work:
-
-- GameAnalytics repo (Pub/Sub, Dataflow, and BigQuery) <!-- https://github.com/bgweber/GameAnalytics -->
-- Approaches for Building Real-Time ML Systems <!-- https://medium.com/p/79ea0e340269 -->
-- OnPrem vs Public Cloud for AdTech ML <!-- https://medium.com/p/3fb4568bd589 -->
-- Databricks, Riot Games customer story. <!-- https://databricks.com/br/customers/riot-games -->
-- Coalesce 2024: How Riot Games is building player-first gaming experiences with Databricks and dbt. <!-- https://www.getdbt.com/resources/coalesce-on-demand/coalesce-2024-how-riot-games-is-building-player-first-gaming-experiences-with-databricks-and-dbt -->
-- Databricks, Supercell customer story. <!-- https://databricks.com/customers/supercell -->
-- Snowplow, Supercell case study. Event naming and governance problems at scale. <!-- https://snowplow.io/customers/supercell -->
-- AWS, Supercell case study. <!-- https://aws.amazon.com/solutions/case-studies/supercell/ -->
-- Census, Activision customer story. Defining audiences once in the warehouse. <!-- https://www.getcensus.com/customer-stories/activision -->
-- "How Supercell Uses Databricks to Serve Nearly 300M Monthly Players," Data + AI Summit. Ingestion, streaming pipelines, orchestration, Unity Catalog governance, and serverless compute at Supercell's scale. <!-- https://www.databricks.com/dataaisummit/session/how-supercell-uses-databricks-serve-nearly-300m-monthly-players-and -->
-- "Lessons Learned: Building a Scalable Game Analytics Platform at Netflix," Data + AI Summit. Building a game analytics platform from scratch, including build versus buy. <!-- https://www.databricks.com/dataaisummit/session/lessons-learned-building-scalable-game-analytics-platform-netflix -->
-- Riot Games, "Embracing Serverless SQL at Riot Games," Data + AI Summit 2026. Moving from a cost-first mindset to serverless compute, and managing cost in that model. <!-- https://www.databricks.com/dataaisummit/session/embracing-serverless-sql-riot-games -->
+[^c11-ga-post]: Ben Weber, "A Fully-Managed Game Analytics Pipeline," Game Developer, April 1, 2018. <!-- https://www.gamedeveloper.com/programming/a-fully-managed-game-analytics-pipeline- -->
+[^c11-ga-repo]: Ben Weber, "A Fully-Managed Game Analytics Architecture," GitHub, bgweber/GameAnalytics, 2018. The post (previous note) is the source of the description. <!-- https://github.com/bgweber/GameAnalytics -->
+[^c11-bq-sub]: Google Cloud, "BigQuery subscriptions," Pub/Sub documentation. <!-- https://docs.cloud.google.com/pubsub/docs/bigquery -->
+[^c11-bq-sub-docs]: Google Cloud, "BigQuery subscriptions," Pub/Sub documentation, on at-least-once delivery. <!-- https://docs.cloud.google.com/pubsub/docs/bigquery -->
+[^c11-snowplow]: Snowplow, "Supercell," customer story. <!-- https://snowplow.io/customers/supercell -->
+[^c11-snowplow-2]: Snowplow, "Supercell," customer story. <!-- https://snowplow.io/customers/supercell -->
+[^c11-bq-pricing]: Google Cloud, "BigQuery pricing." <!-- https://cloud.google.com/bigquery/pricing -->
+[^c11-riot-serverless]: Dmitry Osypchuk and Ken (Xu Chu) Lin (Riot Games), "Embracing Serverless SQL at Riot Games," Data + AI Summit, 2026. <!-- https://www.databricks.com/dataaisummit/session/embracing-serverless-sql-riot-games -->
+[^c11-dbt-tests]: dbt Labs, "Add data tests to your DAG," dbt documentation. <!-- https://docs.getdbt.com/docs/build/data-tests -->
+[^c11-supercell]: Boris Nechaev and Ilari Vaha-Pietila (Supercell), "How Supercell Uses Databricks to Serve Nearly 300M Monthly Players and Prevent Player Harm," Data + AI Summit, 2026. <!-- https://www.databricks.com/dataaisummit/session/how-supercell-uses-databricks-serve-nearly-300m-monthly-players-and -->
+[^c11-riot-serverless-2]: Dmitry Osypchuk and Ken (Xu Chu) Lin (Riot Games), "Embracing Serverless SQL at Riot Games," Data + AI Summit, 2026. <!-- https://www.databricks.com/dataaisummit/session/embracing-serverless-sql-riot-games -->
+[^c11-vertex]: Google Cloud, "Introduction to Vertex AI Pipelines," Vertex AI documentation. <!-- https://docs.cloud.google.com/vertex-ai/docs/pipelines/introduction -->
+[^c11-bqml-onnx]: Google Cloud, "The CREATE MODEL statement for importing ONNX models," BigQuery documentation. <!-- https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-onnx -->
+[^c11-bq-iceberg]: Google Cloud, "Use BigLake tables for Apache Iceberg in BigQuery," BigQuery documentation. <!-- https://docs.cloud.google.com/bigquery/docs/biglake-iceberg-tables-in-bigquery -->
+[^c11-square-enix]: Reza Rokni (Google Cloud), "How to handle mutating JSON schemas in a streaming pipeline, with Square Enix," Google Cloud Blog, February 26, 2018. <!-- https://cloud.google.com/blog/products/gcp/how-to-handle-mutating-json-schemas-in-a-streaming-pipeline-with-square-enix -->
+[^c11-duckdb-schemas]: DuckDB, "Combining Schemas," DuckDB documentation. <!-- https://duckdb.org/docs/stable/data/multiple_files/combining_schemas -->
+[^c11-airflow]: Apache Airflow, "Dag Runs," Airflow documentation. <!-- https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html -->
+[^c11-bqml-import]: Google Cloud, "End-to-end user journeys for imported models," BigQuery documentation. <!-- https://docs.cloud.google.com/bigquery/docs/e2e-journey-import -->
