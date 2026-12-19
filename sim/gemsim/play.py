@@ -37,7 +37,7 @@ BOREDOM_QUIT = 0.10
 # Planning combos (Chapter 12): a player who has learned to combine power-ups
 # plays like the bot planning combos on this share of moves; the win rates
 # for it are in data/skill_rates_combo.csv, measured at this same setting.
-COMBO_SETTING = 0.5
+COMBO_SETTING = 0.2
 
 # The book has 50 levels; a live game keeps adding more. Past level 50, a
 # player gets new levels that play like the hard half of the set (26 to 50),

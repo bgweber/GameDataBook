@@ -358,7 +358,16 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   among them). Learners' frustration quits 17.3% to 2.5%, boredom quits
   19.5% to 45.4% (the simulator's boredom from easy first-try wins), so
   overall quits rise slightly and revenue falls ($0.41 to $0.23 a player).
-  Open for Ben: whether the learned setting (0.5) is too strong.
+  Ben chose 0.2 (Dec 18); table remeasured at 0.2: mean win rate 69.7%
+  to 77.6%, skill 0.2 51.7% to 65.7%, 0.8 97.2% to 97.6%. 4,000 players:
+  learners clear 87.0 levels against 79.6 without combos, frustration
+  quits 17.3% to 9.3%, boredom 19.5% to 29.3%.
+- `match3.bot_play` also returns `power_ups_made`, `power_ups_fired`, and
+  `combos` (a replay of the bot's moves), the playtest build's detail.
+- **For level tuning later (Ben, Dec 18):** tuning will add more
+  obstacles so levels take more moves; in those more constrained boards
+  combos are harder to set up. Remeasure skill_rates_combo.csv after
+  tuning; the gain from learning combos will likely shrink.
 
 ### Threads from Ch 1 (Dec 17, 2026)
 
@@ -1818,6 +1827,11 @@ Docker Desktop and nothing else.
 
 - Ben handles git himself. Never run git commands that change the repo;
   hand over files or patches.
+- **Engine and simulator changes don't ripple (Ben, Dec 18):** when
+  changing the simulator or engine, don't fix other chapters' numbers,
+  text, or figures to match. Hold those corrections until the book is
+  mostly complete and the simulator and engine are stable; log what
+  would change here instead.
 - Game design: talk through one decision at a time and wait for his call;
   don't jump ahead to later rules or build before he says to. Log each
   decision here as it's made.
