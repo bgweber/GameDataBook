@@ -80,7 +80,8 @@ many and how much.[^c13-christian-rohrer]
 
 Data science lives in one corner of that map: telemetry, dashboards, and
 experiments, which are behavioral and quantitative. User research covers
-the rest:
+the rest. None of its methods replaces telemetry, and each answers a
+different question:
 
 - **Playtests** put players in front of the game, usually in a lab, while
   researchers watch. They show where players get stuck, what they miss, and
@@ -97,8 +98,6 @@ the rest:
   unfolds too slowly to see in a single lab session.
 - **Eye tracking and biometrics** measure attention and arousal directly,
   without asking.
-
-Each answers a different question, and none of them replaces telemetry.
 
 ## Show, Don't Tell
 
@@ -179,7 +178,6 @@ the 100,000 simulated installs, and three later ones for contrast. A team
 reading only telemetry would start at the top. Levels 3 and 4 lose about
 one player in ten who reaches them, and level 4 is hard, with a win rate of
 52%.
-
 The why is what interviews or an exit survey would tell us, and here the
 simulator tells it exactly, because it knows why each player quit.
 
@@ -377,7 +375,6 @@ should.
 ## Research and Data Teams
 
 How the two disciplines are organized depends on the kind of game.
-
 On console, user research has been a dedicated function, and at Microsoft
 Studios it was an important one. Console teams had to tune and balance a
 game before launch. Title updates were less common, and there was no soft
@@ -402,7 +399,9 @@ applied scientist roles, embedded in engineering teams, so that they could
 ship the models they built rather than describe them.[^c13-ben-weber] The
 user researchers kept doing what research does best, finding out why.
 
-A few practices help, whatever the structure:
+A few practices help, whatever the structure, and
+@sec-running-the-analytics-function covers how findings like these get
+from a report into the game:
 
 - **Agree on who owns which questions.** "How many" and "how much" are
   data science's. "Why" and "what were they trying to do" are research's.
@@ -413,9 +412,6 @@ A few practices help, whatever the structure:
   you read a dashboard.
 - **Put both kinds of evidence in the same report.** A finding backed by a
   heatmap and a quote is harder to dismiss than either alone.
-
-@sec-running-the-analytics-function covers how findings like these get from
-a report into the game.
 
 ## Frontier Methods
 

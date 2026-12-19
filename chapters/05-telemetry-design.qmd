@@ -74,7 +74,6 @@ including player deaths with their positions. In the playtests
 that followed, we rendered those deaths in Tableau on top of a 2D map of
 each level, and the pain points were impossible to miss. @sec-mixed-methods
 tells the rest of that story.
-
 The rest of this chapter is about closing that gap: making events easy to
 find, hard to get wrong, and cheap to add.
 
@@ -82,7 +81,6 @@ find, hard to get wrong, and cheap to add.
 
 A game's player data comes from three kinds of systems, and most studios
 use more than one.
-
 **An attribution provider.** A mobile measurement partner (MMP), such as
 AppsFlyer or Adjust, tracks installs and the ad campaigns that drove them,
 plus in-app events the game chooses to send: purchases, a tutorial
@@ -113,7 +111,6 @@ backend when the questions outgrow both, usually when you want models.
 Cloud services have made that last step much cheaper than it was. A
 pipeline from a game client to a warehouse that once took several teams can
 now be a few managed services and some SQL.[^c05-gameanalytics]
-
 This book builds the third option, kept simple enough to run in Docker on a
 laptop.
 
@@ -257,7 +254,6 @@ it, validate it, and build named tables on top.
 ### Raw Files and Generated Tables
 
 Two other systems I worked on took different routes from game to table.
-
 At Microsoft Studios, around the Xbox One launch, we staged game events in
 Cosmos, Microsoft's internal big data platform, as delimited text, and
 eventually loaded them into SQL Server for analysts.[^c05-cosmos] Cosmos
@@ -391,9 +387,8 @@ layers of moss and two stones left.
 
 The collector adds `server_ts`, a country from the request, and the
 version of the remote config the server was serving
-(@sec-the-game-server), so the client sends none of them.
-
-Each envelope field earns its place:
+(@sec-the-game-server), so the client sends none of them. Each field
+earns its place:
 
 - `event_id` removes duplicates, and `seq` shows gaps and order.
 - `client_ts` and `server_ts` together catch bad clocks and late events.
@@ -438,7 +433,6 @@ out a move after six seconds without one. It's a rough sign that a player
 was stuck for a move, which @sec-measuring-difficulty can use alongside the
 result. The simulator's bots never wait for a hint, so its attempts leave
 the field out.
-
 @fig-attempt-events shows every event from one attempt, and which side
 sends each.
 
@@ -504,7 +498,6 @@ lives, coins, and purchases. Its players don't use hammers, open the store,
 or sign in, so those events stay empty in its lake. The game server
 (@sec-the-game-server) writes the server's share of them whenever a
 player does.
-
 A few of these deserve a closer look.
 
 `coins_changed` comes from the server, because the server holds the

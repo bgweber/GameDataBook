@@ -122,7 +122,6 @@ player-day is about 29.5 KB. Stored as Parquet in bronze, it's
 4.7 KB, because a columnar format compresses repeated values well, and
 JSON spells out every field name in every event. The busiest minute of the
 busiest day carried 1.78 times the day's average rate.
-
 Those rates scale linearly with players, so @tbl-scale-volume multiplies
 them out for bigger games.
 

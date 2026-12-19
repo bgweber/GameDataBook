@@ -234,13 +234,10 @@ with two obligations:
   `events/assign.py`, outside the server, so the simulator and the
   analysis code can import the same one. Assigning
   groups in two places, with two pieces of code, is the most common way an
-  experiment breaks before anyone analyzes it.
+  experiment breaks before anyone analyzes it. @sec-experiments analyzes
+  experiments, and @sec-live-ops covers the live ops calendar of events, sales, and content drops, which runs on the same config.
 
 ![One function assigns experiment groups. The server calls it, and so can the simulator, with an install ID and an experiment name; it hashes them to a number from 0 to 100, and the number decides the group, the same one every time it's called.](../assets/server-assignment.png){#fig-server-assignment fig-alt="A diagram. Boxes for the Game server and the Simulator both point to one green function box, assign install ID and experiment, which hashes to a number from 0 to 100 and is logged as experiment exposure. Below, a number line from 0 to 100 is split into treatment from 0 to 10, control from 10 to 20, and not in this experiment from 20 to 100. An arrow from the function marks one install at 7.3, in treatment, with the note the same group, every time."}
-
-@sec-experiments analyzes experiments, and @sec-live-ops covers the live
-ops calendar of events, sales, and content drops, which runs on the same
-config.
 
 ## Purchases, Refunds, and Chargebacks
 
@@ -425,7 +422,6 @@ phones at once. Every chapter from
 checks caught it, because the totals were right. Only the order was
 wrong, and a server that keeps a running balance notices order. The replay
 reports those installs and leaves them out of the grade.
-
 The server's events land in the same layout as the simulator's, so the
 pipeline in @sec-the-lake and the metrics in
 @sec-core-metrics-and-the-dashboard run on its lake unchanged.

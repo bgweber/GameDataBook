@@ -72,7 +72,6 @@ mind:
 
 Much of it also applies to consumer apps outside games, which share the
 same funnels, retention curves, experiments, and lifetime value problems.
-
 The book's center is free-to-play, live-service games, taught through a
 mobile-style puzzle game. The methods carry over to other genres and
 platforms, but the examples stay in that business, and the book doesn't
@@ -176,7 +175,6 @@ built (confirmed Dec 17; Ch 3 tells it). -->
 
 Four lessons kept repeating over my career in games, and they're the
 reasons for this book.
-
 **You learn game data by working on a game.** Most of the job happens
 before any model: deciding what to log, keeping the game and the data in
 step, tying events to players, and defining a metric everyone agrees on.
@@ -209,7 +207,7 @@ monetization, live ops, and the team itself.
 
 Three books pair well with this one on the games side: one for the science
 of games, one for the business of games, and one for the analytics practice
-behind them.
+behind them:
 
 - **The science of games:** John Hopson, *The Secret Science of Games*, 2023. <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
   Lessons from games research on Halo, Destiny, Age of Empires, and more,
@@ -348,7 +346,6 @@ how.
 Thank you to my dissertation advisors at UC Santa Cruz, Michael Mateas and
 Arnav Jhala, who showed me that games were a serious place to do research,
 and gave me room to follow the data wherever it led.
-
 Thank you to Michael John and Richard Hilleman for supporting my internship
 at Electronic Arts. The work we did on Madden NFL 11 was my first look at
 what player data could tell a game team, and the start of my work in game
@@ -365,7 +362,6 @@ room, and helped bridge a divide that is still too wide.
 Thank you to the user research groups I was part of at Microsoft Studios
 and at Twitch, where I learned that the numbers only tell you what players
 do, and that someone still has to find out why.
-
 Thank you to the analytics community at Zynga, spanning Chartboost, Zynga
 Analytics and Applied AI. Much of what this book teaches about running
 models in live games, I learned there.

@@ -468,7 +468,8 @@ revenue.
 
 Nothing in Gem Garden's lake is a toy version of the real thing. The
 layers, the queries, and the rules are the ones a studio uses. What
-changes at scale is where the pieces run:
+changes at scale is where the pieces run, which
+@sec-the-pipeline-at-scale builds out in full:
 
 - The folders become object storage in a cloud, and the files are written
   by a collector or a stream rather than a simulator.
@@ -480,8 +481,6 @@ changes at scale is where the pieces run:
   and their lineage.
 - DuckDB gives way to Spark, a cloud warehouse, or both, reading the same
   files.
-
-@sec-the-pipeline-at-scale builds the same pipeline that way.
 
 ## Frontier Methods
 
