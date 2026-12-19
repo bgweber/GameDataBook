@@ -159,8 +159,15 @@ What to expect, and how long each takes on a laptop:
   win rate after the rename is 35.2% ignoring the version and 67.0%
   reading by version (67.0% true), and 1 of 14 contract tests on
   `level_end` fails, on 12,039 rows.
-- **`try 13`** (seconds): 3.10 for the truth, 3.61 for the survey, and
-  3.20 after weighting.
+- **`try 13`** (under a minute): on 20,000 installs, 3,931 players are
+  shown the day-7 survey and 627 answer (16.0%), from 1.8% of players who
+  played one day of their first week to 28.8% of those who played all
+  seven; enjoyment is 3.39 true, 3.59 in the survey, and 3.62 weighted and
+  doubly robust; "too hard" is 38.3% true, 29.8% in the survey, 37.3%
+  weighted, and 36.1% doubly robust; players who said too hard won 63.0%
+  in week one and 18.2% quit from frustration within 14 days; and on
+  levels 1 to 4, 89% to 97% of quitters left for no game reason, against
+  68.2% frustrated on level 49.
 - **`try 14`** (about three minutes): on 20,000 installs, the churn label
   is right for 68.7%, 90.4%, 97.2%, and 99.3% of labeled players with 3,
   7, 14, and 28 idle days (589 on a break at 3 days); the churn model's
@@ -509,13 +516,26 @@ python scripts/figures/ch11_figures.py
 
 ## Chapter 13: Mixed Methods
 
-Save the chapter's survey snippet as `survey.py` and run it:
+Chapter 13 runs the simulator in memory, like Chapter 14, because the
+survey needs each player's hidden frustration and boredom:
 
 ```
-docker compose run --rm python survey.py
+docker compose run --rm python code/ch13/research.py --installs 20000 --out research_try.json
 ```
 
-Expected: `truth 3.10`, `survey 3.61`, and `weighted 3.20`.
+Expected: the numbers in the `try 13` summary above, in
+`out/ch13/research_try.json`. The reference run, 100,000 installs, takes
+about a minute and a half:
+
+```
+docker compose run --rm python code/ch13/research.py
+python scripts/figures/ch13_research_figures.py
+python scripts/figures/ch13_figures.py
+```
+
+The first figure script draws the survey figure from
+`out/ch13/research.json`; the second draws the methods map, the
+illustrative heatmap, and the segment profile (still stand-in data).
 
 ## Chapter 14: Retention and Churn
 

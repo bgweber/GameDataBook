@@ -1,16 +1,33 @@
 # Mixed Methods {#sec-mixed-methods}
 
-<!-- Sourcing for this draft: the Ryse playtest, the console versus mobile
-shift and the Twitch science team are from Ben's experience, as is attending
-the 2015 Gaming Analytics Summit (Ben, Dec 15). Hopson's book
-is described from its publisher's summary and published reviews and
-interviews (AIPT, Deconstructor of Fun, The Information Society); Ben can
-add specifics from the book. The Halo 3 talk is from the GDC Vault
-overview. The survey figure is stand-in data from
-scripts/figures/ch13_figures.py. -->
+<!-- Sourcing for this draft: the Ryse story is Ben's (Dec 18): Crytek's
+launch deadline, user research feedback alone not enough, Microsoft test
+engineers helping get the telemetry hooks in, the heatmap that got the
+spike fixed. Release facts from public sources (Crytek developer,
+Microsoft Studios publisher, Xbox One launch on November 22, 2013, an
+Xbox One launch title from May 2013). The console versus mobile shift and
+the Twitch science team are from Ben's experience, as is attending the
+2015 Gaming Analytics Summit (Ben, Dec 15). Hopson's book is described
+from its publisher's summary and published reviews and interviews (AIPT,
+Deconstructor of Fun, The Information Society); Ben can add specifics from
+the book. The Halo 3 talk is from the GDC Vault overview. The survey and
+the drop-off analysis come from code/ch13/research.py on simulated
+players (out/ch13/research.json); the survey's answers and who responds
+are assumptions stated in the script and the text. The segment profile is
+still stand-in data from scripts/figures/ch13_figures.py. -->
 
-In 2015, I went to the Gaming Analytics Summit, the main industry meeting
-for game analytics leads at the time. The talks were heavy on big data and
+In the months before the Xbox One launched, I worked with the user
+research team at Microsoft Studios on *Ryse: Son of Rome*, which Crytek
+was finishing as a launch title. Our playtests found a difficulty spike,
+and the researchers reported it. The report didn't move a team racing a
+launch date. A map of where players died, from telemetry we had rushed
+into the build, did. The research found the problem, and the data made it
+impossible to ignore. I tell the full story later in this chapter, because
+it's the clearest case I've seen of the two working together.
+
+It's also a case the field mostly didn't talk about. In 2015, I went to the
+Gaming Analytics Summit, the main industry meeting for game analytics
+leads at the time. The talks were heavy on big data and
 A/B testing and light on why players behave as they do. Jonathan Knopf, a
 user researcher who was also there, noticed the same thing in his recap of
 the summit. The talks he singled out were the ones that put analytics, user
@@ -85,33 +102,48 @@ Each answers a different question, and none of them replaces telemetry.
 
 ## Show, Don't Tell
 
-The clearest case of the two working together I've been part of came early
-in my career. I worked with the user research teams at Microsoft Studios on
-two Xbox One launch titles, *Sunset Overdrive* and *Ryse: Son of Rome*. In
-playtests of *Ryse*, players hit a difficulty spike on one level. They were
-struggling, and they were frustrated. Our user researcher reported it to
-the developer, but the developer didn't act on it, and the spike stayed in
-the game.
+*Ryse: Son of Rome* was developed by Crytek and published by Microsoft
+Studios, and it shipped with the Xbox One on November 22,
+2013.[^c13-ryse] It had become an Xbox One launch title only that May,
+after starting life as an Xbox 360 game.[^c13-ryse-history] A launch title
+has one date it can't miss, the day the console goes on sale, and Crytek
+had the rightful goal of finishing the game by then. I was an analyst with
+the user research team at Microsoft Studios, and our playtests were how
+Microsoft learned what players would make of the game before it shipped.
 
-After a few more sessions, we had telemetry from the playtests, and we made
-a heatmap of where players died on that level. The deaths were concentrated
-in one section: the difficult encounter. @fig-death-heatmap shows the idea,
-on an illustrative level rather than the real one. Once the heatmap was in
-the researcher's report, the team saw the problem at once and set about
-easing the spike.
+In those playtests, players hit a difficulty spike on one level. They were
+struggling, and they were frustrated. Our user researcher reported it, but
+with the deadline close, a written finding from a lab session wasn't
+enough on its own to get the team to react. Every change late in a project
+costs time and risk, and a report that players found a level hard is easy
+to weigh against everything else that has to ship.
+
+So we needed evidence that was harder to set aside, and that meant
+telemetry, which the build barely had (@sec-telemetry-design). With Crytek
+focused on finishing the game, Microsoft's test engineers helped move
+things along and got the telemetry hooks into the build in time, including
+where each player died. In the playtests that followed, we
+drew those deaths on a map of each level, and the spike was concentrated
+in one encounter. @fig-death-heatmap shows the idea, on an illustrative
+level rather than the real one. Once the map was in the researcher's
+report, the team saw the problem at once and took precious time before
+launch to ease the spike.
 
 ![The kind of heatmap that made a difficulty spike impossible to miss: player deaths on one level, concentrated in a single encounter. Illustrative layout and data, not from *Ryse*.](../assets/death-heatmap.png){#fig-death-heatmap fig-alt="Top-down map of a level with three rooms of the same size from left to right, Start, Courtyard, and Arena encounter, joined by corridors and followed by a small Exit room. A heatmap of player deaths is drawn over the floor. A few faint deaths are scattered through the start room, the courtyard, and the corridors. Three tight, dark clusters sit together in the upper right of the arena, which is labeled as holding 90 percent of all deaths."}
 
-Two lessons came out of it. First, showing beats telling. The researcher's
-report was right the first time, but a sentence about frustration is easy
-to discount, and a map with all the red in one room is not. Hopson's book
-has a whole theme on this, on how to give feedback to designers that
-they'll actually listen to.[^c13-hopson-feedback] Second, instrument the
-game early. The heatmap was possible because the build already sent
-telemetry during playtests. Behavioral data from the lab is unbiased in a
-way that players' accounts aren't, and collecting it from the very first
-playtest means the evidence is already there when the team needs
-convincing.
+Three lessons came out of it. First, showing beats telling. The
+researcher's report was right the first time, but a sentence about
+frustration is easy to discount under a deadline, and a map with all the
+red in one room is not. Hopson's book has a whole theme on this, on how to
+give feedback to designers that they'll actually listen
+to.[^c13-hopson-feedback] Second, instrument the game early. We got the
+heatmap only because engineers who weren't on the game's team made time
+to add the hooks, and the evidence is cheapest when it's already there
+when a team needs convincing. Third, the developer's priorities were
+right. Crytek's job was to ship a finished game on launch day, and the
+research team's job was to make the case for a change strongly enough to
+be worth the time it cost. Behavioral data from the lab, which players'
+own accounts can't match, is what made that case.
 
 ## Triangulation
 
@@ -137,6 +169,48 @@ The loop also runs the other way. Research often finds a problem first, in
 a playtest of five people, and telemetry then measures how common it is
 across a million. Neither order is better. What matters is that each kind
 of evidence is checked against the other.
+
+### Triangulation on Gem Garden
+
+Gem Garden can run the loop with an answer key. Telemetry gives the where.
+For every level, it counts the players who reached the level and quit on
+it, and @tbl-mm-dropoff lists the levels with the biggest drop-offs among
+the 100,000 simulated installs, and three later ones for contrast. A team
+reading only telemetry would start at the top. Levels 3 and 4 lose about
+one player in ten who reaches them, and level 4 is hard, with a win rate of
+52%.
+
+The why is what interviews or an exit survey would tell us, and here the
+simulator tells it exactly, because it knows why each player quit.
+
+| Level | Quit there | Win rate | Last attempt lost | Frustrated | Bored | No game reason |
+|---|---|---|---|---|---|---|
+| 1 | 7.3% | 57% | 48% | 4% | 0% | 96% |
+| 2 | 8.9% | 66% | 39% | 4% | 0% | 96% |
+| 3 | 10.0% | 62% | 43% | 5% | 0% | 95% |
+| 4 | 10.4% | 52% | 53% | 11% | 0% | 89% |
+| 10 | 3.9% | 48% | 55% | 31% | 9% | 60% |
+| 30 | 3.3% | 41% | 66% | 45% | 16% | 40% |
+| 49 | 4.1% | 35% | 83% | 66% | 4% | 30% |
+
+: Where Gem Garden's players quit and why. The first four columns are telemetry: the share of players who reached each level and quit there, its win rate, and how often the quitter's last attempt was a loss. The last three are the truth, the reasons the simulator recorded, standing in for what interviews would find. Simulated data, 100,000 installs. {#tbl-mm-dropoff}
+
+The biggest drop-offs aren't about the levels. Of the players who quit on
+levels 1 to 4, 89% to 96% left for no reason the game caused. In the
+simulator, that's the background chance of leaving after any session,
+highest in a player's first one, so they would have left wherever they
+were. Level 4 isn't
+the problem it looks like. The levels where the game itself drives players
+away are later ones with smaller drop-offs: 31% of quitters on level 10,
+45% on level 30, and 66% on level 49 quit from frustration.
+
+Telemetry had a clue, once someone knew what to look for. A frustrated
+quitter almost always quits after a loss, 93% of the time in the
+simulation, while a player with no game reason quits after a loss about
+as often as anyone loses, 37%. On level 49, 83% of quitters had just
+lost, far more than the level's loss rate of 65%. On level 1, 48% had,
+close to its loss rate. The research didn't replace the telemetry. It
+said which telemetry to look at the next time a level loses players.
 
 ## Research Before Analytics
 
@@ -195,40 +269,60 @@ Surveys are the research method closest to data science, and the one where
 data science can help most. An in-game survey can reach thousands of
 players in a day. Its weakness is who answers.
 
-Players who play more see the survey more often, and engaged players are
-more willing to answer it. So the players who respond are not a random
-sample. They're the game's most engaged players, who also tend to be its
-happiest. @fig-survey-bias shows the effect on stand-in data. Players who
-played every day last week answered the survey at about 25 times the rate
-of players who played once. The survey's average rating is 3.61 out of 5,
-when the average across all players is 3.10.
+Gem Garden's simulated players take a two-question survey on day 7 after
+install, if they play that day: how much they're enjoying the game, from 1
+to 5, and whether the levels are too hard, about right, or too easy. The
+answers are assumptions, and the simulator makes them from the same hidden
+state that decides who quits. A player's enjoyment falls with their
+frustration and their boredom, each measured against that player's own
+limit, and their difficulty answer says which of the two is larger, with
+15% answering at random. Who answers is an assumption too. Players who
+played more days see the survey more often, the survey opens after a win
+so players who win more see it more, and happier players are more willing
+to answer. Of the 19,862 players shown the survey, 15% answered.
 
-![An in-game survey on stand-in data. A: the share of players who answered, by days played in the past week. B: the average rating among everyone, among the players who answered, and among the players who answered, reweighted using telemetry.](../assets/survey-bias.png){#fig-survey-bias fig-alt="Two charts. Chart A is a bar chart of the percentage of players who answered the survey, by days played last week, from 0 to 7. It rises from under 2 percent for players who didn't play to about 36 percent for players who played every day. Chart B compares average ratings on a 1 to 5 scale. The true average across all players is 3.10, shown as a dashed line. The average among survey respondents is 3.61. Reweighting respondents using telemetry brings it to 3.20."}
+@fig-survey-bias shows the result. Players who played on all seven days of
+their first week answered at 28%, and players who played on one day at 4%.
+The survey's raw results are wrong in two different ways. It says 29% of
+players find the levels too hard, when the truth is 38%, because
+struggling players win less and see the survey less. And it says the
+average enjoyment is 3.60, when the truth is 3.38, because happier players
+answer more.
 
-Telemetry fixes most of this, because the game knows something about every
+![Gem Garden's day-7 survey, on simulated players. 1, the share who answered, by days played in the first week. 2 and 3, two results among everyone shown the survey (the truth), among those who answered, weighted by a model of who answers, and with a doubly robust estimate.](../assets/survey-bias.png){#fig-survey-bias fig-alt="Three panels stacked. Panel 1, a bar chart of the percentage who answered by days played in the first week, from 1 to 7: 4, 5, 8, 10, 15, 21, and 28 percent. Panel 2, the average enjoyment rating: truth 3.38, survey answers 3.60, weighted by telemetry 3.61, doubly robust 3.61. Panel 3, the share saying the levels are too hard: truth 37.9 percent, survey answers 29.0 percent, weighted by telemetry 38.1 percent, doubly robust 37.9 percent. A note reads simulated data, 100,000 installs, 19,862 shown the survey."}
+
+Telemetry fixes part of this, because the game knows something about every
 player, not only the ones who answered. The correction has two steps:
 
 1. **Model who answers.** Fit a model that predicts whether a player
-   responds from what the game knows about them: days played, whether they
-   paid, how far they've progressed.
+   responds from what the game knows about them: days played, win rate,
+   levels cleared, purchases, and the rest of their first week.
 2. **Weight the answers.** Weight each response by one over its predicted
    probability of responding. A player who was unlikely to answer, but did,
    stands in for many who didn't.
 
-This is inverse probability weighting, and on the stand-in data it moves
-the average from 3.61 to 3.20, most of the way back to the truth. It can't
-close the gap entirely. Here, as in real games, happier players are more
-likely to answer even after accounting for how much they play, and no
-telemetry feature captures that. The correction fixes the bias that
-telemetry can see, and only that. It's still much better than reporting the
-raw average, and it's the kind of thing a data scientist can bring to a
-research team's survey.
+This is inverse probability weighting. It moves the share saying "too
+hard" from 29.0% to 38.1%, against a truth of 37.9%, because the reason
+those players were missing, their low win rate, is in the telemetry. It
+does nothing for the enjoyment rating, 3.61 against a truth of 3.38,
+because the reason those players were missing is their enjoyment itself,
+which no telemetry records. A doubly robust estimate, which adds a model
+of the answer to the weights, lands in the same places, 37.9% and 3.61.
+The correction fixes the bias telemetry can see, and only that. Knowing
+which kind of bias a question has is part of designing the survey.
 
 Linking survey answers to telemetry has a second payoff. Once an answer is
-tied to a player, it can be compared with what that player did. Do players
-who say the game is too hard actually fail more? Do players who say they'd
-pay for a feature ever pay for anything? Attitudes checked against behavior
-are worth far more than either alone.
+tied to a player, it can be compared with what that player did. Players who
+said the levels were too hard had won 63% of their first-week attempts,
+and players who said too easy had won 78%, so the answers match the
+behavior. Two weeks later, 17% of the "too hard" players had quit from
+frustration, against 5% of the "too easy" ones, and 29% of the "too easy"
+players had quit from boredom, against 9%. The enjoyment rating predicted
+much less. Players who answered 5 were only somewhat less likely to quit
+in the next two weeks than players who answered 2, 54% against 66%,
+because one number blends two opposite complaints. A question that asks
+which way a game is wrong is worth more than one that asks how much the
+player likes it.
 
 ## Segmentation as a Mixed-Methods Product
 
@@ -346,57 +440,53 @@ Pointers to the state of the art:
   doubly robust estimators stay valid if either the response model or the
   outcome model is right, with extensions for nonresponse that depends on
   the answer itself, the case in this chapter's Try it.[^c13-bailey]
-- **The question to answer with the simulator:** once the simulator's
-  players answer surveys, how close weighting, MRP, and a doubly robust
-  estimate each come to the true average.
+- **The question to answer with the simulator:** how weighting, MRP, and
+  doubly robust estimates hold up as the part of nonresponse telemetry
+  can't see grows. `code/ch13/research.py` sets each part of who answers
+  in one line.
+
+## First-Time Pitfalls
+
+- **Sending a report when a picture would do.** Under a deadline, a
+  finding in prose is easy to set aside. Put the evidence where nobody can
+  miss it, as the *Ryse* heatmap did.
+- **Instrumenting the game after the problem shows up.** The hooks that
+  would have proved the case are the hardest thing to add late. Ask for
+  them before the first playtest.
+- **Reading the biggest drop-off as the worst level.** On Gem Garden, the
+  levels that lose the most players lose them for reasons outside the
+  game. Ask why before tuning the level.
+- **Reporting raw survey averages.** Respondents are the engaged and the
+  lucky. Weight them with telemetry, and say which biases the weights
+  can't reach.
+- **Asking only how much players like the game.** One number hides
+  opposite complaints. Ask which way it's wrong, and check the answers
+  against behavior.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
-Run a survey and see nonresponse bias, then correct it with telemetry. In
-this version, players answer a survey more often when they play more and
-when they're happier, and a model of who answered, from what telemetry can
-see, reweights their answers:
-
-```python
-import numpy as np
-from sklearn.linear_model import LogisticRegression
-
-rng = np.random.default_rng(7)
-n = 20_000
-sat = rng.normal(0, 1, n)                    # hidden satisfaction
-days = np.clip(np.round(3.5 + 1.4 * sat
-                        + rng.normal(0, 1.6, n)), 0, 7)
-paid = rng.random(n) < 1 / (1 + np.exp(3.2 - 0.6 * sat))
-rating = np.clip(np.round(3.1 + 0.9 * sat
-                          + rng.normal(0, 0.6, n)), 1, 5)
-p = 1 / (1 + np.exp(4.0 - 0.45 * days - 0.25 * sat))
-answered = rng.random(n) < p
-
-X = np.column_stack([days, paid])
-model = LogisticRegression().fit(X, answered)
-w = 1 / model.predict_proba(X[answered])[:, 1]
-print(f"truth     {rating.mean():.2f}")
-print(f"survey    {rating[answered].mean():.2f}")
-print(f"weighted  {np.average(rating[answered], weights=w):.2f}")
-```
-
-It prints 3.10 for the truth, 3.61 for the survey, and 3.20 after
-weighting. Set the `0.25 * sat` term to zero, so response depends only on
-what telemetry can see, and the weighted average lands on the truth. Make
-it larger, or drop `paid` from `X`, and watch the correction weaken. Then
-run a small think-aloud playtest of Gem Garden's first levels with two or
-three people, download each player's replay from the side panel, and
-compare your notes with what they did.
-
-The snippet is `code/ch13/survey.py`, and one command runs it:
+Survey the simulated players and read a drop-off, with the truth beside
+both:
 
 ```bash
 docker compose run --rm try 13
 ```
 
-*Status: the survey uses stand-in data; in a later draft, the simulator's
-players answer it instead. Tested with the tools image (Python 3.11,
-scikit-learn 1.9.1).*
+It simulates 20,000 installs in memory, shows the day-7 survey to the
+players who play that day, and prints who answered, the raw, weighted, and
+doubly robust results for enjoyment and for "too hard" beside the truth,
+how the difficulty answers line up with win rates and later quits, and
+the drop-off table with each level's true quit reasons. Then change who
+answers, in `survey()` in `code/ch13/research.py`. Set the rating's
+weight, the `0.45 * z` term, to zero, and the weighted enjoyment lands on
+the truth. Set the win rate's, the `4.0 * (win - 0.65)` term, to zero, and
+the raw "too hard" share is no longer biased. With 20,000 installs about
+3,900 players see the survey and about 600 answer, so the results are
+noisier than the chapter's. Then run a small think-aloud playtest of Gem
+Garden's first levels with two or three people, download each player's
+replay from the side panel, and compare your notes with what they did.
 
+*Status: runs today with Docker, in about 25 seconds in the cloud. Tested
+with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 :::
 
 ## Conclusion
@@ -405,15 +495,20 @@ In this chapter, we put telemetry and user research side by side. Telemetry
 shows what players do, at scale, but not why, and without context it can
 mislead. The methods work best together, with telemetry finding where and
 how big, research explaining why, and an experiment confirming the fix, and
-showing a heatmap can move a team where a written report doesn't. Surveys
-need telemetry too, because respondents aren't a random sample, and linking
-their answers to what they did lets you reweight them and check what they
-say. Segments get used when they're built from telemetry, grounded in
+showing a heatmap can move a team where a written report doesn't, as it
+did for *Ryse* before its launch. On Gem Garden, the biggest
+drop-offs turned out to be players leaving for reasons outside the game,
+and the levels that really drove players away were later ones. Surveys
+need telemetry too, because respondents aren't a random sample. Weighting
+fixed the bias telemetry could see, the share saying the levels were too
+hard, and not the bias it couldn't, how much players enjoyed the game. Segments get used when they're built from telemetry, grounded in
 research, and named for the designers who use them.
 
 Research explains why players leave, and telemetry shows when they leave.
 Next, we measure retention and churn.
 
+[^c13-ryse]: Crytek, "Ryse: Son of Rome," CRYENGINE showcase; and Microsoft, "Ryse: Son of Rome Story Trailer," Xbox Wire, October 18, 2013. <!-- https://www.cryengine.com/showcase/view/ryse-son-of-rome https://news.xbox.com/en-us/2013/10/18/games-ryse-story-trailer/ -->
+[^c13-ryse-history]: Pure Xbox, "Ryse: Son of Rome - The Story Behind This Classic Xbox One Launch Title." <!-- https://purexbox.com/features/ryse-son-of-rome-the-story-behind-this-classic-xbox-one-launch-title -->
 [^c13-jonathan-knopf]: Jonathan Knopf (Key Lime Interactive), "Recap: Gaming Analytics Summit 2015." <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
 [^c13-aleksandar-mirkovic]: Aleksandar Mirkovic (Blizzard), "Context and Game Analytics: Hearthstone and Overwatch Gotchas," #gamesUR. <!-- https://www.youtube.com/watch?v=wOdtkKEIlfs -->
 [^c13-john-hopson]: John Hopson, *The Secret Science of Games*, 2023.

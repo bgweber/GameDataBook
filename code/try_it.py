@@ -496,8 +496,28 @@ def ch14(a) -> None:
               f"{v['revenue_change_per_player']:+.2f} dollars a player")
 
 
+# Chapter 13: a day-7 survey and a drop-off analysis on simulated players,
+# with the truth beside both.
 def ch13(a) -> None:
-    check(run(PY, "code/ch13/survey.py", quiet=False))
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs in memory, with a survey on day 7 (under a minute)...", flush=True)
+    check(run(PY, "code/ch13/research.py", "--installs", str(n), "--out", "research_try.json"))
+    r = json.loads((OUT / "ch13" / "research_try.json").read_text())
+    s = r["survey"]
+    print(f"  {s['shown']:,} shown the survey, {s['answered']:,} answered ({pct(s['response_rate'])}); "
+          f"{pct(s['response_by_days']['1'])} of players with 1 day in week one, "
+          f"{pct(s['response_by_days']['7'])} with 7")
+    for key, label, f in (("rating", "enjoyment, 1 to 5", "{:.2f}"), ("too_hard", "saying too hard", "{:.1%}")):
+        v = s[key]
+        print(f"  {label}: truth {f.format(v['truth'])}, survey {f.format(v['raw'])}, "
+              f"weighted {f.format(v['weighted'])}, doubly robust {f.format(v['doubly_robust'])}")
+    for k, v in r["links"]["by_difficulty_answer"].items():
+        print(f"  said {k}: won {pct(v['week_one_win_rate'])} in week one; within 14 days "
+              f"{pct(v['quit_from_frustration'])} quit from frustration, {pct(v['quit_from_boredom'])} from boredom")
+    for lvl, v in r["dropoff"]["levels"].items():
+        print(f"  level {lvl:>2}: {pct(v['drop'])} of those who reached it quit there, win rate "
+              f"{pct(v['win_rate'])}, last attempt lost {pct(v['last_attempt_lost'])}; truly "
+              f"{pct(v['frustration'])} frustrated, {pct(v['no_game_reason'])} no game reason")
 
 
 def ch27(a) -> None:
@@ -514,7 +534,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
     ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
     ap.add_argument("--installs", type=int, default=5000,
-                    help="installs to simulate (Chapter 4, and 14 where the default is 20,000) or people (Chapters 6 and 10); default 5,000")
+                    help="installs to simulate (Chapter 4, and 13 and 14 where the default is 20,000) or people (Chapters 6 and 10); default 5,000")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")

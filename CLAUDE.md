@@ -51,7 +51,7 @@ reference for every style and build question).
 | Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
 | Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
 | Ch 11, The Same Pipeline at Scale | First draft (Dec 18) | Ben's Windfall Data story (2017 to 2018, Dataflow, two-person team with the CTO), his GameAnalytics pipeline (2018, before Zynga), and Windfall today (Vertex AI Pipelines, two-tower model with conversion and amount heads, BigQuery ML scoring ONNX); scale estimate in `code/ch11/scale.py`; the pipeline as dbt models generated from Ch 8 and 9's SQL and tested from the contracts (`code/ch11/dbt_run.py`, `code/ch11/dbt/`); numbers from `lake_ref` and `lake_ref_messy` (`out/ch11/`); figures from `ch11_figures.py` and `ch11_flow.py` (the phone-to-destination flow, Ben's request Dec 18, no chapter numbers on it); `try 11` |
-| Ch 13, Mixed Methods | First draft | Survey and segment figures use stand-in data |
+| Ch 13, Mixed Methods | First draft, revised Dec 18 | Ben's *Ryse* story told in full (Crytek's launch deadline, research alone not enough, Microsoft test engineers getting the telemetry hooks in, the heatmap that got the spike fixed; Sunset Overdrive dropped); survey and drop-off on simulated players from `code/ch13/research.py` (`out/ch13/research.json`, survey figure from `ch13_research_figures.py`); segment profile still stand-in; `try 13` |
 | Ch 14, Retention and Churn | First draft (Dec 18) | Ben's SOE story (Sonamine replaced by an in-house churn model in DC Universe Online, paired with a membership conversion model, discount offers by email and in-game message, a simplified uplift model), AutoModel limited to churn, first purchase, and repeat purchase, Madden from the paper only; every number from `code/ch14/retention.py` (simulator in memory, `out/ch14/retention.json`); figures from `ch14_figures.py`; `try 14` |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
@@ -1560,9 +1560,26 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   at print size); recapture `gameplay.png` at 2x. Ch 1's `level-12-attempts`,
   `ltv-vs-cpi`, and `f2p-dau-walk` are illustrative placeholders, marked
   with `<!-- Placeholder -->` comments, to replace with simulator output.
-- Ch 13's `survey-bias` and `segment-profile` use stand-in data (seeded);
-  rerun on simulator players later. The segment profile's hidden types are
-  a natural ch 15 exercise (can clustering recover them?).
+- Ch 13's `segment-profile` uses stand-in data (seeded); rerun on
+  simulator players later. Its hidden types are a natural ch 15 exercise
+  (can clustering recover them?). `survey-bias` is from simulated players
+  (Dec 18).
+- **Ch 13 revision (Dec 18, Ben: "focus more on the Ryse story"):**
+  survey = day 7, players who play that day; rating 4.0 - 0.8 F/patience -
+  0.6 B/tolerance + N(0, 0.6), difficulty answer from the larger (lead
+  0.2), 15% random; response logit -4.2 + 0.45 days + 4.0 (win - 0.65) +
+  0.45 z(rating) (assumptions, stated in the text). Hidden state from
+  re-simulating each surveyed player to day 7 with `trace`. Reference:
+  19,862 shown, 3,077 answered (15.5%); rating truth 3.38, raw 3.60,
+  weighted 3.61, DR 3.61; too hard 37.9%, raw 29.0%, weighted 38.1%, DR
+  37.9%; too hard won 63%, too easy 78%; frustration quits 17% vs 5%,
+  boredom 29% vs 9%; rating 2 vs 5: 66% vs 54% quit in 14 days. Drop-off
+  table (@tbl-mm-dropoff): levels 1 to 4 lose 7 to 10% but 89 to 96% "no
+  game reason"; levels 10, 30, 49 frustration 31%, 45%, 66%; last attempt
+  lost 93% for frustration quitters, 37% for drift. Ryse release facts:
+  CRYENGINE showcase and Xbox Wire (Nov 22, 2013), Pure Xbox (launch
+  title from May 2013). `code/ch13/survey.py` (the stand-in snippet)
+  removed. The Halo 3 note for Ben is still open.
 
 ## Every example runs in Docker (Ben, Dec 16)
 
