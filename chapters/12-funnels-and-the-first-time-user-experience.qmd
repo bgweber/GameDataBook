@@ -40,7 +40,6 @@ designers had expected this, and the data let them act on it. The full
 game opened with tighter spaces that taught simple moves first and chains
 of moves later. I tell the full story later in this chapter, because it
 changed what I think a first-time experience should be measured by.
-
 This chapter builds a funnel of Gem Garden's first week, splits it to find
 a bug that the overall funnel hides, and then asks the question a funnel
 can't answer: what new players learn. For that we need a playtest's
@@ -79,7 +78,6 @@ A funnel says where players stop. It doesn't say why.
 The first thing to do with a funnel is split it: by build, platform,
 device, country, and install day. A problem that affects one group can
 vanish in the total.
-
 Gem Garden's reference run has one. From install day 14, the simulator
 ships build 1.1.0, and on one Android phone model (phone C, one of four
 made-up models), starting level 3 crashes the game 70% of the time. The
@@ -129,7 +127,6 @@ there are a few more that catch problems early:
 
 A funnel measures progress, how far players got. On *Sunset Overdrive*,
 progress wasn't the question.
-
 *Sunset Overdrive* came out in October 2014, developed by Insomniac Games
 and published by Microsoft Studios.[^c12-so] Its traversal took after
 skating games. Game director Drew Murray said the designer who pushed for
@@ -314,8 +311,11 @@ discoverable. Setting up a combo may not be.
 ## Frontier Methods
 
 The funnel and the playtest rate in this chapter are a baseline, and a
-good one when the question is "where?" and "how often?" A few lines of
-work go further:
+good one when the question is "where?" and "how often?" When the question
+is whether players learn a skill, a playtest with detailed telemetry and a
+rate per player is usually enough. The heavier methods below earn their
+place with many skills to track, or with paths too varied to read by
+hand:
 
 - **Clustering paths.** Instead of reading paths one at a time, cluster
   them by how similar they are, and read a few paths from each cluster.
@@ -342,11 +342,6 @@ work go further:
   Rovio game.[^c12-roohi] Gem Garden's simulator does the same kind of
   thing, and the same approach can test a first-time experience before it
   ships.
-
-When the question is whether players learn a skill, a playtest with
-detailed telemetry and a rate per player is usually enough. The heavier
-methods earn their place with many skills to track, or with paths too
-varied to read by hand.
 
 ## First-Time Pitfalls
 
