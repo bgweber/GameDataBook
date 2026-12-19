@@ -1524,9 +1524,11 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   first; the old question is kept as a `<!-- Focus: -->` comment for
   drafting. Drafted chapters carry no draft callout (Ben, Dec 14);
   hidden sourcing comments stay.
-- **No one- or two-sentence paragraphs (Ben, Dec 18):** they read oddly
-  in print and don't get taken seriously. Join a short paragraph to its
-  neighbor. A one-sentence lead-in to a list is fine.
+- **No one-sentence paragraphs (Ben, Dec 18):** they read oddly in print
+  and don't get taken seriously. Join a one-sentence paragraph to its
+  neighbor. Exception: the connections between parts and chapters (a
+  chapter's closing lead-in to the next, a part's transition). A
+  one-sentence lead-in to a list is fine.
 - **Punctuation:** colons only for literal lists, never for general sentence
   structure. No em dashes. Serial (Oxford) comma in every list of three or
   more, Chicago style, including author lists and chapter titles. Leave
