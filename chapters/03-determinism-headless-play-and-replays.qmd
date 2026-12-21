@@ -11,6 +11,8 @@ paragraph is from Ben's ChatGPT session on the first 10 levels (December
 16, 2026); the match3 calls it names (legal_moves, clone, step) are the
 package's own. External claims are from the References. -->
 
+This chapter covers how Gem Garden makes sure that the game nobody watches is the game people play. It starts with the three speeds a game can run at and why data work needs the fastest one. Then it describes one engine shared by the browser and the simulator, what it takes to make that engine deterministic, and how replays and golden replay tests catch drift. It ends with what other games learned when rule changes broke their replays.
+
 Most of this book's analysis runs on games that nobody watches. Bots play
 levels to measure difficulty, and simulated players play millions of
 attempts to produce the data the pipeline ingests. All of that is only
@@ -36,15 +38,7 @@ For basic levels, the Java copy matched the Unity game closely. Then levels
 added several mechanics that interacted, and the two stopped agreeing. The
 parity problems cascaded, each difference making the next one harder to
 trace. A bot's verdict on a level was only as good as the simulator's copy
-of the rules, and there was no automatic way to tell when that copy fell
-behind.
-
-This chapter covers how Gem Garden avoids that problem. It starts with the
-three speeds a game can run at and why data work needs the fastest one. It
-then describes one engine shared by the browser and the simulator, what it
-takes to make that engine deterministic, and how replays and golden replay
-tests catch drift. It ends with what other games learned when rule changes
-broke their replays.
+of the rules, and there was no automatic way to tell when that copy fell behind. Gem Garden avoids that problem by never making a copy.
 
 ## Three Speeds of Play
 
@@ -112,7 +106,7 @@ That check catches bugs in the animation code, and it makes the engine the
 single source of truth for what's on the board.
 
 A plain-language specification, `engine/RULES.md`, describes every rule in
-the order the engine applies it. It's what readers of this book read. You
+the order the engine applies it. That specification, not the Rust code, is what readers of this book need. You
 never need to read or write Rust to use the engine, only to change it.
 
 Other games have arrived at the same shape. *Storyngton Hall*, a commercial
@@ -203,8 +197,7 @@ version of the rules can't silently be played under another.
 
 ## Replays: Seeds Plus Inputs
 
-Because the engine is deterministic, a whole game can be stored as its
-level, its seed, and its moves. Nothing else is needed. Replaying the moves
+Because the engine is deterministic, a whole game can be stored as its level, its seed, and its moves, with nothing else needed. Replaying the moves
 from the same seed rebuilds every board. The web game's "download replay"
 link saves exactly that:
 
@@ -278,10 +271,7 @@ repository, so a test can fail when the result changes. Gem Garden's engine
 has three, each on a different level. Each records the level, the seed, the
 moves, the state hash after every move, and the final result. The test
 replays the moves through the current engine and compares the hashes, move
-by move. If a code change alters any game, the test fails and names the
-first move that differs.
-
-That failure is the point. A change to the rules should change the replays.
+by move. If a code change alters any game, the test fails and names the first move that differs, which is exactly what the test is for. A change to the rules should change the replays.
 When it does, the developer bumps `RULES_VERSION` and regenerates the
 replays on purpose, with `GOLDEN_UPDATE=1 cargo test golden`. A change that
 wasn't meant to touch the rules, such as a refactor or a speedup, should
@@ -351,7 +341,7 @@ has no match. A random bot played 116,914 moves across every level, and
 406 power-ups broke the rule, all after a seed pod burst. In 250 of them,
 the power-up had fallen into the burst during the refill. Rules v10 clears
 the burst in the same cascade, before gravity, and the same check finds
-none in 117,378 moves. A smaller version now runs with the engine's tests.
+none in 117,378 moves. A smaller version of the check now runs with the engine's tests.
 <!-- To do in the engine: add a rule test for the rainbow tie-break, and
 grow the golden suite with bot-generated replays that cover the specials.
 Then update this section. -->
@@ -452,7 +442,7 @@ tiles refill from the top down instead of the bottom up:
 docker compose run --rm try 3
 ```
 
-The engine passes, and the copy fails at the second move of the first
+The engine passes, and the copy fails early in the first
 golden replay. The copy is deleted afterward, so your engine isn't touched.
 
 *Status: runs today with Docker. `WALKTHROUGH.md` shows how to check a
@@ -463,18 +453,11 @@ rerun the experiment behind @fig-replay-drift.*
 
 ## Conclusion
 
-In this chapter, we made sure the game nobody watches is the game people
-play. Headless play is only worth having if it's exactly the browser's
-game, and Gem Garden gets there with one rules engine compiled for both,
-with everything else a client of it. Determinism takes one seeded source of
-randomness, integer state, a fixed order of resolution, ties broken by a
-written rule, and a rules version. With those in place, a whole game is a
-seed and a list of moves, and a state hash after each move shows where two
-engines first part ways. Golden replays catch changes to the common
-mechanics at once, but the rare ones need a bigger suite and targeted
-tests, and a change to the rules has to be a deliberate, versioned event.
-The same rule, one copy of each definition, comes back for events,
-metrics, and dictionaries in the chapters ahead.
+Headless play is only worth having if it's exactly the browser's game. Gem Garden gets there with one rules engine compiled for both, and everything else is a client of it.
+
+Determinism takes five things: one seeded source of randomness, integer state, a fixed order of resolution, ties broken by a written rule, and a rules version. With those in place, a whole game is a seed and a list of moves, and a state hash after each move shows where two engines first part ways.
+
+Golden replays catch changes to the common mechanics right away. The rare ones slip past a small suite, as the Rainbow change did, so they need more replays and targeted tests. And no replay catches a rule that was wrong from the start, like the seed pod burst that set off power-ups during the refill. Only a check against the written rules finds that kind of bug. The idea underneath all of it, one copy of each definition, comes back for events, metrics, and dictionaries in the chapters ahead.
 
 With a fast game we can trust, we can fill it with players. Next, we build
 the simulated players who install Gem Garden, play it, pay, and leave.

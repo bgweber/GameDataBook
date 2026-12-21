@@ -1,0 +1,23 @@
+event: daily_reward_claimed
+version: 1
+tier: 2
+source: server
+owner: game-analytics
+feature: simulated
+description: >
+  A player claimed the daily reward, coins for the first session of
+  each day, more for each day in a row. Chapter 16's example of a
+  feature that ships after launch: the simulator has it as an option
+  (gemsim --daily-reward-day), and the web game doesn't have it. The
+  coins appear as coins_changed with reason daily_reward.
+fields:
+  streak_day:
+    type: int
+    required: true
+    min: 1
+    description: Days in a row the player has claimed, this one included.
+  coins:
+    type: int
+    required: true
+    min: 0
+    description: Coins granted.

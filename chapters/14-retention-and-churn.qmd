@@ -16,6 +16,8 @@ simulator in memory at rules v10, sample 0, on the reference players
 base run and the replicates, from the simulator's day-clock quirk (see
 "Final cleanup" in CLAUDE.md). -->
 
+This chapter starts with what churn means in a game that nobody cancels, then fits retention curves that handle players whose story isn't over. It builds a churn model from a player's first week and asks which parts of the game keep players, first the way my Madden NFL 11 work did, then against the simulator's truth. It ends with an offer, and with the gap between who is likely to churn and who an offer helps.
+
 At Sony Online Entertainment, we used a vendor, Sonamine, for churn
 prediction, and I built an in-house model to replace it. We deployed it in
 *DC Universe Online*, and it was the first time I put a machine learning
@@ -35,18 +37,12 @@ Years later, at Zynga, churn was one of the outcomes AutoModel predicted
 for every game in the portfolio, along with a player's first purchase and
 their repeat purchases. AutoModel built hundreds of propensity models a
 day and wrote the scores where the games and live services could use
-them.[^c14-automodel] Chapter 16 tells that story. The lesson I took from
+them.[^c14-automodel] @sec-player-features-at-portfolio-scale tells that story. The lesson I took from
 both is the subject of this chapter. A churn score answers who is likely
 to leave. The decision a team has to make is different. It's who to act
 on, and with what, and a churn model alone can't answer that.
 
-The chapter starts with what churn means in a game that nobody cancels,
-then fits retention curves that handle players whose story isn't over.
-It builds a churn model from a player's first week, then asks the question
-designers care about, which parts of the game keep players, first the way
-my Madden NFL 11 work did, and then against the simulator's truth. It ends
-with an offer, and with the gap between who is likely to churn and who an
-offer helps.
+
 
 ## What Churn Means in a Free Game
 
@@ -139,7 +135,7 @@ past.
 
 ## What Keeps Players: Retention Drivers
 
-Designers don't ask who will churn. They ask what to change. My Madden NFL
+Designers ask what to change, not who will churn. My Madden NFL
 11 work with Michael John, Michael Mateas, and Arnav Jhala tried to answer
 that from telemetry.[^c14-madden] We took a random sample of 25,000 Xbox
 360 players from more than a million, described each player with 46
@@ -172,11 +168,10 @@ reproduction of it.
 
 The model says sessions and days played keep players, and a high win rate,
 especially on the first try, loses them. Each reading has a plausible
-story. Neither is a lever. Sessions in week one are engagement, the thing
+story. Neither reading points to a lever a designer can pull. Sessions in week one are engagement, the thing
 we want, measured early, so "more sessions keep players" says little more
 than "players who play keep playing." A high win rate mostly describes
-who the player is. Skilled players win more, and the simulator's skilled
-players are the ones who get bored.
+who the player is. Skilled players win more, and the simulator's skilled players are the ones who get bored most often.
 
 The simulator can make the change the model talks about. It plays the
 same 100,000 installs again with every level a little easier, enough to
@@ -229,7 +224,8 @@ frustration, the offer adds 0.81 days of play on days 7 to 34. For the
 2,629 who would quit from boredom, it costs 1.86 days, because easy wins
 on the first try are exactly what bores them. On average it costs 0.64
 days a player, and $0.19 of revenue, since players who don't get stuck
-don't buy refills.
+don't buy refills. @sec-experiments runs the same booster as an A/B test
+on revenue.
 
 ![The true effect of two weeks of start boosters, a Garden Hose and a Rainbow on the board at the start of every level, from day 7. 1, by why the player would have quit without it. 2, by who gets it, everyone or the 10% of the later installs each rule picks.](../assets/churn-offer-reasons.png){#fig-churn-offer-reasons fig-alt="Two panels stacked. Panel 1, extra days played per player by why the player would quit: from frustration, 2,546 players, plus 0.81; for no game reason, 5,422 players, minus 0.61; still playing at day 60, 2,383 players, minus 0.88; from boredom, 2,629 players, minus 1.86. Panel 2, extra days played per player offered, by rule: everyone minus 0.64; a random 10% minus 0.77; highest churn risk minus 0.44; highest churn risk among players likely to come back minus 0.53; highest predicted uplift plus 0.26. A note reads simulated data, 100,000 installs."}
 
@@ -246,7 +242,7 @@ reaches more of them and loses 0.53 days a player.
 
 What works is to measure the offer's effect directly. The rule that gains
 days, 0.26 a player, comes from a pilot. Half of the earlier installs got
-the offer at random. On average the pilot lost 0.67 days a player, so the
+the offer at random, a randomized test like those of @sec-experiments. On average the pilot lost 0.67 days a player, so the
 offer looked like a failure. But a model of the outcome for the players
 who got it, and another for the players who didn't, together predict each
 player's gain from the offer. The 10% with the highest predicted gain are
@@ -293,14 +289,14 @@ Pointers to the state of the art:
   directly. Silicon Studio applied conditional inference survival
   ensembles to high-value players and found them more accurate and more
   stable than Cox regression.[^c14-perianez] They're the better tool when
-  the question is how long, as it is for LTV.
+  the question is how long a player will stay, as it is for LTV.
 - **Sequences and aggregates together.** Neural models that combine a
   player's sequence of recent sessions with aggregate features predicted
   churn better than either alone, on Tactile Games' casual
   titles.[^c14-kristensen] Self-supervised player embeddings, such as
   King's player2vec, learn a representation from raw event logs that later
   models can reuse.[^c14-player2vec] Both earn their cost when there are
-  many games and many outcomes to predict, which is Chapter 16's problem.
+  many games and many outcomes to predict, which is @sec-player-features-at-portfolio-scale's problem.
 - **Uplift and treatment-effect models.** Meta-learners such as the T-
   and X-learner turn any regression method into an estimate of each
   player's treatment effect.[^c14-kunzel-2] Causal forests do the same with
@@ -311,7 +307,7 @@ Pointers to the state of the art:
   teams skip. It contacted predicted churners with free currency in a
   randomized test, and found no significant difference in churn from the
   control group.[^c14-wooga-exp] An accurate churn model doesn't promise
-  an effective intervention.
+  that acting on it works (@sec-experiments).
 - **The question to answer with the simulator:** how much of the uplift
   model's gain survives a smaller pilot, a different offer, or a pilot run
   on a different season of installs. `code/ch14/retention.py` makes each a
@@ -365,18 +361,13 @@ Tested with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 
 ## Conclusion
 
-In this chapter, we defined churn by an absence and saw what the window
-costs, with 30% of 3-day churners coming back and 98% of 14-day churners
-truly gone. We fit survival curves that respect censoring, and built a
-churn model whose AUC of 0.757 against its own label fell to 0.603 against
-who would really quit next. A Madden-style driver analysis read sessions
-and win rate as drivers, and the simulator showed that both easier and
-harder levels cost players. A start booster helped frustrated players,
-hurt bored ones, and lost days on average, even when aimed at the highest
-churn risk. Only a model of uplift from a randomized pilot found
-the players it helps. Churn models describe who leaves. Deciding who to
-act on takes an experiment. Next, we sort players into segments, and
-look for the ones who aren't playing fair.
+A churn score answers who is likely to leave. The decision a team has to make is who to act on, and on Gem Garden those turned out to be very different questions.
+
+Even the label is a choice. With a 3-day window, 30% of churners came back, and with 14 days, 98% were truly gone. Survival curves that respect censoring follow the truth, while a naive curve makes retention look worse every week. The first-week churn model scored an AUC of 0.757 against its own label and 0.603 against who would really quit next, because the label mostly finds players who are already gone.
+
+A Madden-style driver analysis read sessions and win rate as drivers, and the simulator showed that both easier and harder levels cost players. A start booster helped frustrated players, hurt bored ones, and lost days on average, even when aimed at the highest churn risk. Only a model of uplift from a randomized pilot found the players it helps. It's the idea behind the two models on *DC Universe Online*, done with an experiment.
+
+Churn models describe who leaves. Deciding who to act on takes an experiment. Next, we sort players into personas, and look for the ones who aren't playing fair.
 
 [^c14-dcuo]: Ben Weber, "7 Recommendations for Data Science Leaders," Game Developer, October 24, 2017. <!-- https://www.gamedeveloper.com/business/7-recommendations-for-data-science-leaders -->
 [^c14-dcuo-lecture]: Ben Weber, "Game Analytics & Machine Learning," guest lecture, UC Santa Cruz CMPM 146 (slides), on membership conversion in DC Universe Online. <!-- https://www.slideshare.net/slideshow/game-analytics-machine-learning/59126255 -->

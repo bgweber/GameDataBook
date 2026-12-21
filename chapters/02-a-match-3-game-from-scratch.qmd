@@ -10,6 +10,8 @@ numbers beside it come from scripts/figures/ch02_figures.py, which reads the
 50 level files (out/ch02/progression.json). Candy Crush details are from two PocketGamer.biz
 articles; the complexity results are from the cited papers. -->
 
+This chapter builds Gem Garden, the game every later chapter analyzes. It covers why the book uses a match-3 game, how a board and a move work, the power-ups and the obstacles, and the levels and the small economy around them. It ends with the design choice that matters most for the rest of the book, keeping the rules in an engine that knows nothing about drawing.
+
 Every chapter in this book needs a game. A retention curve needs players
 who come back or don't, a difficulty model needs levels that some players
 pass and some don't, and an LTV model needs players who spend. Real games
@@ -28,12 +30,7 @@ lives work, slowed down falling gems, made the Sprinkler bigger, and made
 every obstacle on a board count toward the level's goals, each time after
 playing the version without the change.
 
-This chapter walks through the game those decisions produced. It covers why
-the book uses a match-3 game, how a board and a move work, the power-ups
-and the obstacles, the levels and the small economy around them, and the
-one design choice that matters most for the rest of the book, which is
-keeping the rules in an engine that knows nothing about drawing, so the web
-game only animates what the engine reports.
+
 
 ## Why Match-3
 
@@ -253,12 +250,12 @@ coins, and when, drives offers
 Gem Garden is two programs. The engine, written in Rust in `engine/core`,
 holds the rules and nothing else: no drawing, no sound, no clock. The web
 client, written in TypeScript with PixiJS in `web/`, holds the drawing and
-the input and none of the rules. They meet at one function. The client
+the input and none of the rules. The engine and the client meet at one function. The client
 passes the engine a move, and the engine returns the list of events that
 the move caused, in order. The client animates those events, and when it's
 done, it checks every gem on screen against the engine's view of the board.
 
-That split has a cost. Every effect the player sees has to be described as
+Splitting the work this way has a cost. Every effect the player sees has to be described as
 an event, and the client has to turn a flat list of events into animations
 that feel connected: a hose that sprays outward cell by cell, tiles that
 pop the moment its spray reaches them, and gems that slide together into
@@ -372,19 +369,11 @@ scripts behind each one.*
 
 ## Conclusion
 
-In this chapter, we built the game the rest of the book plays. Gem Garden
-is a match-3 game because the genre is turn based, comes in levels, and has
-a difficulty that can't be calculated, only measured. A move follows a
-fixed order of swap, match, create, clear, hit, and fall, repeated as long
-as cascades keep coming. Four power-ups reward bigger matches, and a few
-deliberate rules, such as protecting new power-ups and aiming the Butterfly
-at the goal, make them feel fair. Eleven board pieces each add a different
-kind of difficulty, every obstacle on a board counts toward the goal, and
-50 levels introduce them one at a time before mixing them. A small economy
-of lives, coins, and hammers gives the later chapters spending and churn to
-study. And the rules live in one engine that knows nothing about drawing,
-so the web game only animates what the engine reports. That's the first
-place this book keeps one copy of a definition, and it isn't the last.
+Gem Garden is a match-3 game because the genre is turn based, comes in levels, and has a difficulty that can't be calculated, only measured. The rest of the book leans hardest on that last property.
+
+The rules themselves are simple to state. A move follows a fixed order of swap, match, create, clear, hit, and fall, repeated as long as cascades keep coming. Four power-ups reward bigger matches, and a few deliberate rules, such as protecting new power-ups and aiming the Butterfly at the goal, make them feel fair. Eleven board pieces each add a different kind of difficulty, and 50 levels introduce them one at a time before mixing them. A small economy of lives, coins, and hammers gives later chapters spending and churn to study.
+
+The choice that matters most is where those rules live. They're in one engine that knows nothing about drawing, and the web game only animates what the engine reports. That's the first place this book keeps one copy of a definition, and it won't be the last.
 
 That engine is about to run far more games than anyone will play by hand.
 Next, we make sure every copy of it plays the same game.

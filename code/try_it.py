@@ -496,6 +496,147 @@ def ch14(a) -> None:
               f"{v['revenue_change_per_player']:+.2f} dollars a player")
 
 
+# Chapter 15: personas for the studio, and bad actors found four ways.
+def ch15(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs in memory, with 0.2% each of bots, double grants, and "
+          "tampered clients (about a minute and a half)...", flush=True)
+    check(run(PY, "code/ch15/players.py", "--installs", str(n)))
+    r = json.loads((OUT / "ch15" / f"players_{n}.json").read_text())
+    s = r["segments"]
+    print(f"  {s['k']} personas (silhouette by k: " + ", ".join(f"{k} {v}" for k, v in s["silhouette"].items()) + ")")
+    for k, z in s["profile_mean"].items():
+        print(f"  persona {k}: {pct(s['share'][k])} of players, {pct(s['revenue_share'][k])} of revenue; "
+              f"{z['active_days']:.1f} days, {z['levels']:.0f} levels, win rate {pct(z['win_rate'])}")
+    print("  hidden traits the personas explain: " + ", ".join(
+        f"{k} {pct(v)}" for k, v in s["trait_variance_explained"].items()))
+    ae = r["autoencoder"]
+    print(f"  autoencoder, worst {pct(ae['flag_share'])}: {ae['flagged']} flagged, {ae['fair_flagged']} of them fair; "
+          "caught " + ", ".join(f"{k} {pct(v)}" for k, v in ae["recall_by_kind"].items()))
+    for name in ("ledger_check", "speed_check"):
+        c = r[name]
+        print(f"  {name.replace('_', ' ')}: " + ", ".join(f"{k} {v}" for k, v in c["by_kind"].items())
+              + f", fair players {c['fair_flagged']}")
+    rp = r["replay_check"]
+    print(f"  replay on the engine: honest wins {rp['honest']['replay_says_won']} of {rp['honest']['replayed']} "
+          f"replay to wins, tampered {rp['tampered']['replay_says_won']} of {rp['tampered']['replayed']}")
+
+
+# Chapter 16: features generated from the contracts, a new feature's events,
+# the point-in-time leak, and scores published to the game server.
+def ch16(a) -> None:
+    print("Generating features from the event contracts on a 20,000-install lake with a daily reward "
+          "shipped on day 20 (it's simulated the first time, about a minute)...", flush=True)
+    check(run(PY, "code/ch16/features.py"))
+    r = json.loads((OUT / "ch16" / "features.json").read_text())
+    for day, v in r["snapshots"].items():
+        print(f"  {v['date']}: {v['events_with_data']} events with data, {v['features']} features"
+              + (f", new: {', '.join(v['new_features'])}" if v["new_features"] else ""))
+    for k, v in r["models"].items():
+        if "new_event" in k:
+            print(f"  {k}: AUC {v['without']:.3f} without the new features, {v['with']:.3f} with them")
+        else:
+            print(f"  {k}: " + ", ".join(f"{m} AUC {x:.3f}" for m, x in v.items()))
+    h = r["hand_built"]
+    print(f"  {len(h['features'])} hand-built features: churn AUC {h['churn_auc']:.3f}, "
+          f"first purchase AUC {h['first_purchase_auc']:.3f}")
+    print("  what the churn model leans on most: " + ", ".join(
+        f"{k} ({v:.3f})" for k, v in list(r["importance_churn"].items())[:3]))
+    L = r["leak"]
+    print(f"  the leak: offline AUC {L['leaky_holdout_auc']:.3f} leaky, {L['honest_holdout_auc']:.3f} point in time; "
+          f"live {L['leaky_model_live_auc']:.3f} and {L['honest_model_live_auc']:.3f}")
+    p = r["published"]
+    print(f"  published {p['rows']:,} first-purchase scores from the {p['champion']} champion to the game server; "
+          f"{pct(p['share_below_1pct'])} are below 1%")
+
+
+# Chapter 18: how hard each level is, for whom, graded against the truth.
+def ch18(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs in memory and measuring each level's difficulty (under a minute)...",
+          flush=True)
+    check(run(PY, "code/ch18/difficulty.py", "--installs", str(n), "--out", "difficulty_try.json"))
+    r = json.loads((OUT / "ch18" / "difficulty_try.json").read_text())
+    S, H = r["selection"], r["hard_vs_easy"]
+    print(f"  {r['attempts_levels_1_50']:,} attempts on levels 1 to 50; a typical new player has skill "
+          f"{r['reference_skill']}")
+    print(f"  practice: players have made {S['mean_practice_level_10']:.0f} attempts by level 10 and "
+          f"{S['mean_practice_level_50']:.0f} by level 50")
+    print(f"  raw win rates overstate a new player's chance by {100 * S['raw_minus_true_win_early']:.1f} points on "
+          f"levels 1 to 10 and {100 * S['raw_minus_true_win_late']:.1f} on levels 31 to 50")
+    for k, label in (("raw_win_rate", "raw win rate"), ("irt", "Rasch model"),
+                     ("irt_learning", "Rasch model with practice")):
+        g = r["grade"][k]
+        print(f"  {label:<26} rank correlation with the truth {g['spearman']:.3f}, "
+              f"mean error {g['mean_abs_error']:.3f} logits")
+    print(f"  hardest quarter of levels: {pct(H['quit_rate_hard'])} of the players who reach one quit there "
+          f"(easiest quarter {pct(H['quit_rate_easy'])}), and {pct(H['revenue_share_hard'])} of the revenue")
+    print(f"  level 12, tier '{r['level_12']['tier']}' in the level file, is the "
+          f"{r['level_12_rank_easiest']}th easiest of 50 for a new player")
+    print("Rating levels from their starting boards: 50 levels, 100 variants, and 25 islands, "
+          "40 bot plays each with no move limit (about two minutes)...", flush=True)
+    check(run(PY, "code/ch18/evaluation.py", "--variants", "2", "--islands", "25", "--plays", "40",
+              "--out", "evaluation_try.json"))
+    check(run(PY, "code/ch18/hand_eval.py", "--levels", "evaluation_try_levels.csv", "--out", "hand_eval_try.json"))
+    e = json.loads((OUT / "ch18" / "evaluation_try.json").read_text())
+    h = json.loads((OUT / "ch18" / "hand_eval_try.json").read_text())
+    print(f"  {e['levels']} levels, needing {e['mean_moves_range'][0]:.0f} to {e['mean_moves_range'][1]:.0f} "
+          f"moves on average")
+    print(f"  hand-weighted score, nothing fit: rank correlation with moves needed {h['spearman_moves']:.2f}; "
+          f"islands need {h['island_vs_same_score']:.1f}x the moves of other levels with the same score")
+    for s in e["steps"]:
+        print(f"  {s['step']:<30} rank correlation with moves needed {s['spearman_moves']:.2f}; "
+              f"islands take {s['island_ratio']:.2f}x the moves it predicts")
+    sp = e["spread"]
+    print(f"  {sp['n']} levels average {sp['mean_moves_lo']:.0f} to {sp['mean_moves_hi']:.0f} moves, "
+          f"yet {pct(sp['win_lo'])} to {pct(sp['win_hi'])} of their plays finish within {e['common_limit']}")
+
+
+# Chapter 17: experiments graded against the truth: the level 12 test, A/A
+# tests with and without peeking, a staged rollout, and a revenue test.
+def ch17(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} installs ten ways in memory (about three minutes)...", flush=True)
+    check(run(PY, "code/ch17/experiments.py", "--installs", str(n), "--out", "experiments_try.json"))
+    r = json.loads((OUT / "ch17" / "experiments_try.json").read_text())
+    L = r["level12"]
+    print(f"  Level 12, three more moves: {L['exposed']['treatment']:,} treatment and "
+          f"{L['exposed']['control']:,} control players exposed")
+    for name, label in (("level12_attempts", "attempts on level 12"), ("attempts", "level attempts, 14 days"),
+                        ("active_days", "active days, 14 days")):
+        m = L["metrics"][name]
+        print(f"    {label:<24} estimate {m['estimate']:+.2f} ({m['lo']:+.2f} to {m['hi']:+.2f}), "
+              f"true {m['true']:+.2f}")
+    P = r["peeking"]
+    print(f"  A/A tests: {pct(P['significant_at_end'])} significant at the planned end, "
+          f"{pct(P['ever_significant'])} significant at some daily look")
+    R = r["rollout"]
+    print(f"  Staged rollout: {R['test']:,} updated in the first week, {R['control']:,} control; "
+          f"attempts before the release {R['pre_attempts']['test']:.1f} vs {R['pre_attempts']['control']:.1f}")
+    print(f"    comparing the groups {pct(R['naive_relative'])}, difference in differences "
+          f"{pct(R['did_relative'])} ({pct(R['did_boot_lo'])} to {pct(R['did_boot_hi'])}), "
+          f"true {pct(R['true_relative'])}")
+    print(f"    by week, true {pct(R['weeks']['week_1']['true_relative'])} then "
+          f"{pct(R['weeks']['week_2']['true_relative'])}")
+    O = r["offer"]["revenue"]
+    print(f"  Booster revenue test: top 1% of players bring {pct(r['offer']['top_1pct_revenue_share'])} of revenue")
+    usd = lambda x: f"{'-' if x < 0 else '+'}${abs(x):.3f}"
+    print(f"    estimate {usd(O['estimate'])} ({usd(O['lo'])} to {usd(O['hi'])}), with CUPED "
+          f"{usd(O['cuped'])} ({usd(O['cuped_lo'])} to {usd(O['cuped_hi'])}), true {usd(O['true'])}")
+    print("Planning tests: simulating twice more for sample sizes and interval coverage (about a minute)...",
+          flush=True)
+    check(run(PY, "code/ch17/planning.py", "--installs", str(n), "--out", "planning_try.json"))
+    p = json.loads((OUT / "ch17" / "planning_try.json").read_text())
+    for name, label in (("attempts", "level attempts"), ("active_days", "active days"), ("revenue", "revenue")):
+        z = p["sample_size"][name]
+        print(f"  to detect a 5% change in {label:<15} {z['players_a_group']:>10,} players a group "
+              f"(standard deviation {z['cv']:.1f} times the mean)")
+    for name in ("attempts", "revenue"):
+        for c in p["coverage"][name]["runs"]:
+            print(f"  {name:<9} {c['players_a_group']:>5,} a group: 95% intervals contain the truth "
+                  f"{pct(c['t_coverage'])} (t-test), {pct(c['bootstrap_coverage'])} (bootstrap)")
+
+
 # Chapter 12: a first-week funnel with a bug in one build, and a playtest
 # that measures whether new players learn to combine power-ups.
 def ch12(a) -> None:
@@ -552,8 +693,29 @@ def ch27(a) -> None:
     check(run(PY, "code/ltv/run_all.py", quiet=False))
 
 
+# Chapter 19: fitting the simulator's players to a hidden population.
+def ch19(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Fitting the simulator to a hidden population of {n:,} installs with 36 small runs, then "
+          "the payer, creative, and booster tests (about two minutes)...", flush=True)
+    check(run(PY, "code/ch19/calibrate.py", "--installs", str(n), "--fit-installs", "2000", "--design", "24",
+              "--out", "calibrate_try.json"))
+    r = json.loads((OUT / "ch19" / "calibrate_try.json").read_text())
+    print(f"  typical gap from the real telemetry, in standard errors: default {r['z_default']:.1f}, "
+          f"calibrated {r['z_calibrated']:.1f}")
+    for p in r["params"]:
+        print(f"  {p['name']:<17} default {p['default']:7.3f}   fit {p['fit']:7.3f} (±{p['se']:.3f})   "
+              f"real {p['real']:7.3f}")
+    s = r["shift"]
+    print(f"  new creative: predicted {pct(s['predicted_new'])} pay, actual {pct(s['actual_new'])}; "
+          f"earlier campaigns {pct(s['predicted_old'])} against {pct(s['actual_old'])}")
+    b = r["booster"]
+    print(f"  start booster, days played: default {b['default']['active_days']:+.2f}, calibrated "
+          f"{b['calibrated']['active_days']:+.2f}, real {b['real']['active_days']:+.2f}")
+
+
 CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 12: ch12, 13: ch13,
-            14: ch14,
+            14: ch14, 15: ch15, 16: ch16, 17: ch17, 18: ch18, 19: ch19,
             27: ch27}
 
 

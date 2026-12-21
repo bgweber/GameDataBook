@@ -10,8 +10,9 @@ code/ch05/example_event.py and attempt_summary.py (outputs in out/ch05). The
 example's seq and session ID are the simulator's own. The event counts in
 the event table are from out/ch04/population.json. -->
 
-Most of what this book measures depends on decisions made before any data
-exists. A retention curve, a difficulty estimate, an LTV model, and a red alert are all built
+This chapter covers what a game should log, where each event comes from, how events travel from the game to storage, and how to describe them so the people who use them can trust them. It ends with the event contracts for Gem Garden, which the game server, the simulator, and the pipeline in Part II are built against.
+
+Most of what this book measures depends on decisions made before any data exists. A retention curve, a difficulty estimate, an LTV model, and a red alert are all built
 from events that someone decided to log, in a shape someone chose, months
 or years before the analysis. When the event wasn't logged, no amount of
 modeling recovers it. When it was logged in the wrong shape, every analyst
@@ -25,10 +26,7 @@ from a separate studio that was crunching to ship a new game on new
 hardware, and our requests weren't its priority. The questions were good
 ones; the events to answer them had never been designed in.
 
-This chapter covers what to log, where it comes from, how it travels from
-the game to storage, and how to describe it so the people who use it can
-trust it. It ends with the event contracts for Gem Garden, which the game
-server, the simulator, and the pipeline in Part II are built against.
+
 
 ## How Telemetry Goes Wrong
 
@@ -63,12 +61,12 @@ I worked with, in roughly these forms:
   launched game. That kind of detail is useful in playtests, as
   @sec-mixed-methods shows, but it's the wrong default for production.
 
-These share a root cause. The events a game sends are rarely designed as
+These problems share a root cause. The events a game sends are rarely designed as
 carefully as the game itself, and the people who need the data have little
 say over what gets tracked. Time pressure makes it worse, because tracking
 is the easiest thing to cut when a launch date is close.
 
-That's what happened on *Ryse*. The fix came from an unexpected place.
+*Ryse* ran into exactly this problem. The fix came from an unexpected place.
 Microsoft's test team was able to add telemetry hooks to the build,
 including player deaths with their positions. In the playtests
 that followed, we rendered those deaths in Tableau on top of a 2D map of
@@ -125,8 +123,7 @@ teams, who design and tune the game, tend to work from custom telemetry.
 The two views disagree in small ways, such as which day an install happened
 and what counts as revenue, and a good data team knows which fits each
 question. They're the studio's and the publisher's seats from
-@sec-data-science-for-games, looking at the same players through different
-data.
+@sec-data-science-for-games, looking at the same players through two kinds of data.
 
 ## How Events Get Logged
 
@@ -151,7 +148,7 @@ chapter come in.
 
 ### Client Events and Server Events
 
-The rule is simple. If the server is the authority for something, the
+The rule for where an event comes from is simple. If the server is the authority for something, the
 server logs it. Purchases, coin grants, sign-ins, and experiment
 assignments all happen on the server, and their events should come from
 there. The client logs what the server can't see, such as screens viewed,
@@ -209,7 +206,7 @@ looked something like this hypothetical row.
 : A hypothetical generic count event for a level end. The meanings in the
 last column aren't stored anywhere in the table. {#tbl-count-row}
 
-The appeal is obvious. A game can log anything without asking anyone, the
+The appeal of a generic table is obvious. A game can log anything without asking anyone, the
 loader never changes, and core metrics like installs and revenue can be
 computed the same way for every game.
 
@@ -443,8 +440,8 @@ experiment's variant, the server sends an `experiment_exposure` event with
 the experiment, the variant, and the time. Putting assignments in every
 event's envelope is tempting, but they change during a session, and the
 exposure event records exactly when a player first saw the change, which is
-what @sec-experiments needs. Gem Garden doesn't run experiments yet, so
-this event is still planned.
+what @sec-experiments needs. Gem Garden's server sends it for the game's
+first experiment, three more moves on level 12 (@sec-the-game-server).
 
 ## The Events Gem Garden Sends
 
@@ -479,17 +476,20 @@ these prices. The events follow from that.
 | `store_viewed` | Client | The store opened, and from where | Yes | |
 | `purchase` | Server | A completed store purchase | Yes | 6,389 |
 | `purchase_reversed` | Server | A refund or chargeback took a purchase back | Yes | |
+| `daily_reward_claimed` | Server | A daily reward was claimed, and the streak | Sim only | |
 | `account_linked` | Server | An install signed in to an account | Yes | |
 | `experiment_exposure` | Server | A player saw an experiment's variant | Yes | |
 | `replay_shared` | Server | A player shared a `.replay` file | Planned | |
 
-: Gem Garden's events. Game says whether the web game has what each records today, plans to, or, for mobile, never will. Simulated is how many of each the simulator wrote for 100,000 installs over 60 days; a blank means the simulator doesn't send it. {#tbl-gem-garden-events tbl-colwidths="[27,9,44,9,11]"}
+: Gem Garden's events. Game says whether the web game has what each records today, plans to, or, for mobile, never will; Sim only means only a simulator option has it. Simulated is how many of each the simulator wrote for 100,000 installs over 60 days; a blank means the simulator doesn't send it. {#tbl-gem-garden-events tbl-colwidths="[27,9,44,9,11]"}
 
 Each contract says which of three groups its event is in, so the event list
 doubles as a record of what the game can do. Most events describe something
 the web game does today: levels, lives, coins, hammers, the store, and
 signing in. Two wait for features the game doesn't have yet. The game
-doesn't offer extra moves when a level runs out or save `.replay` files. One, `attribution`, only exists on mobile, where an MMP
+doesn't offer extra moves when a level runs out or save `.replay` files.
+And `daily_reward_claimed` exists only as a simulator option, for the
+feature launch in @sec-player-features-at-portfolio-scale. One, `attribution`, only exists on mobile, where an MMP
 decides which campaign drove an install.
 
 The simulator in @sec-simulating-players writes eight of these events, the
@@ -755,18 +755,13 @@ DuckDB queries for sessions and `seq` gaps. Tested with the tools image
 
 ## Conclusion
 
-In this chapter, we decided what Gem Garden logs and how. Most telemetry
-failures come from the gap between the people who write a game's code and
-the people who analyze its data, so the fixes are about closing that gap.
-An MMP is the source of truth for installs and revenue, a custom backend
-gives models their fidelity, and one install ID ties them together. The
-server logs what it's the authority for, and client events carry IDs,
-timestamps, and sequence numbers to survive duplicates, bad clocks, and
-loss. Contracts describe each event in one place and generate the code, the
-validation, the dictionary, and the typed tables, and they say whether the
-game has each event's feature yet. Summaries answer most questions,
-sessions come from heartbeats in the pipeline, and a publisher's standard
-events are far easier to build in than to retrofit.
+Most telemetry failures come from the gap between the people who write a game's code and the people who analyze its data. Everything in this chapter is a way of closing that gap.
+
+The first step is knowing where each kind of data comes from. An MMP is the source of truth for installs and revenue, a custom backend gives models their fidelity, and one install ID ties them together. The server logs what it's the authority for. Client events carry IDs, timestamps, and sequence numbers, because duplicates, bad clocks, and lost events will happen to every game that ships.
+
+The second step is the contract. Each event is described in one place, and the code, the validation, the dictionary, and the typed tables are generated from it. The contract also says whether the game has the event's feature yet. Summaries answer most questions, sessions come from heartbeats in the pipeline, and a publisher's standard events are far easier to build in than to retrofit.
+
+On *Ryse*, the events we needed came from an unexpected place. Contracts are how a team stops depending on that kind of luck.
 
 Events need someone to belong to. Next, we work out who is playing: install
 IDs, accounts, and how a game tells one player from another.

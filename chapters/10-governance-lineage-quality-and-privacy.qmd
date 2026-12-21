@@ -31,8 +31,9 @@ revenue from 145 payers who declined analytics; Chapter 8's GOLD_INSTALLS
 now unions server-only payers (no change on the reference lakes).
 Request rates (1% delete, 1% withdraw) are assumptions. -->
 
-I've worked through a change in privacy rules at almost every job I've
-had, and the changes have all gone the same way, toward more protection
+This chapter asks three questions of every number in a lake. Where did it come from? Is it right? Are we allowed to keep the data behind it? It takes them in order, each with a story from my own work and then on Gem Garden. The lake gets a lineage graph read from its own SQL, checks between its layers, and a deletion job that carries 300 requests through every layer. The simulator's truth grades all three.
+
+I've worked through a change in privacy rules at almost every job I've had, and the changes have all gone the same way, toward more protection
 for the people in the data. Before Zynga, I worked at Windfall Data, a
 fintech startup that predicts the net worth of every household in the
 US. California's privacy law began as a ballot initiative in late 2017,
@@ -75,13 +76,7 @@ That still leaves analysts with real work. They read the consent states,
 respect the flags, know what each table keeps, and never build anything
 that quietly undoes a protection.
 
-This chapter is about three questions every number in a lake should be
-able to answer. Where did it come from? Is it right? Are we allowed to
-keep the data behind it? We take them in order, each with a story from
-my own work and then with Gem Garden. The lake gets a lineage graph read
-from its own SQL, a set of checks between its layers, and a deletion job
-that carries 300 requests through every layer and proves that it did,
-graded against the simulator's truth.
+
 
 ## Where a Number Came From
 
@@ -108,7 +103,7 @@ from the telemetry, with its lower session count.
 
 ![How a platform and a game's own telemetry see the same three sessions, and what that does to a funnel. Illustrative.](../assets/two-sources.png){#fig-two-sources fig-alt="A diagram in two stages stacked top to bottom. Stage 1, three sessions as each source sees them: a 12-minute session, a session that quits after 2 minutes, and one that crashes while loading. Each has a blue marker at its start for the platform, which logs the session as the game starts loading. Orange markers at 5 and 10 minutes show the game's telemetry sending a batch every few minutes, and only the 12-minute session gets one. The platform counts 3 sessions and the telemetry counts 1. Stage 2, a funnel step: players who did X, from telemetry, divided by the platform's count is too low, and divided by the telemetry's count is too high; the true share lies between the two. A note says the platform is the source of truth for sessions, but only the telemetry has the detailed events."}
 
-That made the user funnel hard (@fig-two-sources). We had authoritative
+Having two sources made the user funnel hard to build (@fig-two-sources). We had authoritative
 counts of how many players played the game and how many unlocked a given
 achievement. We didn't know exactly how many did some action in the game,
 even when the telemetry logged it, because we couldn't line its count up
@@ -201,8 +196,7 @@ caught it. The data was right and the labels were wrong. It didn't affect
 the game, but my analysis was mislabeled. The list of plays by average
 gain that Ian Cummings, Madden's creative director, shared on Twitter
 that December came from data I pulled. Kotaku couldn't find the second
-play on it, "Cougar Cross," in the playbook, and Cummings said it might
-have been renamed Titans Cross.[^c10-kotaku]
+play on it, "Cougar Cross," in the playbook, and Cummings said it may have become Titans Cross.[^c10-kotaku]
 
 My takeaway is that the dictionaries in a data warehouse have to be kept
 in sync with the game's definition. It's the failure from
@@ -275,8 +269,7 @@ accepting the player's analytics events (@sec-the-game-server), and the
 lake's job is to prove that nothing got through. In the simulation,
 nobody told the players' clients to stop, so the check fires. The 300
 simulated withdrawals left 16,679 gameplay events that arrived afterward,
-events a real server would have refused. That's the value of the check.
-It's the only thing that notices when a refusal upstream quietly stops
+events a real server would have refused. The check matters because it's the only thing that notices when a refusal upstream quietly stops
 working.
 
 Children's privacy is where games have met the strictest enforcement. In
@@ -351,7 +344,7 @@ COPY (
 To give it work, the script plays the server's part for the simulated
 players. One percent of the 30,000 people ask to delete their data, and
 another one percent withdraw consent, at a random time during their life
-in the game. Those rates are assumptions. Each request names the ID the
+in the game. Both rates are assumptions, not measurements. Each request names the ID the
 person could see, their account if they signed in, most of the time, and
 otherwise the install on the device they used. Of the 300 deletion
 requests, 26 named an account and 274 named an install.
@@ -504,17 +497,11 @@ tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2, sqlglot 30.41).*
 
 ## Conclusion
 
-In this chapter, we asked three questions of every number in Gem
-Garden's lake. Where it came from is lineage, and the pipeline's own SQL
-describes it, apart from the stores no SQL builds, which a catalog has to
-list. Whether it's right is a set of checks between layers and against
-the game's definition, like the level dictionary that would have caught
-my Madden mistake. Whether we may keep the data behind it is consent,
-retention, and deletion. On the simulator, 300 deletion requests went
-through every layer and the scans proved it, but the truth showed that
-25 installs were beyond the identity map's reach. The rules have only
-moved toward more protection, so a lake has to be built for them from
-the start. All three answers lean on the idea behind Gem Garden's engine,
+Every number in a lake should be able to say where it came from, whether it's right, and whether we're allowed to keep the data behind it.
+
+Lineage answers the first question, and the pipeline's own SQL describes it, apart from the stores no SQL builds, which a catalog has to list. Checks between layers, and against the game's own definition, answer the second. A check on the level dictionary would have caught my Madden mistake before the game team did. Consent, retention, and deletion answer the third. On the simulator, 300 deletion requests went through every layer and the scans proved it. The truth still found 25 installs beyond the identity map's reach.
+
+The rules have only moved toward more protection, so a lake has to be built for them from the start. All three answers lean on the idea behind Gem Garden's engine,
 one copy of each definition. Lineage comes from the pipeline's own SQL,
 the level dictionary from the game's own files, and every deletion from
 one identity map.

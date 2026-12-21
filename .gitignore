@@ -55,3 +55,4 @@ node_modules/
 /lake_smoke/
 /lake_*_schema/
 /code/ch11/dbt/.user.yml
+/lake_ch16/

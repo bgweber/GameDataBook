@@ -1,21 +1,49 @@
 # Experiments {#sec-experiments}
 
-::: {.callout-note}
-## Coming soon
+<!-- Sourcing for this draft (Dec 19, 2026, written with Ben's stories from
+the same afternoon; his decisions are in the planning notes below). Ben is
+the source for: Twitch's mobile web chat test (read-only chat, logged-out
+users, the bucketing mismatch between the backend and the analysis, the
+logged-groups rerun, no significant shift, the product team's call); the
+July 2017 Twitch app overhaul tested with staged rollouts on the golden
+metric (Engadget for the overhaul's features, his Jan 12, 2017 Twitch blog
+post for the method and its numbers); Zynga Poker's move to Unity in late
+2021 (his recollection; Leung and Mallios for the move; no test sizes);
+and the Chartboost champion and challenger test (affinity feature, ramp
+with matched cohorts, standardized bootstrap on Spark, overwhelming
+support across apps). Public sources: Pincus (Stanford, 2009), GSN (GDC 2012), Greer
+(GDC Next 2013), the CUPED paper, Darley (KDnuggets 2015), Knopf's 2015
+recap, King's level testing (Mobilegamer.biz), Evan Miller, GamesBeat on
+the 2014 Zynga Poker overhaul and Zynga Poker Classic, Google Play's help
+page, Dhawan (GDC 2016), Johari et al. (KDD 2017). Not used: Rudin's TDWI
+2010 slides, Mooney at GDC Canada 2010, Skaggs 2010, Mobile Dev Memo's
+critique, Swrve's GDC talks, Greer's GDC 2016 talk, Andersen's GDC 2012
+talk, the Experimentation in Gaming adoption guide, Riot (no public
+source on an experimentation platform). The ad-frequency test moved to
+Ch 24 (the simulator has no ads); Chartboost carries the ad side here.
 
-This chapter is a placeholder. It takes up one question: How do you run A/B tests on a game, from a harder level to a new offer, when the metrics that matter are skewed and revenue comes from a handful of players?
+Every Gem Garden number comes from code/ch17/experiments.py
+(out/ch17/experiments.json), 100,000 installs, seed 4, simulated in memory
+ten ways; the level 12 treatment's win rates from
+code/ch17/level12_moves.py (sim/data/level12_plus3.csv, the bot on level
+12 with 20 and 23 moves, 1,000 paired games per skill); figures from
+scripts/figures/ch17_figures.py; sample sizes and interval coverage from
+code/ch17/planning.py (out/ch17/planning.json, added Dec 20 at Ben's request). Simulator changes: `level_change` (from the
+config's launch, day 14) and `client` in sim/gemsim/play.py, off by default (base output unchanged,
+hashed on 1,500 players). Open for Ben: the rollout's difference in
+differences errs high in Gem Garden because engaged players drift away
+more slowly, and the placebo check catches it; the text presents that as
+Gem Garden's result, not a claim about Twitch's data.
 
-It will cover:
-
-- Assignment, exposure, and sample size
-- Heavy-tailed revenue, CUPED, and bootstrapped intervals
-- Sequential testing and peeking
-- Checking every estimate against the true lift
-- Monetization tests that weigh purchases, ads, and retention together
-- Testing live ops: novelty, holdouts, and events where players compete
-
-It draws on the sources below.
-:::
+Ben's answers (Dec 19, evening), applied: keep the rollout overshoot and
+call out the bias; the July 2017 overhaul's result was inconclusive and
+rolling it out was a product decision (data science guided, and
+recommended building toward the platform's long-term goals); the
+Chartboost affinity is a matrix of advertiser by publisher apps from the
+co-installs behind the AdtechBook's GloVe clusters, both apps over either
+(read as a Jaccard index, as Ben first described it; confirm if he meant
+a different denominator); "overwhelming support" replaces the 70% figure;
+"late 2021" without "my recollection." -->
 
 <!-- Planning notes, kept out of the rendered book:
 
@@ -32,18 +60,615 @@ What it will cover:
 Try it on Gem Garden:
 
 Run an offer price test in the simulator and compare naive, CUPED, and bootstrap estimates with the true lift. Then test a change to rewarded-ad frequency and measure the tradeoff between ad revenue, purchase revenue, and retention.
+
+Opening (Ben's decision, Dec 19, 2026): open with Mark Pincus, to show A/B testing was in Zynga's blood from the start and shaped how it operated, using the founder to make the point. Source: Stanford eCorner, "A Serious Take on Internet Game Play," October 28, 2009, clip "Quick and Frequent Product Testing and Assessment," with a transcript. Pincus describes a feature built in a week (his "ghetto build"), A/B tested and put out to 1%, then 10% of users, and says Zynga was running several hundred tests at any given time for every game. Paraphrase; at most one short quote. Then EOS (Ch 9) as the platform that grew from it. The 1%, then 10% ramp echoes the Chartboost schedule (0.1%, 1%, 10%) a decade later, which can close the loop. Not used for the opening (kept as candidates): Ken Rudin's TDWI 2010 slides (lots of experiments, most fail; A/B testing finds local maxima), Bill Mooney at GDC Canada 2010 (four versions of the same thing), Mark Skaggs 2010 (secondhand recap), Mobile Dev Memo's critique.
+
+Staged rollouts (Ben's decisions, Dec 19, 2026):
+
+- One section on testing changes too big for a flag, where the binary itself differs. EOS (Ch 7, Ch 9) assigns groups and serves settings, but a new engine is a new binary, so the app store does the assignment.
+- Zynga Poker, two halves. 2014, the cautionary half: the rebuilt mobile app went worldwide on Sept 3, 2014 (Zynga press release, GlobeNewswire), players revolted, Zynga brought back Zynga Poker Classic, and Don Mattrick said the new app didn't run well on older devices and "We missed the mark" (GamesBeat). Late 2021, the careful half: the move from native iOS to Unity, a change big enough that staged rollouts were the viable way to test a new engine at scale. Timing is Ben's memory ("late 2021"); Google Play reviews cluster in mid-December 2021 with crash complaints and Zynga replies on Dec 15 and 18, color only, not a citation. Public sources: Bryan Leung's portfolio (features designed while the game moved from native iOS to Unity; his Zynga work is labeled 2019 to 2022, no year for the move) at https://www.bryanleung.com/ and Jason Mallios's profile (Unity client, Go backend; Android/Kindle, iOS, WebGL, Steam) at https://www.twine.net/jasonmallios. Dropped: Jeffrey Persons (no tie found). SteamDB unverified. Ben (Dec 19): the December 2021 rollout eventually reached all players; he has no details on test sizes, so the chapter gives none and doesn't guess.
+- Twitch, a big change that wasn't a new engine. Ben is the source. The July 2017 mobile app overhaul was measured with a staged rollout and judged on Twitch's golden metric from Ch 9. A flag could have done it, but carrying both apps in one binary would have bloated it and made the codebase harder to maintain. Cite Engadget for the overhaul (Jon Fingas, June 28, 2017: mobile streaming, Pulse and notifications on mobile, dark mode, instant playlists, rolling out over about two weeks, everyone by early July) at https://www.engadget.com/2017-06-28-twitch-mobile-app-overhaul.html. Cite Ben's Jan 12, 2017 Twitch blog post for the method, then connect the dots in Ben's voice: it was the approach the data scientist on the team used when the overhaul rolled out.
+- The method, from the post (Jan 12, 2017, an earlier Android release, not the overhaul): 10% staged rollout, about 2 weeks to converge; users who updated within 1 week (8.3% adoption) were the test group, later updaters dropped, new users excluded since they have no prior data. Bias: updaters were more active before the release; it tracked starting month and number of prior updates, not country or device model. Corrections: CausalImpact on daily sessions per active user, +4% [+2%, +5%]; bootstrapped difference in differences on each user's 14 days before and after, +5.4% [+3.9%, +6.9%].
+- Twitch, second example, a real A/B test (Ben is the source; he says no public source is likely, so the chapter cites none and tells it in his voice). In 2017 Ben supported the mobile web client, which had no chat. The team added chat and tested whether it moved the golden metric. The first analysis said no, but the test bucketed users differently from the standard approach, because a much larger share of mobile web sessions were logged out than on the desktop web, and the ID split didn't initially match between the server and the analysis. The fix: log which group each user was put into (an exposure log), then rerun. Still no significant shift in the golden metric or other key metrics. Surprising, since chat, love it or hate it, is a big part of Twitch for engaged users. Mobile web minutes watched were dwarfed by desktop web and the mobile apps, so the long-term impact was unclear. The product team wanted to ship it, the test was inconclusive either way, and the decision was theirs. Lessons for the chapter: log assignment where it happens (Ch 5's experiment_exposure, Ch 7's one assignment function); logged-out users need a different unit (Ch 6); an inconclusive test on a small surface is a normal outcome, and the decision goes back to product. Settled (Ben, Dec 19): "server" is Twitch's backend, the book's game server term applied to Twitch; the chat added was read-only, by Ben's recollection, which fits a surface where most sessions were logged out, since leaving a chat message requires being logged in. Say that in the text.
+- Chartboost, an ad tech champion and challenger test that applies to mobile UA and LTV (Ben is the source; no public sources likely; safe to name, since the Chartboost DSP no longer exists). When Ben joined, he added an affinity feature to the big logistic regression click-to-install model: the Jaccard index between apps, computed from non-attributed data, between the advertiser's app and each bundle in the device's installed app list, keeping the highest score. Standard scale-up: a smoke test at 0.1% to confirm the model wasn't broken, then 1%, then 10%, and so on. At every stage a control cohort on the champion ran at the same size as the challenger cohort (0.1% and 0.1%, then 1% and 1%), so pacing and standardized metrics could be compared like for like. Measured after two weeks at 10%: enough installs, and at least a week of matured D7 IAP labels. As an install model, the focus was cost per install. IPM rose, cost per impression rose too, but the install-rate lift was larger, so CPI fell. The catch in a DSP: the model may not be more accurate, it may just have moved budget toward apps with high IPM, a mix shift. So the team ran a significance test over several trials with impression counts standardized by app, geo, and platform, to ask whether IPM improved for most apps, and it held up: IPM and CPI improved for more than 70% of apps (Ben's figure, from his account, not a script). Lessons: matched champion cohorts at each ramp stage; wait for labels to mature; a pooled metric can move from allocation alone, so standardize by the units the model allocates across. Cross-reference AdtechBook's "Shadow Mode, Canaries, and A/B Tests" chapter (ramp stages, budget-split designs, interference) rather than repeating it. Settled (Ben, Dec 19): the trials were bootstrap resamples, run on Spark to scale. D7 IAP was a guardrail, but at 10% for one week the purchase labels were noisy, especially for genres like slots, where a few big spenders dominate revenue. That ties to the chapter's heavy-tailed revenue section.
+- Try it: the simulator ships a new client to a random share of installs, makes frequent updaters more engaged, and shows the naive comparison overstating the true lift while difference in differences recovers it.
 -->
 
-## Sources
 
-Sources this chapter will draw on, starting with my own earlier work:
+<!-- BODY: generated from scripts/chapter_text/ch17_body.md by
+scripts/chapter_text/build.py 17. Edit the template, not the text below,
+then rebuild; everything above this note is edited here directly. -->
 
-- A/B Testing using Google's Staged Rollouts <!-- https://medium.com/p/ea860727f8b2 -->
-- Twitch repo: bootstrapped difference in differences <!-- https://github.com/bgweber/Twitch -->
-- Anshul Dhawan (Zynga), "Evaluating Game Experiments: A More Robust Approach for Freemium Games," GDC 2016. Free. <!-- https://gdcvault.com/play/1022978/Evaluating-Game-Experiments-A-More -->
-- Emily Greer (Kongregate), "Effective Testing for Free-to-Play Games," GDC 2016. Free. <!-- https://www.gdcvault.com/play/1023234/Effective-Testing-for-Free-to -->
-- Erik Andersen, "Optimization of Online Games through Telemetry and Large-Scale Experimentation," GDC 2012. Free. <!-- https://gdcvault.com/play/1015462/Optimization-of-Online-Games-through -->
-- "Experimentation in Gaming: an Adoption Guide". <!-- https://arxiv.org/abs/2504.13840 -->
-- KDnuggets, "Interview: Vince Darley, King.com on the Serious Analytics behind Casual Gaming," 2015. Machine learning at King and the main problems with A/B testing, with recommendations. <!-- TODO: link the interview itself. --> <!-- https://www.kdnuggets.com/tag/king-com -->
-- Jonathan Knopf, "Recap: Gaming Analytics Summit 2015". A critique of running conversion A/B tests without first asking players why. <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
-- Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level". From the GDC 2024 "Sugary Statistics" talk: changes to one level ripple through the whole progression, so King runs long A/B tests on them. <!-- https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/ -->
+In 2009, Mark Pincus, Zynga's founder and CEO, described to a Stanford
+audience how the company built games. When a team had an idea for a
+feature that might drive virality, retention, or revenue, it built the
+smallest version it could, in about a week, and tested it with an A/B
+test, first on 1% of players, then on 10%. He said Zynga was running several
+hundred tests at any given time for every one of its games, and that no
+player was in more than one at once.[^c17-pincus] By the time I joined
+Zynga, that habit had become a platform. EOS, its experimentation and
+remote config service, let product managers define treatment groups and
+roll out winners themselves, and the game's golden metric was the
+yardstick (@sec-core-metrics-and-the-dashboard).
+
+Testing became the norm well beyond Zynga. In 2012, GSN Games told GDC
+audiences that most social game developers already claimed to A/B test,
+and that it worked only when testing was part of the
+culture.[^c17-gsn] A year later, Emily Greer of Kongregate said data
+analysis, A/B testing, and predictive modeling had gone from an
+afterthought to a given in the game industry in five
+years.[^c17-greer] Even Microsoft's paper on CUPED, a method we'll use
+later in this chapter, opened by listing Zynga among the companies whose
+decisions ran on controlled experiments.[^c17-cuped]
+
+A given isn't the same as easy. In 2015, Vince Darley, who ran data
+analytics at King, named the problems that make game experiments hard.
+In free-to-play games most metrics have long tails, so a few players can
+swing a result. Players expect the same game on every device they own.
+Some effects are so small that a test has to run for a long time. And
+what a test teaches about one game rarely carries over to the
+next.[^c17-darley] The same year, at the Gaming Analytics Summit
+(@sec-mixed-methods), a user researcher who found the talks focused on A/B testing for the best
+conversion rate asked the Candy Crush presenter why an audience member had
+picked one prize over another. Told that King learns about players from
+their data, he replied, "Wouldn't it be easier just to ask?"[^c17-knopf] A
+test says which version won, not why, which is why @sec-mixed-methods
+pairs numbers with players' own words.
+
+This chapter runs Gem Garden's first experiments and grades each one against the simulator's truth. It starts with the experiment the game server already serves, three more moves on level 12, and the mistakes that break experiments before anyone analyzes them. Then it tests a change too big for a feature flag, a new client build shipped through a staged rollout, the way we tested new app versions at Twitch and Zynga tested a new game engine. Last come revenue's long tails, how many players a test needs, and testing models against each other the way we did at Chartboost.
+
+
+
+## Assignment and Exposure
+
+An experiment needs three things recorded where they happen: who was
+assigned to which group, who was exposed to the change, and what they did
+afterward. Gem Garden's server already handles the first two
+(@sec-the-game-server). Its version 2 config adds an experiment on level 12, the
+level @sec-data-science-for-games used as its example of one that might be
+too hard, which completes the loop @sec-mixed-methods describes, a design
+change confirmed by a test. It gives a tenth of installs three more moves on
+level 12, with another tenth as the control group. The server assigns groups with `events/assign.py`, a
+hash of the install ID and the experiment's salt, so the simulator and the
+analysis can compute the same group for any player. And it sends an
+`experiment_exposure` event the first time an assigned player starts
+level 12, the moment the variant first changes something they see
+(@sec-telemetry-design).
+
+The difference between assignment and exposure matters because most
+assigned players never see the change. Of the 100,000 simulated installs,
+10,096 were assigned to treatment and
+9,831 to control. But the experiment launches
+with the config on January 19, day 14 of the simulation, and only
+33% of players start level 12 after that. The rest either never
+get that far or had already cleared it, and the extra moves can't reach
+them. Comparing everyone assigned, an intent-to-treat analysis, mixes them
+into both groups and dilutes whatever the change does. Comparing only players who were exposed keeps the comparison
+fair, because both groups define exposure the same way, as starting
+level 12, before the extra moves can matter.
+
+The unit of assignment matters too. Gem Garden assigns by install ID,
+which every install has from its first launch, signed in or not
+(@sec-identity). That makes groups stable for anonymous players, at the
+cost that a player who reinstalls gets a new install ID and can land in
+the other group. At Twitch, we learned how much the unit matters on the
+mobile website. In 2017 I supported the mobile web client, which had no
+chat, and the team added chat to it, read-only, since posting in Twitch
+chat requires signing in and a much larger share of mobile web sessions
+were logged out than on the desktop site. We tested whether it moved the
+golden metric, watching for more than five minutes, which Twitch had
+chosen partly because it counts logged-out viewers too
+(@sec-core-metrics-and-the-dashboard).
+
+The first analysis said chat made no difference, but it couldn't be
+trusted. Because so many users were logged out, the test bucketed them
+with a different approach from our standard one, and the split computed
+by the backend didn't match the split the analysis computed. Some users
+counted in one group had seen the other version. The fix was the one Gem
+Garden's server builds in. We logged the group each user was put into,
+where it happened, and analyzed those logs instead of recomputing the
+groups. With
+the logged groups, the rerun found no significant shift in the golden
+metric or our other key metrics. That surprised us, because chat, love it
+or hate it, is a big part of Twitch for engaged viewers. But mobile web
+was a small share of minutes watched, dwarfed by the desktop site and the
+mobile apps, so a small effect there was hard to see and its long-term
+impact was unclear. The product team wanted to ship chat, the test showed
+neither harm nor benefit, and the decision was theirs to make. That's a
+normal ending for an experiment. Greer made the same point in 2013. Most
+tests are inconclusive, because it's hard to move important
+metrics.[^c17-greer2]
+
+## What Three More Moves Do
+
+The simulator plays out the level 12 experiment twice for every player,
+once with 20 moves on level 12 and once with 23, so each player's true
+effect is known. The win rates with three more moves come from the
+engine's bot, which played level 12 both ways with the same game seeds at
+each skill (`code/ch17/level12_moves.py`). At skill 0.2, near the
+typical player, three more moves raise the win rate from
+68% to 76%.
+The experiment then sees one version for each player, the one their group
+got, and compares the 3,174 exposed treatment
+players with the 3,231 exposed control players
+over the 14 days after each first started level 12
+(@tbl-level12).
+
+| Metric | Treatment | Control | Estimate | 95% interval | True effect |
+|:--------------------|-----:|-----:|------:|----------------:|--------:|
+| Attempts on level 12 | 1.19 | 1.30 | -0.11 | -0.14 to -0.08 | -0.10 |
+| Level attempts, 14 days | 68.5 | 67.1 | +1.4 | -1.8 to +4.5 | -0.2 |
+| Active days, 14 days | 5.54 | 5.53 | +0.01 | -0.17 to +0.18 | -0.01 |
+| Revenue, 14 days | $0.42 | $0.34 | +$0.09 | -$0.06 to +$0.23 | -$0.00 |
+
+: The level 12 experiment, per exposed player, over the 14 days after each first started level 12 (attempts on level 12 over the whole run), next to the simulator's true effect of three more moves. Simulated data, 100,000 installs. {#tbl-level12}
+
+The experiment finds the effect on the level itself. Treated players need
+7% fewer attempts to clear level 12, and the
+estimate is close to the truth with a tight interval. On the golden
+metric it finds nothing, and that's the right answer. The true effect on
+level attempts over 14 days is a drop of 0.3%, too small to matter
+and far too small to measure. The smallest effect this test could detect
+with 80% power is about 7% of attempts. Detecting the true one
+would take about 2 million exposed players in each group, more than
+Gem Garden will ever have.
+
+Two lessons follow. First, an easier level can lower the golden metric.
+Players who clear level 12 sooner retry it less, so they make fewer
+attempts even though they've lost nothing. That's the trap
+@sec-core-metrics-and-the-dashboard warned about, and why Gem Garden never
+reads its golden metric alone. Session days and the win rate guard it. Second, a change to one level is a
+small change to the whole game, which is why King runs long A/B tests on
+changes to Candy Crush levels, whose effects ripple through the
+progression.[^c17-king-levels] Measure a level change on the level, where
+@sec-mixed-methods says to measure a fix, on the metric that found the
+problem, and treat the whole-game metrics as checks that nothing broke.
+
+## How Many Players a Test Needs
+
+The level 12 test could only have found an effect of about 7%. Planning
+a test runs that idea backward. Pick the smallest effect worth knowing
+about, then work out how many players it takes to see it. Four things
+decide the answer:
+
+- **The significance level**, usually 5%, is how often a change that does
+  nothing will look like a winner anyway.
+- **The power**, usually 80%, is how often a change with the effect will
+  be detected.
+- **The smallest effect worth detecting**, $\Delta$, is a product
+  decision, the change that would alter what the team does.
+- **The metric's standard deviation**, $\sigma$, is how much players
+  differ, measured on players from before the test.
+
+Each group then needs about
+
+$$n = \frac{2\,(z_{\alpha/2} + z_{\text{power}})^2\,\sigma^2}{\Delta^2}$$
+
+players, where $z_{\alpha/2} = 1.96$ and $z_{\text{power}} = 0.84$ for a 5%
+significance level and 80% power. The effect enters squared, so halving
+the smallest effect worth detecting takes four times the players.
+
+The metric matters as much as the effect (@tbl-sample-size). Over days 7
+to 34 after install, Gem Garden's players make 31.5 level attempts on
+average, with a standard deviation 2.3 times as large. Detecting a 5% change
+takes 33,612 players a group. Revenue over the same days averages
+$0.18 a player, but only 2.4% of players pay anything, and its standard deviation is
+12 times its mean. A 5% change in revenue takes 976,470 players a group,
+29 times as many as level attempts. A game with Gem Garden's 100,000 installs
+can test a change in engagement in a month and can't test a 5% change in
+revenue at all. That's why monetization tests often judge a metric that
+moves with revenue but has a shorter tail, such as the share of players
+who make a first purchase, and why Darley warned that some tests have to
+run for a long time.
+
+| Metric, days 7 to 34 | Mean | Standard deviation | Players a group, 5% change |
+|:----------------------|-----:|-------------------:|---------------------------:|
+| Level attempts | 31.5 | 72.8 | 33,612 |
+| Active days | 2.88 | 5.42 | 22,266 |
+| Revenue | $0.18 | $2.24 | 976,470 |
+
+: The players each group needs to detect a 5% change at a 5% significance level with 80% power, from each metric's mean and standard deviation over days 7 to 34 after install. Simulated data, 100,000 installs. {#tbl-sample-size}
+
+## Looking Too Often
+
+A test with a planned length gives a 5% false-positive rate at its end.
+Looking at it every day and stopping the first time it looks significant
+doesn't. To see how much worse it gets, we split Gem Garden's players at
+random into two groups, an A/A test with no change at all, and compare
+their level attempts so far, once a day for 30 days.
+
+Across 500 such splits, 5.2% were significant on day 30, about
+the 5% a test should give. But 30% looked significant on at least one day
+(@fig-peeking). A team that stops at the first significant look ships a
+change that does nothing about one time in 3. Evan Miller's 2010
+post on peeking showed the same pattern for website tests.[^c17-miller]
+
+![The share of 500 A/A tests, with no change at all, that looked significant on at least one daily look, against the share significant on the last day. Simulated data, 100,000 installs.](../assets/peeking.png){#fig-peeking fig-alt="A line chart over 30 days of daily looks. The share of A/A tests that have looked significant at least once rises steadily from about 6% on day 1 to 30% by day 30. A dashed line at 5.2% marks the share significant on day 30."}
+
+The fixes are simple to state. Decide the test's length before it starts,
+from the smallest effect worth detecting, and judge it only then. Watch
+daily for broken experiments, such as an exposure count that's off, not
+for winners. And if a team needs to stop early, use a method built for
+it, such as the sequential tests in Frontier Methods below.
+
+## When the Binary Changes
+
+Some changes are too big for a flag. EOS could give a tenth of players a
+different reward or a different level, because both versions lived in the
+same game binary and a setting chose between them. A new game engine is a
+different binary, and so is a redesigned app, where keeping both versions
+in one build bloats the app and makes the code harder to maintain.
+
+Zynga learned the cost of shipping a rebuilt client to everyone at once.
+In 2014, it overhauled Zynga Poker, its top-grossing game, with a new
+mobile app re-architected for phones and tablets.[^c17-poker-2014] So many players
+complained that Zynga brought back the old version as Zynga Poker
+Classic, and Don Mattrick, then its CEO, said the new app also didn't run
+well on many older devices and that Zynga had missed the
+mark.[^c17-poker-classic]
+
+When Zynga Poker moved from its native iOS app to Unity in late 2021, the
+game had a better tool.[^c17-poker-unity] Google Play's staged rollouts
+release an update to a share of users, chosen at random, and let the
+developer raise the share over time or halt the rollout if something goes
+wrong.[^c17-play] The store, not the game, does the assignment. That made
+it possible to test a new engine at scale, on real players and real
+devices, before every player had it. The Unity build eventually reached
+all players. The same tool limits the damage of a bug like the crash in
+@sec-funnels-and-the-first-time-user-experience, where one build crashed
+on one phone. Shipped to a small share first, it shows up in a split of
+the funnel before it reaches everyone.
+
+We had used staged rollouts at Twitch for the same reason. The mobile app
+overhaul of July 2017 added streaming from the phone, the Pulse feed,
+notifications, and a dark mode, and rolled out over about two
+weeks.[^c17-engadget] A flag could have tested some of it, but carrying
+both apps in one binary would have bloated it and made the codebase
+harder to maintain. So we tested the overhaul as separate builds and
+judged it on the golden metric, with a method I had written up that
+January for an earlier Android release.[^c17-twitch-rollouts] The result
+was inconclusive, with no significant change in either direction. Whether
+to roll the new app out to everyone was a product decision, not a data
+science one. In roles like this, data scientists and analysts guide the
+product team, and with a result that pointed neither way, we recommended
+building toward the platform's long-term goals.
+
+The method exists because staged rollouts break one assumption of an A/B
+test. The store picks who is eligible at random, but a user joins the
+test group only by installing the update, and users who update quickly
+aren't a random group. In that January test, users with the new version
+had been more active than other users before the release. The bias
+tracked how many updates a user had installed before and when they had
+started using the app, while country and device model didn't matter. The
+test build went to 10% of users and took about two weeks to reach them,
+so we counted users who updated within a week as the test group, dropped
+users who updated later, and left out new users, who had no history to
+compare. Then we compared each group's change from the 14 days before
+the release to the 14 days after, a difference in differences, with
+intervals from a bootstrap. The release raised sessions per user by
+5.4%, with a 95% interval of 3.9% to 6.9%.
+
+## The Updaters Aren't Random
+
+Gem Garden can replay that bias with a known answer. A new client build
+reaches the store on day 35 of the simulation, and the store offers it to
+the 10% of installs its own hash picks. Players who leave automatic
+updates on install it the next time they open the game. The rest update
+now and then. More engaged players are likelier to have automatic updates
+on, as Twitch found. Once installed, the build makes players start more
+levels per session, a lasting lift and a novelty boost that fades over the
+first few days. Each player is simulated with and without the build,
+three times over from the release on, so their true effect is known.
+
+As at Twitch, we count only players who played in the two weeks before
+the release and in its first week, since installing an update means
+opening the game. Of those 18,346 players, 1,319 installed the build in the first
+week and become the test group. 154 installed it in the second week and are dropped,
+and the remaining 16,873 are the control group. By the end of the two weeks,
+8.0% of these players had the new build, approaching the 10% the store
+offered it to.
+
+The test group was more engaged before anything changed. In the two weeks
+before the release, its players made 76.1 level attempts each, against
+71.9 for the control group (@fig-rollout-bias). Comparing the groups after
+the release credits the build with that head start. The test group made
+28% more attempts than the control group in the two weeks after, but the
+build's true effect on them was 11%.
+
+![Level attempts per player each day, from two weeks before a new client build reached the store to two weeks after, for players who installed it in its first week (with it, and simulated without it) and for everyone else. Simulated data, 100,000 installs.](../assets/rollout-bias.png){#fig-rollout-bias fig-alt="A line chart of level attempts per player per day from 14 days before to 13 days after the release. The players who updated in the first week, in orange, play more than everyone else, in blue, before the release as well as after. After the release, the orange line with the build sits above a dashed orange line for the same players without it, most in the first few days."}
+
+The difference in differences removes the head start, and more than half
+of the bias with it. It estimates the effect at 20%, with a bootstrapped
+95% interval of 14% to 25%, against the true 11%. It's still too high, and
+the interval misses the truth, because the method assumes the two groups
+would have changed the same way without the build, and they wouldn't have.
+Gem Garden's players drift away over time, and the engaged players in
+the test group drift more slowly.
+
+That assumption can be checked before trusting the result. Run the same
+comparison on the two weeks before the release, when nothing had changed,
+and the answer should be near zero. Here, from the second week before the
+release to the first, the test group's attempts held up better than the
+control group's, by 2.6 attempts a player (0.5 to 4.7). The check fails, and it says which
+way the estimate errs. The test group was already pulling ahead, so the
+difference in differences credits the build with some of that. When the
+check fails, report the estimate as an upper bound, shorten the windows
+so trends have less time to diverge, or find a control group whose trend
+matched before the release.
+
+The novelty boost shows in the weeks. In the first week after the
+release, the build's true effect on the test group was 13%, and in the
+second, 7%. The difference in differences, week by week, gives 25% and
+11%. A test that stops after its first few days reports the novelty, not
+the lasting effect, which is one more reason to run a test for the length
+it planned.
+
+## Revenue's Long Tail
+
+Revenue is where Darley's long tails bite hardest. To see how, we test the
+start booster from @sec-retention-and-churn as an A/B test. Half of the
+installs get a Garden Hose and a Rainbow at the start of every level on
+days 7 to 20 after install, assigned by `events/assign.py`, and we measure
+revenue on days 7 to 34. Only 2.4% of control players pay anything in that time,
+and the top 1% of players bring in 84% of the revenue. One player alone spends
+$159.92, against an average of $0.17. With a tail like that, a few players
+landing in one group by chance can move a result more than the change
+does.
+
+The booster costs revenue. Its true effect is -$0.08 a player, less than the
+$0.19 of @sec-retention-and-churn because this test counts every install,
+including the many who stopped playing before day 7. The test
+estimates -$0.07, with a 95% interval of -$0.10 to -$0.05 (@fig-experiment-truth).
+A bootstrap gives -$0.10 to -$0.05, nearly the same.
+
+CUPED narrows intervals with data from before the test.[^c17-cuped2]
+Each player's outcome is adjusted by how much their first week, before
+the booster started, predicts it, here from their revenue and level
+attempts on days 0 to 6. Because the adjustment uses only data from before the
+test, it can't be biased by the change. For level attempts, it narrows the
+interval to 87% of its width. For revenue, it barely helps, 95%, because
+most players haven't paid by day 6, so their first week predicts little
+about who will. CUPED helps as much as the past predicts the outcome, and
+revenue in a free-to-play game is hard to predict. Anshul Dhawan's 2016
+GDC talk on evaluating Zynga's experiments made a related case. The
+conventional analysis is fragile in freemium games, and a reliable one has
+to account for what the most engaged players do.[^c17-dhawan]
+
+The booster also shows why a monetization test needs more than one
+metric. It lowers revenue, and it lowers active days too, by 0.25 days a
+player in truth and 0.30 in the test, because easy wins bore some players
+(@sec-retention-and-churn). If it had raised days while costing revenue,
+the decision would have been a trade-off between them. And an average
+hides who the booster helps. @sec-retention-and-churn found that it helped
+frustrated players and hurt bored ones, its sleeping dogs, which is why
+studios read results by persona (@sec-segmentation-and-anomaly-detection)
+and why @sec-propensity-and-uplift models effects player by player. The test's job is
+to measure each one, with its interval, so the people deciding can see
+the trade.
+
+![Each experiment's estimate and 95% interval, as a share of its comparison group, next to the simulator's true effect. For the rollout, the bootstrapped interval of the difference in differences. Simulated data, 100,000 installs.](../assets/experiment-truth.png){#fig-experiment-truth fig-alt="A dot plot with six rows. Level 12, attempts on level 12: estimate and truth both about -7%. Level 12, attempts in 14 days: estimate near zero with an interval spanning zero, truth near zero. Rollout, comparing the groups: estimate 28%, far right of the truth at 11%. Rollout, difference in differences: estimate 20%, closer, with an interval just above the truth. Booster revenue and booster revenue with CUPED: estimates and truth all well below zero."}
+
+## A t-Test or a Bootstrap?
+
+The intervals in this chapter come from a t-test, Welch's version, which
+lets the two groups have different variances. Its interval is the
+difference in means, plus or minus 1.96 standard errors. It relies on the averages being close
+to normal, which the central limit theorem promises for large samples
+whatever the shape of the metric. A bootstrap makes no such assumption. It
+resamples the players in each group with replacement, recomputes the
+difference hundreds of times, and takes the middle 95% of those
+differences as the interval.
+
+Which to trust is a question the simulator can answer. We reran the
+booster test 400 times at each of three sizes, on random samples of
+players, and counted how often each 95% interval contained the true
+effect (@tbl-coverage). For level attempts, both intervals do about what
+they promise at every size. For revenue, both fall short with small
+samples. With 250 players a group, the t-test's interval contains the
+truth 91% of the time and the bootstrap's 86%. Even at 5,000 players a group,
+they miss more than the 5% they should. The bootstrap doesn't rescue a
+small sample from a long tail. It does slightly worse, because resampling
+can't produce a big spender who isn't in the sample.
+
+| Metric | Players a group | t-test | Bootstrap |
+|:-------|----------------:|-------:|----------:|
+| Level attempts | 250 | 95.0% | 93.2% |
+| Level attempts | 1,000 | 95.0% | 93.8% |
+| Level attempts | 5,000 | 95.0% | 93.8% |
+| Revenue | 250 | 91.0% | 85.5% |
+| Revenue | 1,000 | 93.5% | 91.0% |
+| Revenue | 5,000 | 93.5% | 92.8% |
+
+: How often a 95% interval contains the true effect of the booster, over 400 reruns of the test on random samples of players, for a t-test and for a bootstrap. Both should be near 95%. Simulated data, 100,000 installs. {#tbl-coverage}
+
+So a t-test is the default for a difference in means, and the cure for a
+long tail is more players or a metric with a shorter tail, not a different
+interval. The bootstrap earns its place when the estimate has no simple
+formula for its standard error: a ratio such as revenue per paying player,
+a median or another percentile, the difference in differences of each
+player's change, or a comparison standardized within apps. That's why we
+used it at Twitch, and why it comes up again at Chartboost below. And when a test assigns players but
+measures sessions or purchases, resample players, not sessions, so the
+interval reflects how the test was assigned.
+
+## Champions and Challengers at Chartboost
+
+Models need experiments too. At Chartboost, our demand-side platform
+bought ad impressions for advertisers' apps, and a click-to-install model,
+a large logistic regression, decided what each impression was worth.
+When I joined, I added an affinity feature. From data that wasn't tied to
+any attribution, we built a matrix of advertiser apps by publisher apps,
+from the same co-installs behind the app clusters in my other
+book,[^c17-adtech-glove] where each cell's affinity was the number of
+devices with both apps over the number with either, a Jaccard index. For
+each impression, the feature looked up the advertiser's app against every
+app already installed on the device and kept the highest score. The new model
+was a challenger to the champion, as in
+@sec-player-features-at-portfolio-scale.
+
+We scaled it up the way we scaled every model. A smoke test at 0.1% of
+traffic confirmed the model wasn't broken, then the challenger ramped to
+1%, to 10%, and beyond. At every stage, a control cohort on the champion
+ran at the same size, 0.1% next to 0.1%, then 1% next to 1%, so pacing and
+metrics compared like for like. It's the same ramp Pincus described in
+2009, now for a model instead of a feature. After two weeks at 10%, we
+had enough installs, and at least a week of matured seven-day purchase
+labels. Purchases were a guardrail, and a noisy one at 10% for a week,
+especially for genres like slots, where a few big spenders carry the
+revenue.
+
+Because the model predicted installs, we judged it on cost per install.
+The challenger raised installs per thousand impressions, and it raised
+the cost per impression too, but the install rate rose more, so cost per
+install fell. The catch is that in a demand-side platform, a better model
+and a different allocation look the same. The challenger might just have
+moved budget toward apps that already had high install rates. So we
+standardized impression counts by app, geo, and platform, and bootstrapped
+the comparison on Spark, asking whether installs per impression and cost
+per install improved within each app. The comparison showed overwhelming
+support that they had. My other book covers the mechanics of ramping and testing bidding
+models, including splitting each campaign's budget between the arms so
+they don't compete for it.[^c17-adtech]
+
+## Tests That Don't Sit Still
+
+Live operations make experiments harder in ways Gem Garden's simulator
+doesn't play out yet (@sec-live-ops):
+
+- **Holdouts.** A recurring event, a weekly tournament or a monthly sale,
+  can't be judged by one test, because players learn to expect it. A
+  small holdout group that never gets the event, kept for months,
+  measures what the whole program is worth.
+- **Novelty and learning.** Players react to anything new, as the new
+  build's first week showed, and then settle. Some changes take longer to
+  pay off than a test runs, which is why King runs long tests on its
+  levels.
+- **Players who interact.** In leaderboards, guilds, gifting, and
+  head-to-head modes, a treated player's change reaches control players,
+  and the groups are no longer independent. Assigning whole groups of
+  players together, such as a guild or a tournament bracket, keeps the
+  comparison clean, at the cost of fewer units to compare.
+
+## Frontier Methods
+
+Sequential tests let a team look every day without inflating false
+positives, by widening the intervals at every look so they hold no matter
+when the test stops.[^c17-johari] They trade some power for the freedom
+to stop early, and platforms that let product managers watch results live
+should use them.
+
+Variance reduction keeps improving on CUPED. Instead of a linear
+adjustment from a few pre-test metrics, a model trained on players'
+history predicts each player's outcome, and the test analyzes what the
+prediction doesn't explain. The propensity models of
+@sec-player-features-at-portfolio-scale are natural inputs, which closes
+a loop AutoModel started, with scores that feed experiments and
+experiments that judge what acting on the scores is worth.
+
+## First-Time Pitfalls
+
+**Assigning in two places.** The server's groups and the analysis's
+groups must come from the same function or, better, from logged
+assignments, as the Twitch chat test learned.
+
+**Analyzing everyone assigned.** Players who never reached the change
+dilute it. Analyze players exposed, with exposure defined the same way in
+both groups.
+
+**Testing the wrong metric.** A change to one level moves that level, not
+the golden metric. Pick the metric the change can move, and guard the
+rest.
+
+**Peeking and stopping.** Looking every day and stopping at the first
+significant result turns a 5% false-positive rate into
+30%.
+
+**Trusting who updated.** In a staged rollout, the updaters are a
+self-selected group. Compare changes, not levels, and check the trends
+before the release with a placebo comparison.
+
+**Stopping in the first week.** Novelty fades. Run a test for the length
+it planned, and look at its effect by week.
+
+**Undersized revenue tests.** A few big spenders can decide a revenue
+test, and neither a t-test nor a bootstrap fixes a test that's too small.
+Size revenue tests for their tail, and judge monetization changes on more
+than revenue.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Run Gem Garden's experiments and grade each against the truth:
+
+```
+docker compose run --rm try 17
+```
+
+It simulates 20,000 installs twelve ways in memory, then prints the level
+12 experiment next to its true effect, the players a test needs for each
+metric, how often t-test and bootstrap intervals contain the truth, the A/A tests' false positives with
+and without peeking, the staged rollout's three estimates against the
+truth, and the booster's revenue test with and without CUPED. With a
+fifth of the players, which results become inconclusive? Then change
+`CLIENT["novelty"]` at the top of `code/ch17/experiments.py` to 0 and run
+it again. How much of the first week's effect was novelty?
+
+*Status: runs today with Docker, in about 4 minutes in the cloud.
+Tested with numpy 2.4.6, pandas 3.1.2, and scipy 1.17.1.*
+:::
+
+## Conclusion
+
+Every experiment in this chapter had an answer key, which no real test has. Three more moves on level 12 cut the attempts players needed on that level by 7%, and the test found it. But the change was far too small to show on the golden metric, and an easier level can even lower a metric that counts attempts. Looking at an A/A test every day made 30% of them look significant at some point.
+
+Staged rollouts were harder. The players who updated first were more engaged before anything changed, so comparing groups overstated the new build's effect, 28% against a true 11%. A difference in differences, the method we used at Twitch, removed more than half of the bias, and a check on the weeks before the release showed why it couldn't remove the rest.
+
+Revenue's long tail made every interval wide. Detecting a 5% change in
+revenue would take 29 times the players a change in level attempts
+needs, and neither a t-test nor a bootstrap makes up for a sample that's
+too small.
+
+The stories behind these tests share one lesson. Zynga's habit of
+testing, Twitch's logged-out viewers, Zynga Poker's new engine, and
+Chartboost's challenger all depended on getting the comparison right
+before reading the result: the right unit, the right groups, the right
+metric, and the right length. Next, we measure difficulty, the thing
+most changes to a puzzle game end up touching.
+
+[^c17-pincus]: Mark Pincus, "Quick and Frequent Product Testing and Assessment," from "A Serious Take on Internet Game Play," Stanford eCorner, October 28, 2009. <!-- https://stvp.stanford.edu/clips/quick-and-frequent-product-testing-and-assessment -->
+
+[^c17-gsn]: GSN Games, "A Holistic Approach to A/B Testing," GDC 2012 and GDC Online 2012. <!-- https://gdcvault.com/play/1016545/A-Holistic-Approach-to-A -->
+
+[^c17-greer]: Emily Greer, "Data Gone Bad," GDC Next 2013. <!-- https://www2.slideshare.net/emily_greer/microsoft-power-point-gdc-next-2013-data-gone-badv2-notes -->
+
+[^c17-cuped]: Alex Deng, Ya Xu, Ron Kohavi, and Toby Walker, "Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data," WSDM 2013. <!-- https://exp-platform.com/cuped/ -->
+
+[^c17-darley]: "Interview: Vince Darley, King.com on the Serious Analytics behind Casual Gaming," KDnuggets, March 18, 2015. <!-- https://www.kdnuggets.com/2015/03/interview-vince-darley-king-analytics-gaming.html -->
+
+[^c17-knopf]: Jonathan Knopf, "Recap: Gaming Analytics Summit 2015," Key Lime Interactive. <!-- https://info.keylimeinteractive.com/recap-gaming-analytics-summit-2015-2 -->
+
+[^c17-greer2]: Greer, "Data Gone Bad," in the talk's notes. <!-- https://www2.slideshare.net/emily_greer/microsoft-power-point-gdc-next-2013-data-gone-badv2-notes -->
+
+[^c17-king-levels]: "How King defines a 'good' Candy Crush Saga level," Mobilegamer.biz, from King's GDC 2024 talk "Sugary Statistics." <!-- https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/ -->
+
+[^c17-miller]: Evan Miller, "How Not To Run an A/B Test," April 18, 2010. <!-- https://www.evanmiller.org/how-not-to-run-an-ab-test.html -->
+
+[^c17-poker-2014]: Dean Takahashi, "Zynga launches a major overhaul to its flagship poker game," GamesBeat, March 3, 2014; Zynga, "Zynga Announces the Launch of the New Zynga Poker," September 3, 2014. <!-- https://gamesbeat.com/zynga-launches-big-overhaul-to-its-flagship-poker-game/ -->
+
+[^c17-poker-classic]: "Zynga shares more of its troubles with its flagship poker game," GamesBeat, 2014. <!-- https://gamesbeat.com/zynga-shares-more-of-its-troubles-with-its-flagship-poker-title/ -->
+
+[^c17-poker-unity]: Bryan Leung's portfolio describes designing Zynga Poker features while the game moved from native iOS to Unity, and Jason Mallios's profile describes its Unity client on Android, Kindle, iOS, WebGL, and Steam. <!-- https://www.bryanleung.com/ and https://www.twine.net/jasonmallios -->
+
+[^c17-play]: Google, "Release app updates with staged rollouts," Play Console Help. <!-- https://support.google.com/googleplay/android-developer/answer/6346149 -->
+
+[^c17-engadget]: Jon Fingas, "Revamped Twitch app streams live from your phone," Engadget, June 28, 2017. <!-- https://www.engadget.com/2017-06-28-twitch-mobile-app-overhaul.html -->
+
+[^c17-twitch-rollouts]: Ben Weber, "A/B Testing using Google's Staged Rollouts," Twitch Blog, January 12, 2017. <!-- https://blog.twitch.tv/en/2017/01/12/a-b-testing-using-googles-staged-rollouts-ea860727f8b2/ -->
+
+[^c17-cuped2]: Deng, Xu, Kohavi, and Walker, "Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data." <!-- https://exp-platform.com/cuped/ -->
+
+[^c17-dhawan]: Anshul Dhawan, "Evaluating Game Experiments: A More Robust Approach for Freemium Games," GDC 2016. <!-- https://gdcvault.com/play/1022978/Evaluating-Game-Experiments-A-More -->
+
+[^c17-adtech-glove]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "Gradient Boosted Conversion Models." <!-- https://bgweber.github.io/AdtechBook/ -->
+
+[^c17-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "Shadow Mode, Canaries, and A/B Tests." <!-- https://bgweber.github.io/AdtechBook/ -->
+
+[^c17-johari]: Ramesh Johari, Pete Koomen, Leonid Pekelis, and David Walsh, "Peeking at A/B Tests: Why It Matters, and What to Do About It," KDD 2017. <!-- https://doi.org/10.1145/3097983.3097992 -->

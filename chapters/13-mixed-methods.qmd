@@ -10,11 +10,15 @@ the Twitch science team are from Ben's experience, as is attending the
 2015 Gaming Analytics Summit (Ben, Dec 15). Hopson's book is described
 from its publisher's summary and published reviews and interviews (AIPT,
 Deconstructor of Fun, The Information Society); Ben can add specifics from
-the book. The Halo 3 talk is from the GDC Vault overview. The survey and
+the book. The Halo 3 sniper rifle story (Ben, Dec 19: "go all in on the halo
+sniper rifle tuning") is from the GDC Vault overview, David Sirlin's
+write-up of the talk, and Alexx Kay's session notes. The survey and
 the drop-off analysis come from code/ch13/research.py on simulated
 players (out/ch13/research.json); the survey's answers and who responds
 are assumptions stated in the script and the text. The segment profile is
 still stand-in data from scripts/figures/ch13_figures.py. -->
+
+This chapter puts telemetry and user research side by side. It covers what telemetry can't tell you, the research toolkit, and how a heatmap can move a team that a written report can't. Then it runs the loop between research and analytics on Gem Garden, corrects a survey for the players who choose to answer it, and looks at segments built from both kinds of evidence.
 
 In the months before the Xbox One launched, I worked with the user
 research team at Microsoft Studios on *Ryse: Son of Rome*, which Crytek
@@ -33,7 +37,7 @@ user researcher who was also there, noticed the same thing in his recap of
 the summit. The talks he singled out were the ones that put analytics, user
 research, and design in the same room.[^c13-jonathan-knopf]
 
-That's the gap this chapter is about. Telemetry tells you what players did,
+Telemetry tells you what players did,
 at a scale no lab can match. It can't tell you what they were trying to do,
 what they understood, or how they felt about it. Those questions belong to
 user research: playtests, interviews, and surveys. The two fields grew up
@@ -44,7 +48,7 @@ the same question, and a game needs both.
 
 Telemetry records behavior. It can show that 40% of players quit during
 level 12, that they used a booster on their third attempt, or that they
-never opened the store. It can't show why. A player who quits might be
+never opened the store. Telemetry can't show why they did it. A player who quits might be
 stuck, bored, confused by a mechanic, interrupted by a phone call, or
 simply done for the day, and each of those calls for a different fix.
 
@@ -63,7 +67,7 @@ Warcraft*, makes the point that asking players whether a game is fun isn't
 very useful.[^c13-john-hopson] They'll answer, but the answer doesn't tell
 a designer what to change.
 
-So neither source is enough alone. Telemetry has scale and honesty about
+Neither telemetry nor what players say is enough alone. Telemetry has scale and honesty about
 behavior, and research has the why. Mixed methods means using them
 together, on purpose.
 
@@ -159,14 +163,15 @@ the part it's good at:
 
 Chapter 1's level 12 example follows the same loop. The data shows that
 level 12 takes far more attempts than the levels around it. A few playtests
-would show whether players fail because the goal is unclear, because a
-blocker is too strong or because the board gives them too few matches. Each
+would show whether players fail because the goal is unclear, because a blocker is too strong, or because the board gives them too few matches. Each
 of those leads to a different fix. Adding two moves is only the right one
-if the problem is moves.
+if the problem is moves. @sec-experiments runs that kind of test on Gem
+Garden's level 12, with three more moves, and measures it where the
+problem showed up, in attempts on the level.
 
 The loop also runs the other way. Research often finds a problem first, in
 a playtest of five people, and telemetry then measures how common it is
-across a million. Neither order is better. What matters is that each kind
+across a million. The loop works equally well in either direction. What matters is that each kind
 of evidence is checked against the other.
 
 ### Triangulation on Gem Garden
@@ -240,26 +245,61 @@ experience couldn't be left out of the lab: alcohol.[^c13-joshua-d]
 ## Keeping Humans in the Loop
 
 This book leans hard on data. It builds a simulator so every method can be
-checked against the truth, and it tunes difficulty with bots. It's worth
-being clear about what that leaves out.
+checked against the truth, and it tunes difficulty with bots. The best
+account I know of what that leaves out is an hour-long GDC talk about one
+number.
 
-Jaime Griesemer's GDC talk on *Halo 3* is a good counterweight. It spends a
-full hour on one change: the minimum time between shots for the sniper
-rifle, one field among the more than 200 that define that weapon, in a game
-balanced across more than 1,000 objects. Why 0.7 seconds? Why that field?
-How was the change proposed, tested, and evaluated?[^c13-jaime-griesemer]
-The answers are mostly about feel, roles, and design principles, judged by
-experienced designers playing the game, not about a metric that crossed a
-threshold.
+*Halo 3*'s multiplayer is balanced across more than 1,000 objects, more
+than 40 of them unique weapons. The sniper rifle alone has more than 200
+fields, and one of them sets the minimum time between shots. For *Halo 3*,
+Bungie changed it from 0.5 seconds to 0.7, less than a hundred-thousandth
+of the game's data. Jaime Griesemer, who balanced the multiplayer, spent
+a whole GDC talk in 2010 explaining why.[^c13-jaime-griesemer]
 
-That's a different approach from most of this book, and it's a fair
-reminder. Good design often comes down to how something feels in the
-hands, and data can tell you that a weapon is overused without telling you
-how it should feel. The case for mixed methods isn't only that research adds
-the why. It's that some of the most important judgments in a game are
-human ones, and the data's job is to inform them, not replace them.
-<!-- Ben to confirm the intended reading: "we shouldn't take humans out of
-the loop". -->
+The sniper rifle has a clear role. It's the best weapon at long range, a
+headshot kills in one hit, and it has a zoom so the player feels like a
+sniper. In playtests, Griesemer watched the testers he called Optimizers,
+players who always pick whatever wins, take the sniper rifle into close
+fights. They skipped the scope and fired body shots while jumping around,
+and with only half a second between shots, a target had little chance to
+get away.[^c13-sirlin] Counters didn't work either, because the rifle
+killed too fast for anyone to reach cover. The weapon was winning outside
+its role.[^c13-griesemer-notes]
+
+The obvious fixes failed for reasons a metric wouldn't show. Range and
+lethality were what made it a sniper rifle, so weakening them was off the
+table. A smaller magazine or less ammunition would lower the weapon's
+damage over time, but the player on the receiving end would feel it
+exactly the same, and fixing an average that nobody perceives fixes
+nothing. Many options balanced on paper but didn't feel like a sniper
+rifle should feel. The one that did was the time between shots. At 0.7
+seconds, the rhythm of firing while zoomed in at range felt more like
+sniping, and spraying shots at close range stopped working. It was also a
+change big enough to notice. Griesemer's rule was never to change a value
+by less than 10%, because smaller changes get lost in the
+noise.[^c13-kay2]
+
+He judged it the way he judged everything, by watching people play. He
+used different kinds of playtesters for different jobs: Optimizers to
+expose what was broken, players who stuck to one style however weak it
+was, and competitive players. He didn't tell testers what had changed. He
+watched how badly players died and whether fights were close, and he took
+a mix of strategies among the testers as a sign of good balance. Sirlin,
+writing up the talk, summed up the approach as balance by intuition and
+playtesting, not by mathematical modeling.[^c13-sirlin2]
+
+Data still has a place in that story. A table of kills by weapon and
+distance would have shown the sniper rifle winning close fights, the way a
+heatmap showed the spike in *Ryse*, and a test could have measured whether
+the change moved it. Measuring a problem, showing it, and testing the fix is the loop this chapter describes. But
+the question that mattered, whether the rifle felt like a sniper rifle,
+was answered by experienced designers with the controller in their hands.
+Griesemer's 10% rule is a design rule with a statistical reason, the same
+one @sec-experiments finds in Gem Garden's level 12 test. A change too
+small to see is too small for players to feel and too small for a test to
+measure. The case for mixed methods isn't only that research adds the
+why. It's that some of the most important judgments in a game are human
+ones, and the data's job is to inform them, not replace them.
 
 ## Surveys and the People Who Answer Them
 
@@ -294,7 +334,7 @@ player, not only the ones who answered. The correction has two steps:
 
 1. **Model who answers.** Fit a model that predicts whether a player
    responds from what the game knows about them: days played, win rate,
-   levels cleared, purchases, and the rest of their first week.
+   levels cleared, purchases, and everything else from their first week.
 2. **Weight the answers.** Weight each response by one over its predicted
    probability of responding. A player who was unlikely to answer, but did,
    stands in for many who didn't.
@@ -487,21 +527,13 @@ with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 
 ## Conclusion
 
-In this chapter, we put telemetry and user research side by side. Telemetry
-shows what players do, at scale, but not why, and without context it can
-mislead. The methods work best together, with telemetry finding where and
-how big, research explaining why, and an experiment confirming the fix, and
-showing a heatmap can move a team where a written report doesn't, as it
-did for *Ryse* before its launch. On Gem Garden, the biggest
-drop-offs turned out to be players leaving for reasons outside the game,
-and the levels that really drove players away were later ones. Surveys
-need telemetry too, because respondents aren't a random sample. Weighting
-fixed the bias telemetry could see, the share saying the levels were too
-hard, and not the bias it couldn't, how much players enjoyed the game. Segments get used when they're built from telemetry, grounded in
-research, and named for the designers who use them.
+Telemetry shows what players do, at scale, but not why, and without context it can mislead. The methods work best together. Telemetry finds where and how big, research explains why, and an experiment confirms the fix. Sometimes the deciding step is how the evidence is shown. On *Ryse*, a heatmap moved a team that a written report couldn't.
 
-Research explains why players leave, and telemetry shows when they leave.
-Next, we measure retention and churn.
+On Gem Garden, the biggest drop-offs turned out to be players leaving for reasons outside the game, and the levels that really drove players away were later ones. Surveys need telemetry too, because respondents aren't a random sample. Weighting fixed the bias telemetry could see, the share saying the levels were too hard, and not the bias it couldn't, how much players enjoyed the game.
+
+Some judgments stay human. Griesemer tuned the sniper rifle by watching people play, and the data's job was to inform that call, not make it. Segments follow the same rule. They get used when they're built from telemetry, grounded in research, and named for the designers who use them.
+
+Research explains why players leave, and telemetry shows when. Measuring the when, retention and churn, comes next.
 
 [^c13-ryse]: Wikipedia, "Ryse: Son of Rome." <!-- https://en.wikipedia.org/wiki/Ryse:_Son_of_Rome -->
 [^c13-ryse-history]: Pure Xbox, "Ryse: Son of Rome - The Story Behind This Classic Xbox One Launch Title." <!-- https://purexbox.com/features/ryse-son-of-rome-the-story-behind-this-classic-xbox-one-launch-title -->
@@ -514,6 +546,14 @@ Next, we measure retention and churn.
 [^c13-mike-ambinder]: Mike Ambinder (Valve), "Valve's Approach to Playtesting," GDC 2009 (slides). <!-- https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf -->
 [^c13-deconstructor-of]: Deconstructor of Fun, "In Conversation: The Secret Science of Games" (podcast). <!-- https://player.fm/series/deconstructor-of-fun-2405979/in-conversation-the-secret-science-of-games -->
 [^c13-jaime-griesemer]: Jaime Griesemer (Bungie), "Design in Detail: Changing the Time Between Shots for the Sniper Rifle from 0.5 to 0.7 Seconds for Halo 3," GDC 2010. <!-- https://gdcvault.com/play/1012211 -->
+
+[^c13-sirlin]: David Sirlin, "GDC 2010, Day 1," Game Developer, March 16, 2010. <!-- https://www.gamedeveloper.com/design/gdc-2010-day-1 -->
+
+[^c13-griesemer-notes]: Alexx Kay, "GDC 2010: Design in Detail," notes from the session. <!-- https://alexx-kay.livejournal.com/284146.html -->
+
+[^c13-kay2]: Kay, "GDC 2010: Design in Detail." <!-- https://alexx-kay.livejournal.com/284146.html -->
+
+[^c13-sirlin2]: Sirlin, "GDC 2010, Day 1," and Kay's notes from the session. <!-- https://www.gamedeveloper.com/design/gdc-2010-day-1 -->
 [^c13-john-hopson-2]: John Hopson (Blizzard), "Player Segmentation: A Practical Mixed Method Approach," #gamesUR Summit 2018. <!-- https://www.youtube.com/watch?v=-292ybkimGs -->
 [^c13-richard-bartle]: Richard Bartle, "Hearts, Clubs, Diamonds, Spades: Players Who Suit MUDs," 1996. <!-- https://mud.co.uk/richard/hcds.htm -->
 [^c13-nick-yee]: Nick Yee, "Motivations for Play in Online Games," *CyberPsychology & Behavior*, 2006. <!-- https://doi.org/10.1089/cpb.2006.9.772 -->

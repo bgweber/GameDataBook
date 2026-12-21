@@ -22,7 +22,7 @@ import yaml
 HERE = pathlib.Path(__file__).resolve().parent
 # Whether the game has what an event records: in the game today, planned, or
 # only on mobile (so only the simulator's mobile players send it).
-FEATURES = ("in_game", "planned", "mobile_only")
+FEATURES = ("in_game", "planned", "mobile_only", "simulated")   # simulated: a simulator option only (Ch 16)
 
 
 def load_contracts() -> tuple[dict, dict]:
