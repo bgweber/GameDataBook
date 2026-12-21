@@ -1,51 +1,440 @@
 # Player Features at Portfolio Scale {#sec-player-features-at-portfolio-scale}
 
-::: {.callout-note}
-## Coming soon
+<!-- Sourcing for this draft (Dec 19, 2026, written while Ben was away; his
+decisions from the same morning: no portfolio of games in the simulator; a
+feature launch as the new telemetry, option b, a daily reward; SQL, not
+Featuretools, built toward serverless and BigQuery ML; no deep networks;
+no embeddings built; a small feature store; the two-tower model only in
+Frontier Methods). AutoModel's design is from Ben's public posts (Game
+Developer, Apr 26, 2019, and Nov 14, 2019). That its scores were extra
+inputs to EOS, and that product managers used low first-purchase scores to
+show ads more often, are Ben's account. The Aarki details (installed apps
+from exchange data as a set input, MMP postbacks on Android as a sequence
+input, a two-tower model whose device tower gives a clustering space) are
+Ben's, as VP of ML at Aarki, and are covered in the AdtechBook; clients,
+data, and results stay out. Every Gem Garden number comes from
+code/ch16/features.py (out/ch16/features.json) on lake_ch16, 20,000
+installs, seed 4, with the daily reward shipped on day 20 (gemsim
+--daily-reward-day 20); figure from scripts/figures/ch16_figures.py.
 
-This chapter is a placeholder. It takes up one question: How do you build models for many games without hand-engineering features for each one?
+Pending for Ben (patch in when back):
+Answered Dec 19: Unity's Personalized Placements replaces King as the
+public parallel (Ben); the Unity docs say it was deprecated and worked
+until March 31, 2020, so the text says "offered until 2020." Not used: a
+Feb 2026 SSRN working paper with Tencent on rewarded ads and difficulty
+(from a ChatGPT summary Ben shared; unverified). The Aarki wording is
+right (Ben will review again). Ch 5's events table now lists
+daily_reward_claimed. Expanded the same day to 8 to 10 pages at Ben's
+request: the generated SQL listing, a BigQuery ML sketch (illustrative, not
+run), the snapshots and models tables, a hand-built baseline, permutation
+importance, and monitoring. Enum values nobody has sent are now skipped,
+so the counts are 58 features before the release and 64 after. -->
 
-It will cover:
+This chapter builds the core of Zynga's AutoModel for Gem Garden, the way I'd build it today. Features are generated in SQL from the event contracts, so they can run serverless or inside a warehouse with BigQuery ML, and a small feature store keeps them honest about time. Then the game ships a new feature, a daily reward, and the models use its events without anyone writing feature code.
 
-- From thousands of events per player to one row per player
-- Defining features once and applying them across games
-- Feature stores, versioning, and point-in-time correctness
-- Champion and challenger models, and publishing scores to the game server
-- Why the event taxonomy decides what can be automated
+At Zynga, every game had its own events. A match-3 game logged level
+attempts; a card game logged hands played. When the central analytics team
+set out to predict which players would make a first purchase or stop
+playing, the old way was a data scientist per game per model, writing
+features by hand and rewriting them whenever the game changed. We built
+AutoModel instead, Zynga's first portfolio-scale data product. It
+summarized each player's raw events, tens of thousands of records per
+player, into hundreds, generated thousands of candidate features from
+them automatically, trained models, kept the best as the champion, and
+published hundreds of propensity models a day to a database the games
+could read.[^c16-automodel]
 
-It draws on the sources below.
+The scores were inputs, not decisions. They flowed into EOS, Zynga's
+remote config and experimentation system (@sec-the-game-server), where
+product managers could use them like any other attribute of a player. A
+product manager might decide, for example, that players with a very low
+chance of a first purchase should see ads more often, since they were
+unlikely to pay for anything else. Others in the industry describe the
+same pattern. Rovio described showing rewarded ads in *Angry Birds Dream
+Blast* only to players a model predicted wouldn't pay,[^c16-rovio] and
+Unity sold the pattern as a product. Its Personalized Placements, offered
+until 2020, used a machine learning model to choose, each time a placement
+was shown, between an ad and a promotion for an in-app purchase,
+whichever had the higher predicted lifetime value for that
+player.[^c16-unity]
+
+
+
+## Why Hand-Built Features Don't Scale
+
+A churn model in @sec-retention-and-churn used 13 features chosen by hand:
+sessions, active days, attempts, win rate, and so on. That's the right way
+to learn what drives churn. It's the wrong way to run models for a game
+that changes every few weeks, let alone a portfolio of them.
+
+Hand-built features break in three ways:
+
+- **The game changes.** A new feature ships with new events, and the model
+  doesn't see them until someone adds features for them, retrains, and
+  redeploys.
+- **Games differ.** Each game's events have different names and fields,
+  so features written for one don't transfer to another.
+- **People are the bottleneck.** Every model needs a person to choose,
+  write, and maintain its features, so the number of models a team can run
+  is the number of people it has.
+
+The way out is to let the event definitions write the features. If every
+event has a contract (@sec-telemetry-design), the contract already says
+which fields are numbers, which are categories, and which values each category can take, and that's enough to generate features mechanically.
+
+## AutoModel at Zynga
+
+AutoModel's pipeline had five stages:
+
+1. **Extract.** Spark SQL summarized each player's raw events, by event
+   category and subcategory, from tens of thousands of rows to hundreds.
+2. **Generate.** Featuretools ran deep feature synthesis on a sample of
+   players, stacking aggregations (counts, sums, means, and more) over the
+   one-hot-encoded events to produce thousands of candidate features.
+3. **Apply.** The feature definitions found on the sample were applied to
+   every active player, distributed across hundreds of machines with
+   Pandas UDFs in PySpark.
+4. **Train.** Spark's MLlib tuned and cross-validated several kinds of
+   model (logistic regression, random forests, gradient boosted trees, and
+   XGBoost) on earlier weeks of data, and the best became the champion.
+5. **Publish.** Scores went to a database the games and live services
+   could read.
+
+The sample-then-apply trick was the key to scale: generating features is
+expensive and needs a single machine for Featuretools, but applying known
+definitions is cheap and parallel. The design also had costs. Pandas UDFs were
+hard to debug, their output schemas had to be fixed in advance, and the
+entity sets behind deep feature synthesis couldn't be
+distributed.[^c16-automodel] If I built it today, I'd generate the
+features as SQL instead, which runs wherever the data already is.
+
+## Features from the Contracts
+
+Gem Garden's events have contracts in `events/contracts/`, and
+`code/ch16/features.py` turns them into SQL. For each event with data, it generates a count of rows per player, plus
+these for each payload field:
+
+- **Numbers** (`int` and `float`): a sum and a mean.
+- **Categories** (`enum`): a count of each allowed value, such as
+  `level_end__result__win` and `level_end__result__out_of_moves`.
+- **Flags** (`bool`): a count of true values.
+
+Fields that identify rather than describe (attempt IDs, seeds, level
+numbers) are skipped, and so is any field or category value the contract
+allows but nobody has sent yet, since a feature that is zero for everyone
+teaches a model nothing. The result for each event is one `GROUP BY install_id` query
+over the 14 days before a snapshot date, and the events' queries join on
+`install_id` into one row per player. Each feature is a line of SQL with a
+generated name, so the same definitions run in DuckDB here and, unchanged,
+in BigQuery or any other warehouse.
+
+Here is part of the query the generator writes for `level_end`, from
+`out/ch16/level_end_features.sql`, with the file path shortened and the
+remaining sums and means cut:
+
+```sql
+SELECT install_id,
+  count(*) AS "level_end__count",
+  count(*) FILTER (WHERE payload.result = 'win')
+    AS "level_end__result__win",
+  count(*) FILTER (WHERE payload.result = 'out_of_moves')
+    AS "level_end__result__out_of_moves",
+  count(*) FILTER (WHERE payload.result = 'storm')
+    AS "level_end__result__storm",
+  sum(payload.moves_used) AS "level_end__moves_used__sum",
+  avg(payload.moves_used) AS "level_end__moves_used__mean",
+  -- ...the same for moves_remaining, score, hammers_used,
+  -- extra_moves_bought, and duration_ms
+FROM read_parquet('lake_ch16/bronze/level_end/*/*.parquet')
+WHERE server_ts >= TIMESTAMP '2026-01-22T00:00:00+00:00'
+  AND server_ts <  TIMESTAMP '2026-02-05T00:00:00+00:00'
+GROUP BY install_id
+```
+
+The contract allows two more results, `stuck` and `quit`, but no
+simulated player sent them in that window, so they have no features. The
+`WHERE` clause is the point-in-time filter, which the next section is
+about.
+
+From the six events Gem Garden's simulated players send before the new
+feature ships (heartbeats, level starts and ends, lives and coins changes,
+and purchases), the generator writes 58 features on the first snapshot.
+Gem Garden is a small game. A game with a hundred events would get
+hundreds or thousands, the scale AutoModel worked at.
+
+Because the features are SQL, the models can be too. In BigQuery ML,
+training and scoring are statements, so a pipeline of generated features
+and models can run entirely in the warehouse, with no servers to
+manage. A sketch, with the generated features and labels for each
+snapshot in their own tables (illustrative; the book's code trains the
+same kinds of model in scikit-learn):
+
+```sql
+CREATE OR REPLACE MODEL gem_garden.first_purchase_bt
+OPTIONS (model_type = 'BOOSTED_TREE_CLASSIFIER',
+         input_label_cols = ['first_purchase']) AS
+SELECT * EXCEPT (install_id)
+FROM gem_garden.features_2026_01_22
+JOIN gem_garden.labels_2026_01_22 USING (install_id);
+
+SELECT install_id, predicted_first_purchase_probs
+FROM ML.PREDICT(MODEL gem_garden.first_purchase_bt,
+  (SELECT * FROM gem_garden.features_2026_02_05));
+```
+
+Swapping `BOOSTED_TREE_CLASSIFIER` for `LOGISTIC_REG` trains the
+challenger, and `ML.EVALUATE` on the next snapshot's labels returns the
+AUC that picks the champion. The generator's job is to write the first
+table. Everything after it is a few statements per model.
+
+## A Small Feature Store
+
+A feature store keeps three things straight that ad hoc feature code
+tends to tangle:
+
+- **Definitions.** Each feature's name, the event it comes from, its SQL,
+  the day it was first generated, and a version (a hash of its SQL), so a
+  model can say exactly which features it used.
+- **Point-in-time values.** A feature's value for a player as of a date,
+  computed only from events that had arrived by then.
+- **The join.** Training sets and scoring both read features through the
+  same point-in-time join, so a model sees in training what it will see
+  in production.
+
+Ours is a table of definitions (`out/ch16/feature_store.parquet`) and a
+query that filters every event by `server_ts < as_of` before aggregating.
+Real feature stores add online serving, backfills, and monitoring, but the
+point-in-time filter is the part that matters most, because skipping it
+produces models that look excellent and aren't.
+
+To see why, we train the same churn model twice on the snapshot of
+February 5, once with point-in-time features and once with features
+computed from every event in the lake, including those after the
+snapshot date (@fig-feature-leak). On a holdout from the same snapshot,
+the leaky model looks nearly perfect, with an AUC of 0.983 against 0.862
+for the honest one. On the next snapshot, scored the way production would
+score it, the leaky model's AUC falls to 0.819, no better than the honest
+model's 0.820. The leak didn't make the model better. It only made the
+offline evaluation lie, because the leaky features already knew who came
+back.
+
+![Churn model AUC offline (a holdout from the training snapshot) and live (the next snapshot, 14 days later), for features computed with and without the point-in-time filter. Simulated data, 20,000 installs.](../assets/feature-leak.png){#fig-feature-leak fig-alt="A dot plot of churn model AUC. With leaky features, the offline AUC is 0.983 and the live AUC 0.819. With point-in-time features, the offline AUC is 0.862 and the live AUC 0.820. The gap between offline and live is long for leaky features and short for point-in-time ones."}
+
+## Champions, Challengers, and Publishing
+
+The models are the kinds BigQuery ML trains with a `CREATE MODEL`
+statement: logistic regression and boosted trees, here from scikit-learn.
+There are three snapshots, 14 days apart (@tbl-snapshots). Each model
+trains on one snapshot and is judged on the next, so its labels never
+overlap the data it's judged on. A player's churn label says whether they
+started no level in the 14 days after the snapshot, and the first-purchase
+label, for players who haven't paid, says whether they paid in those 14
+days.
+
+| Snapshot | Events with data | Features | Players | Churned | First purchase |
+|---|--:|--:|--:|--:|--:|
+| January 22 | 6 | 58 | 10,305 | 65% | 1.4% |
+| February 5 | 7 | 64 | 12,349 | 62% | 1.5% |
+| February 19 | 7 | 64 | 4,673 | 48% | 1.9% |
+
+: Gem Garden's three snapshots: the players active in the 14 days before each, the features generated for them, and their labels over the next 14 days. Simulated data, 20,000 installs, with the daily reward shipped on January 25. {#tbl-snapshots}
+
+| Trained on, judged on | Target | Logistic regression | Boosted trees |
+|---|---|--:|--:|
+| January 22, February 5 | First purchase | **0.848** | 0.845 |
+| January 22, February 5 | Churn | 0.807 | **0.812** |
+| February 5, February 19 | First purchase | 0.774 | **0.784** |
+| February 5, February 19 | Churn | **0.832** | 0.820 |
+
+: AUC on the next snapshot for each model, with the champion in bold. Simulated data, 20,000 installs. {#tbl-champions}
+
+The champion changes (@tbl-champions). Logistic regression wins first
+purchase on the January snapshot, and the boosted trees take over on the
+February one. For churn it goes the other way. The margins are small, a
+few thousandths of AUC, which is typical: on features like these, simple
+models and boosted trees are close, and which one wins a given snapshot is
+partly noise. A champion is a role, not a model. Retraining every
+snapshot lets the challenger take over when it's better, and a rule like
+"replace the champion only if the challenger wins by a clear margin" keeps
+the role from flipping back and forth on noise. An offline AUC nominates a
+challenger, and a live test decides whether it earns the role, the way we
+ramped one at Chartboost (@sec-experiments).
+
+The champion's first-purchase scores are published to the scores table
+of Chapter 7's game server, 4,233 rows, one per player who hasn't paid,
+where a lookup returns the score and the model version that produced it.
+Most scores are low: 73% of these players have less than a 1% chance of a
+first purchase in the next two weeks. That's the list a product manager
+would use to decide who sees more ads.
+
+## When the Game Changes
+
+On January 25, day 20 of the simulation, Gem Garden ships a daily reward:
+the first session of each day pays coins, more for each day in a row. It
+comes with a new server event, `daily_reward_claimed`, and a contract for
+it, which is how a real team would add it to the telemetry spec. Nothing
+in `features.py` names it.
+
+On the February 5 snapshot, the generator finds a seventh event with data
+and writes five new features from its contract: the count of claims, the
+sum and mean of `streak_day`, and the sum and mean of `coins`. A sixth comes
+from an existing event: `coins_changed` now has rows whose reason is
+`daily_reward`, a value its contract allowed all along but nobody had
+sent. The feature store records all six as first generated that day,
+alongside the 58 from before. Retrained on that snapshot, the boosted
+trees' churn AUC on the next one rises from 0.757 without the six to 0.820
+with them. The first-purchase model barely changes (0.781 to 0.784),
+since claiming a free daily reward says little about whether a player
+will pay.
+
+## Which Features Matter
+
+Permutation importance asks how much a model's AUC falls when one
+feature's values are shuffled among the players, breaking its link to the
+label. For the boosted trees' churn model, trained on February 5 and
+judged on February 19, two features dominate, and both come from the new
+event (@fig-feature-importance). Shuffling the count of daily-reward coin
+changes costs 0.298 of AUC. No feature from before the release costs more
+than 0.004.
+
+![The eight features the churn model leans on most, by how much its AUC on the next snapshot falls when each is shuffled (permutation importance, averaged over three shuffles). Features from the daily reward are orange. Simulated data, 20,000 installs.](../assets/feature-importance.png){#fig-feature-importance fig-alt="A horizontal bar chart of permutation importance for eight features. The count of coin changes for a daily reward has the longest bar, 0.298. The mean coins of daily rewards claimed is next at 0.064. The other six, including mean level score, the sum of lives after a change, the mean streak day, and the mean attempt number, are all 0.004 or less."}
+
+The reason the daily reward matters so much is worth knowing. The daily reward pays once per day played,
+so its count is the number of days a player came back. The generator only
+writes counts, sums, and means of events, so before the release, no
+feature counted days, one of the two measures the driver analysis in @sec-retention-and-churn found keeps players, and the session days that @sec-core-metrics-and-the-dashboard found best at picking out players who stay. The new event filled a gap in the generator, not just a gap in
+the telemetry. And the two daily-reward counts are duplicates, since
+every claim writes one coin change with that reason, so the model uses
+one and ignores the other.
+
+The result is a caution as well as a win. Generated features are only as good as the
+aggregations the generator knows, and a person who knows the game would
+have added active days on the first day. A short list of hand-built
+features beside the generated ones is cheap insurance. For comparison,
+seven features a person might pick first (heartbeats, level starts and
+ends, wins, purchases, coin changes, and refills) reach a churn AUC of
+0.743 and a first-purchase AUC of 0.708. The 58 generated features from
+before the release reach 0.757 and 0.781. Generation wins, most clearly on
+first purchase, but neither set had the one feature that mattered most
+until the game shipped an event that happened to measure it.
+
+## Watching Generated Features
+
+When features write themselves, they can also break themselves, and
+nobody notices unless something checks. The feature store's definitions
+make the checks easy to write:
+
+- **New features.** A definition first generated today, like the six on
+  February 5, is worth a look before a model leans on it. Is it a real
+  new behavior or a logging change?
+- **Missing features.** A definition with no values on a new snapshot
+  means an event stopped arriving or was renamed. The models should be
+  retrained without it or should stop scoring, not silently fill zeros.
+- **Shifted features.** Compare each feature's distribution with the last
+  snapshot's. A big shift with no release behind it usually means a
+  client bug, as in @sec-funnels-and-the-first-time-user-experience.
+- **Shifted scores.** The share of players with high scores should move
+  slowly. A jump is a reason to hold publishing until someone looks.
+
+These are the checks between layers from
+@sec-governance-lineage-quality-and-privacy, one layer up.
+
+## What the Contract Did
+
+Picking up the daily reward without anyone writing feature code was the whole point of generating features. The game changed, the
+telemetry changed with it, and the models picked up the change at their
+next retraining, with no ticket, no feature code, and no redeploy. The
+contract did the work a person used to do.
+
+## Frontier Methods
+
+Generated features are still counts and sums of named events, so they
+depend on each game's taxonomy and don't transfer between games. The frontier is
+learning a representation of each player rather than counting their
+events.
+
+King's player2vec treats a player's in-game events like words in a
+sentence and trains a transformer to predict them, without labels. The
+embedding it learns for each player places similar players near each
+other, and clustering that space surfaced player segments the team already knew and some it didn't, the step @sec-segmentation-and-anomaly-detection took with six hand-picked features.[^c16-player2vec] Because events become
+tokens, a new event is just a new word, and the approach doesn't need
+features designed for each game.
+
+Ad tech pushes the idea further, because a demand-side platform (DSP)
+sees a device across many apps. Even when the only app being advertised is
+Gem Garden, a DSP can use a device's history elsewhere. At Aarki, our
+models took the set of apps known to be installed on a device,
+from the exchange's bid requests, and the sequence of in-app events that
+measurement partners (MMPs) reported for Android devices. A two-tower
+model, with one tower for the device and one for the app, learned which
+apps a device was likely to install next, and the device tower's
+embedding became a space where devices with similar histories sat close
+together, useful for clustering and segmentation as well as for bidding.
+Inputs like these are sequences of tokens, so events from different games
+with different names share one model. My other book, *Machine Learning in
+Mobile AdTech*, covers tokenizing MMP and bid-stream events, two-tower
+basics, and two-tower affinity signals in its chapter "Sequences and
+Transformers."[^c16-adtech]
+
+## First-Time Pitfalls
+
+**Features that peek.** Any feature computed with events after the
+prediction date leaks the answer. Filter by arrival time, and judge models
+on a later snapshot, not a holdout from the same one.
+
+**Generating without limits.** Thousands of generated features find
+spurious patterns in small games. Generate from contracts, skip fields
+that identify rather than describe, and let a model with regularization
+or a holdout decide which matter.
+
+**Event names as the schema.** If a game renames an event, generated
+features from the old name stop and new ones start. That's what the
+contract and its version are for (@sec-the-pipeline-at-scale).
+
+**Scores without versions.** A score published without the model and
+feature versions behind it can't be explained or rolled back.
+
+**Mistaking scores for decisions.** A propensity score says who is likely
+to act, not what to do about it. Whether low first-purchase scores should
+mean more ads is a product decision, and an experiment
+(@sec-experiments) should test it.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Generate features from the contracts, train and publish models, and watch
+a new feature's events arrive in them:
+
+```
+docker compose run --rm try 16
+```
+
+It simulates 20,000 installs with the daily reward shipping on day 20
+(about a minute, the first time only), then prints each snapshot's
+features, the models' AUCs, the hand-built baseline, the features that
+matter most, the leak, and the published scores. To ship
+the daily reward later, change `RELEASE_DAY` at the top of
+`code/ch16/features.py` to 28, delete `lake_ch16/`, and run it again. How
+many days of a new event does a model need before it helps?
+
+*Status: runs today with Docker, in about a minute and a half in the
+cloud. Tested with numpy 2.4.6, pandas 3.1.2, duckdb 2.0.1, and
+scikit-learn 1.9.1.*
 :::
 
-<!-- Planning notes, kept out of the rendered book:
+## Conclusion
 
-What it will cover:
+I'd build AutoModel differently today. Features come from the event contracts as SQL, 58 of them before anyone wrote one by hand, and they run wherever the data already is. A small feature store keeps them honest about time. Without it, a churn model's offline AUC of 0.983 shrank to 0.819 on the next snapshot, no better than the honest model.
 
-- From thousands of events per player to one row per player.
-- Defining features on a sample and applying them everywhere.
-- A feature store: versioned definitions, point-in-time correctness.
-- Champion versus challenger training against baselines, and publishing scores to the game server.
-- Why the event taxonomy decides whether features can be automated.
+When the game shipped a daily reward, the generator added six features from its events, and the churn model's AUC rose from 0.757 to 0.820 with no code change. The biggest gain came from a measure the generator couldn't write on its own, days played. It's the session days that @sec-core-metrics-and-the-dashboard found best at picking out players who stay, and a reminder to keep a few hand-built features beside the generated ones.
 
-Try it on Gem Garden:
+Next, we test whether acting on these scores, or on anything else, helps
+players and the game.
 
-Generate features for two configurations of the game with the same pipeline, train propensity models for both, and publish the scores.
--->
+[^c16-automodel]: Ben Weber, "Portfolio-Scale Machine Learning at Zynga," Game Developer, April 26, 2019; and "Automating Machine Learning for Mobile Games," Game Developer, November 14, 2019. <!-- https://www.gamedeveloper.com/programming/portfolio-scale-machine-learning-at-zynga -->
 
-## Sources
+[^c16-rovio]: Sarah Impey, "Customizing Rewarded Ads using Machine Learning: Lessons from Rovio," GameAnalytics. <!-- https://www.gameanalytics.com/blog/customizing-rewarded-ads-using-machine-learning-lessons-from-rovio -->
 
-Sources this chapter will draw on, starting with my own earlier work:
+[^c16-unity]: Unity, "Introduction to Personalized Placements," Unity Ads documentation; Unity deprecated Personalized Placements, which worked until March 31, 2020. <!-- https://docs.unity3d.com/Packages/com.unity.ads@3.2/manual/MonetizationPersonalizedPlacements.html -->
 
-- Portfolio-Scale Machine Learning at Zynga <!-- https://www.gamedeveloper.com/programming/portfolio-scale-machine-learning-at-zynga -->
-- "Automating Predictive Modeling at Zynga with PySpark and Pandas UDFs," Spark + AI Summit 2019 (slides) <!-- https://www.slideshare.net/databricks/automating-predictive-modeling-at-zynga-with-pyspark-and-pandas-udfs -->
-- Automated Feature Engineering at Zynga, AI Expo 2019 (slides) <!-- https://www.slideshare.net/slideshow/ai-expo-2019/192418618 -->
-- Automated Feature Engineering for Predictive Modeling <!-- https://medium.com/p/d8c9fa4e478b -->
-- Scalable Python Code with Pandas UDFs <!-- https://medium.com/p/dd515a628896 -->
-- Automating ML Feature Engineering <!-- https://medium.com/p/6cfff2789df9 -->
-- Transformers for Mobile User Acquisition. Next-event pretraining over device histories, the same idea applied to players. <!-- https://medium.com/p/f3816d8b0c41 -->
-- Using DNN Embedding Models in PySpark at AdTech Scale. Precomputing transformer embeddings in batch and serving them by lookup. <!-- https://medium.com/p/8f8fdd00fc17 -->
-- Wang et al. (King and KTH), "player2vec: A Language Modeling Approach to Understand Player Behavior in Games," 2024. <!-- https://arxiv.org/abs/2404.04234 -->
-- Wang et al. (King), "Understanding Players as if They Are Talking to the Game in a Customized Language: A Pilot Study," 2024. Candy Crush Saga event sequences as a language. <!-- https://arxiv.org/abs/2410.18605 -->
-- "Behavior Structformer: Learning Players Representations with Structured Tokenization," 2024. Structured tokenization of in-game tracking events for a transformer. <!-- https://arxiv.org/abs/2406.05274 -->
-- Netflix, "Foundation Model for Personalized Recommendation," 2025. <!-- https://netflixtechblog.com/foundation-model-for-personalized-recommendation-1a0bd8e02d39 -->
-- Zhai et al. (Meta), "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations" (HSTU), ICML 2024. <!-- https://arxiv.org/abs/2402.17152 -->
-- Ian Schweer (Riot Games), "MLOps for League of Legends: Heimerdinger Toolbelt," Data Council. Training and deploying player-facing models (lane detection, feeding detection) and decision science for League. <!-- https://www.datacouncil.ai/talks25/mlops-for-league-of-legends-heimerdinger-toolbelt -->
+[^c16-player2vec]: Tianze Wang et al. (KTH and King), "player2vec: A Language Modeling Approach to Understand Player Behavior in Games," 2024. <!-- https://arxiv.org/abs/2404.04234 -->
+
+[^c16-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "Sequences and Transformers." <!-- https://bgweber.github.io/AdtechBook/ -->

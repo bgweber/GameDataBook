@@ -72,6 +72,10 @@ mind:
 
 Much of it also applies to consumer apps outside games, which share the
 same funnels, retention curves, experiments, and lifetime value problems.
+And for any data scientist who wants to see a whole system built end to
+end, the book's game and simulator offer something rare, a complete
+pipeline from raw events to deployed models where the right answers are
+known.
 The book's center is free-to-play, live-service games, taught through a
 mobile-style puzzle game. The methods carry over to other genres and
 platforms, but the examples stay in that business, and the book doesn't

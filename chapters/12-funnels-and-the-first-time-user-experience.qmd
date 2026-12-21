@@ -22,6 +22,8 @@ review. Every Gem Garden number comes from code/ch12/ftue.py
 the bug, the phone models (made up), and how players learn to combine
 power-ups. -->
 
+This chapter builds a funnel of Gem Garden's first week and splits it to find a bug that the overall funnel hides. Then it asks the question a funnel can't answer, what new players learn. Answering it takes a playtest's detailed telemetry, individual players' paths, and the truth about who learned.
+
 A new player decides quickly. In the first session they learn what the
 game asks of them, try it a few times, and either come back or don't. In
 Gem Garden's simulated first week, four of every five installs are gone by
@@ -38,13 +40,9 @@ our playtests showed they weren't using traversal the way the designers
 intended. Telemetry built into the game from the start confirmed it. The
 designers had expected this, and the data let them act on it. The full
 game opened with tighter spaces that taught simple moves first and chains
-of moves later. I tell the full story later in this chapter, because it
-changed what I think a first-time experience should be measured by.
-This chapter builds a funnel of Gem Garden's first week, splits it to find
-a bug that the overall funnel hides, and then asks the question a funnel
-can't answer: what new players learn. For that we need a playtest's
-detailed telemetry, individual players' paths, and the truth about who
-learned.
+of moves later. I tell the full story later in this chapter, because it changed what I think a first-time experience should be measured by.
+
+
 
 ## Funnels
 
@@ -59,7 +57,7 @@ Gem Garden's first-week funnel uses only what the released game logs
 the pipeline builds from heartbeats. @fig-ftue-funnel shows it for the
 reference run of 100,000 installs. Almost every player wins level 1
 (96.5%), 78.2% win level 3, and 47.9% win level 10 in their first week.
-Only 36.3% come back the day after they install, and 19.6% play on day 7.
+Only 36.3% come back the day after they install, the D1 retention of @sec-core-metrics-and-the-dashboard, and 19.6% play on day 7.
 
 ![Gem Garden's first-week funnel, the share of installs reaching each step within a week of installing. Simulated data, 100,000 installs.](../assets/ftue-funnel.png){#fig-ftue-funnel fig-alt="A horizontal bar chart with nine steps from top to bottom: installed 100%, won level 1 97%, won level 2 89%, started level 3 84%, won level 3 78%, won level 5 63%, won level 10 48%, came back on day 1 36%, played on day 7 20%. A note reads simulated data, 100,000 installs."}
 
@@ -71,7 +69,7 @@ always a share of the same players. Second, the biggest drops aren't
 necessarily where the design is weakest. Many players leave in the first
 session whatever happens in it, and @sec-mixed-methods shows that most of
 Gem Garden's quits on the first levels have no cause in the game at all.
-A funnel says where players stop. It doesn't say why.
+A funnel says where players stop, but not why.
 
 ## Splitting the Funnel
 
@@ -103,7 +101,7 @@ the build, the phone, and the level.
 
 The simulator also knows what the bug cost, because it can run the same
 6,462 players again without it. With the bug, 46.7% of them won level 3
-in their first week. Without it, 80.4% did. They played 5.95 days on
+in their first week, against 80.4% without it. They played 5.95 days on
 average instead of 6.53, 17.4% played on day 7 instead of 19.0%, and they
 spent $996 instead of $1,549. A crash on one phone in one build cost about
 a third of those players' revenue, and the overall funnel moved by two
@@ -179,7 +177,7 @@ It's also a different ending from *Ryse*'s in @sec-mixed-methods. On
 *Ryse*, the data argued against what the team believed, and a heatmap
 made the case. On *Sunset Overdrive*, the data confirmed what the
 designers believed and gave them the confidence to add constraint early.
-Both are useful. An analyst's job is to measure, and the measurement
+Both kinds of ending are useful, because an analyst's job is to measure, and the measurement
 doesn't take sides.
 
 ## What New Players Learn in Gem Garden
@@ -215,8 +213,7 @@ against 69.7. It cut their quits from frustration from 16.1% to 8.4%, and
 raised their quits from boredom from 16.7% to 25.2%, because once levels
 got easier, more of them were won on the first try. In this simulator,
 learning to combine changes why players leave more than how long they
-stay. The naive comparison put the difference at 39 levels. The real
-one is 5.
+stay. The naive comparison put the difference at 39 levels, against a real difference of 5.
 
 None of this shows in the released game's telemetry. A `level_end` event
 records the result, the moves used, and the goals left, not whether the
@@ -263,8 +260,7 @@ playtest through their first 30 attempts. The first was stuck on level
 3 for six attempts, combining nothing, learned to combine at attempt 6,
 and from then on combined one to four times in most attempts, reaching
 level 20. The second learned much later, at attempt 22, after two long
-stalls, on level 3 and on level 10, and reached level 15. The third never
-learned. They are a strong player who won almost every attempt, and they
+stalls, on level 3 and on level 10, and reached level 15. The third player never learned to combine. They are a strong player who won almost every attempt, and they
 combined once or twice in most attempts anyway, because a strong player
 finds the combos that land in front of them. That player reached level
 28, further than either learner. Their combo rate looks like learning,
@@ -274,8 +270,7 @@ the skill yet, and will on harder levels.
 
 ![Three playtest players' first 30 attempts. Each mark is one attempt, filled if won, larger with more combos. The orange line marks the attempt where the simulator says the player learned to combine. Simulated playtest.](../assets/ftue-paths.png){#fig-ftue-paths fig-alt="Three rows of marks over attempts 1 to 30. Learned early: unfilled marks with no combos on level 3 for attempts 3 to 8, an orange line at attempt 6, then mostly filled, larger marks, reaching level 20. Learned late: many small unfilled marks on level 3 and level 10, an orange line at attempt 22, then larger marks, reaching level 15. Never learned: almost every mark filled, with one or two combos in most attempts, reaching level 28."}
 
-This is the difference between *Ryse* and *Sunset Overdrive* in
-@sec-mixed-methods and this chapter. A heatmap, like a funnel, adds players
+That's the difference between the *Ryse* heatmap in @sec-mixed-methods and the *Sunset Overdrive* paths in this chapter. A heatmap, like a funnel, adds players
 up, and it's the right tool for "where?" Paths keep players apart, and
 they answer "how?" A level with a big drop in the funnel, looked at
 through a few dozen players' paths, usually shows what the drop is made
@@ -348,7 +343,8 @@ hand:
 - **Reading the total funnel.** A bug on one phone in one build moved
   Gem Garden's funnel by two points and cost those players a third of their
   revenue. Split by build, platform, device, and install day before
-  reading a funnel as design.
+  reading a funnel as design, and ship new builds to a few players first
+  (@sec-experiments).
 - **Counting only ends.** A crash while a level loads sends no
   `level_end`, so without `level_start` the funnel can't tell a crash from
   a player who stopped.
@@ -389,15 +385,11 @@ with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 
 ## Conclusion
 
-In this chapter, we built Gem Garden's first-week funnel from release
-telemetry and found that its biggest drops say where players stop, not
-why. Splitting it by build and phone found a crash on level 3 that the
-total hid, and the pairing of starts and ends in the contracts pinned it
-down. *Sunset Overdrive* showed a different question: whether new players
-learn what the game needs them to, measured by the interactions they
-use, not how far they get. In a Gem Garden playtest, almost every player
-combined power-ups by accident, so a threshold said everyone had learned,
-while a rate per player picked out the ones who had. Next, we put
+A funnel says where players stop, not why. Gem Garden's first-week funnel, built from release telemetry, had its biggest drops where many players were leaving anyway. Splitting it by build and phone found a crash on level 3 that the total hid, and the contract's rule that every start has an end showed what it was.
+
+*Sunset Overdrive* asked a different question, whether new players learn what the game needs them to, and we measured it by the interactions players used, not by how far they got. In a Gem Garden playtest, almost every player combined power-ups by accident, so a threshold said everyone had learned. A rate per player picked out the ones who actually had.
+
+Next, we put
 telemetry together with surveys and playtests, and see what each kind of
 evidence adds to the others.
 

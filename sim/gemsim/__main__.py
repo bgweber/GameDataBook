@@ -103,9 +103,14 @@ def calibration(replays: pd.DataFrame) -> dict:
             "by_skill": {str(k): {c: round(float(v), 4) for c, v in row.items()} for k, row in by.iterrows()}}
 
 
+# Chapter 16's daily reward: coins for days 1 to 7 of a streak, then it cycles.
+DAILY_REWARD_COINS = [20, 30, 40, 50, 60, 80, 150]
+
+
 def run(installs: int, days: int, install_days: int, seed: int, shift: float, out: pathlib.Path,
         write: bool = True, chunk: int = 10_000, sample: float = 0.0,
-        identity: bool = False, identity_params: dict | None = None) -> tuple:
+        identity: bool = False, identity_params: dict | None = None,
+        daily_reward: dict | None = None) -> tuple:
     """Simulates every player; with `write`, writes the lake in chunks of
     players (to keep memory flat) and returns the event counts. Without it,
     returns the in-memory log of all players, for quick experiments."""
@@ -115,7 +120,8 @@ def run(installs: int, days: int, install_days: int, seed: int, shift: float, ou
     if not write:
         log = Log()
         for k, p in enumerate(players):
-            simulate_player(k, p, levels, days, shift, np.random.default_rng([seed, k]), log, sample)
+            simulate_player(k, p, levels, days, shift, np.random.default_rng([seed, k]), log, sample,
+                            daily_reward=daily_reward)
         return players, log, {}
     w = Writer(out, players, rng, seed=seed, identity=identity, identity_params=identity_params)
     counts = {}
@@ -123,7 +129,8 @@ def run(installs: int, days: int, install_days: int, seed: int, shift: float, ou
         idx = np.arange(start, min(installs, start + chunk))
         log = Log()
         for k in idx:
-            simulate_player(int(k), players[k], levels, days, shift, np.random.default_rng([seed, int(k)]), log, sample)
+            simulate_player(int(k), players[k], levels, days, shift, np.random.default_rng([seed, int(k)]), log, sample,
+                            daily_reward=daily_reward)
         for name, n in write_chunk(w, idx, log, ROOT / "engine" / "levels").items():
             counts[name] = counts.get(name, 0) + n
     w.finish()
@@ -144,6 +151,8 @@ def main() -> None:
                     help="give people reinstalls, browsers, sign-ins, and consent choices (Chapter 6)")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="multiply the reinstall, browser, and storage-reset rates (with --identity)")
+    ap.add_argument("--daily-reward-day", type=int, default=None,
+                    help="ship Chapter 16's daily reward on this simulation day (off by default)")
     ap.add_argument("--stamp", action="store_true",
                     help="record that data/skill_rates.csv matches the current rules and levels, then exit")
     a = ap.parse_args()
@@ -159,7 +168,9 @@ def main() -> None:
         params = {key: min(1.0, PARAMS[key] * a.identity_scale)
                   for key in ("reinstall_after_gap", "reinstall_any", "browser_share", "storage_reset")}
     _, log, counts = run(a.installs, a.days, a.install_days, a.seed, a.shift, a.out, sample=a.sample,
-                         identity=a.identity, identity_params=params)
+                         identity=a.identity, identity_params=params,
+                         daily_reward=None if a.daily_reward_day is None else
+                         {"day": a.daily_reward_day, "coins": DAILY_REWARD_COINS})
     report = {"seconds": round(time.time() - t, 1), "events": counts,
               "identity": {"on": a.identity, "scale": a.identity_scale if a.identity else None}}
     rp = a.out / "replays" / "replays.parquet"

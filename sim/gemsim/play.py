@@ -109,6 +109,8 @@ class Log:
     purchases: list = field(default_factory=list)    # (player, ts, product, usd, coins, first)
     truth: list = field(default_factory=list)        # one dict per player
     crashes: list = field(default_factory=list)      # (player, ts, level): a level that crashed on start (Chapter 12)
+    rewards: list = field(default_factory=list)      # (player, ts, streak, coins): daily rewards claimed (Chapter 16)
+    updates: list = field(default_factory=list)      # (player, ts): installed the new client build (Chapter 17)
 
 
 def sigmoid(x: float) -> float:
@@ -119,7 +121,9 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     rng: np.random.Generator, log: Log, sample: float = 0.0,
                     trace: list | None = None, offer: tuple | None = None,
                     reseed: tuple | None = None, combos: dict | None = None,
-                    crash: dict | None = None, keep_playing: bool = False) -> None:
+                    crash: dict | None = None, keep_playing: bool = False,
+                    daily_reward: dict | None = None, level_change: dict | None = None,
+                    client: dict | None = None) -> None:
     """Plays one player from install to the end of the simulation or to quitting.
 
     With `trace`, also records the player's hidden state as it changes (after
@@ -154,6 +158,32 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     start with no level end, in `log.crashes`), the session ends, and the
     player's frustration rises by `crash["frustration"]` (default 1).
 
+    With `daily_reward`, a dict (Chapter 16's new feature), the game ships a
+    daily reward on simulation day `daily_reward["day"]`: from then on, the
+    first session of each day the player plays claims coins by streak (days
+    in a row, cycling through `daily_reward["coins"]`; a missed day starts
+    the streak over). Claiming draws no random numbers, but the coins change
+    what the player can afford later; without it, nothing changes.
+
+    With `level_change`, a dict (Chapter 17's level 12 experiment), level
+    `level_change["level"]` gets `extra` more moves, and its win rate from
+    the table rises by `win` (an array over the table's skill grid, the
+    change the bot measured with those moves, sim/data/level12_plus3.csv),
+    as do the moves used on a win, by `moves_won`, for attempts started at
+    or after `from` (simulation seconds; the experiment's launch). It changes no random
+    draws, only their outcomes; attempts played move by move don't get it.
+
+    With `client`, a dict (Chapter 17's staged rollout), a new client build
+    reaches the store on simulation day `client["day"]`. A player the store
+    made `eligible` installs it at the start of a session with chance
+    `habit` each session, from their own random stream (`seed`, player), so
+    the update time is the same whether or not the build changes anything
+    (`log.updates`). With `effect`, once updated the player's mean level
+    attempts per session (beyond the first) is multiplied by
+    1 + `lift` + `novelty` * exp(-days since the update / `novelty_days`):
+    a lasting lift and a novelty boost that fades. Without `client`,
+    nothing changes.
+
     With `keep_playing`, the player never quits (a playtest, where people
     play for the session they signed up for); the quit draw still happens,
     so the rest of the run's random numbers are unchanged."""
@@ -168,6 +198,10 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     gifted, gifts = None, 0                # the day and count of offer refills used
     crash_rng = np.random.default_rng([crash["seed"], k, 13]) if crash is not None else None
     learned_at, learn_p, learn_rng = None, 0.0, None
+    streak, last_claim = 0, None
+    update_rng = (np.random.default_rng([client["seed"], k, 17])
+                  if client is not None and client.get("eligible") else None)
+    updated_at = None
     if combos is not None:
         learn_rng = np.random.default_rng([combos["seed"], k, 12])
         if learn_rng.random() >= combos.get("never", 0.3):
@@ -201,7 +235,24 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                 break
             start = t
             regen(t)
-            budget = 1 + rng.poisson(p.session_attempts - 1)
+            if daily_reward is not None and t >= daily_reward["day"] * 86400 and last_claim != int(t // 86400):
+                today = int(t // 86400)
+                streak = streak + 1 if last_claim == today - 1 else 1
+                last_claim = today
+                amount = daily_reward["coins"][(streak - 1) % len(daily_reward["coins"])]
+                coins += amount
+                log.rewards.append((k, t, streak, amount))
+                log.coins.append((k, t, amount, coins, "daily_reward", None))
+            if update_rng is not None and updated_at is None and t >= client["day"] * 86400:
+                if update_rng.random() < client["habit"]:
+                    updated_at = t
+                    log.updates.append((k, t))
+            if updated_at is not None and client.get("effect"):
+                since = (t - updated_at) / 86400
+                m = 1 + client.get("lift", 0.0) + client.get("novelty", 0.0) * math.exp(-since / client.get("novelty_days", 3.0))
+                budget = 1 + rng.poisson((p.session_attempts - 1) * m)
+            else:
+                budget = 1 + rng.poisson(p.session_attempts - 1)
             for _ in range(budget):
                 if lives == 0:
                     if (offer and offer["days"][0] <= day - first_day < offer["days"][1]
@@ -252,6 +303,10 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     boosted = bool(offer.get("start_powerups"))
                 base = lv.base(level)
                 allowed = lv.moves[base]
+                changed = (level_change is not None and level == level_change["level"]
+                           and t >= level_change.get("from", 0.0))
+                if changed:
+                    allowed += level_change["extra"]
                 seed = score = None
                 if sample and rng.random() < sample:
                     # The slow speed: the bot plays this attempt on the real engine.
@@ -266,10 +321,16 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                         result, left = ("storm" if used < allowed else "out_of_moves"), r["left_share"]
                 else:
                     # The fast speed: the result comes from the table.
-                    won = rng.random() < lv.p_win(level, skill, boosted, combo)
+                    pw = lv.p_win(level, skill, boosted, combo)
+                    if changed:
+                        pw = min(1.0, max(0.0, pw + float(np.interp(min(max(skill, 0.0), 1.0), lv.skills,
+                                                                     level_change["win"]))))
+                    won = rng.random() < pw
                     if won:
                         mw = (lv.boost_moves_won[base] if boosted else lv.combo_moves_won[base] if combo
                               else lv.moves_won[base])
+                        if changed:
+                            mw += level_change["moves_won"]
                         used = int(np.clip(round(rng.normal(mw, 3.0)), 3, allowed))
                         result, left = "win", 0.0
                     elif lv.storm[base] and rng.random() < 0.3:

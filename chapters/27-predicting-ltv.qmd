@@ -5,6 +5,8 @@ use cases come from Ben's experience (Zynga, Chartboost, Aarki) unless a
 link is given. Validation advice is from AlgoLift's published posts. The
 UA decision rule is from King's CTO (UXDX 2023). -->
 
+This chapter starts with why lifetime value matters, then covers the decisions behind an LTV model: what to predict, how to deal with labels you can't wait for, and which features help. Then it builds one with LightGBM, explains it with SHAP, and grades it against every player's true LTV.
+
 A player installs your game today. A year from now, that player will have
 spent nothing, a few dollars, or a few thousand. Lifetime value (LTV) is
 the total revenue a player brings in over a window of time. Predicting it
@@ -18,10 +20,7 @@ which decide which players to acquire for a game and how much to pay for
 them. On either side, a prediction made a few days after install stands in
 for spending that nobody will see for months, and money moves on it.
 
-This chapter starts with why LTV matters, then covers the decisions behind
-an LTV model: what to predict, how to deal with labels you can't wait for,
-and which features help. It then builds one with LightGBM, explains it with
-SHAP, and grades it against the true LTV of every player.
+
 
 ## Why LTV Matters: Paying for Growth
 

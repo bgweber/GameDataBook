@@ -11,8 +11,9 @@ code/ch06/identity_metrics.py (out/ch06/identity.json); the figures come
 from scripts/figures/ch06_figures.py. The identifier rules come from Apple's,
 Google's, and WebKit's documentation, cited in the footnotes. -->
 
-When I worked at Zynga, the company's telemetry system,
-ztrack,[^c06-willets] keyed every event by the Zynga ID, or ZID, the number
+This chapter works out who a player is in Gem Garden's data. It covers the identifiers a game can use and what each survives, and what Apple's and Google's privacy rules and browsers' storage limits do to them. Then it gives the simulator's players reinstalls, second devices, cleared browsers, sign-ins, and consent choices. An identity map built from their events ties install IDs back to players. It ends by measuring what split identities do to retention, player counts, and revenue per player.
+
+When I worked at Zynga, the company's telemetry system, ztrack,[^c06-willets] keyed every event by the Zynga ID, or ZID, the number
 players still find in a game's help screen when they contact
 support.[^c06-zid] The system dates from the years when Zynga's games ran
 on Facebook and the web. Players were logged in by default then, and
@@ -35,14 +36,7 @@ already shaped years of work.
 
 The lesson I took from it is that identity is a design decision, made when
 the first event is logged, and that "who is a player" has more than one
-answer. In this chapter, we work through those answers for Gem Garden. We
-start with the identifiers a game can use and what each survives, then look
-at what Apple's and Google's privacy rules and browsers' storage limits do
-to them. We give the simulator's players reinstalls, second devices,
-cleared browsers, sign-ins, and consent choices, and build an identity map
-that ties install IDs back to players. Then we measure what split
-identities do to retention, player counts, and revenue per player, and how
-much of the truth signed-in and consenting players can see.
+answer. 
 
 ## Who Is a Player?
 
@@ -100,8 +94,7 @@ The *install ID* is a random ID the game generates on first launch and
 stores with the app. It's the key Gem Garden's events carry, and Google's
 guidance for Android agrees. A privately stored random ID covers the vast
 majority of non-advertising uses.[^c06-android-ids] A reinstall or a new
-device makes a new one, which is the point. It identifies an install, not a
-person.
+device makes a new one, which is the point, since the ID is meant to identify an install, not a person.
 
 The *vendor ID* is the operating system's version of the same idea, shared
 by one company's apps on one device. Apple's IDFV is the same for all apps
@@ -359,9 +352,7 @@ of revenue. The shares are close, but the missing players aren't a random
 sample. Every one of them is in the EU or the UK, and they spend a little
 more than average. Purchases are still recorded for everyone, since they're
 needed to run the game, so revenue itself is complete; what's missing is
-the behavior that explains it. A churn model trained on gameplay events
-learns nothing about the players who declined, and the players it misses
-aren't a random sample.
+the behavior that explains it. A churn model trained on gameplay events learns nothing about the players who declined, and all of them live in one region.
 
 Signed-in accounts show the opposite skew. Only 18% of people signed in,
 but they account for 25% of the days played and 62% of revenue, because the
@@ -419,7 +410,7 @@ device ID: match a visit and an install by the signals both sides can
 measure, such as IP address, device model, and user agent.
 
 It worked better on Android than on iOS, and it was good enough to measure
-things directionally. It wasn't precise enough for A/B tests. An experiment
+things directionally. Fingerprinting wasn't precise enough for A/B tests, though. An experiment
 compares groups that differ by a few percent, and a match that is wrong
 some unknown share of the time blurs exactly that difference. On iOS today,
 deriving an identity from device signals counts as fingerprinting, which
@@ -427,7 +418,9 @@ Apple doesn't allow, so the approach is more restricted than when I tried
 it.[^c06-att-news] Gem Garden doesn't use it, and its identity map
 deliberately has no probabilistic rule. A missed link leaves a player split
 in two, which biases a metric in a known direction; a wrong link merges two
-people, which corrupts every analysis that touches either of them.
+people, which corrupts every analysis that touches either of them. The
+same mobile website taught us a second lesson about logged-out users, when
+we assigned them to an experiment's groups (@sec-experiments).
 
 ## Frontier Methods
 
@@ -504,21 +497,13 @@ image (Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 
 ## Conclusion
 
-In this chapter, we worked out who a player is. A game sees install IDs
-and, for players who sign in, account IDs, and each kind of identifier
-survives different things: reinstalls, new devices, cleared browsers, and
-players' privacy choices. Apple, Google, and browsers have narrowed what a
-game can learn without asking, so the identity that lasts is the one
-players give you by signing in. An identity map ties installs to players
-with deterministic rules, keeps events as they were sent, and can be graded
-when a simulator knows the truth. Counting by install instead of by player
-inflates new players and deflates retention and revenue per player, and the
-views a game has of its players, through consent and through accounts, each
-see a skewed part of them. Joining sources works only when they share an
-ID, so the best time to choose your join keys is before the first event.
+"Who is a player" has more than one answer. A game sees install IDs and, for players who sign in, account IDs, and each survives different things: reinstalls, new devices, cleared browsers, and players' privacy choices. Apple, Google, and browsers have narrowed what a game can learn without asking. The identity that lasts is the one players give you by signing in.
 
-Next, we build the game server, which receives the events, holds the
-accounts and balances, and keeps the identity map.
+An identity map ties installs to players with deterministic rules and keeps events as they were sent. On the simulator, it brought D30 retention from 2.6% back to 4.9%, against a true 5.8%, without a single false merge. The rest of the gap is players nothing in the events can link. The other views a game has of its players, through consent and through accounts, each see a skewed part of them, so every metric should say which part it sees.
+
+Zynga's two data sets taught me the last lesson. Joining sources works only when they share an ID, so the best time to choose your join keys is before the first event.
+
+An identity map needs a home, and so do the accounts and balances it ties together. That home is the game server, which we build next.
 
 [^c06-zid]: Zynga Support, "How do I find my ZID?" (Wizard of Oz Magic Match), Help Center. The ZID is shown under Player Support in the game's settings. <!-- https://zyngasupport.helpshift.com/hc/en/44-wizard-of-oz-magic-match/faq/5373-how-do-i-find-my-zid -->
 

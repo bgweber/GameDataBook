@@ -10,6 +10,8 @@ Amplitude's "Zynga Analytics at its Peak." The product versus applied data
 science distinction is from his "Book Launch: Data Science in Production"
 post. Standard F2P metric definitions are general knowledge. -->
 
+This chapter is an overview of the work a game data team does. It describes the people on the team and what they do, the free-to-play business that most of their work serves, and the loop that connects data to game design. It explains why this book teaches all of it with a simulated game, and it closes with a short history of how game analytics got here. First, though, I'll explain how I came to this work.
+
 I came to game data science through StarCraft. In graduate school at UC
 Santa Cruz, I was fascinated by the professional scene around *StarCraft:
 Brood War*, and I wanted to build an AI that could play at that level. My
@@ -28,9 +30,7 @@ main venues for AI in games.[^c01-gda] At the Foundations of Digital Games
 conference at Asilomar in June 2010, I met Michael John, who was leading
 new initiatives at Electronic Arts. He later joined the game design
 program at UC Santa Cruz, where I did my doctoral work. The papers and
-that meeting led to an internship at EA in 2010, on Madden NFL 11. It was
-the right moment. Game
-analytics was taking off that year, after Georg Zoeller's GDC talk on
+that meeting led to an internship at EA in 2010, on Madden NFL 11, at a good moment to start. Game analytics was taking off that year, after Georg Zoeller's GDC talk on
 telemetry at BioWare, which the history at the end of this chapter
 covers. Nine years later, DeepMind's AlphaStar reached Grandmaster level
 in *StarCraft II*, learning first from human replays and then by playing
@@ -66,11 +66,7 @@ a day.[^c01-riot-games] A game data team turns them into decisions: which
 level is too hard, which offer to show, how much to spend finding new
 players, and whether last week's update helped or hurt.
 
-This chapter is an overview of that work. It describes the people on a game
-data team and what they do, the free-to-play business that most of their
-work serves, the loop that connects data to game design, and why this book
-teaches all of it with a simulated game. It closes with a short history of
-how game analytics got here.
+
 
 ## What a Game Data Team Does
 
@@ -82,8 +78,7 @@ four kinds:[^c01-functions]
 breakdown. -->
 
 - **Reporting.** Defining the game's core metrics, such as daily active
-  users, retention, and revenue, and keeping dashboards that everyone trusts.
-  This sounds simple and isn't. A studio with three definitions of "active
+  users, retention, and revenue, and keeping dashboards that everyone trusts. Reporting is harder than it sounds. A studio with three definitions of "active
   user" spends its meetings arguing about numbers instead of the game
   (@sec-core-metrics-and-the-dashboard).
 - **Analysis.** Answering specific questions. Why did retention drop after
@@ -202,8 +197,7 @@ from ads. A few standard metrics describe it:
 Daily revenue is DAU times ARPDAU. DAU, in turn, is yesterday's DAU, minus
 the players who didn't come back, plus new installs, plus lapsed players
 who returned. Zynga called this breakdown the user walk, and used it to see
-where a game gained and lost players from one week to the next (Amplitude,
-same article). Most questions a game data team gets can be traced to one of
+where a game gained and lost players from one week to the next. Most questions a game data team gets can be traced to one of
 these terms.
 
 @fig-f2p-dau puts numbers on these terms for a game that buys 1,000
@@ -272,8 +266,9 @@ number of moves left (record). Suppose the data shows that players need
 many more attempts to pass level 12 than the levels around it, and that a
 large share of the players who reach it never pass it (analyze). The
 designer adds two moves to the level, and the team tests the change against
-the old version (refine). Now there's a new question. Does an easier level
-12 keep more players, or does it make the game less satisfying?
+the old version (refine). Now there's a new question. Does an easier level 12 keep more players, or does it make the game less satisfying?
+
+Answering that question is harder than it sounds, and Gem Garden's level 12 comes back several times in this book before @sec-experiments finally runs the test.
 
 <!-- Placeholder: illustrative values. Replace with simulator output once
 @sec-measuring-difficulty is built. -->
@@ -421,9 +416,7 @@ copy of every definition. Gem Garden has one engine for every program that
 plays it (@sec-determinism-headless-play-and-replays), one contract for
 each event (@sec-telemetry-design), one definition for each metric
 (@sec-core-metrics-and-the-dashboard), and a level dictionary built from
-the game's own files (@sec-governance-lineage-quality-and-privacy). The
-second copies I've seen kept by hand drifted from the first, from a game's
-rules to a dictionary of play names. The second idea is that a data team
+the game's own files (@sec-governance-lineage-quality-and-privacy). Every second copy I've seen kept by hand eventually drifted from the first, whether it held a game's rules or a dictionary of play names. The second idea is that a data team
 rarely owns the systems it depends on. A studio owns its telemetry,
 engineering owns the server and the privacy systems, and data engineering
 often owns the path into the warehouse. Much of the work is knowing what
@@ -470,16 +463,9 @@ sessions, and timestamps, is designed in @sec-telemetry-design.*
 
 ## Conclusion
 
-In this chapter, we looked at what a game data team does. It reports,
-analyzes, experiments, and builds data products, and at a publisher the
-work splits between studio analytics, which tunes one game, and publishing
-analytics, which works across games on lifetime value, marketing, and the
-portfolio. Most of it serves the free-to-play business, where the money
-comes after the install and lifetime value against the cost of an install
-decides how fast a game can grow. The analytics loop of question, record,
-analyze, and refine ties the data to design, and the rest of the book is
-about making that loop faster and more reliable, on a game whose players we
-can check against the truth.
+A game data team reports, analyzes, experiments, and builds data products. At a publisher, that work splits in two. Studio analytics tunes one game, and publishing analytics works across games on lifetime value, marketing, and the portfolio. Most of it serves the free-to-play business, where the money comes after the install, and lifetime value against an install's cost decides how fast a game can grow.
+
+What ties the data back to design is the analytics loop of question, record, analyze, and refine. The rest of the book is about making that loop faster and more reliable, on a game whose players we can check against the truth.
 
 Every one of those pieces starts with a game. Next, we build Gem Garden
 from scratch.

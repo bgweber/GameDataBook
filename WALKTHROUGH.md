@@ -53,6 +53,11 @@ docker compose run --rm try 10    # lineage, checks between layers, and deletion
 docker compose run --rm try 11    # what the lake weighs at scale, and the pipeline as dbt models
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
 docker compose run --rm try 14    # churn labels, a churn model, retention drivers, and who to target
+docker compose run --rm try 15    # segments for the studio, and bad actors found four ways
+docker compose run --rm try 16    # features from the contracts, a new feature's events, and the leak
+docker compose run --rm try 17    # experiments graded against the truth: level 12, peeking, a staged rollout, revenue
+docker compose run --rm try 18    # each level's difficulty three ways (Rasch, raw, and an evaluation function), about two minutes
+docker compose run --rm try 19    # fit the simulator to a hidden population, then the payer, creative, and booster tests, about two minutes
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
 
@@ -189,6 +194,30 @@ What to expect, and how long each takes on a laptop:
   250 players by each rule, every rule loses days, the uplift rule least
   of the model-based ones (-0.14), because the pilot is too small. With
   100,000 installs the uplift rule gains (+0.26).
+- **`try 15`** (about a minute and a half): on 20,000 installs with 40 of
+  each kind of bad actor, four segments (about 42% regulars, 33% quick
+  leavers who were winning, 21% quick leavers who were stuck, and 5%
+  spenders with 98% of revenue) that explain 19% of the variance in skill
+  and 1% in patience; the autoencoder's worst 1% catches all 40 bots, 39
+  of 40 double grants, and 4 of 40 tampered clients; the ledger catches 39
+  double grants, the speed check 40 bots, and replay 299 of 299 tampered
+  wins, all with no fair players flagged.
+- **`try 16`** (about a minute and a half the first time, which simulates
+  `lake_ch16/`; 20 seconds after): 58 features from six events before the
+  daily reward ships, 64 after; churn AUC 0.757 without the six new
+  features and 0.820 with them; seven hand-built features reach 0.743; the leak's offline AUC 0.983 against
+  0.819 live; 4,233 first-purchase scores published to the game server.
+- **`try 17`** (about four minutes): 20,000 installs simulated twelve ways
+  in memory; the level 12 experiment (three more moves) against its true
+  effect, A/A tests with and without daily peeking, a staged rollout's
+  three estimates against the truth, the start booster's revenue test with
+  and without CUPED, the players a group needs to detect a 5% change in
+  each metric, and how often t-test and bootstrap intervals contain the
+  truth. The reference run (100,000 installs, about 16
+  minutes) finds attempts on level 12 down 7%, no detectable effect on the
+  golden metric, 30% of A/A tests significant at some daily look, and a
+  rollout effect of 28% by comparing groups and 20% by difference in
+  differences against a true 11%.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
   of 12 campaign decisions agreeing.
 
@@ -599,6 +628,116 @@ docker compose run --rm --entrypoint sh cargo -c "cargo run --release --example 
 ```
 
 (about 8 minutes on two cores), then `docker compose run --rm sim --stamp`.
+
+
+## Chapter 15: Segmentation and Anomaly Detection
+
+Chapter 15 runs the simulator in memory, then rewrites 0.2% of players as
+each of three kinds of bad actor (`sim/gemsim/cheats.py`: bots, double
+grants, and tampered clients), with labels:
+
+```
+docker compose run --rm python code/ch15/players.py --installs 20000
+```
+
+The reference run, 100,000 installs, takes about three and a half minutes
+in the cloud and writes `out/ch15/players.json`, which every number in the
+chapter comes from:
+
+```
+docker compose run --rm python code/ch15/players.py
+python scripts/figures/ch15_figures.py
+```
+
+The replay check plays reported wins on the engine through the `match3`
+Python module, which must be built at the current rules version.
+
+## Chapter 16: Player Features at Portfolio Scale
+
+Chapter 16 needs a lake in which the game ships a daily reward partway
+through. The script simulates it the first time (20,000 installs, the
+reward on day 20), or you can make it yourself:
+
+```
+docker compose run --rm --workdir /book/sim python -m gemsim --installs 20000 --sample 0 --daily-reward-day 20 --out /book/lake_ch16
+docker compose run --rm python code/ch16/features.py
+python scripts/figures/ch16_figures.py
+```
+
+It writes `out/ch16/features.json` and the feature store's definitions,
+`out/ch16/feature_store.parquet`. The daily reward is off by default, so
+every other chapter's lake is unchanged; its contract is
+`events/contracts/daily_reward_claimed.yaml` (`feature: simulated`).
+
+## Chapter 17: Experiments
+
+The experiments run on the simulator in memory, so no lake is needed:
+
+```
+docker compose run --rm python code/ch17/experiments.py
+python scripts/figures/ch17_figures.py
+```
+
+It writes `out/ch17/experiments.json` (100,000 installs by default; add
+`--installs 20000 --out experiments_try.json` for the quick version). `code/ch17/planning.py` adds sample sizes and interval coverage
+(`out/ch17/planning.json`, about four minutes at 100,000 installs). The
+level 12 treatment's win rates come from the engine's bot, measured once
+by `code/ch17/level12_moves.py` (about five minutes on two cores) into
+`sim/data/level12_plus3.csv`, stamped like the other rate tables. The
+simulator options it uses, `level_change` and `client`, are off by
+default, so every other chapter's runs are unchanged.
+
+## Chapter 18: Measuring Difficulty
+
+```
+docker compose run --rm python code/ch18/difficulty.py
+docker compose run --rm python code/ch18/evaluation.py
+docker compose run --rm python code/ch18/hand_eval.py
+python scripts/figures/ch18_figures.py
+```
+
+`difficulty.py` simulates the reference players in memory (100,000
+installs, about two minutes) and writes `out/ch18/difficulty.json` and the
+per-level table `out/ch18/levels.csv`. Expected: raw win rates rank the
+levels with a correlation of 0.924 against a new player's true chance, the
+Rasch model 0.942, and the Rasch model with practice 0.948.
+
+`evaluation.py` builds 285 levels (the 50 levels, 200 variants, and 35
+islands, after 5 islands the bot rarely finishes are dropped), plays each
+100 times with no move limit at the median starting skill, and fits the
+evaluation function step by step (about six minutes on two cores; it uses
+every core). It writes `out/ch18/evaluation.json`,
+`evaluation_levels.csv`, and `evaluation_moves.json`. Expected: rank
+correlations with moves needed of 0.01, 0.82, 0.82, 0.85, and 0.85 by
+step, with islands needing 1.42 times the predicted moves after the last
+step.
+
+`hand_eval.py` then scores the same levels with fixed, hand-set weights
+(nothing fit to moves) and adds the score to `evaluation_levels.csv`.
+Expected: a rank correlation of 0.61 with moves needed, and islands needing
+1.7 times the moves of other levels with the same score.
+
+## Chapter 19: Calibrating the Simulator
+
+```
+docker compose run --rm python code/ch19/calibrate.py
+python scripts/figures/ch19_figures.py
+```
+
+`calibrate.py` draws a hidden "real" population of 100,000 installs with
+six trait settings changed (`REAL` in the script; `make_players` in
+`sim/gemsim/players.py` now takes `traits=` and `campaigns=`, and its
+defaults draw exactly as before), fits the six settings to twelve telemetry
+statistics with 72 design runs of 5,000 players and a quadratic emulator,
+checks the fit with runs of 100,000, and runs three tests: a first-day
+payer model's calibration curves, a new campaign with a mismatched
+creative, and Chapter 17's start booster predicted by each simulator
+(about nine minutes on two cores; it uses every core). Expected: a typical
+gap of 23.8 standard errors for the default simulator and 0.9 after the
+fit; five of six settings recovered, with boredom tolerance fit at 10.3
+against a real 8.0; the new creative's installs predicted to pay at 3.8%
+against an actual 1.7%; and the booster's effect on days played at -0.24
+(default), +0.07 (calibrated), and 0.00 (real).
 
 ## Chapter 27: Predicting LTV
 

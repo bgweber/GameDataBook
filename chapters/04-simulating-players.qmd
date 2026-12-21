@@ -9,8 +9,9 @@ trace_player.py, bot_speed.py, churn.py, and sweep.py), whose outputs are in out
 Ben's account (December 14 and 17, 2026). External claims are from the cited
 papers. -->
 
-The engine from @sec-determinism-headless-play-and-replays can play Gem
-Garden as fast as a computer allows, but a game needs players, and real
+This chapter builds Gem Garden's players. They're a simulated population who install the game, play it, pay, and leave, and the simulator keeps the truth behind each of them. It starts with how the simulator plays the real game at two speeds and checks one against the other. Then it covers who installs the game, what a day of play looks like, and why players quit, with a difficulty sweet spot that emerges from the model instead of being written into it. It follows one player through the simulator's output and ends with the book's first model, a prediction of day-7 churn graded against the truth.
+
+The engine from @sec-determinism-headless-play-and-replays can play Gem Garden as fast as a computer allows, but a game needs players, and real
 players come with a problem beyond privacy. Their data shows what they did, but never why,
 and never what they would have done otherwise. A player who stops opening
 the game might have quit, or might be on vacation, and the data looks the
@@ -22,8 +23,7 @@ Crazy Cake Swap, a bot played each generated level hundreds or thousands of
 times in the Java simulator I wrote
 (@sec-determinism-headless-play-and-replays). It chose each move by
 looking two or three moves ahead, and mixing bots that looked ahead
-different distances stood in for players of different strengths. Two
-things were hard. The first was choosing an objective function that made
+different distances stood in for players of different strengths. Two things about that project were hard. The first was choosing an objective function that made
 the bot play well. The second was that the simulator had its own copy of
 the game's rules, and the copy drifted away from the game. Every verdict
 the bots gave was a verdict on the copy. The fix is to have no copy. Gem
@@ -46,17 +46,9 @@ quit. The simulator has to show how close it gets.
 In my previous book, every model ran against a simulated ad market whose
 true click and install rates were known, so each prediction could be
 checked against the truth rather than only against attributed
-outcomes.[^c04-adtech] This chapter builds the same thing for Gem
-Garden, a population of simulated players who install the game, play it,
-pay, and leave, along with a record of the truth behind each one.
+outcomes.[^c04-adtech] Gem Garden's simulator does the same for game players.
 
-This chapter covers the simulator, starting with how it plays the real game
-at two speeds and checks one against the other. It then describes who
-installs Gem Garden, what a day of play looks like, and why players quit,
-with a difficulty sweet spot that emerges from the model instead of being
-written into it. It covers what the simulator writes and follows one player
-through it. It ends with the first model in the book, a prediction of day-7
-churn graded against the truth.
+
 
 ## Two Speeds, One Simulator
 
@@ -108,8 +100,7 @@ attempts get everything a real attempt has: a seed, a score, the goals left
 on the board, and a replay, which is the level, the seed, and the moves,
 saved beside the data with the state hash it ends on. In our run, that's
 62,229 attempts by 30,825 players. They give later chapters real games to
-look at when a table row isn't enough. They also check the table. If the
-game changes after the table was measured, or the table is wrong, the
+look at when a table row isn't enough. The replays also check the table of win rates. If the game changes after the table was measured, or the table is wrong, the
 attempts played on the real engine stop matching the attempts drawn from
 it.
 
@@ -169,6 +160,8 @@ chapters grade their analysis against them:
 | Base quit rate | Chance of leaving after any later session, for reasons the game can't see | 2.2% |
 
 : A simulated player's hidden traits. Every distribution is an assumption chosen to give plausible free-to-play behavior; @sec-calibrating-the-simulator fits them to data. {#tbl-sim-traits tbl-colwidths="[24,64,12]"}
+
+None of these traits reach the game. @sec-segmentation-and-anomaly-detection tries to recover them from behavior alone, and the truth shows how little of them it gets back.
 
 Most players are not very good. Skill follows a skewed distribution with a
 median of 0.21, so the typical player looks ahead on about one move in five
@@ -279,9 +272,7 @@ Beside the events, the simulator writes two things the game never would.
 The truth table, `lake/truth/players.parquet`, has one row per player:
 their hidden traits, when and why they quit, how far they got, and what
 they spent. The replays, `lake/replays/`, hold the attempts played move by
-move, keyed by the same `attempt_id` as their events. Nothing in the
-pipeline reads either one. They're for grading. @tbl-sim-io sums up
-everything the simulator reads and writes.
+move, keyed by the same `attempt_id` as their events. Nothing in the pipeline reads either one, because both exist only to grade the analysis. @tbl-sim-io lists everything the simulator reads and writes.
 
 | What | Where | Read by |
 |---|---|---|
@@ -313,7 +304,7 @@ made 69 attempts, and cleared 29 levels. Level 10 took the most tries, with
 5,500 coins for $9.99. Their last heartbeat came the next day, after 3
 losses on level 30, and then nothing.
 
-That's all a real team would know. The truth knows why. This player's skill
+A real team's telemetry would stop there. The simulator's truth also records why this player left. This player's skill
 was 0.07, lower than 89% of players', their patience was 2.7 losses, below
 the median, and their willingness to spend was higher than 90% of players'.
 
@@ -504,16 +495,11 @@ numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 
 ## Conclusion
 
-In this chapter, we built Gem Garden's players. One bot, built into the
-engine, measures every level's win rate by skill, and the simulator draws
-most attempts from that table and plays a sample on the real engine, which
-gives real replays and a check that the table still fits the game. Players
-have hidden traits, play on habits, spend when stuck, and quit when
-frustration or boredom passes their limits, and a difficulty sweet spot
-emerges from those rules. The simulator writes the events a real game would
-send and keeps the truth beside them, and our first model showed what that
-truth is for. The D7 churn label overstated true churn, and the truth
-showed how far the model was from what's knowable.
+Gem Garden's players come from one bot and a handful of hidden traits. The bot, built into the engine, measures every level's win rate by skill. The simulator draws most attempts from that table and plays a sample on the real engine, for real replays and a check that the table still fits.
+
+The players play on habits, spend when stuck, and quit when frustration or boredom passes their limits. Nobody wrote a best difficulty into those rules, and one emerged anyway, at a win rate of about two in three.
+
+The simulator writes the events a real game would send and keeps the truth beside them. Our first model showed what that truth is for. The D7 churn label overstated true churn, and the truth showed how far the model was from what's knowable. Every later chapter uses the truth the same way.
 
 The events the simulator writes follow a contract, and every later chapter
 depends on it. Next, we design that contract.

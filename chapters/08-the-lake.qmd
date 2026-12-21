@@ -27,12 +27,11 @@ scripts/figures/ch08_figures.py. The Ch 7 server writes purchase_reversed
 (Dec 17), but the simulator doesn't, so the gold tables report gross
 revenue; netting reversals in gold is part of the Ch 8 to 10 Try it pass. -->
 
+This chapter builds the lake, where raw events land and become tables that analysts and models can trust. It covers the gap between lakes and warehouses that I saw at three studios and the changes in tools that closed it. Then it describes the bronze, silver, and gold layers that organize a lake today. The chapter builds Gem Garden's lake with Parquet files and DuckDB. That lake handles duplicate and late events, derives sessions and attempts, and is checked against the simulator's truth.
+
 At several studios where I've worked, the data problem that hurt most
 wasn't missing events. The events were there. They were in the wrong
-place, in the wrong shape, or behind the wrong door. This chapter is
-about the system that fixes that, the lake: where raw events land, how
-they become tables that analysts and models can trust, and who gets to
-query each layer.
+place, in the wrong shape, or behind the wrong door. 
 
 The clearest example I have is from Electronic Arts in 2016. Battlefield
 1's open beta ran from August 30 to September 8, and 13.2 million people
@@ -53,7 +52,7 @@ to day was a SQL data warehouse of prebuilt aggregate tables, summarizing
 activity by game, date, and player. The match-level events the team
 needed weren't in it.
 
-Getting them there wasn't mainly a technology problem. It was a process.
+The obstacle to getting them there was mainly a process, not the technology.
 The analytics team wrote the HiveQL to surface the data, and a separate
 data engineering team reviewed each query and promoted it into the
 production system that loaded the warehouse. The review existed for good
@@ -61,18 +60,9 @@ reasons. A bad query could slow a shared cluster, and a wrong table could
 mislead every analyst who used it. But a review designed for steady,
 careful changes couldn't keep up with a beta that ended six weeks before
 launch. I observed the model tuning, and I was involved in the effort to
-get the queries through the promotion process in time. It took executive
-escalation. It worked, and the data arrived in time to tune the model
+get the queries through the promotion process in time. Getting the queries through took an executive escalation. The escalation worked, and the data arrived in time to tune the model
 before launch. But a path that needs an executive to clear it isn't one a
-studio can use for every question, and most questions never get one.
-
-This chapter is about building a lake where that escalation isn't needed.
-It covers the gap between the lake and the warehouse that I saw at three
-studios, the three changes in tools that closed it, and the bronze,
-silver, and gold layers that organize a lake today. Then we build Gem
-Garden's lake with Parquet files and DuckDB, handle duplicate and late
-events, derive sessions and attempts, carry consent on every row, and
-check the result against the simulator's ground truth.
+studio can use for every question, and most questions never get one. Gem Garden's lake is built so that no question needs that escalation.
 
 ## The Gap Between the Lake and the Warehouse
 
@@ -103,7 +93,7 @@ The three look different, but they fail in one of two ways:
   detail a model needs. Zynga's count table was here, and so was EA's
   warehouse for any question its aggregates didn't anticipate.
 
-Both come from the same constraint. When storage was expensive and
+Both problems come from the same constraint. When storage was expensive and
 queries over raw events were slow, a studio had to choose between keeping
 everything and making it fast to use, and it built a warehouse of
 summaries to get the second. The summaries answered the questions the
@@ -183,7 +173,7 @@ needs the extra compute (@fig-storage-compute). Retention becomes a
 hardware decision, and raw events, the bulkiest data a studio has, are
 the first thing trimmed.
 
-![Storage and compute together and apart. When each node holds data and does the work, more history means more nodes. When data sits in object storage, keeping history costs storage only, and compute is sized to the work, with several engines reading the same files.](../assets/storage-compute.png){#fig-storage-compute fig-alt="A diagram in two stages. Stage 1, together, each node holds data and does the work: six node boxes, each with a CPU and a disk, the last two dashed, with a note that twice the history means twice the nodes, used or not, and that a warehouse like Zynga's Vertica cluster grows in whole nodes, so the count table kept a few weeks. Stage 2, apart, one copy of the data, compute sized to the work: three compute boxes, a SQL warehouse, Spark jobs, and a laptop with DuckDB, each with arrows to and from one wide object storage box holding Parquet files with years of history, priced by the gigabyte. A note says keeping more history costs storage only, compute starts and stops with the work, and several engines read the same files."}
+![Storage and compute together and apart. When each node holds data and does the work, more history means more nodes. When data sits in object storage, keeping history costs storage only, and compute is sized to the work, and several engines read the same files.](../assets/storage-compute.png){#fig-storage-compute fig-alt="A diagram in two stages. Stage 1, together, each node holds data and does the work: six node boxes, each with a CPU and a disk, the last two dashed, with a note that twice the history means twice the nodes, used or not, and that a warehouse like Zynga's Vertica cluster grows in whole nodes, so the count table kept a few weeks. Stage 2, apart, one copy of the data, compute sized to the work: three compute boxes, a SQL warehouse, Spark jobs, and a laptop with DuckDB, each with arrows to and from one wide object storage box holding Parquet files with years of history, priced by the gigabyte. A note says keeping more history costs storage only, compute starts and stops with the work, and several engines read the same files."}
 
 Cloud warehouses separated the two. Amazon announced Redshift's RA3 nodes
 with managed storage at the end of 2019,[^c08-ra3-launch] which let a team
@@ -278,7 +268,7 @@ each column together and compressed, so a query that reads three columns
 of a wide table reads only those three. DuckDB is a SQL database that runs
 inside a Python process, or on its own, and queries Parquet files in place.
 There's no server to run and nothing to load. The same files could be read
-by Spark or a cloud warehouse, which is the point of keeping them open.
+by Spark or a cloud warehouse, and keeping them open is the point.
 
 ![Gem Garden's lake. The collector, or the simulator, writes bronze; SQL builds silver and gold from it; the simulator's truth tables check gold. Each layer has its own readers.](../assets/lake-layers.png){#fig-lake-layers fig-alt="A diagram. At the top left, a Collector or simulator box, which writes each event as it arrives (Chapters 4 and 7), points down to a gray Bronze box: what arrived, untouched; one folder per event; 8 events, as sent; partitioned by the day each event arrived; never edited, the place to rebuild everything from. An arrow leads to a blue Silver box: one row per event; duplicates removed; payload as columns; partitioned by the day each event happened; plus sessions and attempts, consent on every row. Another arrow leads to an orange Gold box: answers, by day or player; daily installs, DAU, sessions, attempts, revenue; levels, attempts and win rates; installs, one row per install, source to revenue. A dashed Truth tables box at the top right, the simulator's answers for grading only, points down to Gold with the label checks. Under the boxes: bronze is read by the pipeline and audits; silver by analysts, data scientists, and models; gold by dashboards (Chapter 9) and difficulty (Chapter 18). A line at the bottom reads lake/{bronze,silver,gold}/ as Parquet, queried with DuckDB."}
 
@@ -347,7 +337,7 @@ Five things happen in it:
   client's can't be right, because it's ahead of the server or more than
   30 days behind it.
 - `analytics_consent` and `signed_in` are carried as columns on every
-  row, for reasons covered below.
+  row, for reasons covered later in this chapter.
 - `union_by_name` builds one schema from every file's columns. Without
   it, DuckDB takes the schema of the first file and drops any field that
   only later files have, which is what happens to a field a new release
@@ -366,8 +356,7 @@ pipeline's rule and a new one by the client's.
 
 ### Duplicates and Late Events
 
-The simulator's events arrive within seconds and exactly once. Real ones
-don't. A phone that loses its connection retries, and sometimes the first
+The simulator's events arrive within seconds and exactly once, which real events don't. A phone that loses its connection retries, and sometimes the first
 try got through, so the same event arrives twice. A player on a plane
 plays a few levels offline, and the events reach the server hours or days
 later, in one batch. The collector in @sec-the-game-server removes
@@ -562,17 +551,11 @@ tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 
 ## Conclusion
 
-In this chapter, we built the lake. At Microsoft, EA, and Zynga, raw
-events were either complete but out of analysts' reach or within reach
-but thin, and the Battlefield 1 beta showed what that gap cost. It took an
-executive escalation to move one beta's data into the warehouse in time.
-Interactive compute on the lake, storage separate from compute, and
-catalogs with lineage closed the gap, and the bronze, silver, and gold
-layers organize what's left. Bronze keeps every event as it arrived,
-silver gives analysts one clean, typed row per event, filed by when it
-happened, and gold answers questions. Gem Garden's lake does all of it
-with Parquet and DuckDB, removes duplicates, absorbs late events, carries
-consent on every row, and matches the simulator's truth exactly.
+The data that hurt most at Microsoft, EA, and Zynga wasn't missing. It was complete but out of analysts' reach, or within reach but thin. The Battlefield 1 beta showed what that gap cost, an executive escalation to move one beta's data into the warehouse in time.
+
+Three changes in tools closed the gap: interactive compute on the lake, storage separate from compute, and catalogs with lineage. The bronze, silver, and gold layers organize what's left. Bronze keeps every event as it arrived, silver gives analysts one clean, typed row per event, filed by when it happened, and gold answers questions. Silver is the layer EA didn't have.
+
+Gem Garden's lake does all of it with Parquet and DuckDB. It removes duplicates, absorbs late events, carries consent on every row, and matches the simulator's truth to the cent.
 
 With clean tables in hand, we can count. Next, we define the core metrics
 of a free-to-play game and build the dashboard that reports them.

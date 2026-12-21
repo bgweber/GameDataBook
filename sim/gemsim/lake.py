@@ -360,6 +360,14 @@ def write_chunk(w: Writer, idx: np.ndarray, log, levels_dir: pathlib.Path, heart
         "reason": c.reason.values, "level_id": pd.array(c.level, dtype="Int32"),
     })
 
+    # daily_reward_claimed (server): Chapter 16's new feature, when it's on
+    rw = pd.DataFrame(log.rewards, columns=["k", "t", "streak", "coins"])
+    if len(rw):
+        cols = w.envelope("daily_reward_claimed", rw.k.values, rw.t.values, client=False)
+        counts["daily_reward_claimed"] = w.write("daily_reward_claimed", cols, {
+            "streak_day": rw.streak.astype("int32"), "coins": rw.coins.astype("int32"),
+        })
+
     # purchase (server)
     pu = pd.DataFrame(log.purchases, columns=["k", "t", "product", "usd", "coins", "first"])
     if len(pu):

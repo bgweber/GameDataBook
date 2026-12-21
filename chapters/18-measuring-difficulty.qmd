@@ -1,19 +1,20 @@
 # Measuring Difficulty {#sec-measuring-difficulty}
 
-::: {.callout-note}
-## Coming soon
-
-This chapter is a placeholder. It takes up one question: How hard is each level, for which players, and how do you tell difficulty from fun?
-
-It will cover:
-
-- Win rates, attempts per clear, and their distributions
-- Difficulty and skill on one scale with item response theory
-- Separating difficulty from fun
-- Candy Crush's level 65, and what a test showed about hard levels
-
-It draws on the sources below.
-:::
+<!-- Sourcing for this draft (Dec 20, 2026). The Crazy Cake Swap opening is
+Ben's account from Dec 20 (procedural generation, average moves to win and
+the move limit, an evaluation function based on research from King and his
+Tetris agent, ratings as a guideline before playtesting, islands the
+function ranked poorly); per Ben, no further CCS details, and Gem Garden's
+evaluation function is our own. The Tetris story is Ben's (Cal Poly AI
+course, metaheuristic search, 20 lab machines, his 2018 Dataflow post),
+with his point that his agent optimized lines cleared while NES players
+chase Tetrises (Summoning Salt video). King facts are from Mobilegamer.biz
+on Wedekind and Guardiola's GDC 2024 talk and PocketGamer.biz on Jeremy
+Kang's GDC Europe 2016 talk. Every Gem Garden number comes from
+code/ch18/difficulty.py (out/ch18/difficulty.json, 100,000 installs, seed
+4) and code/ch18/evaluation.py (out/ch18/evaluation.json, 285 levels, 100
+plays each) and code/ch18/hand_eval.py (out/ch18/hand_eval.json); the body is filled from a template by a fill script (see the
+planning notes). Figures from scripts/figures/ch18_figures.py. -->
 
 <!-- Planning notes, kept out of the rendered book:
 
@@ -27,23 +28,452 @@ What it will cover:
 Try it on Gem Garden:
 
 Fit an IRT model to simulated attempts and compare each level's estimated difficulty with its true difficulty.
+Theme (Dec 19, agreed with Ben): difficulty is a relationship between a level and a player, not a property of the level. How hard is each level, for which players, and is hard the same as bad? Three steps: raw numbers mislead (who reaches a level, and practice); measure the level and the player together (attempts per clear, Rasch/IRT on one scale); hard isn't bad (read difficulty next to quits and revenue; King's level 65). Opens Part IV; Ch 19 calibrates the simulator against measured difficulty, Ch 20 tunes to a target curve.
+
+Wired up Dec 19 (code/ch18/difficulty.py, out/ch18/difficulty.json, 100,000 installs, seed 4, one run in memory, about 2 minutes; figures difficulty-gap and difficulty-hard-bad from scripts/figures/ch18_figures.py; try 18). Reference results:
+- Truth: a typical new player's chance on each level, the bot's rate at the median starting skill (0.208). The "experienced" truth, each attempt's true chance at the player's skill then (with practice), matches the raw win rate within 0.5 points on every level: raw win rates answer "how hard was it for the players who got there," not "how hard is it."
+- Selection by skill is weak in Gem Garden: players attempting level 50 average skill 0.236 against 0.231 for all installs (24% of installs reach it). Practice is the big effect: 17 attempts so far at level 10, 81 at level 50, so raw win rates overstate a new player's chance by 7 points on levels 1 to 10 and 17 on 31 to 50.
+- Grades against the new-player truth (logits): raw win rate Spearman 0.924, MAE 0.166; Rasch 0.942, 0.15; Rasch with practice 0.948, 0.144 (practice coefficient 0.255).
+- Hard isn't bad: the hardest quarter of levels (true chance) loses 3.1% of the players who reach them against 2.5% for the easiest quarter, but brings 49% of the revenue; 26% of quits on hard levels are frustration, 14% of quits on easy levels boredom. Purchases come from running out of lives in the simulator, an assumption to state.
+- Level 12 is tier "hard" in the level file but the 6th easiest of 50 for a new player (true 69%). Mean true chance by tier: {'hard': 0.574, 'super_hard': 0.349}. Ties to Ch 1's illustrative level 12 and Ch 17's test.
+
+Ben's story (Dec 20): Crazy Cake Swap (CCS). We used procedural content generation to make hundreds of candidate levels and needed a difficulty rating for each. First plan: average moves to reach the win state. It didn't feel right: two levels that both average 30 moves can have different win rates once a 20-move limit applies, and levels needed about 20 to 30 moves allowed, so a level that averaged 10 moves to win might be discarded. We wanted to rate levels without simulating play. The approach was like building a 2 or 3 ply bot, which looks ahead at future states and judges how close the player is to the goal. We built an evaluation function, based on research from King and Ben's past work on a Tetris agent, that assigns a number to a state; it could be applied to a generated level directly. So we had an evaluation of how hard a level was and an average move count, and the relationship wasn't necessarily linear. Don't invent CCS's features, results, or whether designers used the ratings; ask Ben.
+
+Ben's answers on CCS (Dec 20): don't share many details of the CCS approach; the chapter proposes its own evaluation function for Gem Garden. The ratings were a guideline; designers then used their existing playtesting methods to assign the final difficulty. They did see misalignment: levels with an island, say 2 by 6, surrounded by holes, where every tile is a blocker, so players need to make combos to break them, since there are no adjacent gems to move. The evaluation function wasn't strong enough to rank that difficulty properly. Gem Garden can reproduce this: holes are '#', and stones ('4' to '6') break only from power-ups, so an island of stones surrounded by holes is the same case.
+
+Ben's Tetris story (Dec 20; his 2018 post "Scaling Game Simulations with DataFlow"): built an automated Tetris player in the AI course at Cal Poly (undergrad, before 2007), metaheuristic search to learn the weights (height, balance, hole factors in the post), distributed by hand across about 20 lab machines. Try every placement of the next piece, pick the state with the best evaluation; penalties for holes and uneven surfaces, a few learned weights. The best evaluation depends on the goal: his optimized lines cleared before dying, while NES Tetris players, especially in competition, chase Tetrises (four rows at once) for the highest score, because at high speed pieces fall too fast to place carefully. Source: Summoning Salt, "The History of Tetris World Records" (YouTube, May 2024). Lesson for the chapter: an evaluation function encodes a goal, and a bot's goal isn't a player's.
+
+Plan for Gem Garden (proposed Dec 20, not built): a static difficulty score computed on a level's starting board, before any move, built up one feature at a time (blocker count first, then goal size, colors, valid moves at the start, then the bot's one-ply goal score), graded against the truth like the other measures. Plot it against the average moves to win for simulated players with no move limit, and show the CCS point directly: the win rate under a move limit is the share of plays that finish within the limit (a survival curve, ties to Ch 14), so levels with the same mean moves can differ. 50 levels is thin; add a few hundred variants of them (vary blockers, colors, goals, limits) to stand in for CCS's generated candidates, keeping generation itself for Ch 23 and bot building for Ch 21.
+
+Sources checked Dec 20 for this section: Poromaa, "Crushing Candy Crush" (KTH thesis with King, 2017, MCTS to predict average human success rate); Mugrai, Silva, Holmgard, Togelius, "Automated Playtesting of Matching Tile Games" (CoG 2019, evolved MCTS utility functions as personas); Gudmundsson et al. (King), "Human-Like Playtesting with Deep Learning" (CIG 2018, maybe Ch 22). Tetris before 2007: Tsitsiklis and Van Roy 1996 (holes, max height); Bertsekas and Tsitsiklis 1996 (column heights and differences); Lagoudakis, Parr, Littman 2002; Kakade 2002; Dellacherie's hand-tuned six features, reported by Fahey 2003; Bohm, Kokai, Mandl 2004/2005 (evolved evaluation, the paper Ben's post cites); Szita and Lorincz 2006 (cross-entropy). Survey: Algorta and Simsek, "The Game of Tetris in Machine Learning" (arXiv 1905.01652). From ChatGPT's list, unverified: Andelkovic (King) AI testing talk 2018, Lanctot et al. MC*-minimax IJCAI 2013; drop the GitHub repo, Reddit thread, and lecture links.
+
+Open for Ben (stories): Crazy Cake Swap's per-level pass rates (what the simulator measured, whether designers used it, a level where bot and players disagreed); Madden NFL 11 win rates and retention (IAAI 2011 paper, the slides); Ryse's spike from the measurement side; EISBot's ladder rating; DC Universe Online hard content and churn; a hard level players loved. Drafted Dec 20; body generated from scripts/chapter_text/ch18_body.md (see the BODY note below).
 -->
 
-## Sources
+<!-- BODY: generated from scripts/chapter_text/ch18_body.md by
+scripts/chapter_text/build.py 18. Edit the template, not the text below,
+then rebuild; everything above this note is edited here directly. -->
 
-Sources this chapter will draw on, starting with my own earlier work:
+This chapter measures Gem Garden's difficulty three ways, in the order a studio meets them. The first is a level's starting board, before anyone plays. The second is simulated play, and the third is the attempts real players make. Each is graded against the truth the simulator keeps. The chapter ends with the question designers care about most, whether a hard level is a bad one.
 
-- Mining the Madden Experience (slides). Win rates and retention in Madden NFL 11. <!-- https://www.slideshare.net/slideshow/mining-the-madden-experience/59136412 -->
-- Level pass rates from the simulator for a legacy match-3 game at Zynga (my notes) <!-- Ben: confirm what the simulator measured per level. -->
-- "Statistical Modelling of Level Difficulty in Puzzle Games" (Lily's Garden, Tactile Games). Attempts per clear with a negative binomial model. <!-- https://arxiv.org/abs/2107.03305 -->
-- Mobilegamer.biz, "How King defines a 'good' Candy Crush Saga level". Level 65, and disentangling difficulty from fun. <!-- https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/ -->
-- Jan Wedekind and Xavier Guardiola (King), "Sugary Statistics," GDC 2024. <!-- https://schedule.gdconf.com/session/sugary-statistics-what-we-have-learned-about-candy-crush-content-after-10-years-and-over-15000-levels/900207 -->
-- Lucien Chen (King), "Blockers: Analyzing Difficulty Drivers in Candy Crush Games". <!-- https://gdcvault.com/play/1026813/Blockers-Analyzing-Difficulty-Drivers-in -->
-<!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games*, "A Researcher's Definition of Fun" and "Why I Hate Fun"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
-- Josh Menke (Activision), "Skill, Matchmaking, and Ranking Systems Design," GDC 2016. How skill estimation, matchmaking, and ranking relate, and pitfalls in each. <!-- https://gdcvault.com/play/1023325/Skill-Matchmaking-and-Ranking-Systems -->
-- Josh Menke (343 Industries), "Significantly Improving Your Skill System with TrueSkill through Time," GDC 2018. How to measure a skill system, and how to handle new players, parties, and roles. <!-- https://gdcvault.com/play/1025241 -->
-- Mario Izquierdo (Twitch), "Math for Game Programmers: Ranking Systems: Elo, TrueSkill and Your Own," GDC. Skill estimates for matchmaking, dynamic difficulty, and contextual tutorials. <!-- https://gdcvault.com/play/1024487/Math-for-Game-Programmers-Ranking -->
-- Leroy Athanassoff and Geoffroy Mouret (Ubisoft), "Intelligent Game Design on Rainbow Six Siege," GDC 2018. A game director and a game intelligence analyst on balancing a live shooter with data and community feedback. <!-- https://gdcvault.com/play/1025322/Intelligent-Game-Design-on-Rainbow -->
-- Stefan Engblom (Supercell), "Quest for the Healthy Metagame: Balancing Cards in Clash Royale," GDC 2017. Balancing that leans on design intuition as much as win rates: a useful counterpoint. <!-- https://www.gdcvault.com/play/1024272/ -->
-- Isaksen, Gopstein, and Nealen, "Exploring Game Space Using Survival Analysis," FDG 2015, and the journal follow-up with Togelius, "Exploring Game Space of Minimal Action Games via Parameter Tuning and Survival Analysis," IEEE Transactions on Games, 2018. Hazard rates and difficulty curves across variants of a parameterized Flappy Bird, from simulated players. <!-- http://www.fdg2015.org/papers/fdg2015_paper_02.pdf https://doi.org/10.1109/TCIAIG.2017.2750181 -->
-- Isaksen and Nealen, "Comparing Player Skill, Game Variants, and Learning Rates Using Survival Analysis," AIIDE 2015. Over 175 million play sessions show that players learn, so a player model without learning misreads difficulty. <!-- https://ojs.aaai.org/index.php/AIIDE/article/view/12846 -->
+I mentioned Crazy Cake Swap in @sec-determinism-headless-play-and-replays,
+where I wrote a Java copy of the game so bots could play the levels our
+procedural generator made, and in @sec-simulating-players, where those
+bots looked two or three moves ahead. Those bots had one job, rating how hard each level was. The generator could
+make hundreds of candidate levels, and every one of them needed a
+difficulty rating before a designer decided whether to keep it. Our first plan was simple. Let a bot play each level many times in the
+simulator and rate it by the average number of moves it needed to win.
+
+Rating by the average missed something about how levels are played. A level ships with a move limit, and Crazy Cake Swap
+needed most levels to allow about 20 to 30 moves. Two levels that both take
+30 moves on average can have very different win rates once a player gets
+only 20 of them, and a level that took 10 moves on average would likely be
+thrown out no matter what else it had going for it. The average left out
+how widely each level's moves were spread.
+
+We also wanted a way to rate a level without playing it at all. The idea
+came from building the bot. Looking two or three moves ahead means judging
+how close each future board is to the goal, which takes an evaluation
+function, the objective that @sec-simulating-players called one of the
+two hard parts of that project. We built one, drawing on research from King and on
+what I'd learned writing a Tetris agent as an undergraduate, and it could
+score a freshly generated level directly. So we had two ratings for every
+level, an evaluation of its starting board and the average moves a bot
+needed, and the relationship between them wasn't a straight line.
+
+The ratings were a guideline. Designers used them to sort the candidates,
+and then their existing playtesting methods assigned each level's final
+difficulty. That turned out to be the right call, because some levels
+fooled the evaluation function badly. The worst were islands: a block of
+blockers, say two by six, surrounded by holes. No gem can sit next to an
+island, so players have to make power-ups and combos to break it, and our
+evaluation function wasn't strong enough to rank those levels properly.
+
+The islands make a point that runs through this whole chapter.
+Difficulty isn't a property of a level. It's a relationship between a level and the players who attempt it,
+and every way of measuring it sees part of that relationship. 
+
+## Moves Needed and the Move Limit
+
+Gem Garden's bot can play any level with the move limit lifted, which
+gives the number of moves each play needs. For this chapter, the bot plays
+at a typical new player's skill, the median starting skill of 0.208, and
+plays each level 100 times. Storm clouds end a level on their own clock, so
+this part of the chapter sets them aside.
+
+Fifty levels is a thin sample for studying a rating, so the pool also has
+variants of them, the kind of candidates a generator makes. Each variant
+changes a few things at random: stronger or weaker blockers, a few more or
+fewer of them, one color more or less, and a different move limit. A third
+group are islands, a block of blockers walled off by holes, made from
+random levels. Holes are part of Gem Garden's layout format, and stones
+break only from power-ups, so these are Crazy Cake Swap's problem levels
+rebuilt. The bot rarely finished 5 of the islands even with no limit, so
+they're left out, which leaves 285 levels: the 50 levels,
+200 variants, and 35 islands. They need between
+7 and 95 moves on average.
+
+A level's win rate at its limit is the share of plays that finish within
+it. Ranked by average moves needed, levels line up with their win rates
+fairly well, with a rank correlation of 0.89. But the
+average hides what the Crazy Cake Swap team worried about. Two levels in
+the pool, an island built on level 9 and a variant of level 50, need almost exactly the same number of
+moves on average, 31.6 and 31.4 (@fig-difficulty-spread).
+With a limit of 20 moves, 26% of plays win the first and
+7% win the second. The first level's moves are spread more widely,
+with a standard deviation of 14 moves against 10, so more of
+its plays happen to finish early. Across the 81 levels that need between 25 and
+35 moves on average, the share that finish within 20 ranges from
+0% to 34%.
+
+![The share of plays won within each move limit for two levels in the pool, an island built on level 9 and a variant of level 50, played by the bot at a typical new player's skill with no limit, 100 plays each. The dashed line is a limit of 20 moves.](../assets/difficulty-spread.png){#fig-difficulty-spread fig-alt="Two rising curves of the share of plays won by each move limit, from 0 to 80 moves. Both levels average about 31 moves, but at a limit of 20 moves one curve is at 26% and the other at 7%."}
+
+Each curve is a survival curve turned upside down, the same tool
+@sec-retention-and-churn used for players, with a play's moves in place of
+a player's days. Tactile Games modeled the moves players use on 4,000
+levels of *Lily's Garden* this way, fitting a negative binomial
+distribution to each level, and found it described most of them well.[^c18-lilys]
+Once the shape is known, a designer can ask what a level's win rate would
+be at any limit without another round of playtests.
+
+## Rating a Level Before Anyone Plays It
+
+A rating from simulation still costs 100 plays a level. A generator that
+makes thousands of candidates needs something cheaper first, and that's
+what an evaluation function is for.
+
+I learned what an evaluation function does by writing a Tetris agent in
+the AI course at Cal Poly. Tetris is a good game for it. For each piece, the
+agent tries every place the piece could go and keeps the one that leaves
+the best board, and the evaluation function decides what best means. Mine
+was a weighted sum of a few penalties, for things like holes, height, and
+an uneven surface, and the weights were learned by a metaheuristic search
+that played many games with each setting. That training took enough games
+that I wrote a distributed version and ran it across the 20 machines in
+the lab, which took a lot of effort. Years later, I reran the same agent on
+Google Cloud Dataflow, which ran a game for each seed and scaled to as many
+workers as the work needed.[^c18-dataflow]
+
+The weighted-sum design has a long history. Tsitsiklis and Van Roy used two features
+in 1996, the number of holes and the height of the highest column, and
+Bertsekas and Tsitsiklis added each column's height and the differences
+between neighbors. Pierre Dellacherie, a self-described average player,
+tuned six features by hand, and his agent was the strongest for years.
+Böhm, Kókai, and Mandl evolved their weights with a genetic algorithm, the
+paper I pointed readers to when I wrote about my agent.[^c18-tetris]
+
+Tetris also shows that the best evaluation depends on the goal. My agent
+was built to clear as many lines as possible before it lost. People playing
+the original NES Tetris, especially in competition, play for points, and the
+game pays far more for clearing four rows at once, a Tetris, than for four
+single lines. At high speeds, pieces fall too fast to place carefully, so
+the best players build their boards around Tetrises. Summoning Salt's
+history of Tetris world records follows how that strategy took over.[^c18-salt]
+An agent that clears the most lines and a player chasing the highest score
+want different boards. A bot's goal isn't a player's goal, which matters
+again in @sec-playtesting-bots-i.
+
+For rating difficulty, the goal is to predict how many moves typical
+players need. Gem Garden's evaluation function is a weighted sum of
+features read from a level's layout and its starting board, and we add the
+features one step at a time:
+
+1. **Goal work**, the hits the goals ask for: every hit a blocker takes,
+   every layer of jelly, and so on.
+2. **Colors and playable cells.** More colors mean fewer matches, and a
+   smaller board means fewer chances to make them.
+3. **Valid swaps** on the starting board, averaged over five boards.
+4. **Power-up-only work**, the hits that ordinary matches can't deliver:
+   stones, and any blocker with no gem cell beside it, which is what makes
+   an island.
+5. **The bot's best one-move score** on the starting board, a one-move look
+   ahead.
+
+The first version is the kind a designer writes by hand, the way
+Dellacherie tuned his Tetris features: fixed penalties, set before looking
+at any play. Each hit the goals need counts 1, a hit only a power-up can
+deliver counts 2 more, each color beyond four counts 15, and each valid
+swap on the starting board counts -1. Nothing in it was fit to moves, so the
+shape of @fig-difficulty-eval-hand comes from the game.
+
+![A hand-weighted evaluation of each level's starting board, with nothing fit to moves, against the average moves the level needs. Orange points are islands. The black line is the average for the other levels in bands of the score. Simulated data, 285 levels, 100 bot plays each.](../assets/difficulty-eval-hand.png){#fig-difficulty-eval-hand fig-alt="A scatter plot of moves needed against a hand-weighted score. Moves climb slowly with the score, then jump to about 42 moves at the higher scores, where the points spread widely. Orange island points sit above the other levels at the same score."}
+
+The relationship between the score and the moves needed isn't a straight line. For ordinary levels, the average moves needed
+climb slowly, from 11 for the lowest scores to 30 for scores of 60
+to 80, then jump to about 42, and the higher the score, the wider the
+spread. The islands sit above the rest. At the same score, they need
+1.7 times the moves of ordinary levels. Ranked against moves needed,
+the hand-weighted score gets a correlation of 0.61. That's the
+picture we had on Crazy Cake Swap, two ratings of every level that are
+clearly related, just not by a straight line.
+
+As with my Tetris agent, the next step is to learn the weights. At each
+step, a ridge regression fits the features to the log of the average moves needed, and
+every level is scored by weights fit without it or any variant of the same
+level. @tbl-eval-steps shows how each step ranks the levels.
+
+| Features | Rank correlation with moves needed | Islands need this many times the predicted moves |
+|:--|--:|--:|
+| Goal work | 0.01 | 1.98 |
+| + Colors and playable cells | 0.82 | 1.58 |
+| + Valid swaps at the start | 0.82 | 1.59 |
+| + Power-up-only work | 0.85 | 1.45 |
+| + Best one-move score | 0.85 | 1.42 |
+
+: How the evaluation function ranks 285 Gem Garden levels and variants by the average moves they need, as features are added. Each level is scored by weights fit without it or its variants. Simulated data, 100 bot plays a level at a typical new player's skill. {#tbl-eval-steps}
+
+The first step is the surprise. The obvious feature, how much there is to do,
+ranks the levels almost at random, with a correlation of 0.01. Within one
+color count it does matter, with correlations near 0.38 to 0.43, but the
+levels with five colors ask for fewer hits, 47 on average against
+54 for four colors, and still take more moves. The number of colors
+swamps the goal. Adding colors and playable cells lifts the correlation to
+0.82.
+
+Valid swaps add nothing on top of that. On their own they rank the levels
+well, with a correlation of 0.54 in the direction you'd expect,
+fewer swaps and more moves needed, but the number of swaps mostly follows
+from the number of colors, which the function already knows. The bot's
+best one-move score doesn't help either, which fits how match-3 games
+play. The first move of a level matters little next to the 20 or 30 that
+follow it.
+
+Power-up-only work is the step that counts, and it's the one aimed at the
+islands. It lifts the correlation to 0.85, and it moves the islands toward the line, though not onto it (@fig-difficulty-eval). After every
+step, the islands still need 1.4 times the moves the function
+predicts, against an error of about 20% for the other levels, in
+either direction. That's the same failure we saw on Crazy Cake Swap. A
+feature can count the hits only power-ups deliver, but how fast a player
+gets those power-ups depends on cascades and on how the board refills,
+and a reading of the starting board can't see either.
+
+![The evaluation function's predicted moves against the average moves each level needs, before and after the power-up-only feature. Orange points are islands. The dashed line is a perfect prediction. Simulated data, 285 levels, 100 bot plays each.](../assets/difficulty-eval.png){#fig-difficulty-eval fig-alt="Two log-scale scatter plots of predicted moves against moves needed. Most levels sit along the dashed diagonal. The orange island points sit above it in both panels, needing more moves than predicted, a little closer to the line in the second panel."}
+
+The evaluation function has a second limit. Across the whole pool, the function ranks levels
+well, because the pool is varied on purpose. On the 50 levels Gem Garden
+ships, which a designer already made similar to each other, it ranks their
+win rates with a correlation of only 0.40. An evaluation function
+is good at throwing out the candidates that are clearly too easy or too
+hard. It's poor at ordering the ones that survive. That's why the Crazy
+Cake Swap team treated its ratings as a guideline and left the final call
+to playtesting, and it's why the rest of this chapter measures difficulty
+from play.
+
+## What Raw Win Rates Hide
+
+The simplest measure of a level's difficulty from player data is its win
+rate, the share of attempts that win. Gem Garden's telemetry has every
+attempt from @sec-simulating-players's 100,000 reference installs, with
+3,386,072 attempts on levels 1 to 50.
+
+The simulator also knows each level's true difficulty. We define it as
+the chance that a typical new player, at the median starting skill of
+0.208, wins the level on an attempt. That's the number a designer means by
+"how hard is this level," and the bot's win rate at that skill gives it
+exactly.
+
+Raw win rates tell a different story (@fig-difficulty-gap). They overstate
+a new player's chance by 7 points on levels 1 to 10 and by
+17 points on levels 31 to 50, and the gap grows as players go
+further.
+
+![Each level's win rate over the attempts players made, against a typical new player's true chance of winning it. Simulated data, 100,000 installs.](../assets/difficulty-gap.png){#fig-difficulty-gap fig-alt="A line chart over levels 1 to 50. The orange line, the win rate over the attempts players made, sits above the blue line, a typical new player's true chance, on almost every level, and the gap widens on later levels."}
+
+There are two usual suspects. The first is selection. Only the players who
+got through level 30 attempt level 31, and they might be better than
+average. In Gem Garden, that effect is small. 24% of installs reach
+level 50, and the players who attempt it have a starting skill of 0.236
+against 0.231 for all installs. Players in this simulator don't quit
+because they're bad at the game. They quit because they're frustrated or
+bored, and both happen at every skill.
+
+The second is practice, and it's the big one here. Players get better as
+they play. By level 10, the average player attempting it has made
+17 attempts, and by level 50, 81. Raw win rates measure
+how hard a level was for the players who reached it, with all that
+practice behind them. When we compute each attempt's true chance at the
+player's skill at the time, the raw win rate matches it within
+0.5 points on every level. Raw win rates aren't wrong, then, but they answer a different question from the one the designer asked.
+
+## Levels and Players on One Scale
+
+To ask how hard a level is for a new player, we need to separate the level
+from the players who attempted it. Item response theory does this. It
+comes from educational testing, where the same problem shows up with
+questions and students, and its simplest form is the Rasch model. Each
+player has a skill and each level a difficulty, on one scale, and the
+chance of a win depends only on the gap between them:
+
+$$P(\text{win}) = \frac{1}{1 + e^{-(\theta_{\text{player}} - b_{\text{level}})}}$$
+
+A level attempted mostly by strong players then gets credit for that,
+because their skills are in the model too. Practice fits in the same way,
+as one more term, a weight on the log of each player's attempts so far.
+Fitting all of it takes alternating Newton steps over the
+3,386,072 attempts, one for the players, one for the levels, and one for
+practice.
+
+| Measure | Rank correlation with the truth | Mean error (logits) |
+|:--|--:|--:|
+| Raw win rate | 0.924 | 0.166 |
+| Rasch model | 0.942 | 0.150 |
+| Rasch model with practice | 0.948 | 0.144 |
+
+: How three measures of each level's difficulty compare with a typical new player's true chance, on levels 1 to 50. Simulated data, 100,000 installs. {#tbl-difficulty-grades}
+
+Each step helps (@tbl-difficulty-grades). The Rasch model with practice
+ranks the levels best, with a correlation of 0.948, and it learns
+that practice matters, with a weight of 0.26 on the log of attempts
+so far. The gains look small because the 50 levels differ a lot, so even
+raw win rates put them in roughly the right order. They matter on the
+levels that are close, which are the ones designers argue about.
+
+King does something similar at a much larger scale. It profiles players by
+their wins, losses, and attempts, and its data scientists have said a
+player's skill can be captured within weeks or months, in the same GDC talk
+the next section draws on. Skill
+estimates like these are also how @sec-calibrating-the-simulator will fit
+the simulator's players to real ones.
+
+The same model checks the labels in the level files. Gem Garden's level 12,
+the level @sec-data-science-for-games used to introduce the analytics loop
+and @sec-experiments tested with three more moves, is tagged "hard." For a
+new player, it's the 6th easiest of 50, with a true chance of
+69% a try. The levels tagged hard have an average true chance of
+57%, and those tagged super hard 35%. A tier is a
+designer's intent. Only measurement says whether the level delivers it.
+
+## Is Hard Bad?
+
+Hard levels cost players, and the obvious reading of a difficulty chart is
+that the hardest levels should be fixed first. Candy Crush Saga's level 65
+is the famous case. It was meant to be the game's final level and was made
+especially hard, and at King's 2024 GDC talk, Xavier Guardiola said it
+became the level that made the most revenue ever, and also the one that
+caused the most churn.[^c18-king65] It was one of the first levels King A/B
+tested after launch. Making it harder raised conversions in the short term,
+and making it easier kept players longer. King's level designers later
+tuned it with data until players enjoyed it.[^c18-kang]
+
+Gem Garden shows the same tradeoff (@fig-difficulty-hard-bad). The
+hardest quarter of its levels loses 3.1% of the players who reach
+them, against 2.5% for the easiest quarter, and brings in
+49% of the revenue from 26% of the levels. Some of that
+revenue comes from an assumption, since the simulator's players buy mostly
+when they run out of lives, but the shape matches what King found.
+
+![By quarter of true difficulty, the share of players who reach a level and quit there, and the revenue spent there for each player who reaches it. Simulated data, 100,000 installs.](../assets/difficulty-hard-bad.png){#fig-difficulty-hard-bad fig-alt="Two bar charts by quarter of level difficulty. On the left, the share of players who quit there is a little higher for the hardest quarter than the easiest. On the right, revenue per player is far higher for the hardest quarter than for the rest."}
+
+Hard isn't the same as bad, and easy isn't the same as good. Of the
+players who quit on the hardest levels, 26% left out of frustration.
+On the easiest levels, 14% of quits came from boredom, which a
+difficulty chart doesn't show at all. Jan Wedekind, who leads central
+insights at King, has said difficulty and fun are entangled, which is why
+King measures fun separately, combining how long players take to pass a
+level with how long they take to give up on it. King uses those measures
+to find its 100 least fun levels and fix them, a process it repeats across
+its games. Wedekind's summary was blunt: "retention always wins."
+
+That's a question for an experiment, not a chart. @sec-experiments showed
+how to test a change like level 12's, and @sec-tuning-difficulty uses
+these measures to look for the difficulty that keeps players playing.
+
+## Frontier Methods
+
+The evaluation function in this chapter reads a level once. The frontier
+is bots that play like people and predict human pass rates directly.
+Pointers to the state of the art:
+
+- **Search-based bots for pass rates.** Erik Poromaa's thesis with King
+  used Monte Carlo tree search to play Candy Crush levels and predict their
+  average human success rate.[^c18-poromaa]
+- **Personas as evolved evaluations.** Mugrai, Silva, Holmgård, and
+  Togelius evolved the evaluation function of a tree search agent to
+  imitate different playstyles in a match-3 game.[^c18-mugrai]
+- **Learning curves in the measure.** Isaksen and Nealen showed with survival
+  analysis on millions of plays that players learn, so a measure of
+  difficulty that ignores practice misreads it, the same lesson as the
+  Rasch model with practice here.[^c18-isaksen]
+
+@sec-playtesting-bots-i and @sec-playtesting-bots-ii build bots like these
+for Gem Garden.
+
+## First-Time Pitfalls
+
+**Raw win rates as difficulty.** They measure how hard a level was for the
+players who reached it, with their practice behind them. Use a model that
+puts levels and players on one scale.
+
+**Averages without the spread.** Two levels with the same average moves
+needed can have very different win rates at the same limit. Look at the
+whole distribution.
+
+**A static rating as the final word.** An evaluation function is a cheap
+screen for generated levels. It misses what depends on play, like islands
+that only power-ups can break, so playtest the levels that pass it.
+
+**Tiers nobody checks.** A label in a level file is a designer's intent.
+Gem Garden's level 12 is tagged hard and plays easy.
+
+**Reading every hard level as a problem.** Hard levels can bring in most of
+the revenue and lose few players. Measure quits, their reasons, and fun
+before fixing them, and test the fix.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Measure every level's difficulty three ways and grade each against the
+truth:
+
+```
+docker compose run --rm try 18
+```
+
+It simulates 20,000 installs and fits the Rasch models (under a minute),
+then plays about 175 levels and variants 40 times each with no move limit and
+grades the evaluation function step by step (about two minutes). Try
+adding a feature of your own to `features()` in `code/ch18/evaluation.py`.
+Can you find one that brings the islands to the line?
+
+*Status: runs today with Docker, in about 2 minutes in the
+cloud. Tested with numpy 2.4.6, pandas 3.1.2, and scipy 1.17.0.*
+:::
+
+## Conclusion
+
+Difficulty is a relationship between a level and its players, and every
+way of measuring it sees part of that relationship. A rating from the
+starting board is nearly free. Gem Garden's evaluation function ranked
+285 levels and variants by the moves they need with a correlation of
+0.85, but islands needed 1.4 times the moves it predicted, and it
+ordered the shipped levels poorly. It's a screen for a generator's candidates, the way
+Crazy Cake Swap used its ratings.
+
+Simulated play gives the full spread of moves, and the move limit turns
+that spread into a win rate. Player data gives the truth about players,
+once levels and players are measured together. Raw win rates overstated a
+new player's chance by up to 17 points, and a Rasch model with
+practice ranked the levels best.
+
+Hard levels weren't the problem they look like. Gem Garden's hardest
+quarter cost a few more players and brought in about half the revenue,
+and King's level 65 tells the same story at scale.
+
+Next, we use these measurements to make the simulator's players behave
+more like real ones.
+
+[^c18-lilys]: Jeppe Theiss Kristensen, Arturo Valdivia, and Paolo Burelli (Tactile Games), "Statistical Modelling of Level Difficulty in Puzzle Games," 2021. <!-- https://arxiv.org/abs/2107.03305 -->
+
+[^c18-dataflow]: Ben Weber, "Scaling Game Simulations with DataFlow," Towards Data Science, August 4, 2018. <!-- https://medium.com/data-science/scaling-game-simulations-with-dataflow-172926612d50 -->
+
+[^c18-tetris]: Niko Böhm, Gabriella Kókai, and Stefan Mandl, "An Evolutionary Approach to Tetris," MIC 2005. For the whole history, see Simón Algorta and Özgür Şimşek, "The Game of Tetris in Machine Learning," 2019. <!-- https://arxiv.org/abs/1905.01652 -->
+
+[^c18-salt]: Summoning Salt, "The History of Tetris World Records," YouTube, May 14, 2024. <!-- https://www.youtube.com/watch?v=iYJC4QYmdog -->
+
+[^c18-king65]: "How King defines a 'good' Candy Crush Saga level, and constantly prunes the bad ones," Mobilegamer.biz, on Jan Wedekind and Xavier Guardiola's GDC 2024 talk "Sugary Statistics." <!-- https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/ -->
+
+[^c18-kang]: "How King uses magic and data to find the fun in Candy Crush," PocketGamer.biz, on Jeremy Kang's GDC Europe 2016 talk. <!-- https://www.pocketgamer.biz/king-on-finding-the-fun-in-candy-crush -->
+
+[^c18-poromaa]: Erik Ragnar Poromaa, "Crushing Candy Crush: Predicting Human Success Rate in a Mobile Game using Monte-Carlo Tree Search," master's thesis, KTH, 2017. <!-- http://urn.kb.se/resolve?urn=urn:nbn:se:kth:diva-206595 -->
+
+[^c18-mugrai]: Luvneesh Mugrai, Fernando de Mesentier Silva, Christoffer Holmgård, and Julian Togelius, "Automated Playtesting of Matching Tile Games," IEEE Conference on Games, 2019. <!-- https://arxiv.org/abs/1907.06570 -->
+
+[^c18-isaksen]: Aaron Isaksen and Andy Nealen, "Comparing Player Skill, Game Variants, and Learning Rates Using Survival Analysis," AIIDE 2015. <!-- https://ojs.aaai.org/index.php/AIIDE/article/view/12846 -->

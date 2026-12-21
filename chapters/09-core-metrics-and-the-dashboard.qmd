@@ -27,6 +27,8 @@ out/ch09/dashboard.html as of Feb 3, taken with Playwright, and its
 smallest text prints below 7 pt, as screenshots do. Ch 7's note that no
 public source names EOS is out of date; update it with these sources. -->
 
+This chapter defines Gem Garden's core metrics once, as code, so that every report computes them the same way. It starts with the golden metric and checks candidates for it against the simulator's truth. Then it defines the standard free-to-play metrics and builds the user walk that explains why DAU moved. It ends with dashboards: the tools I've used, what Gem Garden's dashboard shows, and the operational dashboards engineering uses to keep the game running.
+
 When I worked at Zynga, Mark Pincus had a name for the one number that
 said whether players were engaged. He called it the golden metric, and it
 was a single atomic action, chosen for each game. In Zynga Poker it was hands played,
@@ -59,18 +61,12 @@ metric, even if nobody called it that.
 The three look different (@fig-golden-metrics). Zynga counted an action,
 Twitch counted a view that lasted, and EA counted days. What they have in
 common is that each company decided, once, what engagement meant, wrote
-it down as something countable, and then used the same number
-everywhere. That's what this chapter is about. A game's core metrics are
+it down as something countable, and then used the same number everywhere. Defining metrics once and using them everywhere is what this chapter is about. A game's core metrics are
 only useful if every report, notebook, alert, and experiment computes them
 the same way, and the way to get there is to define them once, as code,
 and build everything else on the definitions.
 
-We start with the golden metric and check candidates for Gem Garden's
-against the simulator's ground truth. Then we define the standard
-free-to-play metrics, build the user walk that explains why DAU moved, and
-put the definitions in code. Finally, we look at dashboards: the tools
-I've used, what Gem Garden's dashboard shows, and the separate kind of
-dashboard that engineering uses to keep the game running.
+
 
 ## Choosing a Golden Metric
 
@@ -131,16 +127,14 @@ the opposite. Players clear them on the first try, attempts fall, and the
 game may be better for it. So Gem Garden never reads its golden metric
 alone. Session days can't be raised by making levels harder, and the win
 rate, wins divided by attempts, shows whether more attempts came from
-more play or more failure. Both come from the same `player_days` table.
-@sec-experiments returns to this when a change is tested.
+more play or more failure. Both come from the same `player_days` table. @sec-experiments returns to this, when three more moves on level 12 do exactly what this paragraph warns about.
 
 ## Core Metrics
 
 Most free-to-play games report the same handful of metrics. Each one
 needs a definition precise enough that two analysts computing it get the
 same number (@tbl-core-metrics). The definitions below are Gem Garden's,
-and the values are from day 30 of the reference simulation, its last day
-of new installs.
+and the values are from day 30 of the reference run, its last day of installs.
 
 | Metric | Definition | Day 30 |
 |---|---|---|
@@ -266,8 +260,7 @@ METRICS = {
 One function turns any set of definitions into a query, by day and
 optionally by a breakdown such as platform or country. The dashboard, the
 table by country, and the notebooks in later chapters all call it, so
-DAU by country adds up to DAU, and ARPDAU on the dashboard is ARPDAU in
-the analysis:
+DAU by country adds up to DAU, and every ARPDAU in the book agrees:
 
 ```python
 q = metric_query(["dau", "arpdau"], by="platform")
@@ -389,7 +382,7 @@ covers what consent allows.
 
 Anonymous players are counted, but by install, not by person. As
 @sec-identity showed, that makes retention look worse than it is, and
-it's the reason to say on the dashboard which level a metric counts.
+it's why the dashboard should say which level each metric counts.
 
 ## Frontier Methods
 
@@ -424,7 +417,7 @@ Pointers to the state of the art:
 - **Gross revenue in ARPDAU.** The store's share is a large fraction of
   every purchase. Use net revenue, and say so on the dashboard.
 - **Treating yesterday as final.** Late events keep arriving for days.
-  Mark recent numbers as provisional.
+  Mark the most recent days as provisional.
 - **Dashboards whose queries can't be found.** A number nobody can
   trace is a number nobody can check.
 - **Comparing ops counts to DAU.** Players online now and daily actives
@@ -459,20 +452,13 @@ tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 
 ## Conclusion
 
-In this chapter, we defined Gem Garden's core metrics once, as code. A
-golden metric says whether players are engaged; Zynga counted an action,
-Twitch a view that lasted, and EA days of play, and on the simulator,
-session days in the first week predicted which players stayed better than
-any count of play, while revenue barely beat chance. DAU, MAU, retention,
-ARPDAU, conversion, and ARPPU each hide decisions about what counts as
-active, whose day, installs or people, and gross or net, and the user
-walk explains why DAU moved. Every report reads the same definitions, so
-the dashboard, notebooks, and alerts agree. Dashboard tools come and go,
-but definitions and visible queries last, and the operational dashboards
-that keep the game running are a separate system, owned by engineering.
+A game's core metrics are only useful if every report computes them the same way, so Gem Garden defines them once, as code, and the dashboard, notebooks, and alerts all read the same definitions.
 
-Defining metrics is the start of governing data. Next, we cover lineage,
-data quality, and privacy: who can see what, how we know a table is
+The golden metric comes first. Zynga counted an action, Twitch a view that lasted, and EA days of play. On the simulator, session days in the first week picked out the players who stayed better than any count of play, and revenue barely beat chance. Gem Garden still uses level attempts as its golden metric, because designers can act on it, and reads it next to session days and the win rate.
+
+The standard metrics, DAU, MAU, retention, ARPDAU, conversion, and ARPPU, each hide decisions about what counts as active, whose day, installs or people, and gross or net. The user walk explains why DAU moved. Dashboard tools come and go, and I've used most of them. What lasts are the definitions, and queries anyone can see. The operational dashboards that keep the game running are a separate system, owned by engineering.
+
+Defining metrics is only the start of governing data. The rest is lineage, data quality, and privacy: who can see what, how we know a table is
 right, and how a player's data is deleted from every layer.
 
 [^c09-eos]: Anshul Dhawan, "Experimentation & Optimization Service," project page, 2014 to 2017. <!-- https://anshuldhawan.com/projects/experimentation-service/ -->

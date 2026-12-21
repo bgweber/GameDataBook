@@ -1,7 +1,8 @@
 # CLAUDE.md: notes for writing this book
 
 Context for an AI agent picking up work on this book. It's for the author
-and agents writing the book, not for readers. Read it all before editing.
+and agents writing the book, not for readers. Read it all before editing,
+starting with "Start here" under the status table.
 (A reader-facing AGENTS.md, like the AdtechBook's, comes later, once there is
 code for readers to run.)
 
@@ -54,6 +55,11 @@ reference for every style and build question).
 | Ch 12, Funnels and the First-Time User Experience | First draft (Dec 18) | Ben's Sunset Overdrive story (telemetry from the vertical slice, Xbox One pipeline, arena encounter, playtests and telemetry confirmed players weren't using traversal as intended, constrained early areas, x/y/z of jumps and heartbeats in playtest builds only, paths vs Ryse's heatmap, interactions used vs areas reached), Jet Grind Radio via Drew Murray, Fable II's trail and Hopson's quoted line; numbers from `code/ch12/ftue.py` (`out/ch12/ftue.json`); figures from `ch12_figures.py`; `try 12` |
 | Ch 13, Mixed Methods | First draft, revised Dec 18 | Ben's *Ryse* story told in full (Crytek's launch deadline, research alone not enough, Microsoft test engineers getting the telemetry hooks in, the heatmap that got the spike fixed; Sunset Overdrive dropped); survey and drop-off on simulated players from `code/ch13/research.py` (`out/ch13/research.json`, survey figure from `ch13_research_figures.py`); segment profile still stand-in; `try 13` |
 | Ch 14, Retention and Churn | First draft (Dec 18) | Ben's SOE story (Sonamine replaced by an in-house churn model in DC Universe Online, paired with a membership conversion model, discount offers by email and in-game message, a simplified uplift model), AutoModel limited to churn, first purchase, and repeat purchase, Madden from the paper only; every number from `code/ch14/retention.py` (simulator in memory, `out/ch14/retention.json`); figures from `ch14_figures.py`; `try 14` |
+| Ch 15, Segmentation and Anomaly Detection | Drafted (Dec 19; Ben approved; groups called personas) | Ben's EA personas and Madden archetypes (2017 TDS post), Madden and FIFA groups, Zynga segments in the experimentation stack and the slots team's autoencoder (Game Developer, 2020; exploits and black markets are Ben's account); segments are for the studio, not the player; every number from `code/ch15/players.py` (`out/ch15/players.json`, 100,000 installs, 200 each of bots, double grants, tampered clients from `sim/gemsim/cheats.py`); figures from `ch15_figures.py`; `try 15`; pending questions in the chapter's top comment |
+| Ch 16, Player Features at Portfolio Scale | Drafted (Dec 19; Ben approved) | AutoModel from Ben's 2019 posts, scores into EOS and ads for low first-purchase scores (Ben), Rovio and King as public parallels; features generated as SQL from the contracts, a small feature store, the point-in-time leak, champion and challenger, scores published to Ch 7's server; the daily reward as a feature launch (`gemsim --daily-reward-day`, new contract `daily_reward_claimed`, feature: simulated); Aarki's two-tower model and player2vec in Frontier Methods, pointing to the AdtechBook; numbers from `code/ch16/features.py` on `lake_ch16` (20,000 installs); `try 16`; pending questions in the chapter's top comment |
+| Ch 17, Experiments | Drafted (Dec 19; Ben's questions answered) | Pincus at Stanford (2009) opening; GSN, Greer, the CUPED paper, Darley, Knopf for standard practice; Ben's stories: Twitch mobile web chat test (read-only chat, logged-out users, bucketing mismatch, logged groups, no shift), Twitch staged rollouts (Jan 2017 post, July 2017 overhaul), Zynga Poker 2014 overhaul and late-2021 Unity move, Chartboost champion and challenger (matched cohorts, standardized bootstrap, overwhelming support across apps); every number from `code/ch17/experiments.py` (simulator in memory, `out/ch17/experiments.json`); level 12 rates from `code/ch17/level12_moves.py`; figures from `ch17_figures.py`; `try 17` |
+| Ch 18, Measuring Difficulty | Drafted (Dec 20) | Crazy Cake Swap opening (Ben's account; no further CCS details), Ben's Tetris and Dataflow story, King's level 65; evaluation function built for Gem Garden (`code/ch18/evaluation.py`: 285 levels and variants incl. islands, five feature steps, ridge on log moves, grouped CV), plus `difficulty.py` (raw, Rasch, practice, hard vs bad). Body generated from `scripts/chapter_text/ch18_body.md` (`build.py 18`); `try 18` about 2 minutes |
+| Ch 19, Calibrating the Simulator | Drafted (Dec 20) | Ben's DSP p_spend calibration story (20-bucket curves, bots, creatives, champion and challenger); fits six trait settings to twelve telemetry statistics by simulated moments with a quadratic emulator (`code/ch19/calibrate.py`), grades recovery against a hidden population, p_spend calibration and a mismatched-creative shift, and predicts Ch 17's start booster. `make_players` takes `traits=` and `campaigns=` (defaults unchanged, checked by hash). Body generated from `scripts/chapter_text/ch19_body.md` (`build.py 19`); `try 19` about 2 minutes |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
 
@@ -65,10 +71,68 @@ lake's pipeline (bronze to silver to gold, `code/ch08/pipeline.py`) runs on
 the simulator's events and on the server's lake (Dec 17). The web edition publishes from
 `main` so readers can give feedback as chapters land.
 
-Good next chapters: 5 can now use real simulator events, and 14 (retention
-and churn) and 17 (measuring difficulty) can build on the simulator. Others
-that don't depend on new code: 31 and 32 (team and function), 6 (identity),
-10 (governance), 24 (experiments).
+### Start here: handoff to a new session (Dec 20, 2026, evening)
+
+Ben is continuing the book in a new session. Read this section first, then
+the rest of the file.
+
+- **Where things stand.** Chapters 1 to 19 and 27 are drafted; 20 to 26
+  and 28 to 33 are outlines (placeholder callout plus planning notes in a
+  hidden comment). The PDF renders to 284 pages with no warnings and no
+  leaked notes. All of this work is uncommitted on branch `ch15` (HEAD
+  `edadd32`, "Version 0.1.2"); Ben commits it himself.
+- **Next:** Ch 20, Tuning Difficulty, but only when Ben asks. Its planning
+  notes already hold his worked target (80% on the first 10 levels) and
+  the caution to tune only after calibrating (Ch 19). Talk through his
+  stories and the plan before building.
+- **What Ben decided on Dec 20.** Fill out the whole book before the
+  cross-cutting passes. In particular, the **game analytics thread** (tie
+  each chapter back to the game decision it serves and who owns it) waits
+  for the full draft and is done in one pass with the reader feedback
+  under "Final cleanup". Don't add it to drafted chapters now. Ben's
+  order: text first, then the simulator and engine pass, then every Try
+  it once the book is code complete; Try it runs on his laptop wait for a
+  book draft.
+- **Dec 20's editorial pass over Ch 1 to 19 and 27** (done): openings
+  rewritten so the first paragraph says what the chapter covers (Ch 17
+  excepted), conclusions that open with the main point, about 55 leaning
+  sentences rewritten, comma-heavy sentences split, runts fixed, and
+  thread links between chapters (Ch 1, 9, and 11 to Ch 17; Ch 4 and 15;
+  Ch 16 to 9 and 15; Ch 15 to 3; Ch 12 to 9). The rules behind it are in
+  "Writing rules" below.
+- **Template-filled chapters.** Ch 17, 18, and 19 have bodies generated
+  from templates in `scripts/chapter_text/` so every number comes from a
+  run. Edit `chNN_body.md`, then `python scripts/chapter_text/build.py NN`
+  from the repo root (`--check` reports drift without writing). The text
+  above the BODY note in each chapter (title, sourcing, planning notes) is
+  edited in the .qmd directly. Inputs are the reference runs in `out/ch17`,
+  `out/ch18`, and `out/ch19` (gitignored; regenerate with the chapter's
+  `code/chNN` scripts as WALKTHROUGH.md says: about 16, 6, and 8.5
+  minutes). Earlier chapters were filled by hand or by scripts that no
+  longer exist; refresh those numbers by hand from their JSON.
+- **Checks after every render** (`quarto render --to pdf`):
+  `python scripts/checks/pdf_checks.py` reports runts, leaked hidden notes
+  (must be 0), and each chapter's first page. About 39 runts remain, all
+  in tables, a URL, or Sources lists, which are exempt.
+  `python scripts/checks/prose.py chapters/NN-*.qmd` prints a chapter's
+  prose without notes or code, for a reading pass.
+- **Open questions for Ben from Dec 20:** Ch 18, whether to add the Ryse
+  spike or a hard level players loved, whether to keep the island and
+  variant pair in the spread example (an ordinary pair gives 52% against
+  39%), and storms staying out of the evaluation function. Ch 19, the
+  Zynga side of LTV modeling, and whether EISBot's pro-trained models
+  misread ladder play (for Ch 22). Ch 22's "Case-Based Goal Formulation"
+  (AAAI 2010) citation is unverified. Ch 3's Try it says the copy "fails
+  early in the first golden replay"; confirm the move number when `try 3`
+  next runs.
+- **Ch 19 names no company** for the DSP story ("a DSP I worked on"; Ben,
+  Dec 20).
+- **Delivery in earlier sessions.** Earlier sessions ran in a cloud
+  workspace and copied files onto Ben's machine; a session working in the
+  repo directly edits files in place. Either way, never run git commands
+  that change the repo (no commit, push, branch, pull, fetch, or stash).
+  Read-only git (status, log, diff) is fine.
+
 
 ### Session handoff: Ch 7's server (Dec 17 to 18, 2026)
 
@@ -121,6 +185,118 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   with Python converting to CRLF (the repo stores LF; Ben's Windows git
   converts), then delete the zip. Compare with `git diff
   --ignore-cr-at-eol`; plain `git diff` in the VM shows whole files.
+
+### Part III wrap-up (Dec 19, 2026, evening)
+
+- Ben approved Ch 15 and 16 as drafted. Ch 15's groups are **personas**
+  (segmentation stays the method; Zynga's production story keeps
+  "segments"); figure labels and `try 15` output follow. Ch 13's "Keeping
+  Humans in the Loop" now tells the Halo 3 sniper rifle story in full
+  (Ben: "go all in"), from the GDC Vault overview, David Sirlin's write-up
+  (Game Developer, Mar 16, 2010), and Alexx Kay's session notes; it ties
+  Griesemer's 10% rule to Ch 17's minimum detectable effect.
+- Ch 17's level 12 experiment starts on day 14, as `server/config/v2.json`
+  says; numbers refilled from the rerun.
+- Ch 17 (Dec 20, Ben: "add it"): new sections "How Many Players a Test
+  Needs" (formula; attempts 33,612, active days
+  22,266, revenue 976,470 players a group for a 5% change) and "A
+  t-Test or a Bootstrap?" (coverage of 95% intervals over 400 reruns at 250,
+  1,000, 5,000 a group: revenue t 91.0/93.5/93.5%, bootstrap 85.5/91.0/92.8%;
+  attempts about 95%). Lesson: the t-test is the default for differences in
+  means; the bootstrap doesn't rescue small samples from long tails; use it
+  for estimates without a simple standard error. From
+  `code/ch17/planning.py` (`out/ch17/planning.json`); the old claim that
+  the bootstrap is safer with a few thousand players was wrong and is gone.
+
+### Ch 17, Experiments (Dec 19, 2026)
+
+- **Ben's decisions and stories:** all in the chapter's top comments
+  (opening with Pincus; the staged-rollout section combining the 2014
+  Zynga Poker overhaul and the late-2021 Unity move; Twitch's overhaul and
+  method; the mobile web chat test, read-only, Twitch's backend as the
+  "server"; Chartboost). The ad-frequency test moved to Ch 24.
+- **Simulator changes (sim/gemsim/play.py), off by default:**
+  `level_change` (a level's extra moves and the win-rate change the bot
+  measured, `sim/data/level12_plus3.csv` from `code/ch17/level12_moves.py`,
+  1,000 paired games per skill, stamped) and `client` (a build reaching the
+  store on a day; eligible players update at a session with chance
+  `habit`, from their own stream; with `effect`, attempts per session
+  times 1 + lift + novelty x exp(-days/novelty_days)); `Log.updates`.
+  Base output hashed identical on 1,500 players.
+- **Code:** `code/ch17/experiments.py`, 100,000 installs, seed 4, ten runs
+  in memory (base; level12; three pairs reseeded at the release, base_r
+  and client_r; base_7 and offer_7 reseeded at day 7, Ch 14's booster).
+  Habits: auto-updaters 0.9 a session, others 0.15, auto share rising with
+  play_days. Client lift 0.08, novelty 0.25, 3 days. About 16 minutes.
+- **Numbers (reference):** level 12 (launch day 14): 3,174 and 3,231 exposed; attempts on
+  level 12 true -7.4%, estimate -0.107 vs true -0.095; 14-day
+  attempts true -0.26%, MDE 6.6%; peeking 5.2% at end vs
+  30% ever; rollout test 1,319, control 16,873, naive 27.8%, DiD
+  19.6% (14.2 to 25.2), true 10.8%, placebo +2.59 (0.46 to
+  4.72), weeks true 13.4% then 7.1%; booster revenue true
+  $-0.078, estimate $-0.075, CUPED width 0.952, attempts CUPED width
+  0.871; top 1% = 83.9% of revenue.
+- **Ben's answers (Dec 19, evening), applied; chapter marked drafted:**
+  keep the rollout overshoot and call out the bias; the July 2017
+  overhaul's test was inconclusive and the rollout was a product decision
+  (data science recommended building toward the platform's long-term
+  goals); Chartboost affinity = advertiser by publisher app matrix from
+  the co-installs behind the AdtechBook's GloVe clusters, both over either
+  (Jaccard); "overwhelming support" instead of 70%; "late 2021" with no
+  "my recollection."
+- **Editorial pass (threads):** Ch 5 (exposure event now sent for the
+  level 12 experiment), Ch 6 (Twitch mobile web, logged-out users and
+  experiment groups), Ch 7 (assigning in two places broke a Twitch test),
+  Ch 12 (ship builds to a few players first); Ch 17 ties back to Ch 1 and
+  13 (level 12 loop), Ch 9 (golden metric guardrails, Twitch's metric
+  counting logged-out viewers), Ch 12 (crash in one build), Ch 14 (booster,
+  sleeping dogs), Ch 15 (segments), Ch 16 (champion and challenger, scores
+  into experiments).
+
+### Ch 15 and 16 drafts (Dec 19, 2026, Ben away; his plan that morning)
+
+- **Simulator:** `sim/gemsim/cheats.py` (Ch 15): `inject(log, players,
+  seed, share)` rewrites players after a run as bots (machine-speed
+  moves), double grants (every level_reward paid twice), and tampered
+  clients (a first-try win reported at every level they retried; hidden
+  attempts and their lost lives dropped); balances recomputed; returns
+  labels. Nothing calls it by default. `daily_reward` option in
+  `simulate_player` and `gemsim --daily-reward-day N` (Ch 16): coins for
+  the first session of each day from day N, by streak
+  (`DAILY_REWARD_COINS`), `log.rewards`, a new server event
+  `daily_reward_claimed` and coins_changed reason `daily_reward`. Off by
+  default; base output byte-identical (1,500 players hashed against the
+  old code). `events/validate.py` accepts `feature: simulated`.
+- **Engine module:** the cloud venv's `match3` was rules v9; rebuilt with
+  maturin at v10 for Ch 15's replay check. The Docker image builds it from
+  `engine/`, so no change there.
+- **Ch 15 reference (100,000):** segments 43% regulars, 31% quick leavers
+  winning, 21% quick leavers stuck, 5% spenders with 98% of revenue;
+  silhouette favors k=3 (0.35) over 4 (0.31), ARI 0.99; skill 20%,
+  patience 1% explained. Autoencoder (MLP 8-3-8) worst 1%: bots 47%,
+  double grants 98%, tampered 8%, 695 of 1,000 flagged fair. Ledger 195 of
+  200 double grants (5 never won), speed 200 bots, replay 0 of 298
+    tampered wins pass and 300 of 300 honest. Typical players and the
+  flag-share curve (0.25% flagged: 90% precision, 38% recall; 5%: 8%,
+  65%) added in the expansion. About 3.5 minutes.
+- **Ch 16 reference (lake_ch16, 20,000):** 58 features from 6 events,
+  64 after the reward (enum values nobody has sent are skipped, so
+  coins_changed's daily_reward reason is the sixth new feature); churn
+  0.757 to 0.820 with the six, first purchase 0.781 to 0.784; hand-built
+  7 features 0.743 churn, 0.708 FP; permutation importance led by the
+  daily-reward coin count (0.298), since it counts days played; leak
+  0.983 offline against 0.819 live (honest 0.862 and 0.820); 4,233 scores
+  published, 73% below 1%. Frames are sorted by install_id so boosted
+  trees give the same AUC on every run.
+- **Ben's answers (Dec 19, afternoon):** Madden features were game-mode
+  frequencies (modes and the PCA triangle's corners from the 2017 post's
+  figure); the slots vector was numeric counters, sums, and averages (bet
+  size, payouts, RTP); keep the segment names and four segments; Unity's
+  Personalized Placements (deprecated, worked until March 31, 2020)
+  replaces King in Ch 16; Ch 5's table lists `daily_reward_claimed` as
+  "Sim only." The slots autoencoder never went into production but helped the
+  game team find new types of problematic users; no need to name the game.
+  Still open: "segments" versus "personas."
 
 ### Ch 7, The Game Server (Dec 17, 2026)
 
@@ -1507,15 +1683,23 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - **Write to last.** Keep product names and versions out of the main text
   where possible. Avoid "currently", "the latest", and market-share numbers.
 - **Chapter shape: the AdtechBook's (Ben, Dec 14: "moving away from the
-  textbook idea").** An untitled opening that sets up the problem, usually
-  with a first-person story from Ben's work (see "Frontload Ben's
+  textbook idea").** An untitled opening whose first paragraph says
+  directly what the chapter covers, in order ("This chapter builds ...
+  It starts with ... It ends with ..."; Ben, Dec 20: the story-first
+  openings weren't directed enough), followed by a first-person story from
+  Ben's work. The one exception is Ch 17, Experiments, which opens with
+  Pincus's 2009 Stanford lecture because it's the bedrock of the chapter's
+  message; its overview paragraph comes after the opening stories (Ben,
+  Dec 20). The aim is a more structured, cohesive text, a slight move in
+  the textbook direction (see "Frontload Ben's
   experience"); topic sections; a walkthrough
   on Gem Garden where it fits; "First-Time Pitfalls" (bold-lead bullets)
   in hands-on chapters; a `{.callout-tip title="Try it on Gem Garden"}`
   with an italic *Status:* line saying what runs today, only where an
   exercise is worth it (see "Not every chapter needs an exercise"); "Conclusion" (prose
-  summary, "In this chapter, we ...", then a sentence leading into the next
-  chapter); footnotes. "Frontier Methods" stays where modeling is involved
+  summary that opens with the chapter's main point, not "In this chapter,
+  we ..." (changed Dec 20 for pacing), then a sentence leading into the
+  next chapter); footnotes. "Frontier Methods" stays where modeling is involved
   (see "Frontier Methods means the state of the art" below).
   Gone: "The question:", "What You Learned", "Hands-On", "Builds On", and
   "Portfolio Project". Ben's earlier work is cited in footnotes where the
@@ -1529,6 +1713,27 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   neighbor. Exception: the connections between parts and chapters (a
   chapter's closing lead-in to the next, a part's transition). A
   one-sentence lead-in to a list is fine.
+- **Every sentence stands on its own (Ben, Dec 20):** no short sentences
+  that lean on the one before for their meaning, such as "It didn't feel
+  right.", "I didn't say what the bots were for.", "It isn't the last.",
+  "They wouldn't have.", "Real ones don't.", or "It doesn't say why." Ben
+  finds them hard to read and calls them bad writing. Name the subject
+  ("Rating levels by the average missed something"), or join the thought to
+  the sentence it depends on ("A funnel says where players stop, but not
+  why."). Short sentences are fine when they make sense read alone
+    ("Most players are not very good.").
+- **Few commas per sentence (Ben, Dec 20):** a sentence with four or more
+  commas, outside a plain list, is hard to read. Split it into two or three
+  sentences, each with its own subject.
+- **No runts:** no paragraph or caption ends on a one-word last line in
+  the PDF. Check with `scripts/checks/pdf_checks.py`; table cells, URLs,
+  and Sources lists are exempt.
+- **Hidden notes never contain `<!--`.** A nested opener ends the note
+  early and prints the rest in the book; `pdf_checks.py` catches it.
+- **Don't put reactions in Ben's mouth.** Write what he did and what
+  happened. Say he was surprised, worried, or pleased only if he said so.
+
+
 - **Punctuation:** colons only for literal lists, never for general sentence
   structure. No em dashes. Serial (Oxford) comma in every list of three or
   more, Chicago style, including author lists and chapter titles. Leave
@@ -1817,6 +2022,9 @@ Docker Desktop and nothing else.
 - GitHub Actions (`.github/workflows/build-and-publish.yml`) publishes the
   web edition on every push to `main`, and the PDF and EPUB on `v*` tags or
   manual runs, attached to the release (same as the AdtechBook).
+- Template-filled chapters (17 to 19): `scripts/chapter_text/build.py NN`
+  rebuilds a chapter's body from `chNN_body.md` and the reference run in
+  `out/chNN/`. Checks on the rendered PDF: `scripts/checks/pdf_checks.py`.
 - Known Quarto quirk: `@sec-player-features-at-portfolio-scale` renders as
   "1". Write "Chapter 16" as plain text instead.
 - Engine: `cd engine && cargo test` runs rule tests and golden replays. If
@@ -1898,6 +2106,73 @@ Docker Desktop and nothing else.
   GDC talks despite the vendor ties.
 
 ## Final cleanup (before publishing)
+
+Ben's plan (Dec 19): text first, then a simulator and engine pass, then
+every Try it once the book is closer to code complete.
+
+**Scaling simulations (Ben, Dec 20):** note that Cloud Dataflow can run
+many more simulations in parallel (Ben's 2018 post "Scaling Game
+Simulations with DataFlow": seeds in, one headless game per element,
+results to BigQuery, autoscaled workers). PySpark is an option, but Ben
+prefers building on the Dataflow approach. A figure of server-based,
+scalable simulation would be good, probably in Ch 21 or Ch 23 rather
+than Ch 18. Keep the book's Try it runs local.
+
+**Reader feedback to address once the whole book is drafted (Dec 20,
+outside review of Parts I to III; Ben: wait for the full draft):**
+
+1. Part II reads as architecture-first. Add a sentence or two near the
+   top of Ch 5 to 11 naming the player question each one makes possible
+   (for example, Ch 6's identity map is why Ch 9 and 14's retention can
+   be trusted).
+2. Simulated truth isn't production. Ch 1 and Ch 4's validity table say
+   it, but later chapters rarely do. Add one line wherever a chapter
+   grades a model or test against the truth (AUCs, uplift, sample
+   sizes): the simulator shows whether a method works, not how large its
+   gains will be in a real game. Once per chapter, not a refrain.
+3. Prerequisites undersell the book. Preface: say Docker is needed to run
+   anything, and that lakes, identity resolution, production ML, and
+   causal inference are taught from scratch, not assumed.
+4. Part III (and later parts) can read like separate essays. Give the
+   part pages (now title only) a short opening: the questions the part
+   answers, in order, on the same Gem Garden players.
+5. Studio versus publishing analytics fades after Ch 1. In the part
+   openings, say who usually owns each chapter's methods and what
+   decisions they support; Ch 16 should say up front it's publishing work.
+
+**Simulator and engine pass (found Dec 19, auditing Ch 5 to 17):**
+
+- **Engine:** nothing needed. Every rate table is stamped (rules v10),
+  including `sim/data/level12_plus3.csv`.
+- **Done Dec 19 (Ben asked): Ch 17's level 12 experiment now starts on
+  the config's date.** `level_change["from"]`; exposure is the first level
+  12 start after day 14; reference rerun. Original note:
+  **Ch 17's level 12 experiment ignores the config's start date.**
+  `server/config/v2.json` publishes it Jan 19 (sim day 14); Ch 7's replay
+  respects that, but `code/ch17/experiments.py` gives treated players 23
+  moves from day 0. Give `level_change` a start time, count exposure as
+  the first level 12 start after it, rerun the Ch 17 reference (about 16
+  minutes), and refill the chapter (template approach: every number from
+  `out/ch17/experiments.json`). Players past level 12 before day 14 are
+  never exposed, a point worth a sentence.
+- **The reference lake doesn't play the config's experiments.** gemsim
+  never applies them, so treated players played level 12 with 20 moves
+  while Ch 7's server assigns them 23. Add a gemsim option that reads
+  `server/config`, assigns with `events/assign.py`, plays treated players
+  with `level_change`, and writes `experiment_exposure`. It changes the
+  Ch 4 to 10 numbers, so do it in the same rerun as the tangled-installs
+  fix below.
+- **Events marked in_game that the simulator never writes:**
+  `booster_used` and `store_viewed` (client), and `inventory_changed`,
+  `purchase_reversed`, `experiment_exposure` (server, only after a Ch 7
+  replay). Ch 8 to 16 read the simulator's lake, so they never see them
+  (why Ch 8's gold is gross of reversals). Booster use and store views
+  belong with Ch 24's store and booster model; simulated reversals with
+  this rerun.
+- **Deferred Try it fixes for Ch 8 to 10** (see the Ch 7 handoff): try 10
+  needs `docker compose build sim` and a `run.json` check; Ch 10's
+  deletion job should read the server's request queue; Ch 8's gold should
+  net out reversals; Ch 9's "$0.00 against $0.00" without a truth table.
 
 Things to do once the chapters are drafted, so the repository matches the
 book as it ends up:

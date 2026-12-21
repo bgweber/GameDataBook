@@ -33,6 +33,7 @@ fields:
       purchase: Bought in the store with money.
       starting_grant: Coins every new player starts with.
       support_grant: Granted by support or live ops.
+      daily_reward: The daily reward for the first session of a day (Chapter 16's simulated feature).
       refund: A purchase was refunded by the store; its paid coins are taken back.
       chargeback: A payment was reversed by the card issuer; its paid coins are taken back.
   ref_id:

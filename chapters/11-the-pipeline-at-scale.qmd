@@ -21,6 +21,8 @@ results. Numbers: code/ch11/scale.py on lake_ref (out/ch11/scale_lake_ref.json)
 and code/ch11/dbt_run.py on lake_ref_messy (out/ch11/dbt_lake_ref_messy.json),
 both simulated at rules v9 (rebuild with the rest near the end). -->
 
+This chapter takes Gem Garden's pipeline to a studio's scale without changing its design. It measures what one player weighs and scales that up, looks at when streaming is worth it, and cuts what a daily run reads by rebuilding a window of days. Then it rebuilds the pipeline as dbt models tested against the event contracts, breaks the schema on purpose, and rebuilds past days with a backfill. It ends with the models the pipeline feeds. The code still runs on a laptop, and the cloud services appear as the pieces they would replace.
+
 When I joined Windfall Data in 2017, it was the first team where I worked
 hands-on in the production code of the data pipelines we built. We ran on
 Google Cloud, and I built pipelines on Cloud Dataflow, a managed service
@@ -44,22 +46,11 @@ a sink. What I never did was
 run it at scale. That's where a pipeline gets interesting, and where it
 can get expensive.
 
-That's the subject of this chapter. Chapters 8 to 10 built Gem Garden's
+Chapters 8 to 10 built Gem Garden's
 lake on a laptop: bronze, silver, and gold layers in Parquet files, SQL in
 DuckDB, metrics defined once, and checks between the layers. None of that
 is a toy, and none of it changes at scale. What changes is where each
-piece runs, how much data each run reads, and what it costs. The chapter
-scales the design and its processing patterns, not a deployment. The code
-still runs on a laptop, and the cloud services appear as the pieces they
-would replace, without the accounts, networking, and operations a real
-deployment needs. We start
-with the GameAnalytics pipeline and what the same design looks like today.
-Then we measure what one Gem Garden player weighs and scale it up, look at
-when streaming is worth it, and cut what a daily run reads by rebuilding a
-window of days instead of everything. We rebuild the pipeline as dbt
-models, generated from the same SQL and tested against the event
-contracts. We break the schema on purpose, rebuild past days with a
-backfill, and end with the models the pipeline feeds.
+piece runs, how much data each run reads, and what it costs. The chapter scales the design and its processing patterns, not a deployment, so it leaves out the accounts, networking, and operations a real deployment needs.
 
 ## A Pipeline From Zero
 
@@ -211,10 +202,8 @@ partitioned by the day each event arrived, not the day it happened. A
 late event from a phone that was offline for a week lands in today's
 partition, so a run that reads today's partition sees it. On the messy
 copy of the reference lake, one day's arrivals reached back into as many
-as 12 different event dates, and the latest event arrived
-14 days after it happened. All of them were in the window,
-because the window is measured in arrival days. What the window has to
-cover isn't lateness. It's the runs that fail. A run that fails on
+as 12 different event dates, and the most delayed event arrived 14 days after it happened. All of them were in the window,
+because the window is measured in arrival days. The window doesn't need to cover lateness. It needs to cover the runs that fail. A run that fails on
 Saturday is caught up by Sunday's, as long as Sunday's reads back past
 Saturday.
 
@@ -318,8 +307,7 @@ Enix team building a streaming pipeline on Google Cloud described a
 custom Dataflow step that merged a new JSON schema into the BigQuery
 table's whenever a field was added, in real time.[^c11-square-enix] The
 contracts in @sec-telemetry-design settle the rules before any code runs.
-Adding an optional field is safe and keeps the same version. Anything
-else is breaking. It bumps the version, and the pipeline reads both
+Adding an optional field is safe and keeps the same version. Any other change is breaking, so it bumps the version, and the pipeline reads both
 versions until the old one stops arriving.
 
 Gem Garden hasn't shipped a release, so `code/ch11/schema_change.py`
@@ -329,7 +317,7 @@ February 9, the new client sends `hints_shown` on `level_end`, an
 optional field its contract already allows. From February 19, it renames
 the result `win` to `won` and sends `schema_version` 2, as the contract's
 rules require. The simulator produces neither change; the script
-rewrites bronze to add them, and leaves the original lake alone.
+rewrites bronze to add them, and leaves the original lake alone. A real rollout is messier, because the players who update first aren't a random half of anything, and @sec-experiments measures what that does to a comparison.
 
 The additive change is the quiet one. Read with the first file's schema,
 which is DuckDB's default when files differ,[^c11-duckdb-schemas] silver
@@ -445,8 +433,7 @@ Some of the pipelines I build now don't need Spark at all
 After training, the model is exported as ONNX, the format Chapter 7's
 Aarki bidder loaded, and imported into BigQuery ML, which runs
 predictions with SQL over the tables in the warehouse.[^c11-bqml-onnx]
-Scoring a two-tower model no longer means starting GPU machines for the
-run. It's a query. The adoption of ONNX has made deep learning models
+Scoring a two-tower model no longer means starting GPU machines for the run, only running a query. The adoption of ONNX has made deep learning models
 much easier to deploy this way. A model trained in any framework that exports to it can be scored wherever
 there's a runtime that reads it, from a bidder written in Rust to a
 warehouse.
@@ -470,7 +457,7 @@ Pointers to the state of the art:
   buckets, so the same copy of the data serves BigQuery and other
   engines.[^c11-bq-iceberg] With @sec-the-lake's table formats and open
   catalogs, the trend is one copy of the data with many engines on it,
-  the data's version of keeping one copy of each definition.
+  the data's own version of one copy of each definition.
 - **Models scored in the warehouse.** Importing trained models into the
   warehouse, as BigQuery ML does with ONNX, TensorFlow, and XGBoost
   models, moves batch scoring next to the data.[^c11-bqml-import] It
@@ -492,10 +479,10 @@ Pointers to the state of the art:
   new rows touch.
 - **Partitioning bronze by event date.** A late event then lands in an old
   partition that a windowed run never reads. Partition what arrives by
-  when it arrived, and derive the event date in silver.
+  when it arrived, and derive each event's date in silver.
 - **Treating at-least-once delivery as exactly once.** Queues and direct
   subscriptions can deliver a message twice. Keep the first copy of each
-  event ID in silver, and test that IDs are unique.
+  event ID in silver, and test for duplicates.
 - **Streaming everything.** A streaming DAU shows a number that will
   change as late events arrive. Stream into bronze and for the few
   numbers that drive a decision within the hour; build the rest in batch.
@@ -546,22 +533,18 @@ a minute and a half in the cloud.*
 
 ## Conclusion
 
-In this chapter, we took Gem Garden's pipeline to a studio's scale
-without changing its design. Managed services let a two-person team at
-Windfall own its pipeline, and my GameAnalytics project landed a game's
-raw events the same way. At 10 million daily players,
-Gem Garden would send about 536 million events a day, a modest stream by
-the standards of the systems around a game. The costs at scale come from
-reading history again, so a daily run should read a window of arrival
-partitions, which on the reference lake read 8.5 times less than a full
-rebuild over 61 days. dbt runs the same SQL as tested, incremental
+Gem Garden's pipeline reached a studio's scale without changing its design. Managed services let a two-person team at Windfall own its pipeline, and my GameAnalytics project landed a game's raw events the same way.
+
+The rate of events was never the hard part. At 10 million daily players, Gem Garden would send about 536 million events a day, a modest stream by the standards of the systems around a game. The cost comes from reading history again, so a daily run should read a window of arrival partitions. On the reference lake, that read 8.5 times less than a full rebuild over 61 days.
+
+dbt runs the same SQL as tested, incremental
 models, generated from the pipeline and the contracts, and its
 incremental runs matched the full rebuild row for row. Reading bronze
 by name keeps a new field, a version-aware line in silver absorbs a
 renamed value, and runs that take their dates and replace what they
-build make backfills safe. Models train and
-score in managed services too, some inside the warehouse. That
-completes Part II. Part III puts the pipeline to work, starting with the
+build make backfills safe. Models now train and score in managed services too, some inside the warehouse.
+
+That completes Part II. Part III puts the pipeline to work, starting with the
 first minutes of play, in @sec-funnels-and-the-first-time-user-experience.
 
 [^c11-ga-post]: Ben Weber, "A Fully-Managed Game Analytics Pipeline," Game Developer, April 1, 2018. <!-- https://www.gamedeveloper.com/programming/a-fully-managed-game-analytics-pipeline- -->
