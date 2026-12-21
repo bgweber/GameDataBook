@@ -8,8 +8,7 @@ code for readers to run.)
 
 ## The project
 
-*Data Science in Games: Analytics, Experimentation, Simulation, and
-Personalization*, by Ben G Weber. A free, open-source book built with the
+*Making Games with Data: Design, Analytics, Experimentation, and Simulation*, by Ben G Weber. A free, open-source book built with the
 same Quarto toolchain as Ben's *Machine Learning in Mobile AdTech*
 (github.com/bgweber/AdtechBook, cloned next to this repo is useful as the
 reference for every style and build question).
@@ -22,7 +21,18 @@ reference for every style and build question).
 - **Audience:** analysts, data scientists, data engineers, ML engineers,
   designers, PMs, and user researchers in games, plus students. It should
   work as a course text.
-- **Title:** chosen Dec 2026 to pair with *Data Science in Production*. The
+- **Title (Ben, Dec 20, 2026):** *Making Games with Data: Design, Analytics, Experimentation, and Simulation*.
+  It replaced *Data Science in Games: Analytics, Experimentation,
+  Simulation, and Personalization*, because "data science" in the title
+  narrowed the audience. The book covers the whole game stack, and it is
+  for game designers, PMs, engineers, analysts, and data scientists, not
+  only data scientists. Each part has a primary reader (engineers for the
+  game, server, and pipeline; analysts and data scientists for metrics,
+  experiments, and models; designers for difficulty, levels, and economy;
+  PMs for experiments, live ops, and decisions). No book with this title
+  was found (Dec 20); the nearest are Goh's *Data-Driven Game Development*
+  (2026) and the unrelated *Making with Data* (AK Peters).
+- **Earlier title:** chosen Dec 2026 to pair with *Data Science in Production*. The
   subtitle separates it from Seif El-Nasr et al., *Game Data Science*
   (Oxford, 2021), which has no subtitle. Previous working title: *Playable
   Data* (don't use it). To rename, edit `_quarto.yml`, `styles/preamble.tex`,
@@ -86,9 +96,10 @@ the rest of the file.
   the caution to tune only after calibrating (Ch 19). Talk through his
   stories and the plan before building.
 - **What Ben decided on Dec 20.** Fill out the whole book before the
-  cross-cutting passes. In particular, the **game analytics thread** (tie
-  each chapter back to the game decision it serves and who owns it) waits
-  for the full draft and is done in one pass with the reader feedback
+  cross-cutting passes. In particular, the **game stack thread** (show
+  where each chapter sits in the stack, who uses it, and what it hands to
+  the next layer; see the title note under "The project") waits for the
+  full draft and is done in one pass with the reader feedback
   under "Final cleanup". Don't add it to drafted chapters now. Ben's
   order: text first, then the simulator and engine pass, then every Try
   it once the book is code complete; Try it runs on his laptop wait for a

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this book or its code, please cite it as below."
-title: "Data Science in Games: Analytics, Experimentation, Simulation, and Personalization"
+title: "Making Games with Data: Design, Analytics, Experimentation, and Simulation"
 type: software
 authors:
   - family-names: Weber

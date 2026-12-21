@@ -1,12 +1,12 @@
 # Welcome {.unnumbered}
 
 ::: {.content-visible when-format="html:js"}
-This is the free online edition of *Data Science in Games*, a hands-on guide to data
-science for games. It is a working draft: the chapters are outlines for now.
+This is the free online edition of *Making Games with Data*, a hands-on guide to building,
+measuring, and tuning games with data. It is a working draft: the chapters are outlines for now.
 :::
 
 ::: {.content-visible unless-format="html:js"}
-*Data Science in Games* is a hands-on guide to data science for games. Its free online edition is at:
+*Making Games with Data* is a hands-on guide to building, measuring, and tuning games with data. Its free online edition is at:
 
 <https://bgweber.github.io/GameDataBook/>
 :::

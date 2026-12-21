@@ -13,8 +13,8 @@ execute:
 book:
   # Working title. To rename the book, also update styles/preamble.tex,
   # scripts/polish_epub.py and CITATION.cff.
-  title: "Data Science in Games"
-  subtitle: "Analytics, Experimentation, Simulation, and Personalization"
+  title: "Making Games with Data"
+  subtitle: "Design, Analytics, Experimentation, and Simulation"
   author: "Ben G Weber"
   date: last-modified
   output-file: "game-data-book"
@@ -22,7 +22,7 @@ book:
   repo-url: https://github.com/bgweber/GameDataBook
   search: true
   description: >-
-    A free, open-source book on data science for games: build a match-3
+    A free, open-source book on making games with data: build a match-3
     game, simulate the devices that play it, and use the telemetry to cover
     analytics pipelines, metrics, difficulty tuning, playtesting bots, level
     generation, economy design, experiments, LTV, live ops and red alerts.

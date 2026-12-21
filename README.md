@@ -1,8 +1,8 @@
-# Data Science in Games
+# Making Games with Data
 
-*Analytics, Experimentation, Simulation, and Personalization*
+*Design, Analytics, Experimentation, and Simulation*
 
-Source for a free, open-source book on data science for games, and its
+Source for a free, open-source book on making games with data, and its
 companion code: a match-3 game you can play in a browser, a game server that
 collects its telemetry, and a simulator of devices that install, play, pay
 and churn. The simulator knows the truth behind every player and every
