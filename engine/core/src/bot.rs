@@ -22,11 +22,28 @@
 //! a player can't see; the cost is small, because power-ups mostly move by
 //! falling straight down, which a player can predict.
 //!
+//! A third setting, `setup`, is how often the bot plans power-ups (Chapter
+//! 21). It values a power-up by the goal cells its blast would reach. On a
+//! move where it plans, it makes the most useful power-up a gem swap can
+//! make now, if that power-up would reach more goal pieces than the best
+//! move hits now. Otherwise it plays the gem swap that sets up the most
+//! useful power-up for the next move, if that one would reach at least two
+//! more, since setting up spends a move. To judge a setup move without seeing the gems
+//! that will really fall in, it plays the move on a copy of the game whose
+//! random number generator has been reseeded from the bot's own stream, so
+//! the refills it imagines are a guess, as a player's would be. With
+//! `setup` 0 the bot plays exactly as before.
+//!
+//! `bot_play_search` is a Monte Carlo search bot (Chapter 21's "perfect
+//! player" ceiling): for every legal move it plays a number of short
+//! rollouts with the plain bot on reseeded copies and picks the move whose
+//! rollouts leave the least goal work, or win with the most moves to spare.
+//!
 //! Only the first cascade of a candidate move is scored. It follows from the
 //! board a player can see; later cascades depend on gems that haven't fallen
 //! in yet. (A copy of the game carries its random number generator, so a bot
 //! that scored whole moves would see the future refills, which no player can.)
-use crate::game::{Event, Game, Move, Status};
+use crate::game::{Event, Game, Move, Special, Status};
 use crate::level::Level;
 use crate::rng::Pcg32;
 
@@ -136,9 +153,165 @@ fn plan_combo(g: &Game, moves: &[Move], pick: &mut Pcg32) -> Option<Move> {
 /// 1). The planner draws from its own random stream, so with `combo` 0 the
 /// bot's moves are exactly `bot_play`'s.
 pub fn bot_play_combo(level: &Level, seed: u64, skill: f64, bot_seed: u64, combo: f64) -> (Game, Vec<Move>) {
+    let (g, moves, _) = bot_play_plan(level, seed, skill, bot_seed, combo, 0.0);
+    (g, moves)
+}
+
+/// What the power-up planner did in one game.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PlanStats {
+    /// The move numbers (from 0) of the setup moves.
+    pub setup_at: Vec<u32>,
+    /// Moves that set up a power-up for the next move.
+    pub setup_moves: u32,
+    /// Moves the planner chose because they made a power-up.
+    pub power_up_moves: u32,
+}
+
+/// Swaps of two plain gems: the only moves that can set up a power-up.
+fn plain_swaps(g: &Game, moves: &[Move]) -> Vec<Move> {
+    moves
+        .iter()
+        .copied()
+        .filter(|m| matches!(m, Move::Swap { a, b } if !is_power_up(g, *a) && !is_power_up(g, *b)))
+        .collect()
+}
+
+/// The value of one hit on a goal piece in the planner's sums, the same as
+/// an obstacle hit in `bot_score`.
+const HIT: f64 = 3.0;
+
+/// What a move's first cascade did to goal pieces only.
+fn goal_hits(events: &[Event]) -> f64 {
+    let mut s = 0.0;
+    for e in events {
+        s += match e {
+            Event::CascadeEnd { .. } => break,
+            Event::BlockerHit { .. } => 3.0,
+            Event::JellyHit { .. } | Event::VinesBroken { .. } | Event::SeedPodBurst { .. } => 2.0,
+            Event::AcornCollected { .. } | Event::BirdCaught { .. } => 6.0,
+            _ => 0.0,
+        };
+    }
+    s
+}
+
+/// The best goal-only first-cascade score among the moves.
+fn best_goal_score(g: &Game, moves: &[Move]) -> f64 {
+    let mut best = f64::MIN;
+    for m in moves {
+        let mut h = g.clone();
+        if let Ok(ev) = h.step(m) {
+            best = best.max(goal_hits(&ev));
+        }
+    }
+    best
+}
+
+/// How many goal cells a power-up of this kind at this cell would reach:
+/// a hose's row or column, a Sprinkler's 5x5, and for a Butterfly or a
+/// Rainbow, which find their own targets, a fixed 3.
+fn reach(special: Special, cell: (usize, usize), goals: &[(usize, usize)]) -> usize {
+    let (r, c) = cell;
+    let k = crate::game::BOMB_RADIUS;
+    match special {
+        Special::LineRow => goals.iter().filter(|g| g.0 == r).count(),
+        Special::LineCol => goals.iter().filter(|g| g.1 == c).count(),
+        Special::Bomb => goals.iter().filter(|g| g.0.abs_diff(r) <= k && g.1.abs_diff(c) <= k).count(),
+        Special::Propeller | Special::Rainbow => 3.min(goals.len()),
+        _ => 0,
+    }
+}
+
+/// The most goal cells any power-up made by this move's first cascade would
+/// reach (0 if it makes none).
+fn power_up_reach(g: &Game, m: &Move, goals: &[(usize, usize)]) -> Option<(usize, f64)> {
+    let mut h = g.clone();
+    let ev = h.step(m).ok()?;
+    let mut best = 0;
+    for e in &ev {
+        match e {
+            Event::CascadeEnd { .. } => break,
+            Event::SpecialCreated { cell, special, .. } => {
+                best = best.max(reach(*special, (cell[0] as usize, cell[1] as usize), goals));
+            }
+            _ => {}
+        }
+    }
+    Some((best, bot_score(&ev)))
+}
+
+/// The power-up planner's move and whether it was a setup move, or None to
+/// play as usual. It values a power-up by the goal cells its blast would
+/// reach, so it builds hoses in line with what's left, Sprinklers next to
+/// it, and Butterflies anywhere.
+fn plan_power_up(g: &Game, moves: &[Move], blind: &mut Pcg32, best_now: f64) -> Option<(Move, bool)> {
+    let goals = g.goal_cells();
+    if goals.is_empty() {
+        return None;
+    }
+    let swaps = plain_swaps(g, moves);
+    // A swap that makes a useful power-up now: the one that reaches most.
+    let mut best: Option<(usize, f64, Move)> = None;
+    for m in swaps.iter().filter(|m| g.swap_makes_power_up(m)) {
+        let Some((n, s)) = power_up_reach(g, m, &goals) else { continue };
+        if n > 0 && best.map_or(true, |(bn, bs, _)| n > bn || (n == bn && s > bs + 1e-9)) {
+            best = Some((n, s, *m));
+        }
+    }
+    // Worth it when the blast would hit more than the best move hits now.
+    if let Some((n, _, m)) = best {
+        if HIT * n as f64 > best_now {
+            return Some((m, false));
+        }
+    }
+    // Otherwise the swap that sets up the most useful power-up for the next
+    // move, judged on a copy that guesses the refills.
+    let mut best: Option<(usize, f64, Move)> = None;
+    for m in &swaps {
+        let mut h = g.clone();
+        h.reseed(((blind.next_u32() as u64) << 32) | blind.next_u32() as u64);
+        let Ok(ev) = h.step(m) else { continue };
+        if h.status != Status::InProgress {
+            continue;
+        }
+        let goals_after = h.goal_cells();
+        let mut n = 0;
+        for x in h.legal_swaps().iter().filter(|x| h.swap_makes_power_up(x)) {
+            if let Some((k, _)) = power_up_reach(&h, x, &goals_after) {
+                n = n.max(k);
+            }
+        }
+        if n == 0 {
+            continue;
+        }
+        let s = bot_score(&ev);
+        if best.map_or(true, |(bn, bs, _)| n > bn || (n == bn && s > bs + 1e-9)) {
+            best = Some((n, s, *m));
+        }
+    }
+    // A setup move spends a move, so the power-up it sets up has to reach
+    // more: two hits more than the best move now.
+    best.filter(|(n, _, _)| HIT * *n as f64 > best_now + 2.0 * HIT).map(|(_, _, m)| (m, true))
+}
+
+/// `bot_play` with the combo planner on a share `combo` of moves and the
+/// power-up planner on a share `setup` (each 0 to 1, each from its own
+/// random stream). With both at 0 the moves are exactly `bot_play`'s.
+pub fn bot_play_plan(
+    level: &Level,
+    seed: u64,
+    skill: f64,
+    bot_seed: u64,
+    combo: f64,
+    setup: f64,
+) -> (Game, Vec<Move>, PlanStats) {
     let mut g = Game::new(level.clone(), seed).expect("a valid level");
     let mut pick = Pcg32::new(bot_seed, 7);
     let mut plan = Pcg32::new(bot_seed, 11);
+    let mut prep = Pcg32::new(bot_seed, 13);
+    let mut blind = Pcg32::new(bot_seed, 17);
+    let mut stats = PlanStats::default();
     let mut played = Vec::new();
     while g.status == Status::InProgress {
         let mut moves: Vec<Move> = g.legal_moves().into_iter().filter(|m| !matches!(m, Move::Hammer { .. })).collect();
@@ -152,6 +325,19 @@ pub fn bot_play_combo(level: &Level, seed: u64, skill: f64, bot_seed: u64, combo
             plan_combo(&g, &moves, &mut plan)
         } else {
             None
+        };
+        let planned = if planned.is_none() && setup > 0.0 && (prep.below(1_000_000) as f64) < setup * 1_000_000.0 {
+            plan_power_up(&g, &moves, &mut blind, best_goal_score(&g, &moves)).map(|(m, is_setup)| {
+                if is_setup {
+                    stats.setup_moves += 1;
+                    stats.setup_at.push(played.len() as u32);
+                } else {
+                    stats.power_up_moves += 1;
+                }
+                m
+            })
+        } else {
+            planned
         };
         let look = (pick.below(1_000_000) as f64) < skill * 1_000_000.0;
         let mv = if let Some(m) = planned {
@@ -183,7 +369,99 @@ pub fn bot_play_combo(level: &Level, seed: u64, skill: f64, bot_seed: u64, combo
         g.step(&mv).expect("a legal move");
         played.push(mv);
     }
+    (g, played, stats)
+}
+
+/// The goal work left: moss layers, obstacle hits, gems to collect, acorns,
+/// and birds still to go, from the engine's goal view.
+pub fn goal_work_left(g: &Game) -> f64 {
+    g.goal_progress()
+        .iter()
+        .map(|v| {
+            if let Some(x) = v.get("left").or_else(|| v.get("jelly_left")).and_then(|x| x.as_f64()) {
+                return x;
+            }
+            let count = v.get("count").and_then(|x| x.as_f64()).unwrap_or(0.0);
+            let done = v
+                .get("collected")
+                .or_else(|| v.get("caught"))
+                .and_then(|x| x.as_f64())
+                .unwrap_or(0.0);
+            (count - done).max(0.0)
+        })
+        .sum()
+}
+
+/// A Monte Carlo search bot. For every legal move (no hammers) it plays
+/// `rollouts` games of up to `depth` more moves with the plain bot at skill
+/// 1, each on a copy reseeded from the bot's own stream, and plays the move
+/// whose rollouts did best on average: a win counts the moves left over, and
+/// otherwise the goal work left counts against it.
+pub fn bot_play_search(level: &Level, seed: u64, bot_seed: u64, rollouts: u32, depth: u32) -> (Game, Vec<Move>) {
+    let mut g = Game::new(level.clone(), seed).expect("a valid level");
+    let mut blind = Pcg32::new(bot_seed, 19);
+    let mut played = Vec::new();
+    while g.status == Status::InProgress {
+        let mut moves: Vec<Move> = g.legal_moves().into_iter().filter(|m| !matches!(m, Move::Hammer { .. })).collect();
+        if moves.is_empty() {
+            moves = g.legal_swaps();
+        }
+        if moves.is_empty() {
+            break;
+        }
+        let mut best = (f64::MIN, moves[0]);
+        for m in &moves {
+            let mut total = 0.0;
+            for _ in 0..rollouts {
+                let mut h = g.clone();
+                h.reseed(((blind.next_u32() as u64) << 32) | blind.next_u32() as u64);
+                if h.step(m).is_err() {
+                    continue;
+                }
+                let mut k = 0;
+                while h.status == Status::InProgress && k < depth {
+                    let next = greedy_move(&h);
+                    let Some(n) = next else { break };
+                    if h.step(&n).is_err() {
+                        break;
+                    }
+                    k += 1;
+                }
+                total += match h.status {
+                    Status::Won => 1000.0 + h.moves_left as f64,
+                    Status::InProgress => -goal_work_left(&h),
+                    _ => -goal_work_left(&h) - 1000.0,
+                };
+            }
+            let avg = total / rollouts.max(1) as f64;
+            if avg > best.0 + 1e-9 {
+                best = (avg, *m);
+            }
+        }
+        g.step(&best.1).expect("a legal move");
+        played.push(best.1);
+    }
     (g, played)
+}
+
+/// The plain bot's move at skill 1, the first of the best-scoring moves
+/// (deterministic, for rollouts).
+fn greedy_move(g: &Game) -> Option<Move> {
+    let mut moves: Vec<Move> = g.legal_moves().into_iter().filter(|m| !matches!(m, Move::Hammer { .. })).collect();
+    if moves.is_empty() {
+        moves = g.legal_swaps();
+    }
+    let mut best: Option<(f64, Move)> = None;
+    for m in &moves {
+        let mut h = g.clone();
+        if let Ok(ev) = h.step(m) {
+            let s = bot_score(&ev);
+            if best.map_or(true, |(b, _)| s > b + 1e-9) {
+                best = Some((s, *m));
+            }
+        }
+    }
+    best.map(|(_, m)| m)
 }
 
 #[cfg(test)]
@@ -255,6 +533,85 @@ mod tests {
                 .sum()
         };
         assert!(count(1.0) > count(0.0));
+    }
+
+    #[test]
+    fn setup_zero_plays_like_the_combo_bot() {
+        for s in 0..5 {
+            let (a, ma) = bot_play_combo(&level1(), s, 0.6, s, 0.3);
+            let (b, mb, st) = bot_play_plan(&level1(), s, 0.6, s, 0.3, 0.0);
+            assert_eq!(ma, mb);
+            assert_eq!(a.state_hash(), b.state_hash());
+            assert_eq!(st, PlanStats::default());
+        }
+    }
+
+    #[test]
+    fn the_planner_makes_and_sets_up_power_ups() {
+        let made = |setup: f64| -> (usize, u32) {
+            let mut n = 0;
+            let mut setups = 0;
+            for s in 0..20u64 {
+                let (_, moves, st) = bot_play_plan(&level1(), s, 1.0, s, 0.0, setup);
+                setups += st.setup_moves;
+                let mut g = Game::new(level1(), s).unwrap();
+                for m in &moves {
+                    let ev = g.step(m).unwrap();
+                    n += ev.iter().filter(|e| matches!(e, crate::game::Event::SpecialCreated { .. })).count();
+                }
+            }
+            (n, setups)
+        };
+        let (plain, _) = made(0.0);
+        let (planned, setups) = made(1.0);
+        assert!(setups > 0);
+        assert!(planned > plain);
+    }
+
+    #[test]
+    fn a_setup_move_does_not_see_the_real_refills() {
+        // The planner's choice can't depend on the game's own random number
+        // generator beyond the board it can see: two games with the same
+        // board but different future refills get the same first move.
+        let level = level1();
+        let g1 = Game::new(level.clone(), 3).unwrap();
+        let mut g2 = g1.clone();
+        g2.reseed(999);
+        let moves = g1.legal_swaps();
+        let a = plan_power_up(&g1, &moves, &mut Pcg32::new(5, 17), 0.0).map(|x| x.0);
+        let b = plan_power_up(&g2, &moves, &mut Pcg32::new(5, 17), 0.0).map(|x| x.0);
+        assert_eq!(a, b);
+    }
+
+    #[test]
+    fn swap_makes_power_up_matches_the_engine() {
+        // Every swap the check accepts makes a power-up in its first cascade.
+        let level = level1();
+        let mut seen = 0;
+        for seed in 0..40u64 {
+            let g = Game::new(level.clone(), seed).unwrap();
+            for m in g.legal_swaps().iter().filter(|m| g.swap_makes_power_up(m)) {
+                let mut h = g.clone();
+                let ev = h.step(m).unwrap();
+                let first: Vec<_> = ev.iter().take_while(|e| !matches!(e, crate::game::Event::CascadeEnd { .. })).collect();
+                assert!(first.iter().any(|e| matches!(e, crate::game::Event::SpecialCreated { .. })), "seed {seed} {m:?}");
+                seen += 1;
+            }
+        }
+        assert!(seen > 10);
+    }
+
+    #[test]
+    fn search_beats_the_plain_bot() {
+        let wins = |search: bool| {
+            (0..6u64)
+                .filter(|&s| {
+                    let g = if search { bot_play_search(&level1(), s, s, 2, 3).0 } else { bot_play(&level1(), s, 1.0, s).0 };
+                    g.status == Status::Won
+                })
+                .count()
+        };
+        assert!(wins(true) >= wins(false));
     }
 
     #[test]

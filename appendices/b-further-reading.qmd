@@ -132,8 +132,6 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Jan Wedekind and Xavier Guardiola (King), "Sugary Statistics," GDC 2024. <!-- https://schedule.gdconf.com/session/sugary-statistics-what-we-have-learned-about-candy-crush-content-after-10-years-and-over-15000-levels/900207 -->
 - Lucien Chen (King), "Blockers: Analyzing Difficulty Drivers in Candy Crush Games". <!-- https://gdcvault.com/play/1026813/Blockers-Analyzing-Difficulty-Drivers-in -->
 - John Hopson, *The Secret Science of Games*, "A Researcher's Definition of Fun" and "Why I Hate Fun". <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
-- Xue et al. (EA), "Dynamic Difficulty Adjustment for Maximized Engagement in Digital Games," WWW 2017. <!-- https://archives.iw3c2.org/www2017/proceedings/companion/p465.pdf -->
-- Columbia Business School, "Easier Games, More Revenue". <!-- https://business.columbia.edu/research-brief/digital-future/easier-games-more-revenue -->
 - Alexander Andelkovic (King), "Using Artificial Intelligence to Test the Candy Crush Saga Game". <!-- https://www.infoq.com/presentations/candy-crush-ai-test -->
 - Yannakakis and Togelius, *Artificial Intelligence and Games*. <!-- https://link.springer.com/book/9783031833465 -->
 - Gudmundsson et al. (King), "Human-Like Playtesting with Deep Learning," CIG 2018. <!-- https://www.gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf -->
@@ -148,6 +146,7 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - GamesIndustry.biz, Luke Dicken on generative AI in games. <!-- https://www.gamesindustry.biz/my-worry-is-that-generative-ai-is-poisoning-the-well-take-twos-former-head-of-ai-shares-his-concerns-on-the-current-hype-cycle -->
 - King: Sahar Asadi and Anna Hernandelius, "Leveling Up," GDC 2024. <!-- https://schedule.gdconf.com/session/leveling-up-how-ais-transformative-role-in-level-automation-production-adds-business-value-in-candy-crush-saga/900208 -->
 - Mobilegamer.biz, "How King balances human and AI-powered design in Candy Crush Saga". <!-- https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/ -->
+- Gillian Smith, Mike Treanor, Jim Whitehead, and Michael Mateas, "Rhythm-Based Level Generation for 2D Platformers," FDG 2009. <!-- TODO: link; cited by Polymorph (AIIDE 2010) -->
 - Schreiber and Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
 - Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012. <!-- https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/ -->
 - Vili Lehdonvirta, "Economic Balancing and Improved Monetization Through Clever Sink Design," GDC 2014. <!-- https://gdcvault.com/play/1020524/Economic-Balancing-and-Improved-Monetization -->
@@ -155,6 +154,13 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Ethan Levy (N3TWORK), "Building a 10 Year Game Economy," GDC 2021. <!-- https://gdcvault.com/play/1027014/Free-to-Play-Summit-Building -->
 - "Diagnosing, Fixing and Preventing Issues in Free-to-Play Economies," F2P Summit. <!-- https://gdcvault.com/play/1027263/Free-to-Play-Summit-Diagnosing -->
 - Alex Wiserax, game economy handbook, Game Developer. <!-- https://gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook -->
+- Ben Weber, "AI Arborist: Proper Cultivation and Care for Your Behavior Trees," GDC 2017. <!-- https://gamedeveloper.com/design/video-cultivating-and-caring-for-great-ai-behavior-trees -->
+- Ben Weber, "Applying Reactive Planning Idioms to Behavior Trees" (slides). <!-- https://www.slideshare.net/slideshow/applying-reactive-planning-idioms-to-behavior-trees/59136218 -->
+- Pavel Schevaev (BIT.GAMES), "Divide and Conquer: Deterministic and Scripted Match-3 Engine," 80.lv, 2022. <!-- https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/ -->
+- Rovio, "Machine learning meets puzzle game design". <!-- https://www.rovio.com/articles/machine-learning-meets-puzzle-game-design/ -->
+- Computer Weekly, "How TensorFlow makes Candy Crush virtual players". <!-- https://www.computerweekly.com/news/252456896/How-TensorFlow-makes-Candy-Crush-virtual-players -->
+- Peng, Wang, and Wu, "ProxyWar: Dynamic Assessment of LLM Code Generation in Game Arenas," 2026. <!-- https://arxiv.org/abs/2602.04296 ; TODO: confirm authors and title -->
+- "AutoHarness: Improving LLM Agents by Automatically Synthesizing a Code Harness," 2026. <!-- https://arxiv.org/abs/2603.03329 ; TODO: confirm authors and title -->
 - Lorenzo, Asadi, Karnsund, Cao, Wang, and Payberah (King and KTH), "Use All Your Skills, Not Only the Most Popular Ones," IEEE, 2020. <!-- https://dcatkth.github.io/papers/gameplay.pdf -->
 
 ## Monetization and Growth

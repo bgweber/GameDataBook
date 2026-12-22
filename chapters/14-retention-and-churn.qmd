@@ -313,26 +313,6 @@ Pointers to the state of the art:
   on a different season of installs. `code/ch14/retention.py` makes each a
   change of one constant.
 
-## First-Time Pitfalls
-
-- **A churn label that counts breaks.** With a 3-day window, 30% of
-  Gem Garden's "churners" came back. Check what share of your labeled
-  churners return, and choose the window for what the label decides.
-- **Ignoring censoring.** Counting recent installs' last sessions as churn
-  makes retention look worse every week. Use a survival estimate that
-  treats unfinished players as unfinished.
-- **Grading a churn model only on its label.** A model that finds players
-  who already left looks accurate. Check how it does on players who are
-  still playing, since they're the only ones you can reach in the game.
-- **Reading drivers as levers.** Sessions and win rate "drive" retention
-  in the model because they describe engaged and skilled players. Test a
-  change before shipping it.
-- **Targeting by churn risk.** The highest-risk players are mostly gone,
-  and some of the rest are hurt by the offer. Target by measured uplift,
-  from a randomized pilot.
-- **Forgetting what the offer costs.** Help that keeps players also
-  replaces purchases. Measure revenue with the same holdout as retention.
-
 ::: {.callout-tip title="Try it on Gem Garden"}
 Label, model, drive, and target churn on simulated players, with the truth
 beside each:

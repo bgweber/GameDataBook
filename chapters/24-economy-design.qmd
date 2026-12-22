@@ -19,6 +19,17 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- The "out of moves" offer (from Ch 20, Ben, Dec 21: do it): match-3 games like Royal Match earn most of their revenue from coins spent on extra moves when a player is about to fail (Naavik, "Puzzle Games Go Super," Karvande, 2024; Royal Kingdom's harder kingdom levels deliver that screen). The simulator only monetizes life refills today; add the offer (contract extra_moves_offered is planned) with a buy chance that rises as the player gets closer to the goal, then rerun Ch 20's experiment to see how harder levels change revenue through near misses.
+- Scope (ChatGPT review, Dec 21; Ben agreed): give this chapter room. Connect
+  progression, sources and sinks, boosters (hammers, start boosters from
+  Ch 14), player segments (Ch 15's personas), and monetization, and show
+  how difficulty (Ch 20) feeds spending through near misses. Rerun Ch 20's
+  move-limit experiment with the out-of-moves offer in place.
+- Conflict to settle when drafting: the coverage list below includes
+  rewarded ads, but the v1 economy decision in CLAUDE.md put rewarded ads
+  on hold.
+- Reference Brenda Romero's book here (Ben, Dec 21): Schreiber and Romero, *Game Balance*, its economic systems chapters, as the designer's framework for the economy, alongside Machinations.
+
 Possible opening story (Ben, Dec 18; details to come): Ascend: Hand of
 Kul (Signal Studios, Microsoft Studios, XBLA Sept 25, 2013, one of the
 first free-to-play Xbox 360 games). It had a single in-game currency, and

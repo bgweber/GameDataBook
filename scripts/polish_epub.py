@@ -27,7 +27,7 @@ YEAR = date.today().year
 
 COPYRIGHT_BODY = f"""\
 <p class="copyright-title"><em>Making Games with Data:
-Design, Analytics, Experimentation, and Simulation</em></p>
+Simulation, Analytics, Experimentation, and Personalization</em></p>
 <p>Copyright &#169; {YEAR} Ben G Weber.</p>
 <p>The text and figures of this book are licensed under the Creative Commons
 Attribution-NonCommercial-ShareAlike 4.0 International License

@@ -51,6 +51,7 @@ docker compose run --rm try 8     # build the lake's silver and gold, then again
 docker compose run --rm try 9     # the core metrics, the user walk, and the dashboard
 docker compose run --rm try 10    # lineage, checks between layers, and deletion requests
 docker compose run --rm try 11    # what the lake weighs at scale, and the pipeline as dbt models
+docker compose run --rm try 12    # the first-time funnel, a crash in one build, and a week-long playtest
 docker compose run --rm try 13    # a survey's nonresponse bias, corrected
 docker compose run --rm try 14    # churn labels, a churn model, retention drivers, and who to target
 docker compose run --rm try 15    # segments for the studio, and bad actors found four ways
@@ -58,6 +59,8 @@ docker compose run --rm try 16    # features from the contracts, a new feature's
 docker compose run --rm try 17    # experiments graded against the truth: level 12, peeking, a staged rollout, revenue
 docker compose run --rm try 18    # each level's difficulty three ways (Rasch, raw, and an evaluation function), about two minutes
 docker compose run --rm try 19    # fit the simulator to a hidden population, then the payer, creative, and booster tests, about two minutes
+docker compose run --rm try 20    # the sweet spot from telemetry and from an experiment, levels 1 to 10 tuned to a target, and a rule for stuck players, about two minutes
+docker compose run --rm try 21    # the bot ladder on the shipped levels and the islands: win rates and rank agreement with the typical player, about two minutes
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
 
@@ -72,7 +75,8 @@ sessions late instead of 4%, and `try 9 --as-of 2026-01-20` shows the
 dashboard earlier in the game's first month. `try 10 --stale-levels 40`
 also checks the lake against a level dictionary from an older build.
 `try 11 --replay-days 5 --window-days 1` adds five incremental days, each
-reading one day back.
+reading one day back. `try 20 --target 0.7` tunes levels 1 to 10 to a 70%
+win rate instead of 80%.
 
 What to expect, and how long each takes on a laptop:
 
@@ -218,6 +222,31 @@ What to expect, and how long each takes on a laptop:
   golden metric, 30% of A/A tests significant at some daily look, and a
   rollout effect of 28% by comparing groups and 20% by difference in
   differences against a true 11%.
+- **`try 18`** (about two minutes): on 20,000 installs, 661,284 attempts
+  and a typical new player at skill 0.207; raw win rates overstate a new
+  player's chance by 7.2 points on levels 1 to 10 and 17.5 on 31 to 50;
+  rank correlation with the truth 0.921 raw, 0.940 Rasch, 0.948 Rasch
+  with practice; level 12 the 6th easiest; then 171 levels rated from
+  their starting boards, the evaluation function reaching 0.83 with the
+  power-up-only feature and islands taking 1.49x the moves it predicts
+  after the last step.
+- **`try 19`** (about two minutes): typical gap 12.0 standard errors with
+  the default simulator and 1.1 after the fit; skill fit 0.192 against a
+  real 0.190, boredom 7.1 against 8.0; the new creative predicted at 3.7%
+  paying against 1.4% actual; the start booster's effect on days played
+  -0.18 (default), +0.03 (calibrated), and -0.02 (real).
+- **`try 20`** (about two minutes): week-5 retention by first-week win
+  rate peaks at 27.6% in the 70s; the experiment's week 5 from 4.5% (6
+  fewer moves) to 12.4% (3 more) and revenue from $1.31 to $0.10; moves
+  added to levels 1 to 10 of +6, +5, +5, +6, +6, +3, +4, +4, -1, and +6;
+  days played +0.20 predicted, +0.16 with real boredom, +0.12 real; the
+  rule touches 6.6% of attempts.
+- **`try 21`** (about two minutes): every bot but search, 4 games a level
+  on the 50 shipped levels and 40 islands. Shipped levels won at the
+  limit: random about 25%, greedy and greedy + combos 100%, typical
+  player 53%, with the planner 62%; islands: greedy 46%, greedy + combos
+  + planner 62.5%, typical 7.5%, with the planner 13.8%. Rank
+  correlations this small a sample are noisy.
 - **`try 27`** (under a minute): the walkthrough's results, ending with 10
   of 12 campaign decisions agreeing.
 
@@ -738,6 +767,64 @@ fit; five of six settings recovered, with boredom tolerance fit at 10.3
 against a real 8.0; the new creative's installs predicted to pay at 3.8%
 against an actual 1.7%; and the booster's effect on days played at -0.24
 (default), +0.07 (calibrated), and 0.00 (real).
+
+## Chapter 20: Tuning Difficulty
+
+```
+docker compose run --rm python code/ch19/calibrate.py   # if out/ch19/calibrate.json is missing
+docker compose run --rm python code/ch20/tuning.py
+python scripts/figures/ch20_figures.py
+python scripts/chapter_text/build.py 20
+```
+
+`tuning.py` plays Chapter 19's hidden "real" population (100,000 installs,
+seed 20, 70 days) as the live game and reads the calibrated settings from
+`out/ch19/calibrate.json`. Difficulty changes are move limits, at win rates
+the skill bot measured in `sim/data/skill_rates_moves.csv` (6 and 3 fewer
+moves, 3 and 6 more; stamped; remeasure with
+`cargo run --release --example skill_rates levels 100 0,0.1,0.2,0.3,0.4,0.5,0.6,0.8,1 - 0 <offset>`
+from `engine/`, about 9 minutes each on two cores, and add a `delta`
+column). The simulator takes them through its `difficulty` option, off by
+default. The script computes week-5 retention by first-week win rate,
+runs a five-group experiment on every level's limit, tunes levels 1 to 10
+to an 80% win rate with the calibrated simulator (measuring the tuned
+limits with the bot, 100 games a skill), predicts the effect with the
+calibrated settings and again with boredom tolerance at its real value,
+measures it on the real players, and tries 3 more moves after 3 losses in
+a row. About 13 minutes on one core. Expected: retention 12% for first-week
+win rates under 50%, 26% in the 70s, 11% in the 90s; the experiment's
+week-5 retention 4.3%, 8.5%, 11.5%, 12.0%, and 10.8% from 6 fewer to 6
+more moves, with revenue from $1.21 to $0.14; moves added to levels 1 to
+10 of +6, +5, +5, +6, +6, +3, +4, +4, -1, and +6; days played +0.17
+predicted, +0.14 with real boredom, +0.13 real; the rule +0.20 days and
+-$0.058 revenue a player.
+
+## Chapter 21: Playtesting with Bots
+
+```
+docker compose run --rm python code/ch21/bots.py
+python scripts/figures/ch21_figures.py
+python scripts/chapter_text/build.py 21
+```
+
+`bots.py` rebuilds Chapter 18's 40 islands with its generator and seed and
+plays eight bots on them and the 50 shipped levels with no move limit, 20
+games a level (5 for the Monte Carlo search bot, whose games stop at 5
+times the limit), on seeds 21,000,000 + 1,000 x level + game. The bots
+call the engine's `bot_play` (skill, `combo`, and the new `setup`, the
+power-up planner) and `bot_search` (3 rollouts of 3 moves). A checkpoint
+beside the output lets an interrupted run resume. It writes win rates at
+the limit, moves needed, the planner's setup moves, rank correlations with
+the typical player (skill 0.2) by moves needed within each kind of level,
+and a sample island game for the figures. Over an hour on two cores,
+mostly the search bot. Expected: shipped levels won at the limit 18.6%
+(random), 99.8% (greedy), 100% (search), 54.8% (typical), 64.5% (typical
++ planner); islands 0.9%, 49.0%, 54.4% (combos), 52.2% (planner), 57.2%
+(both), 56.5% (search), 8.1%, and 14.5%; rank agreement on shipped levels
+0.64 (random), 0.58 (greedy), 0.36 (search), 0.62 (typical + planner);
+the sample island is built on level 50 (typical 5%, with the planner 40%).
+`try 21` leaves out search and plays 4 games a level (`--no-search
+--sample-tries 40`).
 
 ## Chapter 27: Predicting LTV
 

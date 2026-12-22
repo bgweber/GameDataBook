@@ -1,7 +1,7 @@
 //! Thin PyO3 wrapper. Everything crosses the boundary as JSON strings so the
 //! Python API matches the WASM API; match3/__init__.py adds the Python face.
 
-use match3_core::{bot_play_combo, Event, Game, Level, Move, RULES_VERSION};
+use match3_core::{bot_play_plan, bot_play_search, Event, Game, Level, Move, PlanStats, RULES_VERSION};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -93,10 +93,24 @@ impl RawGame {
 /// returns the outcome as JSON: status, moves used, score, the moves played,
 /// the final view's goals, and the state hash.
 #[pyfunction]
-#[pyo3(signature = (level_json, seed, skill, bot_seed, combo=0.0))]
-fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64, combo: f64) -> PyResult<String> {
+#[pyo3(signature = (level_json, seed, skill, bot_seed, combo=0.0, setup=0.0))]
+fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64, combo: f64, setup: f64) -> PyResult<String> {
     let level = Level::from_json(level_json).map_err(err)?;
-    let (g, moves) = bot_play_combo(&level, seed, skill, bot_seed, combo);
+    let (g, moves, stats) = bot_play_plan(&level, seed, skill, bot_seed, combo, setup);
+    outcome(&level, seed, g, moves, stats)
+}
+
+/// Plays a whole level with the Monte Carlo search bot (core/src/bot.rs) and
+/// returns the same JSON as bot_play_json.
+#[pyfunction]
+#[pyo3(signature = (level_json, seed, bot_seed, rollouts=4, depth=4))]
+fn bot_search_json(level_json: &str, seed: u64, bot_seed: u64, rollouts: u32, depth: u32) -> PyResult<String> {
+    let level = Level::from_json(level_json).map_err(err)?;
+    let (g, moves) = bot_play_search(&level, seed, bot_seed, rollouts, depth);
+    outcome(&level, seed, g, moves, PlanStats::default())
+}
+
+fn outcome(level: &Level, seed: u64, g: Game, moves: Vec<Move>, stats: PlanStats) -> PyResult<String> {
     // Power-ups made, fired, and combined, from a replay of the same moves
     // (the detailed telemetry a playtest build logs, Chapter 12).
     let (mut made, mut fired, mut combos) = (0u32, 0u32, 0u32);
@@ -122,6 +136,9 @@ fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64, combo: 
         "power_ups_made": made,
         "power_ups_fired": fired,
         "combos": combos,
+        "setup_moves": stats.setup_moves,
+        "setup_at": stats.setup_at,
+        "planned_power_ups": stats.power_up_moves,
     })
     .to_string())
 }
@@ -130,6 +147,7 @@ fn bot_play_json(level_json: &str, seed: u64, skill: f64, bot_seed: u64, combo: 
 fn _match3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<RawGame>()?;
     m.add_function(wrap_pyfunction!(bot_play_json, m)?)?;
+    m.add_function(wrap_pyfunction!(bot_search_json, m)?)?;
     m.add("RULES_VERSION", RULES_VERSION)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())

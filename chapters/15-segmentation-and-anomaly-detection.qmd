@@ -384,28 +384,6 @@ human reviewers. Valve's VACnet for *Counter-Strike: Global Offensive* was
 an early public example, a deep learning model trained on cases that
 players reviewed, with nothing added to the client.[^c15-vacnet]
 
-## First-Time Pitfalls
-
-**Personas that describe the features, not the players.** A segmentation
-can only find what its features contain. Choose features a studio wants
-to discuss, and test, as we did, what the personas explain and what they
-don't.
-
-**Too many personas.** A segmentation is a vocabulary. If people can't
-remember the personas, they won't use them.
-
-**Persona names that judge.** "Whales" and "minnows" travel badly outside
-the analytics team, and "casual" claims a motivation the data didn't
-measure. Name personas for what the players did.
-
-**Banning on an anomaly score.** Most of what an unsupervised detector
-flags is unusual and honest. Review before acting, and keep a record of
-the verdicts, since they're the labels the next model needs.
-
-**Trusting the client.** Anything the client reports can fool a model.
-Results the server can check, through replay or the ledger, are worth
-more than any number of features about them.
-
 ::: {.callout-tip title="Try it on Gem Garden"}
 Sort simulated players into personas and hunt for the bad actors among them:
 

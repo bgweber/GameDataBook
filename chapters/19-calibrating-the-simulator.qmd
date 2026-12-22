@@ -203,8 +203,7 @@ curve by campaign and by creative, not only overall, because a new
 segment can be badly off while the total still looks fine. When I built
 EISBot, its goal-driven autonomy loop did a version of this for a game of
 StarCraft, watching for expectations the game had violated and changing
-its plan when it saw one.[^c19-gda] Calibrated models in production need the same
-habit.
+its plan when it saw one.[^c19-gda] Calibrated models in production need the same habit. Populations change with every campaign and release, so refit the simulator on a schedule, and whenever a calibration curve drifts.
 
 ## Predicting an Experiment
 
@@ -251,28 +250,8 @@ Pointers to the state of the art:
   its average, a reminder that the mapping from bot to player is itself
   something to calibrate.[^c19-tactile]
 
-@sec-playtesting-bots-i and @sec-playtesting-bots-ii improve the bots
+@sec-playtesting-with-bots and @sec-bots-that-play-like-people improve the bots
 that the simulated players stand on.
-
-## First-Time Pitfalls
-
-**Calibrating to averages only.** Means can match while the distributions
-don't. Include statistics about spread and extremes, like the share of
-players who play one session and never return.
-
-**Treating a good fit as the truth.** Matching telemetry doesn't identify
-every trait. Check which settings the fit pins down, and don't build
-decisions on the ones it can't.
-
-**Checking calibration only overall.** A new creative, campaign, or bot
-farm can be badly off while the total still looks fine. Plot calibration
-by segment.
-
-**Calibrating once.** Populations change with every campaign and
-release. Refit on a schedule, and whenever a calibration curve drifts.
-
-**Letting the simulator decide.** A calibrated simulator is good at
-choosing which experiments to run. The experiment still decides.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Fit the simulator to a hidden population and grade the fit:

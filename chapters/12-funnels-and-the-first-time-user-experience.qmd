@@ -338,26 +338,6 @@ hand:
   thing, and the same approach can test a first-time experience before it
   ships.
 
-## First-Time Pitfalls
-
-- **Reading the total funnel.** A bug on one phone in one build moved
-  Gem Garden's funnel by two points and cost those players a third of their
-  revenue. Split by build, platform, device, and install day before
-  reading a funnel as design, and ship new builds to a few players first
-  (@sec-experiments).
-- **Counting only ends.** A crash while a level loads sends no
-  `level_end`, so without `level_start` the funnel can't tell a crash from
-  a player who stopped.
-- **Measuring learning with a threshold.** Almost every Gem Garden player
-  combines power-ups at least once by accident. Measure how often, not
-  whether.
-- **Comparing learners to everyone else.** Players who learn a skill are
-  players who kept playing, so the comparison flatters the skill. Use an
-  experiment, or the simulator, to measure what learning does.
-- **Shipping playtest telemetry to everyone.** Position heartbeats and
-  per-move events cost bandwidth, storage, and privacy review. Keep them in
-  playtest builds, or sample them, and keep the release events lean.
-
 ::: {.callout-tip title="Try it on Gem Garden"}
 Find the bug in the funnel, and see what playtest telemetry says about
 learning to combine:

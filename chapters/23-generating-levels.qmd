@@ -18,6 +18,15 @@ It draws on the sources below.
 
 <!-- Planning notes, kept out of the rendered book:
 
+- Culmination of Part IV (Ben, Dec 21, from the ChatGPT review of the 285-page draft): the full automated design loop on Gem Garden. Generate a level, test it with Ch 21's bots, estimate its difficulty (Ch 18), predict it for the calibrated players (Ch 19, 20), and decide whether it ships, with the quality checks (Ch 20's level 10). Ben: add procedural generation to the game itself, a "generate level" button in the web game, so readers can make and play generated levels.
+
+- Quality check from Ch 20 (Ben, Dec 21): a level whose predicted win rate can't reach its target within a sensible move limit (Ch 20's level 10 stays at 65% with 6 extra moves against an 80% target) fails the pipeline's quality checks and is modified or discarded. Add it beside the other checks, using Ch 20's move tables and calibrated simulator.
+
+- Continuity (ChatGPT review, Dec 21): use the first ten levels and level
+  12 as reference points, for example generating replacements for them and
+  checking the loop's prediction against Ch 17's level 12 experiment and
+  Ch 20's tuning.
+
 - Thread from Ch 1 (Ben, Dec 17): authored structure combined with learned or searched parameters, as in EISBot. One sentence.
 
 What it will cover:

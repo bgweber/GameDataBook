@@ -484,36 +484,6 @@ prediction doesn't explain. The propensity models of
 a loop AutoModel started, with scores that feed experiments and
 experiments that judge what acting on the scores is worth.
 
-## First-Time Pitfalls
-
-**Assigning in two places.** The server's groups and the analysis's
-groups must come from the same function or, better, from logged
-assignments, as the Twitch chat test learned.
-
-**Analyzing everyone assigned.** Players who never reached the change
-dilute it. Analyze players exposed, with exposure defined the same way in
-both groups.
-
-**Testing the wrong metric.** A change to one level moves that level, not
-the golden metric. Pick the metric the change can move, and guard the
-rest.
-
-**Peeking and stopping.** Looking every day and stopping at the first
-significant result turns a 5% false-positive rate into
-⟪peeking.ever_significant|pct0⟫.
-
-**Trusting who updated.** In a staged rollout, the updaters are a
-self-selected group. Compare changes, not levels, and check the trends
-before the release with a placebo comparison.
-
-**Stopping in the first week.** Novelty fades. Run a test for the length
-it planned, and look at its effect by week.
-
-**Undersized revenue tests.** A few big spenders can decide a revenue
-test, and neither a t-test nor a bootstrap fixes a test that's too small.
-Size revenue tests for their tail, and judge monetization changes on more
-than revenue.
-
 ::: {.callout-tip title="Try it on Gem Garden"}
 Run Gem Garden's experiments and grade each against the truth:
 

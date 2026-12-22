@@ -721,22 +721,6 @@ Pointers to the state of the art:
   sequence model can estimate LTV to a given accuracy, compared with the
   baselines, graded against true LTV.
 
-## First-Time Pitfalls
-
-- **Splitting players at random.** A random split lets the model learn
-  from players who installed after the ones it's tested on. Split by
-  install date, as the model will be used.
-- **Using what didn't exist yet.** Features and labels have to be built
-  from what had happened by the training day. A purchase from next week,
-  or a label that hadn't matured, makes the model look better offline than
-  it will be.
-- **Grading on R² over all players.** The number that matters is the bias
-  and ranking per campaign, because that's where money is spent, and the
-  close calls near break-even are where error costs the most.
-- **Trusting the intervals.** Prediction intervals from a model of
-  heavy-tailed spending can be far off. Check how often the truth falls
-  inside them before anyone sets a bid with them.
-
 ::: {.callout-tip title="Try it on Gem Garden"}
 Run the walkthrough:
 

@@ -378,10 +378,6 @@ Transformers."[^c16-adtech]
 
 ## First-Time Pitfalls
 
-**Features that peek.** Any feature computed with events after the
-prediction date leaks the answer. Filter by arrival time, and judge models
-on a later snapshot, not a holdout from the same one.
-
 **Generating without limits.** Thousands of generated features find
 spurious patterns in small games. Generate from contracts, skip fields
 that identify rather than describe, and let a model with regularization
@@ -390,14 +386,6 @@ or a holdout decide which matter.
 **Event names as the schema.** If a game renames an event, generated
 features from the old name stop and new ones start. That's what the
 contract and its version are for (@sec-the-pipeline-at-scale).
-
-**Scores without versions.** A score published without the model and
-feature versions behind it can't be explained or rolled back.
-
-**Mistaking scores for decisions.** A propensity score says who is likely
-to act, not what to do about it. Whether low first-purchase scores should
-mean more ads is a product decision, and an experiment
-(@sec-experiments) should test it.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Generate features from the contracts, train and publish models, and watch

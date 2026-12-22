@@ -115,7 +115,7 @@ the best players build their boards around Tetrises. Summoning Salt's
 history of Tetris world records follows how that strategy took over.[^c18-salt]
 An agent that clears the most lines and a player chasing the highest score
 want different boards. A bot's goal isn't a player's goal, which matters
-again in @sec-playtesting-bots-i.
+again in @sec-playtesting-with-bots.
 
 For rating difficulty, the goal is to predict how many moves typical
 players need. Gem Garden's evaluation function is a weighted sum of
@@ -335,29 +335,8 @@ Pointers to the state of the art:
   difficulty that ignores practice misreads it, the same lesson as the
   Rasch model with practice here.[^c18-isaksen]
 
-@sec-playtesting-bots-i and @sec-playtesting-bots-ii build bots like these
+@sec-playtesting-with-bots and @sec-bots-that-play-like-people build bots like these
 for Gem Garden.
-
-## First-Time Pitfalls
-
-**Raw win rates as difficulty.** They measure how hard a level was for the
-players who reached it, with their practice behind them. Use a model that
-puts levels and players on one scale.
-
-**Averages without the spread.** Two levels with the same average moves
-needed can have very different win rates at the same limit. Look at the
-whole distribution.
-
-**A static rating as the final word.** An evaluation function is a cheap
-screen for generated levels. It misses what depends on play, like islands
-that only power-ups can break, so playtest the levels that pass it.
-
-**Tiers nobody checks.** A label in a level file is a designer's intent.
-Gem Garden's level 12 is tagged hard and plays easy.
-
-**Reading every hard level as a problem.** Hard levels can bring in most of
-the revenue and lose few players. Measure quits, their reasons, and fun
-before fixing them, and test the fix.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Measure every level's difficulty three ways and grade each against the

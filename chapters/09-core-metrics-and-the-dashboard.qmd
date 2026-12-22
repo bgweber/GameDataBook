@@ -406,11 +406,6 @@ Pointers to the state of the art:
 
 ## First-Time Pitfalls
 
-- **One metric, several definitions.** If the dashboard, a notebook, and
-  an alert each compute DAU, they'll disagree. Define it once.
-- **Reading a flat DAU as a healthy game.** DAU can hold steady while
-  thousands of players leave and are replaced every day. Read it with the
-  user walk.
 - **A golden metric that rises when the game gets worse.** Level
   attempts go up when levels get harder, and any count of actions rewards
   friction. Read it next to session days, the win rate, and retention.
@@ -418,13 +413,9 @@ Pointers to the state of the art:
   every purchase. Use net revenue, and say so on the dashboard.
 - **Treating yesterday as final.** Late events keep arriving for days.
   Mark the most recent days as provisional.
-- **Dashboards whose queries can't be found.** A number nobody can
-  trace is a number nobody can check.
 - **Comparing ops counts to DAU.** Players online now and daily actives
   measure different things. Explain the gap rather than forcing them to
   match.
-- **Mixing installs and people.** Say which level each metric counts,
-  especially for retention.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Compute the core metrics from their definitions, check the user walk and

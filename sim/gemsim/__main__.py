@@ -157,7 +157,7 @@ def main() -> None:
                     help="record that data/skill_rates.csv matches the current rules and levels, then exit")
     a = ap.parse_args()
     if a.stamp:
-        for name in ("skill_rates", "skill_rates_boost", "skill_rates_combo"):
+        for name in ("skill_rates", "skill_rates_boost", "skill_rates_combo", "skill_rates_moves"):
             (HERE.parent / "data" / f"{name}.stamp.json").write_text(json.dumps(game_stamp()) + "\n")
         print(game_stamp())
         return

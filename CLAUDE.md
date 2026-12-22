@@ -8,7 +8,8 @@ code for readers to run.)
 
 ## The project
 
-*Making Games with Data: Design, Analytics, Experimentation, and Simulation*, by Ben G Weber. A free, open-source book built with the
+*Making Games with Data: Simulation, Analytics, Experimentation, and
+Personalization*, by Ben G Weber. A free, open-source book built with the
 same Quarto toolchain as Ben's *Machine Learning in Mobile AdTech*
 (github.com/bgweber/AdtechBook, cloned next to this repo is useful as the
 reference for every style and build question).
@@ -21,7 +22,13 @@ reference for every style and build question).
 - **Audience:** analysts, data scientists, data engineers, ML engineers,
   designers, PMs, and user researchers in games, plus students. It should
   work as a course text.
-- **Title (Ben, Dec 20, 2026):** *Making Games with Data: Design, Analytics, Experimentation, and Simulation*.
+- **Subtitle (Ben, Dec 21, 2026):** *Simulation, Analytics,
+  Experimentation, and Personalization*. Personalization added (Parts V
+  and VI cover LTV, offers, and targeting); ordered by importance, with
+  simulation first since it sets the book apart; Design dropped because
+  "Making Games" already says it. Before Dec 21 the subtitle was "Design,
+  Analytics, Experimentation, and Simulation."
+- **Title (Ben, Dec 20, 2026):** *Making Games with Data*.
   It replaced *Data Science in Games: Analytics, Experimentation,
   Simulation, and Personalization*, because "data science" in the title
   narrowed the audience. The book covers the whole game stack, and it is
@@ -57,7 +64,7 @@ reference for every style and build question).
 | Ch 4, Simulating Players | First draft (Dec 14) | Real simulator run (100,000 installs, seed 4); numbers from `code/ch04/*.py` in `out/ch04/` |
 | Ch 5, Telemetry Design | First draft | Contracts in `events/`; figures from `ch05_figures.py` |
 | Ch 6, Identity | First draft (Dec 16) | Ben's Zynga ZID, SOE, and Twitch stories; numbers from `code/ch06/identity_metrics.py` on a separate 30,000-person run with `--identity` (`lake_identity/`, `out/ch06/identity.json`); figures from `ch06_figures.py` |
-| Ch 7, The Game Server | First draft, server built and tested (Dec 16 to 18) | Ben's EverQuest Landmark story (user-to-user neighborhood CF; Game AI Pro 3 ch. 39 and GDC 2015 slides; C++ rewrite is Ben's account), Zynga EOS and FarmVille 2: Country Escape guilds, Battlefield 1 matchmaking weights (Ben observed; EOMM paper), Aarki's bidder; four paths for models; the achievement flood stays, unnamed (Ben: don't say where); refunds general; numbers and both charts from the server replay (`out/ch07/server.json`); `try 7` passes on Ben's laptop; see "Session handoff" and "Ch 7, The Game Server" below |
+| Ch 7, The Game Server | First draft, server built and tested (Dec 16 to 18) | Ben's EverQuest Landmark story (user-to-user neighborhood CF; Game AI Pro 3 ch. 39 and GDC 2015 slides; C++ rewrite is Ben's account), Zynga EOS and FarmVille 2: Country Escape guilds, Battlefield 1 matchmaking weights (Ben observed; EOMM paper), Aarki's bidder; four paths for models; the achievement flood is in an unnamed Xbox Live Arcade title at Microsoft Studios (Ben, Dec 21); refunds general; numbers and both charts from the server replay (`out/ch07/server.json`); `try 7` passes on Ben's laptop; see "Session handoff" and "Ch 7, The Game Server" below |
 | Ch 8, The Lake | First draft (Dec 17) | Ben's Battlefield 1 beta story (EA, 2016); pipeline in `code/ch08/` (DuckDB), numbers from the 100,000-install lake and its messy copy (`out/ch08/`); figures from `ch08_figures.py`; `try 8` |
 | Ch 9, Core Metrics and the Dashboard | First draft (Dec 17) | Ben's golden-metric story (Zynga/EOS, Twitch, EA session days) and dashboard history; metrics as code in `code/ch09/metrics.py`, dashboard page from `code/ch09/dashboard.py`; numbers from the 100,000-install lake (`out/ch09/metrics.json`); figures from `ch09_figures.py`; `try 9` |
 | Ch 10, Governance: Lineage, Quality, and Privacy | First draft (Dec 17) | Ben's privacy arc (Windfall/CCPA, Zynga/GDPR, OpenRTB flags, Chartboost/ATT, Aarki), Madden dictionary story, Minecraft platform-vs-telemetry story; lineage from SQL (`code/ch10/lineage.py`, sqlglot, OpenLineage events), 20 checks (`quality.py`), deletion end to end (`deletion.py`); numbers from a 30,000-person identity run (`lake_identity`, `out/ch10/`); figures from `ch10_figures.py`; `try 10` |
@@ -70,6 +77,8 @@ reference for every style and build question).
 | Ch 17, Experiments | Drafted (Dec 19; Ben's questions answered) | Pincus at Stanford (2009) opening; GSN, Greer, the CUPED paper, Darley, Knopf for standard practice; Ben's stories: Twitch mobile web chat test (read-only chat, logged-out users, bucketing mismatch, logged groups, no shift), Twitch staged rollouts (Jan 2017 post, July 2017 overhaul), Zynga Poker 2014 overhaul and late-2021 Unity move, Chartboost champion and challenger (matched cohorts, standardized bootstrap, overwhelming support across apps); every number from `code/ch17/experiments.py` (simulator in memory, `out/ch17/experiments.json`); level 12 rates from `code/ch17/level12_moves.py`; figures from `ch17_figures.py`; `try 17` |
 | Ch 18, Measuring Difficulty | Drafted (Dec 20) | Crazy Cake Swap opening (Ben's account; no further CCS details), Ben's Tetris and Dataflow story, King's level 65; evaluation function built for Gem Garden (`code/ch18/evaluation.py`: 285 levels and variants incl. islands, five feature steps, ridge on log moves, grouped CV), plus `difficulty.py` (raw, Rasch, practice, hard vs bad). Body generated from `scripts/chapter_text/ch18_body.md` (`build.py 18`); `try 18` about 2 minutes |
 | Ch 19, Calibrating the Simulator | Drafted (Dec 20) | Ben's DSP p_spend calibration story (20-bucket curves, bots, creatives, champion and challenger); fits six trait settings to twelve telemetry statistics by simulated moments with a quadratic emulator (`code/ch19/calibrate.py`), grades recovery against a hidden population, p_spend calibration and a mismatched-creative shift, and predicts Ch 17's start booster. `make_players` takes `traits=` and `campaigns=` (defaults unchanged, checked by hash). Body generated from `scripts/chapter_text/ch19_body.md` (`build.py 19`); `try 19` about 2 minutes |
+| Ch 20, Tuning Difficulty | Drafted (Dec 21) | Ben's Sunset Overdrive mob-wave story (research team measured arena failure rates; Ben observed and helped compile the data; Insomniac's designers decided); Madden 40-60%; observed sweet spot vs a five-group move-limit experiment; levels 1 to 10 tuned to 80% with the calibrated simulator and graded on Ch 19's hidden players (boredom explains the miss); a +3-moves-after-3-losses rule; L4D's director (pacing, not difficulty), Hamlet, EA's seeds, Polymorph, Game Balance, *Train*. Numbers from `code/ch20/tuning.py` (`out/ch20/tuning.json`); move tables `sim/data/skill_rates_moves.csv`; simulator option `difficulty`; body from `scripts/chapter_text/ch20_body.md` (`build.py 20`); `try 20` about 2 minutes |
+| Ch 21, Playtesting with Bots | Drafted (Dec 21) | ChatGPT's move-limit session (read bot win rates as players'); Crazy Cake Swap's parity point (Ben's correction); a ladder of eight bots on 50 shipped levels and Ch 18's 40 islands; scoring a bot by rank agreement, not wins; the island deep dive and the new power-up planner (`setup`, blind lookahead) with board figures; which bot is right (setup share to measure in Ch 22); Monte Carlo search as the perfect-player ceiling. Numbers from `code/ch21/bots.py` (`out/ch21/bots.json`); body from `scripts/chapter_text/ch21_body.md` (`build.py 21`); `try 21` about 2 minutes |
 | Ch 27, Predicting LTV | First draft | Code in `code/ltv/`, stand-in data |
 | All other chapters | Outlines | Covers, Try It on Gem Garden, Sources (Ben's work first) |
 
@@ -91,6 +100,9 @@ the rest of the file.
   hidden comment). The PDF renders to 284 pages with no warnings and no
   leaked notes. All of this work is uncommitted on branch `ch15` (HEAD
   `edadd32`, "Version 0.1.2"); Ben commits it himself.
+- **Update Dec 21:** Ch 20 and Ch 21 are drafted (see their entries
+  below). Next: review the ChatGPT feedback with Ben, then Ch 22 (it needs
+  Ben's playtest replays of the sample island). The original note follows.
 - **Next:** Ch 20, Tuning Difficulty, but only when Ben asks. Its planning
   notes already hold his worked target (80% on the first 10 levels) and
   the caution to tune only after calibrating (Ch 19). Talk through his
@@ -165,7 +177,7 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   minutes".
 - **Rewrote Ch 7's text** with Ben's answers: Landmark is user-to-user
   neighborhood CF; server authority on coins, lives, and hammers; refunds
-  kept general; the achievement incident unnamed; "Gem Garden's Server"
+  kept general; the achievement incident in an unnamed XBLA title (Ben, Dec 21; it was unnamed with no studio before); "Gem Garden's Server"
   describes the built server, mentions FastAPI, and tells how the replay
   caught a simulator bug; real Try it and Status; real flood and revenue
   charts.
@@ -196,6 +208,136 @@ working tree on branch `ch7` (HEAD `1322105`, PR #8 merged), uncommitted:
   with Python converting to CRLF (the repo stores LF; Ben's Windows git
   converts), then delete the zip. Compare with `git diff
   --ignore-cr-at-eol`; plain `git diff` in the VM shows whole files.
+
+### Repo cleanup (Dec 21, 2026, after Ch 21)
+
+Status brought up to date wherever the repo states it: README ("Chapters 1
+to 21 and 27 are drafted"), the web edition's welcome page (`index.qmd`),
+OUTLINE.md (the prior-work table renumbered to the current chapter order,
+with a status column; `docker compose up` starts only the game; the public
+game ships with the web edition; `data/gold/v1/` marked planned, since it
+doesn't exist), WALKTHROUGH.md (`try 12` added to the command list,
+`try 20 --target`, and expected output for `try 18` to `21` from cloud runs
+that day), course/README.md (updated date, the server, pipeline, bots, and
+calibration it provides, what an instructor can change in the bots and the
+hidden population, and a status column in the topics table), and this file. Deleted the unused `assets/simulated-data-flow.png`
+and `.svg`. When a chapter is drafted, update the README status line,
+`index.qmd`, OUTLINE.md's status column, course/README.md's topics table,
+and the table above.
+
+### ChatGPT review of the 285-page draft (Dec 21, 2026): review after Ch 21
+
+Ben shared a review (9.2/10; Ch 18 to 20 praised; recommendations: keep
+the simulator from becoming false confidence, carrying Ch 19's
+identifiability into every later prediction; make Ch 21 "can a bot predict
+difficulty" and Ch 22 "can a bot reproduce human behavior"; make Ch 23 the
+culmination of Part IV, the full design loop; give Ch 24 room for
+progression, sinks, sources, boosters, segments, and monetization; keep
+level 12, the first ten levels, and the players recurring). Ben: review it
+together after Ch 21 is drafted. Already decided: Ch 23 is the
+culmination, and the web game gets procedural generation, a "generate
+level" button (planning note in Ch 23).
+
+**Decisions from the review (Ben, Dec 21, after Ch 21):** done now: Ch 21's
+"Which Bot Is Right?" says the planner moves the typical player on the first
+ten levels from 57% to 68% at shipped limits (Ch 20 tuned with the bot that
+doesn't plan; it replaced a wrong claim that the tuning didn't depend on
+it); Fig 21.3's caption names the power-up letters; two writing rules
+(predictions name what they rest on; recurring examples); Ch 22's focus
+and the Ch 21 handoff; Ch 24's scope; Ch 23's continuity note. Later:
+positioning (the review calls the book "game data science and AI
+engineering"; decide with "Design" in the subtitle after Part IV); check
+Parts V and VI predictions against the new rule in the final cleanup;
+Ch 24's rewarded-ads conflict. Ignored: the review read an older PDF, so
+it thought Ch 21 was an outline with behavior-tree bots.
+
+### Ch 21 and 22 renamed (Ben, Dec 21, 2026)
+
+"Playtesting Bots I" and "II" read like one chapter split in two. Ch 21 is
+now **Playtesting with Bots** (`chapters/21-playtesting-with-bots.qmd`,
+`@sec-playtesting-with-bots`: can a bot predict difficulty?) and Ch 22
+**Bots That Play Like People** (`chapters/22-bots-that-play-like-people.qmd`,
+`@sec-bots-that-play-like-people`: can a bot play the way players do?).
+Older log entries keep the old names.
+
+### Ch 21, Playtesting with Bots (Dec 21, 2026)
+
+- **Ben's direction (Dec 21):** Crazy Cake Swap's lesson is engine parity
+  (rules broke for bots where they wouldn't for people), not bot versus
+  human behavior. Show the bot's history (goal-greedy, then Ch 12's combo
+  planner, then a planner that moves gems so the next move builds a
+  power-up), a deep dive on islands with a sample island, and board
+  figures of the setup heuristic. Human playtests belong to Ch 22. Monte
+  Carlo search went in as a short "perfect player" ceiling (Claude's call).
+- **Engine (`core/src/bot.rs`, `game.rs`):** `bot_play_plan(level, seed,
+  skill, bot_seed, combo, setup)` returns `PlanStats` (setup_at,
+  setup_moves, power_up_moves); `bot_play_search(level, seed, bot_seed,
+  rollouts, depth)`; `goal_work_left`. Game gains `goal_cells`, `reseed`,
+  `swap_makes_power_up`, `run_lengths` (read-only helpers). The planner
+  values a power-up by goal cells its blast reaches (`reach`; `HIT` 3.0),
+  makes one now if HIT x reach beats the best ordinary move, else plays the
+  setup move whose next power-up reaches most if that's at least two hits
+  more (+2 HIT); setup moves are judged on a copy reseeded from the bot's
+  own stream (blind to refills; test). `bot_play` and `bot_play_combo`
+  unchanged (setup 0 test). Python: `match3.bot_play(..., setup=0.0)`
+  returns setup_moves, setup_at, planned_power_ups; `match3.bot_search`.
+  No RULES_VERSION change; golden replays unchanged. Not remeasured:
+  skill_rates tables (the simulator doesn't use the planner).
+- **History told in the text:** the first planner made power-ups whenever
+  it could (lost easy levels); the second was gated by value but unaimed
+  (islands didn't move); the third aims by reach. Ben: confirm how to
+  describe the book's AI-assisted bot building (open item).
+- **Code:** `code/ch21/bots.py` (levels from Ch 18's stream; 20 games, 5
+  for search capped at 5x the limit; checkpoint `.partial`; `--no-search`,
+  `--sample-tries` for `try 21`). Reference run over an hour on two cores.
+  One island (index 37, base 26) is never finished by any bot.
+- **Numbers (reference):** see WALKTHROUGH. Shipped win at limit: random
+  18.6%, greedy 99.8%, search 100%, typical 54.8%, typical + planner
+  64.5%. Islands: 0.9%, 49.0%, combos 54.4%, planner 52.2%, both 57.2%,
+  search 56.5%, typical 8.1%, typical + planner 14.5%. Rank agreement by
+  moves needed (shipped/islands): random 0.64/0.92, greedy 0.58/0.79,
+  search 0.36/0.79, typical + planner 0.62/0.90. Sample island: base level
+  50, typical 5% to 40% with the planner; sample game seed 281, move 16,
+  a Sprinkler tapped into 5 island stones.
+- **First ten levels (Dec 21, from the review):** the planner moves the
+  typical player from 57% to 68% on levels 1 to 10 at shipped limits
+  (level 3, 45% to 80%); the text says Ch 20's tuning may be too generous.
+- **For Ch 22:** measure the share of setup moves in human replays of the
+  sample island (Ben playtests) and fit the planner's setting to it.
+
+### Ch 20, Tuning Difficulty (Dec 21, 2026)
+
+- **Story (Ben, Dec 21):** Sunset Overdrive's mobs, kept generic: user
+  research measured failure rates for small arena encounters in playtests;
+  Insomniac's designers changed mob strength and size; Ben mostly observed
+  and helped compile the data. The design voices plan put *Game Balance*
+  and *Train* here ("Where Tuning Stops"). Ben, Dec 21: no Romeros-at-UCSC passage in the preface; reference Brenda's book (*Game Balance*) where it fits (Ch 20 done; Ch 24's economy). Level 10 missing 80% at +6 moves is a level that fails a quality check (modify or discard), a check Ch 23's PCG pipeline adds.
+- **Engine:** `skill_rates.rs` takes a sixth argument, a move offset for
+  every level (at least 5 moves), on the same seeds. Tables at -6, -3, +3,
+  +6 in `sim/data/skill_rates_moves.csv` (column `delta`), stamped;
+  `gemsim --stamp` now writes that stamp too. Mean win rate 47.8%, 60.1%,
+  69.7%, 76.9%, 82.6%.
+- **Simulator:** `simulate_player(..., difficulty=dict(extra, win,
+  moves_won, dda=...))`, off by default; base output hashed identical
+  (1,500 players). Tuned attempts use the given win-rate curve unless the
+  attempt is boosted or planning combos (those tables weren't measured with
+  offsets). `dda` applies its own tables once a player has lost `after`
+  times in a row on a level.
+- **Code:** `code/ch20/tuning.py`: live game = Ch 19's REAL traits (seed
+  20, 70 days); observed curve (players with 10+ first-week attempts; cells
+  under 100 players dropped); experiment by `k % 5`; tuning predicts each
+  level's rate from the calibrated sim's own attempts through each table
+  and interpolates; tuned limits remeasured with `match3.bot_play`
+  (`--games`, 100); paired runs share seeds and traits. About 13 minutes.
+- **Findings (reference):** observed week 5 12%, 20%, 24%, 26%, 23%, 11%
+  across win-rate bins; experiment 4.3%, 8.5%, 11.5%, 12.0%, 10.8%;
+  revenue $1.21 to $0.14 (harder pays more in this simulator: players buy
+  refills when out of lives and frustrated; no content to unlock).
+  Tuning: +6,+5,+5,+6,+6,+3,+4,+4,-1,+6; days +0.17 predicted, +0.14 with
+  real boredom, +0.13 real; boredom quits +0.5 vs +1.0. DDA touches 6.6%
+  of attempts, 46% of players: +0.20 days, +1.1 points week 5, -$0.058.
+- **For later:** the move-offset tables, like the others, need remeasuring
+  after level tuning; the +6 edge left level 10 at 65%.
 
 ### Part III wrap-up (Dec 19, 2026, evening)
 
@@ -755,8 +897,8 @@ before anything is tuned against it. Only chapters 17 to 24 changed:
 | 18 | Measuring Difficulty | 17 |
 | 19 | Calibrating the Simulator | 22 |
 | 20 | Tuning Difficulty | 18 |
-| 21 | Playtesting Bots I | 19 |
-| 22 | Playtesting Bots II | 20 |
+| 21 | Playtesting with Bots | 19 |
+| 22 | Bots That Play Like People | 20 |
 | 23 | Generating Levels | 21 |
 | 24 | Economy Design | 23 |
 
@@ -784,8 +926,8 @@ drafting.
   (`assets/book-systems.png`, from `scripts/figures/ch01_systems_figure.py`):
   engine, client, simulator, bots, game server, MMP, lake with truth
   tables, and what reads the lake, with chapter numbers. It replaced
-  `assets/simulated-data-flow.png`, which is no longer used (left in place;
-  delete it if you like).
+  `assets/simulated-data-flow.png`, deleted with its SVG in the Dec 21
+  cleanup.
 - Ch 6 has @fig-identity-lifecycles (illustrative; `id_lifecycles()` in
   `scripts/figures/ch06_figures.py`): eight kinds of players over time, from
   never signing in to a shared tablet and declining analytics, and how the
@@ -1520,9 +1662,9 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   but not required.
 - **Storage:** Parquet in `lake/bronze`, `lake/silver`, `lake/gold`, written
   atomically by partition; DuckDB in-process with a fresh in-memory
-  connection per reader. Prebuilt gold tables (`data/gold/v1/`, seeded) are
-  committed so every part can be read on its own (the preface's
-  choose-your-own-adventure guide depends on this).
+  connection per reader. Planned, not built yet: prebuilt gold tables
+  (`data/gold/v1/`, seeded), committed so every part can be read on its own
+  (the preface's choose-your-own-adventure guide depends on this).
 - **One shared Rust engine** in `engine/` (`core` crate), compiled to WASM
   for the web game and to the `match3` Python package (PyO3, maturin) for
   the simulator and bots. `engine/RULES.md` is the spec readers read; they
@@ -1705,7 +1847,7 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   the textbook direction (see "Frontload Ben's
   experience"); topic sections; a walkthrough
   on Gem Garden where it fits; "First-Time Pitfalls" (bold-lead bullets)
-  in hands-on chapters; a `{.callout-tip title="Try it on Gem Garden"}`
+  in hands-on chapters, only when they earn it (see the rule below); a `{.callout-tip title="Try it on Gem Garden"}`
   with an italic *Status:* line saying what runs today, only where an
   exercise is worth it (see "Not every chapter needs an exercise"); "Conclusion" (prose
   summary that opens with the chapter's main point, not "In this chapter,
@@ -1719,6 +1861,23 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   first; the old question is kept as a `<!-- Focus: -->` comment for
   drafting. Drafted chapters carry no draft callout (Ben, Dec 14);
   hidden sourcing comments stay.
+- **First-Time Pitfalls only when they earn it (Ben, Dec 21).** Include
+  the section only when the chapter has mistakes a team really makes doing
+  this work that the chapter's text doesn't already cover. Each bullet
+  names the mistake, why it's easy to make, and the fix; a real case (Ben's
+  or from building Gem Garden) is the best reason to include one. Never
+  restate the chapter's lessons (the Conclusion does that). Two good
+  bullets beat five padded ones; with fewer than two, fold what's left into
+  the section of the text it belongs to and leave the section out. Applied
+  to the drafted chapters on Dec 21: kept in Ch 2, 3, 4, 6, 7, 8, 9, 10, 11,
+  and 16 (restating bullets cut, 1 to 5 per chapter); removed from Ch 12,
+  13, 14, 15, 17, 18, 19, 20, and 27, whose bullets the text already
+  covered (two sentences added, in Ch 19's calibration curves and Ch 20's
+  pacing section). Ch 17 and 18's .qmd were edited directly as well as
+  their templates (their reference JSON wasn't in the cloud session); run
+  `build.py 17 --check` and `build.py 18 --check` to confirm they match.
+  Don't add a book-wide lessons-learned section; an appendix checklist of
+  the kept pitfalls is an option for the final cleanup.
 - **No one-sentence paragraphs (Ben, Dec 18):** they read oddly in print
   and don't get taken seriously. Join a one-sentence paragraph to its
   neighbor. Exception: the connections between parts and chapters (a
@@ -1739,6 +1898,15 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
 - **No runts:** no paragraph or caption ends on a one-word last line in
   the PDF. Check with `scripts/checks/pdf_checks.py`; table cells, URLs,
   and Sources lists are exempt.
+- **Every simulation-based prediction names what it rests on (ChatGPT
+  review, Dec 21; Ben agreed).** From Part IV on, when a chapter predicts
+  an outcome with the simulator or a bot, say in a sentence which
+  assumption the prediction depends on and whether calibration pinned it
+  down (Ch 19's identifiability: boredom tolerance in Ch 20, the planner's
+  setup setting in Ch 21). Once per prediction, not a refrain.
+- **Keep the examples recurring (ChatGPT review, Dec 21).** Level 12, the
+  first ten levels, and the simulated players should keep reappearing in
+  later chapters.
 - **Hidden notes never contain `<!--`.** A nested opener ends the note
   early and prints the rest in the book; `pdf_checks.py` catches it.
 - **Don't put reactions in Ben's mouth.** Write what he did and what
@@ -1835,7 +2003,7 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   `identity-unlinking`). Give each stage a numbered one-line title.
 - Code in the book: lines of 67 characters or fewer, or they overflow the
   print page.
-- To do: redraw `simulated-data-flow.svg` (Fig 1.1) and
+- To do: redraw
   `engine-architecture.png` (ch 3) at book proportions (smallest text 7 pt
   at print size); recapture `gameplay.png` at 2x. Ch 1's `level-12-attempts`,
   `ltv-vs-cpi`, and `f2p-dau-walk` are illustrative placeholders, marked
@@ -2065,6 +2233,11 @@ Docker Desktop and nothing else.
 
 - Ben handles git himself. Never run git commands that change the repo;
   hand over files or patches.
+- **Delivery (Ben, Dec 21):** Ben's repo folder on his Mac
+  (`~/vs_code/match3/GameDataBook`) is connected with write access. Build
+  and test in the cloud copy, then copy the changed files straight into his
+  working tree (and delete files the change removes). He reviews `git
+  status` and the diff, then commits and pushes. No patches or bundles.
 - **Engine and simulator changes don't ripple (Ben, Dec 18):** when
   changing the simulator or engine, don't fix other chapters' numbers,
   text, or figures to match. Hold those corrections until the book is
@@ -2117,6 +2290,17 @@ Docker Desktop and nothing else.
   GDC talks despite the vendor ties.
 
 ## Final cleanup (before publishing)
+
+- **Design voices (Ben, Dec 20 and 21).** Make room for designers and
+  some of the field's greats, one anchor per place: the preface (who
+  designs games and how the book serves them; *Game Balance*, Schreiber
+  and Romero, 2021, and *Game Mechanics: Advanced Game Design*, Adams and
+  Dormans, 2012, as the design books to read alongside; no Romeros-at-UCSC passage, Ben, Dec 21), the Part IV opener ("data informs, the
+  designer decides," with Brenda Romero's Train, 2009, "The Mechanic is
+  the Message"), Ch 20 (Game Balance; planning note there), and Ch 24
+  (Machinations, Adams and Dormans; Ben's Ascend story). Decide after Part
+  IV whether "Design" returns to the subtitle (option: "Simulation,
+  Analytics, Experimentation, Design, and Personalization").
 
 Ben's plan (Dec 19): text first, then a simulator and engine pass, then
 every Try it once the book is closer to code complete.
@@ -2253,7 +2437,7 @@ book as it ends up:
   median 40 attempts, setting 0.2) are provisional: the game is rebuilt in
   the tuning chapters, nothing is locked in (Ben, Dec 18); rerun Ch 12
   then.
-- Ch 21: how to describe the book's own LLM-assisted bot building.
+- Ch 21: how to describe the book's own LLM-assisted bot building (drafted Dec 21 in "Teaching the Bot to Set Up Power-Ups"; confirm).
 - Ch 29: anything from Zynga's side of Empires & Puzzles to share.
 - Ch 13: the intended reading of the Halo 3 point ("we shouldn't take
   humans out of the loop").

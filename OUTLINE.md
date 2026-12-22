@@ -9,7 +9,8 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
   simulate the devices that play it, and check every metric, model and
   experiment against the truth, which no real game provides.
 - **Hands-on code runs locally from this repository.** `docker compose up`
-  starts the web game, the game server, the simulator and the dashboard.
+  starts the web game; the game server, the simulator, and every chapter's
+  exercise run with `docker compose run`.
   Data lives as Parquet in bronze, silver and gold layers, queried with
   DuckDB in-process. Cloud services (GCP as the reference, with AWS, open
   source and Databricks equivalents) are discussed, not required.
@@ -17,8 +18,9 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
   names live in one mapping table at the end of the scale chapter, and
   anything that changes with the code (the event dictionary, the simulator
   reference) lives in the repository docs, not the book.
-- **Every part stands alone.** Prebuilt, seeded gold tables in
-  `data/gold/v1/` let readers start any part without running the pipeline.
+- **Every part stands alone.** Planned: prebuilt, seeded gold tables in
+  `data/gold/v1/` (not built yet) let readers start any part without
+  running the pipeline.
   The preface has a choose-your-own-adventure reading guide.
 - **Every chapter** follows the AdtechBook's shape: an opening that sets up
   the problem, often with a story from the author's work, topic sections, a
@@ -60,8 +62,8 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 18. **Measuring Difficulty.** How hard is each level, for which players, and how do you tell difficulty from fun?
 19. **Calibrating the Simulator.** How do you fit a player model to real behavior, and how do you know when it's good enough?
 20. **Tuning Difficulty.** What win rate keeps players playing, and how do you find out without fooling yourself?
-21. **Playtesting Bots I.** Can a bot tell you how hard a level is before any player sees it?
-22. **Playtesting Bots II.** How do you build bots that play the way people do?
+21. **Playtesting with Bots.** Can a bot tell you how hard a level is before any player sees it?
+22. **Bots That Play Like People.** How do you build bots that play the way people do?
 23. **Generating Levels.** Can you generate levels that hit a target difficulty curve, and check them without human playtesters?
 24. **Economy Design.** How do coins, lives and boosters flow through the game, and what breaks when they don't balance?
 
@@ -129,42 +131,42 @@ privacy-limited attribution, and ML.
 ## Source material by chapter
 
 How much each chapter can draw on the author's earlier work, from the review
-of posts, talks, papers and repositories:
+of posts, talks, papers and repositories, and where each chapter stands:
 
-| Ch | Title | Prior work |
-|---|---|---|
-| 1 | Data Science for Games | Strong |
-| 2 | A Match-3 Game from Scratch | Partial |
-| 3 | Determinism, Headless Play, and Replays | Strong |
-| 4 | Simulating Players | Partial |
-| 5 | Telemetry Design | Strong |
-| 6 | Identity | Partial |
-| 7 | The Game Server | Drafted (Dec 16); server not built |
-| 8 | The Lake | Strong |
-| 9 | Core Metrics and the Dashboard | Strong |
-| 10 | Governance: Lineage, Quality, and Privacy | New |
-| 11 | The Same Pipeline at Scale | Strong |
-| 12 | Funnels and the First-Time User Experience | Partial |
-| 13 | Mixed Methods | Partial |
-| 14 | Retention and Churn | Strong |
-| 15 | Segmentation and Anomaly Detection | Strong |
-| 16 | Player Features at Portfolio Scale | Strong |
-| 17 | Measuring Difficulty | New |
-| 18 | Tuning Difficulty | Partial |
-| 19 | Playtesting Bots I | Strong |
-| 20 | Playtesting Bots II | Partial |
-| 21 | Generating Levels | Strong |
-| 22 | Calibrating the Simulator | Partial |
-| 23 | Economy Design | New |
-| 24 | Experiments | Partial |
-| 25 | Propensity and Uplift | Strong |
-| 26 | Recommendations and Personalized Offers | Strong |
-| 27 | Predicting LTV | Partial |
-| 28 | User Acquisition and Attribution | Strong |
-| 29 | Live Ops | Partial |
-| 30 | Red Alerts | Partial |
-| 31 | Building a Great Data Team | Strong |
-| 32 | Running the Analytics Function | Strong |
+| Ch | Title | Prior work | Status (Dec 21, 2026) |
+|---|---|---|---|
+| 1 | Data Science for Games | Strong | Drafted |
+| 2 | A Match-3 Game from Scratch | Partial | Drafted |
+| 3 | Determinism, Headless Play, and Replays | Strong | Drafted |
+| 4 | Simulating Players | Partial | Drafted |
+| 5 | Telemetry Design | Strong | Drafted |
+| 6 | Identity | Partial | Drafted |
+| 7 | The Game Server | Partial | Drafted |
+| 8 | The Lake | Strong | Drafted |
+| 9 | Core Metrics and the Dashboard | Strong | Drafted |
+| 10 | Governance: Lineage, Quality, and Privacy | New | Drafted |
+| 11 | The Same Pipeline at Scale | Strong | Drafted |
+| 12 | Funnels and the First-Time User Experience | Partial | Drafted |
+| 13 | Mixed Methods | Partial | Drafted |
+| 14 | Retention and Churn | Strong | Drafted |
+| 15 | Segmentation and Anomaly Detection | Strong | Drafted |
+| 16 | Player Features at Portfolio Scale | Strong | Drafted |
+| 17 | Experiments | Partial | Drafted |
+| 18 | Measuring Difficulty | New | Drafted |
+| 19 | Calibrating the Simulator | Partial | Drafted |
+| 20 | Tuning Difficulty | Partial | Drafted |
+| 21 | Playtesting with Bots | Strong | Drafted |
+| 22 | Bots That Play Like People | Partial | Outline |
+| 23 | Generating Levels | Strong | Outline |
+| 24 | Economy Design | New | Outline |
+| 25 | Propensity and Uplift | Strong | Outline |
+| 26 | Recommendations and Personalized Offers | Strong | Outline |
+| 27 | Predicting LTV | Partial | Drafted (stand-in data) |
+| 28 | User Acquisition and Attribution | Strong | Outline |
+| 29 | Live Ops | Partial | Outline |
+| 30 | Red Alerts | Partial | Outline |
+| 31 | Building a Great Data Team | Strong | Outline |
+| 32 | Running the Analytics Function | Strong | Outline |
 
 *Strong*: directly builds on published work or shipped systems.
 *Partial*: earlier work covers part of it, with new methods or updated code
@@ -172,8 +174,8 @@ needed. *New*: little prior material; needs the most research.
 
 ## Decisions so far
 
-- The hands-on work uses simulated data only. A public, playable version will
-  be a separate, locked-down fork.
+- The hands-on work uses simulated data only. The public game is published
+  with the web edition (`/play/`) and sends no telemetry.
 - The game core and the simulator are kept in parity with golden replays.
 - Identity covers logged-in and anonymous players, and the web client.
 - Privacy is part of governance, alongside lineage and data quality.

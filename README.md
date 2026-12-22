@@ -1,12 +1,12 @@
 # Making Games with Data
 
-*Design, Analytics, Experimentation, and Simulation*
+*Simulation, Analytics, Experimentation, and Personalization*
 
 Source for a free, open-source book on making games with data, and its
 companion code: a match-3 game you can play in a browser, a game server that
-collects its telemetry, and a simulator of devices that install, play, pay
+collects its telemetry, and a simulator of devices that install, play, pay,
 and churn. The simulator knows the truth behind every player and every
-level, so every dashboard, model and experiment in the book can be checked
+level, so every dashboard, model, and experiment in the book can be checked
 against it.
 
 **Read it:** [free online edition](https://bgweber.github.io/GameDataBook/) ·
@@ -15,11 +15,18 @@ against it.
 **Play the game:** [Gem Garden in your browser](https://bgweber.github.io/GameDataBook/play/),
 with nothing to install.
 
-**Status:** work in progress. Part I (chapters 1 to 4) and chapters 5, 6,
-13, and 27 are drafted; the other chapters are outlines with the sources each
-one will draw on. Read the draft at
+**Status:** work in progress. Chapters 1 to 21 and 27 are drafted, which
+covers Parts I to III and most of Part IV. The other chapters are outlines
+with the sources each one will draw on. Read the draft at
 <https://bgweber.github.io/GameDataBook/>, or see [OUTLINE.md](OUTLINE.md)
 for the plan.
+
+**Companion book:** [*Machine Learning in Mobile AdTech*](https://github.com/bgweber/AdtechBook)
+is a sibling book by the same author, built the same way, with a simulated
+world of its own. It covers the other side of the installs that this book's
+acquisition chapters buy, which is how ad networks and DSPs bid on and price
+them. Where the two books meet (identity, lifetime value, and attribution),
+this one points to it.
 
 ## Play the game
 
@@ -114,6 +121,8 @@ the same engine as the browser game, and their sessions become the events a
 real game would collect. Because the simulator knows each player's true
 skill, churn risk, and lifetime value, and each level's true difficulty,
 every metric and model in the book can be checked against the truth.
+
+![Gem Garden's dashboard from Chapter 9, built from the metric definitions and the lake's gold tables for the simulated players: DAU, new installs, D1 retention, and ARPDAU, with DAU by platform, the user walk, net ARPDAU, and the golden metric over the first month](assets/dashboard.png)
 
 ## Running the examples
 
