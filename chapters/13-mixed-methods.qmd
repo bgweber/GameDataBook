@@ -481,24 +481,6 @@ Pointers to the state of the art:
   can't see grows. `code/ch13/research.py` sets each part of who answers
   in one line.
 
-## First-Time Pitfalls
-
-- **Sending a report when a picture would do.** Under a deadline, a
-  finding in prose is easy to set aside. Put the evidence where nobody can
-  miss it, as the *Ryse* heatmap did.
-- **Instrumenting the game after the problem shows up.** The hooks that
-  would have proved the case are the hardest thing to add late. Ask for
-  them before the first playtest.
-- **Reading the biggest drop-off as the worst level.** On Gem Garden, the
-  levels that lose the most players lose them for reasons outside the
-  game. Ask why before tuning the level.
-- **Reporting raw survey averages.** Respondents are the engaged and the
-  lucky. Weight them with telemetry, and say which biases the weights
-  can't reach.
-- **Asking only how much players like the game.** One number hides
-  opposite complaints. Ask which way it's wrong, and check the answers
-  against behavior.
-
 ::: {.callout-tip title="Try it on Gem Garden"}
 Survey the simulated players and read a drop-off, with the truth beside
 both:

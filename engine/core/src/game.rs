@@ -641,6 +641,82 @@ impl Game {
         out
     }
 
+    /// Cells a goal still needs hit: obstacles when the level asks to break
+    /// them, and moss when it asks to clear it. Reads the board only; used by
+    /// the bot's power-up planner to aim (Chapter 21).
+    pub fn goal_cells(&self) -> Vec<(usize, usize)> {
+        let blockers = self.level.goals.iter().any(|g| matches!(g, Goal::BreakBlockers));
+        let jelly = self.level.goals.iter().any(|g| matches!(g, Goal::ClearJelly));
+        let mut out = Vec::new();
+        for r in 0..self.rows {
+            for c in 0..self.cols {
+                let cell = &self.cells[self.idx(r, c)];
+                if (blockers && (cell.blocker.is_some() || cell.vines)) || (jelly && cell.jelly > 0) {
+                    out.push((r, c));
+                }
+            }
+        }
+        out
+    }
+
+    /// Restart the game's random number generator from a new seed. Only
+    /// bots use this, on a copy of the game, to look ahead without seeing
+    /// the gems that will really fall in (Chapter 21); it changes no rule,
+    /// and a game that is never reseeded plays exactly as before.
+    pub fn reseed(&mut self, seed: u64) {
+        self.rng = Pcg32::new(seed, RNG_STREAM);
+    }
+
+    /// Would this swap of two plain gems make a power-up through one of the
+    /// gems it moves? Checks the shapes on the board as it is (4 or more in
+    /// a line, a 2x2 square, or a line of 3 crossing another at the moved
+    /// gem), without playing the move. Reads the board only; used by the
+    /// bot's power-up planner (Chapter 21).
+    pub fn swap_makes_power_up(&self, mv: &Move) -> bool {
+        let Move::Swap { a, b } = mv else { return false };
+        if !self.is_legal_swap(*a, *b) {
+            return false;
+        }
+        let (ar, ac, br, bc) = (a[0] as usize, a[1] as usize, b[0] as usize, b[1] as usize);
+        let (Some(ta), Some(tb)) = (self.tile(ar, ac), self.tile(br, bc)) else {
+            return false;
+        };
+        if ta.is_special() || tb.is_special() {
+            return false;
+        }
+        let mut probe = self.clone_board_only();
+        probe.set_tile(ar, ac, Some(tb));
+        probe.set_tile(br, bc, Some(ta));
+        [(ar, ac), (br, bc)].iter().any(|&(r, c)| {
+            let (h, v) = probe.run_lengths(r, c);
+            h >= 4 || v >= 4 || (h >= 3 && v >= 3) || probe.makes_square_at(r, c)
+        })
+    }
+
+    /// The length of the one-color run through (r, c) along its row and its
+    /// column (1 when its neighbors differ, 0 with no plain gem there).
+    fn run_lengths(&self, r: usize, c: usize) -> (usize, usize) {
+        let Some(color) = self.color_at(r, c) else {
+            return (0, 0);
+        };
+        let count = |dr: isize, dc: isize| -> usize {
+            let mut n = 0;
+            let (mut rr, mut cc) = (r as isize + dr, c as isize + dc);
+            while rr >= 0
+                && cc >= 0
+                && (rr as usize) < self.rows
+                && (cc as usize) < self.cols
+                && self.color_at(rr as usize, cc as usize) == Some(color)
+            {
+                n += 1;
+                rr += dr;
+                cc += dc;
+            }
+            n
+        };
+        (count(0, -1) + count(0, 1) + 1, count(-1, 0) + count(1, 0) + 1)
+    }
+
     /// Cells holding a power-up (not acorns), row by row. Used by the bot's
     /// combo planner; reads the board only.
     pub fn power_up_cells(&self) -> Vec<(usize, usize)> {

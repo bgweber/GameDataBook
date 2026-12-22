@@ -123,7 +123,7 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     reseed: tuple | None = None, combos: dict | None = None,
                     crash: dict | None = None, keep_playing: bool = False,
                     daily_reward: dict | None = None, level_change: dict | None = None,
-                    client: dict | None = None) -> None:
+                    client: dict | None = None, difficulty: dict | None = None) -> None:
     """Plays one player from install to the end of the simulation or to quitting.
 
     With `trace`, also records the player's hidden state as it changes (after
@@ -164,6 +164,17 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     in a row, cycling through `daily_reward["coins"]`; a missed day starts
     the streak over). Claiming draws no random numbers, but the coins change
     what the player can afford later; without it, nothing changes.
+
+    With `difficulty`, a dict (Chapter 20), levels play at other move
+    limits: for each base level in `difficulty["extra"]`, the limit changes
+    by that many moves, and the win rate and moves used on a win come from
+    `difficulty["win"][base]` (an array over the table's skill grid) and
+    `difficulty["moves_won"][base]`, measured by the bot at that limit.
+    With `difficulty["dda"]`, a dict of the same shape plus `after`, an
+    attempt on a level the player has already lost `after` times in a row
+    uses the dda limits instead (a simple dynamic difficulty rule). It
+    changes no random draws, only their outcomes; attempts played move by
+    move, boosted, or by players who plan combos don't get it.
 
     With `level_change`, a dict (Chapter 17's level 12 experiment), level
     `level_change["level"]` gets `extra` more moves, and its win rate from
@@ -303,6 +314,14 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     boosted = bool(offer.get("start_powerups"))
                 base = lv.base(level)
                 allowed = lv.moves[base]
+                tuned = None
+                if difficulty is not None:
+                    dda = difficulty.get("dda")
+                    tuned = dda if dda is not None and tries - 1 >= dda["after"] and base in dda["extra"] else difficulty
+                    if base not in tuned["extra"]:
+                        tuned = None
+                    else:
+                        allowed = max(5, allowed + tuned["extra"][base])
                 changed = (level_change is not None and level == level_change["level"]
                            and t >= level_change.get("from", 0.0))
                 if changed:
@@ -322,6 +341,9 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                 else:
                     # The fast speed: the result comes from the table.
                     pw = lv.p_win(level, skill, boosted, combo)
+                    tuned_here = tuned is not None and not boosted and not combo
+                    if tuned_here:
+                        pw = float(np.interp(min(max(skill, 0.0), 1.0), lv.skills, tuned["win"][base]))
                     if changed:
                         pw = min(1.0, max(0.0, pw + float(np.interp(min(max(skill, 0.0), 1.0), lv.skills,
                                                                      level_change["win"]))))
@@ -329,6 +351,8 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     if won:
                         mw = (lv.boost_moves_won[base] if boosted else lv.combo_moves_won[base] if combo
                               else lv.moves_won[base])
+                        if tuned_here:
+                            mw = tuned["moves_won"][base]
                         if changed:
                             mw += level_change["moves_won"]
                         used = int(np.clip(round(rng.normal(mw, 3.0)), 3, allowed))

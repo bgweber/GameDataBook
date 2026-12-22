@@ -10,4 +10,4 @@ pub mod rng;
 pub use game::{Blocker, Event, Game, Move, Special, Status, Tile, NO_COLOR, RULES_VERSION};
 pub use level::{BlockerKind, Goal, Level, DEFAULT_HAMMERS};
 pub use rng::Pcg32;
-pub use bot::{bot_play, bot_play_combo, bot_score, closest_power_ups};
+pub use bot::{bot_play, bot_play_combo, bot_play_plan, bot_play_search, bot_score, closest_power_ups, goal_work_left, PlanStats};

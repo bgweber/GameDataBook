@@ -714,8 +714,63 @@ def ch19(a) -> None:
           f"{b['calibrated']['active_days']:+.2f}, real {b['real']['active_days']:+.2f}")
 
 
+# Chapter 20: the sweet spot from telemetry and from an experiment, then
+# tuning levels 1 to 10 to a target win rate and a dynamic difficulty rule.
+def ch20(a) -> None:
+    n = a.installs if a.installs != 5000 else 10000
+    print(f"Tuning Gem Garden's difficulty on {n:,} installs: the observed curve, a five-group "
+          f"experiment on move limits, levels 1 to 10 tuned to {a.target:.0%}, and a rule for stuck "
+          "players (about three minutes)...", flush=True)
+    cal = OUT / "ch19" / "calibrate.json"
+    if not cal.exists():
+        cal = OUT / "ch19" / "calibrate_try.json"
+    if not cal.exists():
+        print("  Chapter 20 tunes with Chapter 19's calibrated simulator; running try 19 first...", flush=True)
+        ch19(a)
+    check(run(PY, "code/ch20/tuning.py", "--installs", str(n), "--games", "30", "--target", str(a.target),
+              "--calibrated", str(cal), "--out", "tuning_try.json"))
+    r = json.loads((OUT / "ch20" / "tuning_try.json").read_text())
+    print("  live game, week-5 retention by first-week win rate (skill rises left to right):")
+    print("   " + "   ".join(f"{b['bin']}: {pct(b['week5'])}" for b in r["observed"]["bins"]))
+    print("  experiment, moves added to every level:")
+    for g in r["experiment"]:
+        print(f"   {g['offset']:+d}: win {pct(g['week1_win_rate'])}, week 5 {pct(g['week5'])}, "
+              f"{g['active_days_30']:.2f} days, ${g['revenue_30']:.2f}, frustration {pct(g['quit_frustration'])}, "
+              f"boredom {pct(g['quit_boredom'])}")
+    t = r["tuning"]
+    print("  levels 1 to 10, moves added: " + ", ".join(f"{k}: {v:+d}" for k, v in t["extra"].items()))
+    for key, label in (("predicted_change", "calibrated simulator"), ("predicted_change_real_boredom",
+                                                                     "with real boredom"),
+                       ("real_change", "real players")):
+        c = t[key]
+        print(f"   {label:<21} days {c['active_days_30']:+.2f}, week 5 {100 * c['week5']:+.1f} points, "
+              f"revenue {c['revenue_30']:+.3f}, boredom quits {100 * c['quit_boredom']:+.1f} points")
+    d = r["dda"]
+    print(f"  3 more moves after 3 losses: {pct(d['attempts_helped'])} of attempts; days "
+          f"{d['change']['active_days_30']:+.2f}, revenue {d['change']['revenue_30']:+.3f}")
+
+
+# Chapter 21: the bot ladder on the shipped levels and the islands, each
+# bot's win rates, and how well it ranks levels like the typical player.
+def ch21(a) -> None:
+    print("Playing every bot but search on Gem Garden's 50 shipped levels and 40 islands, "
+          "4 games a level (a few minutes)...", flush=True)
+    check(run(PY, "code/ch21/bots.py", "--games", "4", "--no-search", "--sample-tries", "40",
+              "--out", "bots_try.json"))
+    r = json.loads((OUT / "ch21" / "bots_try.json").read_text())
+    S, K = r["summary"], r["ranking"]
+    print(f"  {'bot':<26}{'shipped win':>12}{'island win':>12}{'rank, shipped':>15}{'rank, islands':>15}")
+    for bot, label in r["bots"].items():
+        k = K.get(bot, {})
+        rb = f"{k['spearman_moves_base']:.2f}" if "spearman_moves_base" in k else "-"
+        ri = f"{k['spearman_moves_island']:.2f}" if "spearman_moves_island" in k else "-"
+        print(f"  {label:<26}{pct(S[bot]['base']['win_at_limit']):>12}"
+              f"{pct(S[bot]['island']['win_at_limit']):>12}{rb:>15}{ri:>15}")
+    print("  (rank: Spearman correlation with the typical player's moves needed, by level)")
+
+
 CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 12: ch12, 13: ch13,
-            14: ch14, 15: ch15, 16: ch16, 17: ch17, 18: ch18, 19: ch19,
+            14: ch14, 15: ch15, 16: ch16, 17: ch17, 18: ch18, 19: ch19, 20: ch20, 21: ch21,
             27: ch27}
 
 
@@ -724,6 +779,8 @@ def main() -> None:
     ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
     ap.add_argument("--installs", type=int, default=5000,
                     help="installs to simulate (Chapter 4, and 12, 13, and 14 where the default is 20,000) or people (Chapters 6 and 10); default 5,000")
+    ap.add_argument("--target", type=float, default=0.8,
+                    help="Chapter 20: the win rate to tune levels 1 to 10 to (default 0.8)")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")

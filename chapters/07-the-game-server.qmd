@@ -15,8 +15,7 @@ Pro 3 chapter (2017) and GDC 2015 slides: purchase, like, and view
 signals; recall at 6 suggestions about 40% against about 22% for top
 sellers; recommendations drove over 10% of item sales. The slides say the
 implementation was in-house; the C++ rewrite on the server is Ben's
-account. The achievement flood stays unnamed (Ben, Dec 17: don't say
-where). ZTrack's experiment assignment is from Kendall Willets's account.
+account. The achievement flood was in an Xbox Live Arcade title, from Ben's time on Microsoft Studios' central analytics team (Ben, Dec 21); the game stays unnamed. ZTrack's experiment assignment is from Kendall Willets's account.
 EOS's public sources are Anshul Dhawan's project page and Zynga's US
 Patent 9,737,815; Ch 9 cites both. Decisions (Ben, Dec 16 and 17): Python
 with the standard library and SQLite, FastAPI mentioned but not used; the
@@ -172,9 +171,7 @@ Garden's collector does five things to each batch
 
 ![What Gem Garden's collector does to each batch of client events, top to bottom. Events that fail a step go to the right, with the reason; the server's own events go straight to the lake with the ledger change they describe.](../assets/server-collector.png){#fig-server-collector fig-pos="p" fig-alt="A flow diagram from top to bottom. Client events arrive in batches, then pass five orange steps: check each event against its contract, stamp server time next to the client's, keep the first copy of each event ID, hold each install to its event budget, and accept only what consent allows. Red boxes to the right show what happens to failures: set aside with the reason, duplicates dropped, over budget counted, dropped and an alert, and rejected. The steps end at the lake, bronze layer. A blue box, the server's own events written with the ledger, joins the lake from the right."}
 
-The fourth step is the one teams tend to add after an incident. In one
-game, a bug made the client send an achievement event every frame after a
-player unlocked the achievement, from every player who had unlocked it.
+The fourth step is the one teams tend to add after an incident. When I was on Microsoft Studios' central analytics team, a bug in one Xbox Live Arcade game made the client send an achievement event every frame after a player unlocked the achievement, from every player who had unlocked it.
 Without a limit on what one install can send, a flood like that reaches
 the warehouse and everything that reads it. A per-install budget at the
 collector turns it into one alert. Gem Garden's server lets an install
@@ -445,18 +442,8 @@ Pointers to the state of the art:
 
 ## First-Time Pitfalls
 
-- **Trusting the client with money.** A balance the client reports is a
-  claim. Coins, purchases, and progress belong to the server.
-- **No limit on what one client can send.** One bad build can flood the
-  warehouse for days. Budget events per install at the collector.
-- **Translating a model by hand and never checking it.** Two
-  implementations drift. Score the same players with both and compare.
 - **Assigning experiment groups in two places.** One function, used
   everywhere, logged where it runs.
-- **Config changes the data can't see.** Stamp the config version on every
-  event, or a change looks like a trend.
-- **Counting gross revenue as final.** Refunds and chargebacks arrive late.
-  Report net revenue by purchase date, and revise it.
 - **One balance for paid and free currency.** Without knowing which kind
   a player spent, a refund can't be reversed correctly, and revenue can't
   be recognized as it's earned.

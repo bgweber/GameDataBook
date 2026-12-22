@@ -449,12 +449,6 @@ Pointers to the state of the art:
 
 ## First-Time Pitfalls
 
-- **Lineage that stops at the SQL.** Exports, extracts, replay stores,
-  and model training sets are built outside the pipeline. Register them,
-  or a deletion will miss them.
-- **A dictionary from another build.** Version the dictionary with the
-  game's definition and check every event against the version it came
-  from.
 - **Dividing one source by another.** Platform sessions and telemetry
   events count different players. Say which source each number comes
   from.

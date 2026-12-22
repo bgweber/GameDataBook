@@ -448,22 +448,14 @@ Pointers to the state of the art:
 
 ## First-Time Pitfalls
 
-- **Counting installs as players.** It's the default, and it inflates new
-  players and deflates retention and revenue per player. Decide which level
-  each metric counts, and label it.
 - **Keying on an email or an advertising ID.** Emails change and are
   personal data; advertising IDs need consent and can be reset or deleted.
   Key on IDs the game owns.
 - **Not sending your ID to partners.** If the MMP, the store, or the
   payment provider can't carry your install or account ID, you'll be joining
   on their IDs later, or not at all.
-- **Rewriting history.** Writing an account ID into old events when a
-  player signs in makes the raw data disagree with what was sent and makes
-  a bad merge permanent. Keep a map and join through it.
 - **Merging on weak signals.** An IP address or a device model can't tell
   two people apart. A false merge does more damage than a missed one.
-- **Reporting signed-in metrics as everyone's.** Accounts are the cleanest
-  identity and the least typical players.
 - **A map you can't take apart.** A map that merges IDs without recording
   which rule joined each install, and when, can't answer a deletion
   request or undo a bad merge. Keep the rule and the time with every link.

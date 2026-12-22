@@ -1,4 +1,4 @@
-# Playtesting Bots II {#sec-playtesting-bots-ii}
+# Bots That Play Like People {#sec-bots-that-play-like-people}
 
 ::: {.callout-note}
 ## Coming soon
@@ -16,6 +16,19 @@ It draws on the sources below.
 :::
 
 <!-- Planning notes, kept out of the rendered book:
+
+- Focus (ChatGPT review, Dec 21; Ben agreed): Ch 21 asked whether a bot
+  can predict difficulty; this chapter asks whether a bot can play the way
+  people do. Different objective, different scoring: move-level agreement
+  with human replays (skill and style, as in Zhao et al.), not rank
+  agreement on levels.
+- Handoff from Ch 21: Ben playtests Ch 21's sample island (built on level
+  50) and shares replays. Measure the share of setup moves (a swap that
+  helps no goal but lets the next swap make a power-up; the engine can
+  find them), by level and experience, and fit the planner's `setup`
+  setting to it. Ch 21 showed that setting moves the typical player's
+  island win rate from 8% to 15% and the first ten levels from 57% to 68%,
+  so fitting it also says whether Ch 20's tuning was too generous.
 
 - Ben's EISBot story (Dec 20), the main personal story for this chapter: strategy prediction from replays (Weber and Mateas, "A Data Mining Approach to Strategy Prediction," IEEE CIG 2009: professional StarCraft replays encoded as the times buildings, units, and upgrades first appear; strategy recognition as classification, timing as regression), case-based reasoning for build orders (AIIDE 2009), and goal-driven autonomy ("Applying Goal-Driven Autonomy to StarCraft," AIIDE 2010: 73% against the built-in AI, outranked 48% of human players on a competitive ladder; "Learning from Demonstration for Goal-Driven Autonomy," AAAI 2012). Couldn't verify a "Case-Based Goal Formulation" AAAI 2010 paper; ask Ben before citing it. Open: did the pro-trained models misread amateur ladder play?
 - Thread from Ch 1 (Ben, Dec 17): close the bot arc. AlphaStar learned from human replays, then by self-play, and reached Grandmaster in StarCraft II, the level EISBot never reached. Then search, RL, and LLM playtesters for Gem Garden.

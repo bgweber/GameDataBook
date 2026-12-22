@@ -473,10 +473,6 @@ Pointers to the state of the art:
 
 ## First-Time Pitfalls
 
-- **Rebuilding all of history every night.** It's right at the start and
-  ruinous a year later, because the cost grows with the game's age. Read
-  a window of arrival partitions, and rebuild only the gold dates that
-  new rows touch.
 - **Partitioning bronze by event date.** A late event then lands in an old
   partition that a windowed run never reads. Partition what arrives by
   when it arrived, and derive each event's date in silver.
@@ -486,18 +482,6 @@ Pointers to the state of the art:
 - **Streaming everything.** A streaming DAU shows a number that will
   change as late events arrive. Stream into bronze and for the few
   numbers that drive a decision within the hour; build the rest in batch.
-- **Porting the SQL by hand.** A pipeline moved to a new tool by retyping
-  its queries now has two definitions of every table. Generate the new
-  form from the old, or move it once and delete the original.
-- **Reading bronze with one file's schema.** A field a new release adds
-  is dropped without an error. Read files by name, and test that new
-  contract fields arrive in silver.
-- **Renaming a value without a version.** Old and new clients send both
-  for weeks, and a metric halves with nothing failing. Bump the version,
-  map it in silver, and test enum values against the contract.
-- **Backfills that read the clock.** A run that builds "yesterday" can't
-  rebuild last month. Pass the dates in, and make each run replace what
-  it builds, so running it twice is safe.
 - **Cost nobody owns.** A shared warehouse with open access and no tags
   makes spikes impossible to trace. Tag every job and query with its team
   from the first day.

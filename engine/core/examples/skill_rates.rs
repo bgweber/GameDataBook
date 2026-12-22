@@ -14,6 +14,9 @@
 //! With `combo` (a fifth argument, 0 to 1; give `-` as `start` for none), the
 //! bot plans power-up combos on that share of moves (Chapter 12), again on
 //! the same seeds.
+//! With `moves` (a sixth argument, an integer; give `-` and `0` for start
+//! and combo to leave them out), every level's move limit changes by that
+//! many moves, at least 5, again on the same seeds (Chapter 20).
 use match3_core::*;
 use std::sync::{Arc, Mutex};
 
@@ -56,6 +59,7 @@ fn main() {
         .filter(|a| a != "-")
         .map(|a| a.split(',').map(|s| s.to_string()).collect());
     let combo: f64 = std::env::args().nth(5).and_then(|a| a.parse().ok()).unwrap_or(0.0);
+    let delta: i64 = std::env::args().nth(6).and_then(|a| a.parse().ok()).unwrap_or(0);
     let mut names: Vec<String> = std::fs::read_dir(&dir)
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
@@ -81,6 +85,9 @@ fn main() {
                 let Some((name, skill)) = queue.lock().unwrap().pop() else { break };
                 let text = std::fs::read_to_string(format!("{dir}/{name}")).unwrap();
                 let mut level = Level::from_json(&text).unwrap();
+                if delta != 0 {
+                    level.moves = ((level.moves as i64) + delta).max(5) as _;
+                }
                 if start.is_some() {
                     level.start_powerups = start.clone();
                     level.validate().unwrap();

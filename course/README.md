@@ -1,6 +1,7 @@
 # Using the Book and the Repository in a Course
 
-First draft, December 16, 2026. The book is written for a game analytics
+First draft, December 16, 2026; updated December 21, 2026, when chapters
+1 to 21 and 27 were drafted. The book is written for a game analytics
 course to lean on heavily, for its topics and for hands-on assignments. It
 isn't a textbook: it keeps its practitioner's voice and its stories from
 real studios, and it has no end-of-chapter questions or problem sets.
@@ -33,8 +34,19 @@ analyze and models to fit. This page describes what is there to work with.
   that DuckDB, pandas, or Spark can read; installs, sessions, level starts
   and ends, purchases, attribution, and, with identity on, reinstalls,
   second devices, sign-ins, and consent choices.
-- **One command per chapter.** `docker compose run --rm try <chapter>`
-  runs a chapter's example in 1 to 5 minutes and prints a short summary;
+- **A game server and a pipeline.** A small game server (Chapter 7) that
+  owns coins, lives, and hammers and collects events; a lake built from
+  bronze to silver to gold with DuckDB (Chapter 8), metrics defined once
+  (Chapter 9), lineage, quality checks, and deletion (Chapter 10), and the
+  same pipeline as dbt models (Chapter 11).
+- **Bots and a calibrated simulator.** Bots in the engine, callable from
+  Python: `match3.bot_play` with a skill setting, combo planning, and a
+  power-up planner that sets up a power-up a move ahead, and
+  `match3.bot_search`, a Monte Carlo search bot (Chapter 21). Chapter 19
+  fits the simulator's player settings to telemetry, so students can
+  calibrate a model against a population whose true settings are known.
+- **One command per chapter.** `docker compose run --rm try <chapter>`,
+  for chapters 1 to 21 and 27, runs a chapter's example in 1 to 5 minutes and prints a short summary;
   `WALKTHROUGH.md` has the scripts behind each one and what they print.
 - **No accounts or licenses.** Everything runs in Docker on a laptop with
   8 GB of memory. Package versions are pinned, so every student with the
@@ -66,6 +78,16 @@ segment that spends more) and see whether students find it.
 **Identity** (`PARAMS` in `sim/gemsim/identity.py`): how often players
 reinstall, take up a browser, lose storage, and sign in.
 
+**The bots** (`engine/core/src/bot.rs`, or the options of
+`match3.bot_play`): the skill, how often the bot plans combos (`combo`),
+how often it sets up power-ups (`setup`), and the value the planner puts on
+each goal piece a power-up reaches (`HIT`). Changing them changes the
+bots' verdicts on levels, which is Chapter 21's subject.
+
+**The hidden population** (`REAL` in `code/ch19/calibrate.py`): the
+settings a class tries to recover by calibration, and that Chapter 20
+tunes the game for. Changing them gives a class a new population to fit.
+
 **The game:** the levels (`engine/levels/*.json`, editable by hand), the
 rules (`engine/core/src/game.rs`, guarded by golden replays), and the
 events the game sends (`events/contracts/`).
@@ -76,22 +98,22 @@ The book can sit beside a course's main text as recommended reading. Each
 chapter opens with a problem from a real studio, and most end with a Try
 it command that runs on the shared framework.
 
-| Topic | Chapters |
-|---|---|
-| What game data science is, and the game used throughout | 1 to 2 |
-| Determinism, replays, and simulation | 3 to 4 |
-| Telemetry design and player identity | 5 to 6 |
-| Data infrastructure: game server, lake, pipeline | 7 to 8, 11 |
-| Metrics and dashboards | 9 |
-| Governance, data quality, and privacy | 10 |
-| Funnels and onboarding | 12 |
-| Surveys, playtests, and mixed methods | 13 |
-| Retention, churn, and segmentation | 14 to 16 |
-| Experiments | 17 |
-| Difficulty, playtesting bots, and level generation | 18 to 23 |
-| Game economies and monetization | 24 to 26 |
-| Lifetime value and user acquisition | 27 to 28 |
-| Live operations and data teams | 29 to 33 |
+| Topic | Chapters | Status (Dec 21, 2026) |
+|---|---|---|
+| What game data science is, and the game used throughout | 1 to 2 | Drafted |
+| Determinism, replays, and simulation | 3 to 4 | Drafted |
+| Telemetry design and player identity | 5 to 6 | Drafted |
+| Data infrastructure: game server, lake, pipeline | 7 to 8, 11 | Drafted |
+| Metrics and dashboards | 9 | Drafted |
+| Governance, data quality, and privacy | 10 | Drafted |
+| Funnels and onboarding | 12 | Drafted |
+| Surveys, playtests, and mixed methods | 13 | Drafted |
+| Retention, churn, and segmentation | 14 to 16 | Drafted |
+| Experiments | 17 | Drafted |
+| Difficulty, playtesting bots, and level generation | 18 to 23 | 18 to 21 drafted; 22 and 23 outlines |
+| Game economies and monetization | 24 to 26 | Outlines |
+| Lifetime value and user acquisition | 27 to 28 | 27 drafted (stand-in data); 28 outline |
+| Live operations and data teams | 29 to 33 | Outlines |
 
 ## Where it could fit
 

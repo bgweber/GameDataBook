@@ -157,7 +157,7 @@ blocks. Every chapter closes with a conclusion that sums it up.
 Read @sec-a-match-3-game-from-scratch,
 @sec-determinism-headless-play-and-replays, @sec-simulating-players for the
 game and the simulator, @sec-measuring-difficulty, then
-@sec-playtesting-bots-i, @sec-playtesting-bots-ii, @sec-generating-levels,
+@sec-playtesting-with-bots, @sec-bots-that-play-like-people, @sec-generating-levels,
 @sec-calibrating-the-simulator.
 
 **You're trying to get into games.** Read @sec-data-science-for-games,

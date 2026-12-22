@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from ._match3 import RULES_VERSION, RawGame, __version__, bot_play_json
+from ._match3 import RULES_VERSION, RawGame, __version__, bot_play_json, bot_search_json
 
 __all__ = ["Game", "load_level", "bot_play", "RULES_VERSION", "__version__"]
 
@@ -28,18 +28,31 @@ def load_level(path: str | Path) -> dict:
     return json.loads(Path(path).read_text())
 
 
-def bot_play(level: dict | str, seed: int, skill: float, bot_seed: int = 0, combo: float = 0.0) -> dict:
+def bot_play(level: dict | str, seed: int, skill: float, bot_seed: int = 0, combo: float = 0.0,
+             setup: float = 0.0) -> dict:
     """Plays a whole level as the engine's skill bot, in Rust.
 
     Skill runs from 0 (random moves) to 1 (always looks one move ahead).
     Combo, 0 to 1, is the share of moves on which the bot plans power-up
-    combos (Chapter 12); 0 plays exactly as before. Returns the status, moves
+    combos (Chapter 12); setup, 0 to 1, the share on which it may build or
+    set up a power-up when no move does much for the goals (Chapter 21).
+    With both at 0 it plays exactly as before. Returns the status, moves
     used, score, the moves played (with the level and seed, a replay), the
-    final goals, and the state hash.
+    final goals, the state hash, and counts of power-ups made, fired, and
+    combined, and of the planner's setup moves.
     """
     text = level if isinstance(level, str) else json.dumps(level)
     return json.loads(bot_play_json(text, seed, max(0.0, min(1.0, skill)), bot_seed,
-                                    max(0.0, min(1.0, combo))))
+                                    max(0.0, min(1.0, combo)), max(0.0, min(1.0, setup))))
+
+
+def bot_search(level: dict | str, seed: int, bot_seed: int = 0, rollouts: int = 4, depth: int = 4) -> dict:
+    """Plays a whole level with the Monte Carlo search bot (Chapter 21): for
+    every legal move, `rollouts` short games of `depth` moves by the skill-1
+    bot on copies that guess the refills. Returns the same fields as
+    bot_play."""
+    text = level if isinstance(level, str) else json.dumps(level)
+    return json.loads(bot_search_json(text, seed, bot_seed, rollouts, depth))
 
 
 class Game:

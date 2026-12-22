@@ -131,7 +131,7 @@ Part IV practical, and it also lets a general-purpose AI agent help with
 playtesting. When I asked ChatGPT to find move limits that would give the
 first 10 levels an 80% win rate, it didn't play the game in a browser. It
 read the repository, found the bot experiments, and worked from their
-results. @sec-playtesting-bots-i tells that story, including why its answer
+results. @sec-playtesting-with-bots tells that story, including why its answer
 still had to be checked against players.
 
 ## What Determinism Takes
@@ -428,10 +428,6 @@ Pointers to the state of the art:
   the new rules, without any error, and stop matching what players saw.
   Bump the rules version with every change that could alter a recorded
   game.
-- **The golden suite is too small for the rare rules.** Common mechanics
-  show up in almost every replay, but a combo that comes up once in a
-  hundred games can drift unnoticed. Grow the suite as mechanics are added,
-  and add a targeted test for each rare rule.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Break a rule on purpose and watch the golden replays catch it. This command

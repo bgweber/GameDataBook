@@ -503,15 +503,9 @@ Pointers to the state of the art:
   time, filed nearly 30% of client events under the wrong day. The fix is
   one line, `SET TimeZone = 'UTC'`, plus a decision about which day
   boundary the studio reports in, used everywhere.
-- **Partitioning silver by arrival.** Bronze is filed by the day an event
-  arrived, and copying that into silver makes every daily count move when
-  late events land. Silver is filed by the day the event happened.
 - **Analysts working from bronze.** A single raw table that everyone
   queries is the count table again. Keep bronze for the pipeline and
   audits, and give analysts silver.
-- **A warehouse of only summaries.** Gold without silver is EA in 2016.
-  Every question the summaries didn't anticipate becomes a request to
-  someone else.
 - **Trusting the client's sessions.** The client's session ID counts app
   starts, not play. Derive sessions from heartbeats, in the pipeline.
 - **Closing days too early.** A day's numbers aren't final at midnight.
@@ -521,8 +515,6 @@ Pointers to the state of the art:
   same pipeline can produce tables that don't match exactly. Round money
   to cents and averages to a fixed precision in gold, and checks for
   identical output keep working.
-- **Dropping consent on the way up.** A gold table built without the
-  consent column can't be filtered later. Carry it from bronze to gold.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Build silver and gold from the simulator's bronze, check gold against the

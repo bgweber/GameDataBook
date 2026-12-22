@@ -242,8 +242,7 @@ up. When the game is easiest, players win 90% of their attempts, and only
 1.3% are still playing on day 30, because 42% of installs quit from boredom
 by then. When it's hardest, they win 42%, and 37% quit from frustration.
 Day-30 retention peaks at 5.5%, at a win rate of 67%, which is where Gem
-Garden's levels sit as designed. Tuning difficulty to that peak, level by
-level, is the subject of @sec-tuning-difficulty.
+Garden's levels sit as designed. @sec-tuning-difficulty looks for the same peak the way a studio would, with a randomized experiment on move limits, and shows why telemetry alone can't find it.
 
 ![The difficulty sweet spot, from the simulator. A: day-30 retention at seven difficulties, by the win rate players see. B: the share of installs that quit by day 30 from frustration and from boredom.](../assets/sim-sweet-spot.png){#fig-sim-sweet-spot fig-alt="Two charts. A, a line chart of day-30 retention against the win rate of attempts, rising from 1.3 percent when players win 90 percent of attempts to a peak of 5.5 percent at a 67 percent win rate, then falling to 2.5 percent at a 42 percent win rate. B, two lines against the same win rates: quits from frustration rise as the game gets harder, and quits from boredom rise as it gets easier, crossing near the peak."}
 
@@ -381,7 +380,7 @@ results in this chapter follow from them, including the sweet spot.
 @sec-calibrating-the-simulator fits the traits to data and shows where a
 simulator like this one still falls short. The bot is not a person either,
 the same gap EISBot had. It looks one move ahead and doesn't plan, and players who plan find
-different levels hard; @sec-playtesting-bots-i and @sec-playtesting-bots-ii
+different levels hard; @sec-playtesting-with-bots and @sec-bots-that-play-like-people
 build better bots. None of this changes what the simulator is for. Its
 truth is the truth of the simulated world, which is enough to tell whether
 a method finds what's there to find.
@@ -394,7 +393,7 @@ where the book answers each.
 |---|---|---|
 | Correctness | Does the simulator play the game's real rules? | @sec-determinism-headless-play-and-replays: one shared engine, rule tests, and golden replays |
 | Statistical fidelity | Do its players look like a real population, in installs, sessions, spend, and retention? | @sec-calibrating-the-simulator fits the traits to telemetry |
-| Behavioral fidelity | Do its players decide like people, move by move? | @sec-playtesting-bots-i and @sec-playtesting-bots-ii build bots closer to human play |
+| Behavioral fidelity | Do its players decide like people, move by move? | @sec-playtesting-with-bots and @sec-bots-that-play-like-people build bots closer to human play |
 | Predictive validity | Does a model or decision tuned on simulated players carry over to real ones? | Only a real game can answer it |
 
 : Four questions to ask of a player simulator. {#tbl-sim-validity}
@@ -418,8 +417,8 @@ churn:
   to predict the difficulty of new levels.[^c04-king-humanlike] The Aalto
   and Rovio work earlier in this chapter later combined tree search with
   deep reinforcement learning to improve its pass and churn
-  predictions.[^c04-roohi-2021] @sec-playtesting-bots-i and
-  @sec-playtesting-bots-ii build bots like these.
+  predictions.[^c04-roohi-2021] @sec-playtesting-with-bots and
+  @sec-bots-that-play-like-people build bots like these.
 - **Language-model players.** Language-model agents play worse than people
   but can still test: in one study, their difficulty ratings for Wordle
   and Slay the Spire correlated strongly with human
@@ -463,10 +462,6 @@ of the levels with the table, and refuse to run when they don't match.
 **Straight lines across a curve.** Interpolating a concave curve between
 sparse points underestimates it. Compare a sample of real plays against the
 table, and measure more skills where the curve bends sharply.
-
-**Not active isn't quit.** A day without play is not churn. Know which one
-the label measures, and be careful when a model of one is used to act on
-the other.
 
 **Random splits leak time.** Installs from the same week share conditions,
 and a model tested on a random sample of them looks better than it will on
