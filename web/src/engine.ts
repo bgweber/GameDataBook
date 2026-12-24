@@ -1,7 +1,7 @@
 // Typed wrapper around the Rust engine compiled to WebAssembly.
 // Every rule runs in the engine; this file only converts JSON.
 
-import init, { Game as WasmGame, rules_version } from "./wasm/match3_wasm.js";
+import init, { Game as WasmGame, generateHard as wasmGenerateHard, rules_version } from "./wasm/match3_wasm.js";
 
 export type Pos = [number, number]; // [row, col]
 export type Special = "none" | "line_row" | "line_col" | "bomb" | "rainbow" | "propeller" | "acorn";
@@ -100,6 +100,22 @@ let ready: Promise<number> | null = null;
 export function loadEngine(): Promise<number> {
   ready ??= init().then(() => rules_version());
   return ready;
+}
+
+/** What the generator's bot playouts found (core/src/generate.rs). */
+export interface TuneReport {
+  games: number;
+  finished: number;
+  moves_needed: number[];
+  moves: number;
+  bot_win: number;
+}
+
+/** The "Generate level" button: a random hard level that the engine's
+ * skill-1 bot can finish, with the move limit set so it wins about 60%.
+ * The same seed always gives the same level. Takes a second or two. */
+export function generateHard(seed: number): { level: Record<string, unknown>; report: TuneReport } {
+  return JSON.parse(wasmGenerateHard(seed >>> 0));
 }
 
 export class Engine {

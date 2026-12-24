@@ -121,8 +121,7 @@ enough on its own to get the team to react. Every change late in a project
 costs time and risk, and a report that players found a level hard is easy
 to weigh against everything else that has to ship.
 
-So we needed evidence that was harder to set aside, and that meant
-telemetry, which the build barely had (@sec-telemetry-design). With Crytek
+So we needed evidence that was harder to set aside, and that meant telemetry, which the build barely had. With Crytek
 focused on finishing the game, Microsoft's test engineers helped move
 things along and got the telemetry hooks into the build in time, including
 where each player died. In the playtests that followed, we
@@ -161,7 +160,7 @@ the part it's good at:
 4. **An experiment confirms it.** An A/B test (@sec-experiments) measures
    whether the fix helped, on the same metric that found the problem.
 
-Chapter 1's level 12 example follows the same loop. The data shows that
+Gem Garden's level 12 follows the same loop, from the question about attempts to the test of three more moves. The data shows that
 level 12 takes far more attempts than the levels around it. A few playtests
 would show whether players fail because the goal is unclear, because a blocker is too strong, or because the board gives them too few matches. Each
 of those leads to a different fix. Adding two moves is only the right one
@@ -440,7 +439,7 @@ ship the models they built rather than describe them.[^c13-ben-weber] The
 user researchers kept doing what research does best, finding out why.
 
 A few practices help, whatever the structure, and
-@sec-running-the-analytics-function covers how findings like these get
+@sec-building-a-great-data-team covers how findings like these get
 from a report into the game:
 
 - **Agree on who owns which questions.** "How many" and "how much" are

@@ -15,9 +15,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from ._match3 import RULES_VERSION, RawGame, __version__, bot_play_json, bot_search_json
+from ._match3 import (RULES_VERSION, RawGame, __version__, bot_play_json, bot_search_json,
+                      generate_hard_json, generate_level_json, tune_moves_json)
 
-__all__ = ["Game", "load_level", "bot_play", "RULES_VERSION", "__version__"]
+__all__ = ["Game", "load_level", "bot_play", "bot_search", "generate_level", "tune_moves",
+           "generate_hard", "RULES_VERSION", "__version__"]
 
 Move = dict[str, Any]
 Event = dict[str, Any]
@@ -55,6 +57,35 @@ def bot_search(level: dict | str, seed: int, bot_seed: int = 0, rollouts: int = 
     return json.loads(bot_search_json(text, seed, bot_seed, rollouts, depth))
 
 
+def generate_level(seed: int, **settings: Any) -> dict:
+    """A level from the generator's passes (Chapter 23): shape and holes,
+    obstacles, moss, vines, pieces to collect, then goals and a move limit.
+    Settings left out take their defaults (GenParams in
+    engine/core/src/generate.rs): rows, holes, top, walls, stone, pods,
+    hits, moss, thick_moss, vines, acorns, acorn_drops, birds, colors,
+    moves. The same seed and settings always give the same level."""
+    return json.loads(generate_level_json(seed, json.dumps(settings)))
+
+
+def tune_moves(level: dict | str, seed: int, games: int = 16, skill: float = 1.0,
+               target: float = 0.6) -> tuple[dict, dict]:
+    """Plays the level `games` times with the skill-`skill` bot and no move
+    limit, then sets the limit (15 to 40) so the bot wins a share `target`.
+    Returns the tuned level and a report (games, finished, moves_needed,
+    moves, bot_win)."""
+    text = level if isinstance(level, str) else json.dumps(level)
+    out = json.loads(tune_moves_json(text, seed, games, skill, target))
+    return out["level"], out["report"]
+
+
+def generate_hard(seed: int) -> tuple[dict, dict]:
+    """The web game's "Generate level": hard random settings, then the first
+    level the skill-1 bot finishes in 15 of 16 games, with the move limit
+    set so it wins about 60%. Returns the level and the report."""
+    out = json.loads(generate_hard_json(seed))
+    return out["level"], out["report"]
+
+
 class Game:
     """One play of one level. Same level and seed give the same game."""
 
@@ -80,6 +111,17 @@ class Game:
     def legal_moves(self) -> list[Move]:
         """Legal swaps, then a hammer on every tile."""
         return json.loads(self._raw.legal_moves_json())
+
+    def move_options(self, bot_seed: int = 0, rollouts: int = 0, depth: int = 3) -> dict:
+        """Every legal move (no hammers) with what each bot would make of it,
+        for comparing bots with a person move by move (Chapter 22): its
+        first-cascade score, goal hits, whether it makes a power-up and the
+        goal cells that power-up would reach, the reach of a power-up the
+        next move could make (setup_reach), whether it fires or combines
+        power-ups, and with rollouts the search bot's value. `choices` holds
+        the combo planner's, the power-up planner's, and the search bot's
+        moves. Reads the game only."""
+        return json.loads(self._raw.move_options_json(bot_seed, rollouts, depth))
 
     def legal_swaps(self) -> list[Move]:
         return json.loads(self._raw.legal_swaps_json())

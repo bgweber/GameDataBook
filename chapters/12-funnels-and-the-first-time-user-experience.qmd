@@ -22,7 +22,7 @@ review. Every Gem Garden number comes from code/ch12/ftue.py
 the bug, the phone models (made up), and how players learn to combine
 power-ups. -->
 
-This chapter builds a funnel of Gem Garden's first week and splits it to find a bug that the overall funnel hides. Then it asks the question a funnel can't answer, what new players learn. Answering it takes a playtest's detailed telemetry, individual players' paths, and the truth about who learned.
+Part III is the analyze step of the analytics loop, and it starts where players start. This chapter builds a funnel of Gem Garden's first week and splits it to find a bug that the overall funnel hides. Then it asks the question a funnel can't answer, what new players learn. Answering it takes a playtest's detailed telemetry, individual players' paths, and the truth about who learned.
 
 A new player decides quickly. In the first session they learn what the
 game asks of them, try it a few times, and either come back or don't. In
@@ -52,12 +52,11 @@ about: finishing the first level, reaching the first hard one, coming back
 the next day. A funnel turns "where do new players drop off?" into
 numbers, one per step, and the biggest drops are where to look first.
 
-Gem Garden's first-week funnel uses only what the released game logs
-(@sec-telemetry-design): installs, level starts and ends, and the sessions
+Gem Garden's first-week funnel uses only what the released game logs: installs, level starts and ends, and the sessions
 the pipeline builds from heartbeats. @fig-ftue-funnel shows it for the
 reference run of 100,000 installs. Almost every player wins level 1
 (96.5%), 78.2% win level 3, and 47.9% win level 10 in their first week.
-Only 36.3% come back the day after they install, the D1 retention of @sec-core-metrics-and-the-dashboard, and 19.6% play on day 7.
+Only 36.3% come back the day after they install, its D1 retention, and 19.6% play on day 7.
 
 ![Gem Garden's first-week funnel, the share of installs reaching each step within a week of installing. Simulated data, 100,000 installs.](../assets/ftue-funnel.png){#fig-ftue-funnel fig-alt="A horizontal bar chart with nine steps from top to bottom: installed 100%, won level 1 97%, won level 2 89%, started level 3 84%, won level 3 78%, won level 5 63%, won level 10 48%, came back on day 1 36%, played on day 7 20%. A note reads simulated data, 100,000 installs."}
 
@@ -135,8 +134,7 @@ like *Ryse*, but it had a release window to meet. Unlike Crytek on *Ryse*,
 Insomniac designed for telemetry from the start. They wanted to show that
 their approach to traversal worked for players, and tracking events were
 in the vertical slice early. The game also had the new Xbox One telemetry
-pipeline, where one stream of events feeds both the platform and the
-game's analytics (@sec-governance-lineage-quality-and-privacy), so we had
+pipeline, where one stream of events feeds both the platform and the game's analytics, so we had
 good coverage of what players did, in a data warehouse where I could work
 with it.
 
@@ -184,12 +182,10 @@ doesn't take sides.
 
 Gem Garden has its own version of the traversal problem. Matching three
 gems is easy, and most readers of this book won't need it explained. The
-skill that separates good players is combining power-ups: swapping two
-of them together for a much bigger blast (@sec-a-match-3-game-from-scratch).
+skill that separates good players is combining power-ups: swapping two of them together for a much bigger blast.
 Getting two power-ups side by side often takes moves that do nothing for
 the level's goals, matches made only to bring one power-up next to
-another. A player who never learns that can win the early levels anyway,
-and then stall on the hard ones.
+another. A player who never learns that can win the early levels anyway, then stall on the hard ones.
 
 The simulator models learning to combine with three assumptions, stated
 here because every number below depends on them. A player who has
@@ -224,8 +220,7 @@ game's most important skill.
 ## Paths, Not Only Aggregates
 
 To see what new players learn, Gem Garden needs what *Sunset Overdrive*
-had: a playtest build with detailed telemetry. The simulator's slow speed
-(@sec-simulating-players) plays an attempt move by move with the engine's
+had: a playtest build with detailed telemetry. The simulator's slow speed plays an attempt move by move with the engine's
 bot, and for this chapter it also counts the power-ups each attempt made,
 fired, and combined. The playtest group is 400 new players who install on
 the same day and play for a week, every attempt played on the engine.
@@ -365,7 +360,7 @@ with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 
 ## Conclusion
 
-A funnel says where players stop, not why. Gem Garden's first-week funnel, built from release telemetry, had its biggest drops where many players were leaving anyway. Splitting it by build and phone found a crash on level 3 that the total hid, and the contract's rule that every start has an end showed what it was.
+A funnel is usually the first analysis a new game gets, and it says where players stop, not why. Gem Garden's first-week funnel, built from release telemetry, had its biggest drops where many players were leaving anyway. Splitting it by build and phone found a crash on level 3 that the total hid, and the contract's rule that every start has an end showed what it was.
 
 *Sunset Overdrive* asked a different question, whether new players learn what the game needs them to, and we measured it by the interactions players used, not by how far they got. In a Gem Garden playtest, almost every player combined power-ups by accident, so a threshold said everyone had learned. A rate per player picked out the ones who actually had.
 

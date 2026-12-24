@@ -56,7 +56,7 @@ fn set_board(g: &mut Game, rows: &[&str]) {
 #[test]
 fn levels_load() {
     let mut count = 0;
-    for folder in ["", "showcase", "mix"] {
+    for folder in ["", "showcase", "mix", "playtest"] {
         for (name, lv) in levels_in(folder) {
             // Always 9 wide; 8 to 11 tall (Dec 13).
             assert_eq!(lv.cols, 9, "{name}: every level is 9 wide");

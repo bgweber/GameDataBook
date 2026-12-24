@@ -155,7 +155,7 @@ designer wants to know whether level 40 is fun. A marketer wants to know
 which ad network brings players who stay. A finance lead wants next
 quarter's revenue. Much of the craft is knowing which question each of them
 is really asking, and answering it in a form they can act on
-(@sec-running-the-analytics-function).
+(@sec-building-a-great-data-team).
 
 ## The Free-to-Play Business
 
@@ -407,9 +407,15 @@ foundation models is a good map of the research side.[^c01-foundation-survey]
 
 ## How the Rest of the Book Is Organized
 
-The book follows the life of a game's data, from the first event to the
-decisions it informs. Part I builds Gem Garden and its simulated players,
-and Part II builds the pipeline. The preface covers all six.
+The book follows the analytics loop around one game. Part I builds Gem
+Garden and the simulated players the loop runs on. Part II builds the
+record step, from the events a game sends to the lake, metrics, and
+dashboard that hold them. Part III is the analyze step. It studies what
+players do and why, and it ends with experiments, which tell a real change
+from noise. Part IV is the refine step, where the analysis changes the
+game's difficulty, its levels, and its economy. Parts V and VI turn the
+same loop toward the players who pay and the game that keeps running after
+launch. The preface describes all six parts.
 
 Three ideas come back in almost every chapter. The first is to keep one
 copy of every definition. Gem Garden has one engine for every program that
@@ -426,14 +432,14 @@ knows, so each chapter shows not only what a method says but how close it
 gets.
 
 Parts III and IV lean toward studio analytics, which means understanding
-how one game's players behave and tuning the game. The exception is chapter
+how one game's players behave and tuning the game. The exception is Chapter
 16, which builds player features across a portfolio of games and is
 publishing work. Part V leans toward publishing analytics: LTV, user
 acquisition, and models that run across games. Parts II and VI serve both.
 
 Most chapters end with a way to try their ideas on Gem Garden. Part VI
-turns to the people: building a data team and running the analytics
-function, including advice I've written for data science leaders in the
+turns to running a live game, and to building and running the data team
+that does it, including advice I've written for data science leaders in the
 game industry.[^c01-leaders] The preface has a guide to reading the book in
 different orders, depending on your role.
 
@@ -465,7 +471,7 @@ sessions, and timestamps, is designed in @sec-telemetry-design.*
 
 A game data team reports, analyzes, experiments, and builds data products. At a publisher, that work splits in two. Studio analytics tunes one game, and publishing analytics works across games on lifetime value, marketing, and the portfolio. Most of it serves the free-to-play business, where the money comes after the install, and lifetime value against an install's cost decides how fast a game can grow.
 
-What ties the data back to design is the analytics loop of question, record, analyze, and refine. The rest of the book is about making that loop faster and more reliable, on a game whose players we can check against the truth.
+What ties the data back to design is the analytics loop of question, record, analyze, and refine. The rest of the book runs that loop on one game, a step at a time, and checks each answer against the truth the simulator keeps.
 
 Every one of those pieces starts with a game. Next, we build Gem Garden
 from scratch.

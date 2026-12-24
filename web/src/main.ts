@@ -6,7 +6,7 @@
 
 import { Application } from "pixi.js";
 import { BoardView } from "./board";
-import { Engine, loadEngine, type GameEvent, type Move, type Pos, type View } from "./engine";
+import { Engine, generateHard, loadEngine, type GameEvent, type Move, type Pos, type View } from "./engine";
 import { COLORS, shapeSvg } from "./tiles";
 import * as identity from "./identity";
 import { TIPS, mechanicsOn, type Mechanic } from "./tips";
@@ -24,13 +24,57 @@ interface LevelFile {
 }
 
 const files = import.meta.glob("../../engine/levels/*.json", { eager: true, query: "?raw", import: "default" });
-const LEVELS: LevelFile[] = Object.values(files)
+/** Chapter 22's playtest islands (levels 901 to 904, engine/levels/playtest/).
+ * Local and Docker builds list them after level 50; the public build leaves
+ * them out. */
+const playtestFiles = import.meta.glob("../../engine/levels/playtest/*.json", { eager: true, query: "?raw", import: "default" });
+const LEVELS: LevelFile[] = [
+  ...Object.values(files),
+  ...(import.meta.env.VITE_PUBLIC_BUILD === "1" ? [] : Object.values(playtestFiles)),
+]
   .map((raw) => {
     const json = raw as string;
     const obj = JSON.parse(json);
     return { id: obj.id, tier: obj.tier ?? "normal", json, moves: obj.moves, goals: obj.goals };
   })
   .sort((a, b) => a.id - b.id);
+
+/** The level from the "Generate level" button (Chapter 23) uses this id;
+ * each press replaces it. Its generator seed goes in share links and
+ * replays, so the same level can be made again. */
+const GENERATED_ID = 1000;
+let generatedSeed: number | null = null;
+
+/** Generates a level from a seed and puts it in the level list. Returns
+ * its index. */
+function addGenerated(genSeed: number): number {
+  const { level, report } = generateHard(genSeed);
+  generatedSeed = genSeed >>> 0;
+  const obj = { ...level, id: GENERATED_ID, tier: "hard", gen_seed: generatedSeed };
+  const entry: LevelFile = { id: GENERATED_ID, tier: "hard", json: JSON.stringify(obj), moves: report.moves, goals: level.goals as LevelFile["goals"] };
+  const at = LEVELS.findIndex((l) => l.id === GENERATED_ID);
+  if (at >= 0) LEVELS[at] = entry;
+  else LEVELS.push(entry);
+  fillLevelSelects();
+  return LEVELS.findIndex((l) => l.id === GENERATED_ID);
+}
+
+/** "Generate level": a new seed, then start the level. Generating takes a
+ * second or two, so the button says so first. */
+function onGenerate(button: HTMLButtonElement): void {
+  if (busy || button.disabled) return;
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "Growing a level…";
+  window.setTimeout(() => {
+    try {
+      startLevel(addGenerated(randomSeed()));
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }, 30);
+}
 
 const TIER_NAME: Record<string, string> = { hard: "Hard", super_hard: "Super hard" };
 
@@ -49,6 +93,8 @@ function shortGoal(g: LevelFile["goals"][number]): string {
 }
 
 function levelLabel(l: LevelFile): string {
+  if (l.id === GENERATED_ID) return `Generated level · ${l.goals.map(shortGoal).join(", ")}`;
+  if (l.id >= 900) return `Playtest island ${l.id - 900} · ${l.goals.map(shortGoal).join(", ")}`;
   const tier = TIER_NAME[l.tier] ? ` · ${TIER_NAME[l.tier]}` : "";
   return `Level ${l.id}${tier} · ${l.goals.map(shortGoal).join(", ")}`;
 }
@@ -68,7 +114,11 @@ let dragFrom: Pos | null = null;
 // A power-up pressed and not dragged: firing it on release is a tap.
 let pendingTap: Pos | null = null;
 let dragStart = { x: 0, y: 0 };
-const log: { move: Move; events: GameEvent[] }[] = [];
+const log: { move: Move; events: GameEvent[]; think_ms: number }[] = [];
+// For replays: when the board was last ready for a move, and the hammers
+// the level started with (the player's inventory at the time).
+let readyAt = 0;
+let startHammers = 0;
 
 function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0];
@@ -106,7 +156,8 @@ function newGame(index: number, seed = randomSeed()): void {
   engine?.free();
   // A level starts with the hammers the player owns.
   const lv = LEVELS[levelIndex];
-  const json = JSON.stringify({ ...JSON.parse(lv.json), hammers: identity.loadHammers() });
+  startHammers = identity.loadHammers();
+  const json = JSON.stringify({ ...JSON.parse(lv.json), hammers: startHammers });
   engine = new Engine(json, seed);
   view = engine.view();
   board.build(view);
@@ -115,7 +166,10 @@ function newGame(index: number, seed = randomSeed()): void {
   const left = obstaclesLeft();
   obstacleKinds = OBSTACLE_ORDER.filter((k) => (left[k] ?? 0) > 0);
   introRunning = true;
-  introDone = board.intro().finally(() => (introRunning = false));
+  introDone = board.intro().finally(() => {
+    introRunning = false;
+    readyAt = performance.now();
+  });
   selected = null;
   dragFrom = null;
   pendingTap = null;
@@ -128,7 +182,8 @@ function newGame(index: number, seed = randomSeed()): void {
   $("tier-badge").textContent = TIER_NAME[lv.tier] ?? "";
   $("tier-badge").className = `tier-badge ${lv.tier}`;
   const url = new URL(location.href);
-  url.search = `?level=${LEVELS[levelIndex].id}&seed=${engine.seed}${DEV_TOOLS && PUBLIC_BUILD ? "&dev" : ""}`;
+  const where = lv.id === GENERATED_ID ? `gen=${generatedSeed}` : `level=${lv.id}`;
+  url.search = `?${where}&seed=${engine.seed}${DEV_TOOLS && PUBLIC_BUILD ? "&dev" : ""}`;
   $<HTMLAnchorElement>("share").href = url.toString();
   updateHud();
   levelIntro();
@@ -148,6 +203,7 @@ const DEV_TOOLS = !PUBLIC_BUILD || new URLSearchParams(location.search).has("dev
 
 function setUpPublicBuild(): void {
   $("dev-tools").hidden = !DEV_TOOLS;
+  $("result-download").hidden = !DEV_TOOLS;
   if (!DEV_TOOLS) $("dev-summary").textContent = "Settings";
   $("book-link").hidden = !PUBLIC_BUILD;
 }
@@ -185,7 +241,7 @@ async function play(move: Move): Promise<void> {
       }
       return;
     }
-    log.push({ move, events });
+    log.push({ move, events, think_ms: Math.round(performance.now() - readyAt) });
     economy.attemptStarted();
     // The move counter drops the moment the move is made.
     const after = engine.view();
@@ -210,10 +266,13 @@ async function play(move: Move): Promise<void> {
     identity.saveHammers(view.hammers_left);
     if (view.status === "won") {
       const lv = LEVELS[levelIndex];
-      const first = !identity.loadProgress()[lv.id];
+      // Generated levels pay no first-win reward and keep no progress:
+      // each press of "Generate level" makes a different level.
+      const generated = lv.id === GENERATED_ID;
+      const first = !generated && !identity.loadProgress()[lv.id];
       if (first) identity.saveHammers(view.hammers_left + identity.FIRST_WIN_HAMMERS);
       lastPaid = economy.wonLevel(lv.tier, first);
-      identity.saveWin(lv.id, view.score);
+      if (!generated) identity.saveWin(lv.id, view.score);
       updateWallet();
     } else if (view.status !== "in_progress") {
       economy.endAttempt();
@@ -224,6 +283,7 @@ async function play(move: Move): Promise<void> {
     if (view.status !== "in_progress") showOverlay();
   } finally {
     busy = false;
+    readyAt = performance.now();
     restartHintTimer();
   }
 }
@@ -240,15 +300,25 @@ function setHammer(on: boolean): void {
 
 // ------------------------------------------------------------ title screen
 
+/** Fills both level menus from LEVELS (the generated level joins the list
+ * when there is one). */
+function fillLevelSelects(): void {
+  const progress = identity.loadProgress();
+  $<HTMLSelectElement>("title-level").innerHTML = LEVELS.map((l, i) => {
+    const done = l.id === GENERATED_ID ? null : progress[l.id];
+    return `<option value="${i}">${levelLabel(l)}${done ? ` ✓ best ${done.best.toLocaleString()}` : ""}</option>`;
+  }).join("");
+  const game = $<HTMLSelectElement>("level");
+  game.innerHTML = LEVELS.map((l, i) => `<option value="${i}">${levelLabel(l)}</option>`).join("");
+  game.value = String(levelIndex);
+}
+
 function showTitle(): void {
   const progress = identity.loadProgress();
   const select = $<HTMLSelectElement>("title-level");
-  select.innerHTML = LEVELS.map((l, i) => {
-    const done = progress[l.id];
-    return `<option value="${i}">${levelLabel(l)}${done ? ` ✓ best ${done.best.toLocaleString()}` : ""}</option>`;
-  }).join("");
+  fillLevelSelects();
   // Start on the first level not yet won.
-  const next = LEVELS.findIndex((l) => !progress[l.id]);
+  const next = LEVELS.findIndex((l) => l.id !== GENERATED_ID && !progress[l.id]);
   select.value = String(next >= 0 ? next : levelIndex);
   $("overlay").hidden = true;
   $("game").hidden = true;
@@ -807,7 +877,7 @@ let bannerTimer: number | undefined;
 function levelIntro(): void {
   const lv = LEVELS[levelIndex];
   banner(
-    `<div class="banner-title">Level ${lv.id}</div><ul class="result-goals">${goalCards()}</ul>`,
+    `<div class="banner-title">${lv.id === GENERATED_ID ? "Generated level" : lv.id >= 900 ? `Playtest island ${lv.id - 900}` : `Level ${lv.id}`}</div><ul class="result-goals">${goalCards()}</ul>`,
     "intro",
     1500,
   );
@@ -1002,10 +1072,11 @@ function showOverlay(): void {
     ? `Score ${view.score.toLocaleString()} with ${view.moves_left} moves to spare.` +
       (lastPaid ? ` First win: +${COIN}${lastPaid}.` : "")
     : `Score ${view.score.toLocaleString()}. You lost a life: ❤ ${w.lives} left.`;
-  $("next").hidden = !won || levelIndex >= LEVELS.length - 1;
+  $("next").hidden = !won || levelIndex >= LEVELS.length - 1 || LEVELS[levelIndex + 1].id === GENERATED_ID || LEVELS[levelIndex].id === GENERATED_ID;
   // After a loss, trying again is the main choice.
   $("again").classList.toggle("primary", !won);
   $("again").textContent = won ? "Play again" : "Try again";
+  $("result-download").textContent = "Download replay";
   $("overlay").hidden = false;
   if (won) audio.sfx.win();
   else audio.sfx.lose();
@@ -1016,14 +1087,20 @@ function downloadLog(): void {
   const record = {
     rules_version: view.rules_version,
     level: LEVELS[levelIndex].id,
+    // A generated level is made again from this seed (generateHard).
+    ...(LEVELS[levelIndex].id === GENERATED_ID ? { gen_seed: generatedSeed } : {}),
     seed: engine.seed,
+    hammers_start: startHammers,
     moves: log.map((l) => l.move),
+    // Milliseconds from the board being ready (cascades settled) to each move.
+    think_ms: log.map((l) => l.think_ms),
     final: { score: view.score, status: view.status, moves_left: view.moves_left },
     state_hash: engine.stateHash(),
+    saved_at: new Date().toISOString(),
   };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], { type: "application/json" }));
-  a.download = `gem-garden-level${record.level}-seed${record.seed}.json`;
+  a.download = `gem-garden-level${record.level}-seed${record.seed}-${record.saved_at.replace(/[:.]/g, "-")}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -1071,15 +1148,17 @@ async function main(): Promise<void> {
   window.addEventListener("pointercancel", () => dragFrom && onCancel());
 
   const select = $<HTMLSelectElement>("level");
-  select.innerHTML = LEVELS.map(
-    (l, i) => `<option value="${i}">${levelLabel(l)}</option>`,
-  ).join("");
+  fillLevelSelects();
   select.addEventListener("change", () => {
     const want = Number(select.value);
     select.value = String(levelIndex);
     tryNewGame(want);
   });
   $("new").addEventListener("click", () => !busy && tryNewGame(levelIndex));
+  for (const id of ["generate", "title-generate"]) {
+    const b = $<HTMLButtonElement>(id);
+    b.addEventListener("click", () => onGenerate(b));
+  }
   $("account-chip").addEventListener("click", openSignIn);
   $("signin-cancel").addEventListener("click", () => ($("signin").hidden = true));
   $("new-persona").addEventListener("submit", (e) => {
@@ -1185,6 +1264,10 @@ async function main(): Promise<void> {
   window.setInterval(updateWallet, 1000);
   $("hammer").addEventListener("click", () => !busy && setHammer(!hammer));
   $("download").addEventListener("click", downloadLog);
+  $("result-download").addEventListener("click", () => {
+    downloadLog();
+    $("result-download").textContent = "Replay saved ✓";
+  });
   $<HTMLInputElement>("fast").addEventListener("change", (e) =>
     setSpeed((e.target as HTMLInputElement).checked ? 0.35 : 1),
   );
@@ -1202,7 +1285,10 @@ async function main(): Promise<void> {
   // A link with ?level=&seed= opens that exact board; otherwise the title screen.
   const params = new URLSearchParams(location.search);
   const seed = params.get("seed");
-  if (seed !== null) {
+  const gen = params.get("gen");
+  if (gen !== null) {
+    startLevel(addGenerated(Number(gen) >>> 0), seed === null ? undefined : Number(seed) >>> 0);
+  } else if (seed !== null) {
     const id = Number(params.get("level") ?? LEVELS[0].id);
     startLevel(Math.max(0, LEVELS.findIndex((l) => l.id === id)), Number(seed) >>> 0);
   } else {

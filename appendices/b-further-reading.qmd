@@ -146,6 +146,8 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - GamesIndustry.biz, Luke Dicken on generative AI in games. <!-- https://www.gamesindustry.biz/my-worry-is-that-generative-ai-is-poisoning-the-well-take-twos-former-head-of-ai-shares-his-concerns-on-the-current-hype-cycle -->
 - King: Sahar Asadi and Anna Hernandelius, "Leveling Up," GDC 2024. <!-- https://schedule.gdconf.com/session/leveling-up-how-ais-transformative-role-in-level-automation-production-adds-business-value-in-candy-crush-saga/900208 -->
 - Mobilegamer.biz, "How King balances human and AI-powered design in Candy Crush Saga". <!-- https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/ -->
+- European Gaming, modl.ai's Puzzle Maker, a commercial tool that generates match-3 levels and tests each with bots. <!-- https://europeangaming.eu/portal/?p=93978 ; TODO: find modl.ai's own page for Puzzle Maker. -->
+- Digital Trends, "AI is making your Candy Crush Saga sessions less frustrating". <!-- https://digitaltrends.com/?p=3565450 ; TODO: replace with the article's canonical URL. -->
 - Gillian Smith, Mike Treanor, Jim Whitehead, and Michael Mateas, "Rhythm-Based Level Generation for 2D Platformers," FDG 2009. <!-- TODO: link; cited by Polymorph (AIIDE 2010) -->
 - Schreiber and Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
 - Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012. <!-- https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/ -->
@@ -154,6 +156,7 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Ethan Levy (N3TWORK), "Building a 10 Year Game Economy," GDC 2021. <!-- https://gdcvault.com/play/1027014/Free-to-Play-Summit-Building -->
 - "Diagnosing, Fixing and Preventing Issues in Free-to-Play Economies," F2P Summit. <!-- https://gdcvault.com/play/1027263/Free-to-Play-Summit-Diagnosing -->
 - Alex Wiserax, game economy handbook, Game Developer. <!-- https://gamedeveloper.com/production/i-designed-economies-for-150m-games-here-s-my-ultimate-handbook -->
+- Chambers, *Information Technology 2026*, on personalised pricing, including the Tinder commitments on disclosing automated personalised discounts. <!-- https://gpg-pdf.chambers.com/information-technology-2026/47/ -->
 - Ben Weber, "AI Arborist: Proper Cultivation and Care for Your Behavior Trees," GDC 2017. <!-- https://gamedeveloper.com/design/video-cultivating-and-caring-for-great-ai-behavior-trees -->
 - Ben Weber, "Applying Reactive Planning Idioms to Behavior Trees" (slides). <!-- https://www.slideshare.net/slideshow/applying-reactive-planning-idioms-to-behavior-trees/59136218 -->
 - Pavel Schevaev (BIT.GAMES), "Divide and Conquer: Deterministic and Scripted Match-3 Engine," 80.lv, 2022. <!-- https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/ -->
@@ -161,6 +164,10 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Computer Weekly, "How TensorFlow makes Candy Crush virtual players". <!-- https://www.computerweekly.com/news/252456896/How-TensorFlow-makes-Candy-Crush-virtual-players -->
 - Peng, Wang, and Wu, "ProxyWar: Dynamic Assessment of LLM Code Generation in Game Arenas," 2026. <!-- https://arxiv.org/abs/2602.04296 ; TODO: confirm authors and title -->
 - "AutoHarness: Improving LLM Agents by Automatically Synthesizing a Code Harness," 2026. <!-- https://arxiv.org/abs/2603.03329 ; TODO: confirm authors and title -->
+- Ben Weber, "What follows AlphaStar for Academic AI Researchers?" Medium, 2019. <!-- https://medium.com/p/befe0fc66d39 -->
+- Ben Weber, "A History of RTS AI Research," Medium. <!-- https://medium.com/p/72339bcaa3ee -->
+- Riot Games, "Deep Reinforcement Learning at Riot Games," Ray Summit. <!-- https://www.anyscale.com/events/deep-reinforcement-learning-at-riot-games -->
+- Sahar Asadi (King), "AI in Candy Crush," CASTOR Software Days, 2019. <!-- https://castor-software-days-2019.github.io/slides/Sahar_Asadi_CSD19.pdf -->
 - Lorenzo, Asadi, Karnsund, Cao, Wang, and Payberah (King and KTH), "Use All Your Skills, Not Only the Most Popular Ones," IEEE, 2020. <!-- https://dcatkth.github.io/papers/gameplay.pdf -->
 
 ## Monetization and Growth
@@ -171,6 +178,10 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - "Experimentation in Gaming: an Adoption Guide". <!-- https://arxiv.org/abs/2504.13840 -->
 - Steve Palley (Pixelberry), "Getting the Message: Machine Learning + In-Game Messaging FTW!," GDC 2017. <!-- https://gdcvault.com/play/1023995 -->
 - Steven Collins (Swrve), "Predicting Player Propensities in Online Games," GDC 2013. <!-- https://gdcvault.com/play/1017785/Predicting-Player-Propensities-in-Online -->
+- Ben Weber, "Pretrained Deep Learning Intent Signals for Mobile DSPs." Deep models trained offline, passing their outputs as features to fast, calibrated models. <!-- https://medium.com/p/2eb1834c62db -->
+- Ben Weber, "Deep Learning for Click Prediction in Mobile AdTech." DeepFM and DCN for conversion prediction. <!-- https://medium.com/p/9739fe3f52de -->
+- Zynga ML Engineering, "Deep Reinforcement Learning in Production" (series), including "Personalizing User Notifications." <!-- https://towardsdatascience.com/deep-reinforcement-learning-in-production-7e1e63471e2 ; https://towardsdatascience.com/deep-reinforcement-learning-in-production-part-2-personalizing-user-notifications-812a68ce2355 -->
+- Zynga, RL Bakery, a library for batch reinforcement learning in production. <https://github.com/zynga/rl-bakery>
 - Databricks, Second Dinner customer story. <!-- https://www.databricks.com/customers/second-dinner -->
 - "Powering Real-Time Gameplay with Databricks at Second Dinner". <!-- https://www.databricks.com/dataaisummit/session/powering-real-time-gameplay-databricks-second-dinner -->
 - Burelli, "Predicting Customer Lifetime Value in Free-to-Play Games". <!-- https://arxiv.org/abs/2209.12619 -->
@@ -179,6 +190,15 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Pocket Gems, "How We Strengthened Our Approach to Predicting Lifetime Value". <!-- https://medium.com/pocket-gems/how-we-strengthened-our-approach-to-predicting-lifetime-value-960a8e35c158 -->
 - Varelas, Bonan, Anderson, Englesson, Åhrling, and Chmielewski-Anders (King), "Development of an End-to-end Machine Learning System with Application to In-app Purchases," 2023. <!-- https://arxiv.org/abs/2412.12390 -->
 - Katsarou et al. (King), "On a Scale-Invariant Approach to Bundle Recommendations in Candy Crush Saga," 2024. <!-- https://arxiv.org/abs/2408.06799 -->
+- Ben Weber, "Prototyping a Recommendation System." <!-- https://medium.com/p/8e4dd4a50675 -->
+- Ben Weber, Twitch recommendation code in R, Java, Scala, and SQL. <https://github.com/bgweber/Twitch>
+- Ben Weber, "Transformers for Mobile User Acquisition." Transformers over event sequences for next-install prediction. <!-- https://medium.com/p/f3816d8b0c41 -->
+- Ben Weber, "Using DNN Embedding Models in PySpark at AdTech Scale." Precomputing embeddings and serving them by lookup. <!-- https://medium.com/p/8f8fdd00fc17 -->
+- Roblox, "Inside the Tech: Solving for Personalization," 2023. <!-- https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization -->
+- Uber, "Next-Gen Restaurant Recommendation with Generative Modeling and Real-Time Features," 2026. <!-- https://www.uber.com/blog/next-gen-restaurant-recommendation/ -->
+- LinkedIn, "An Industrial-Scale Sequential Recommender for LinkedIn Feed Ranking," 2026. <!-- https://arxiv.org/abs/2602.12354 -->
+- Eugene Yan, notes on Zynga's reinforcement learning talk, Spark + AI Summit 2020. <!-- https://eugeneyan.com/writing/notes-from-sparkai-summit-application-specific -->
+- Skadden, "New York Algorithmic Pricing Law Enacted as Other Jurisdictions Weigh Controls on Price-Setting Technologies," January 2026. <!-- https://www.skadden.com/insights/publications/2026/01/new-york-algorithmic-pricing-law -->
 
 ## Running a Live Game
 

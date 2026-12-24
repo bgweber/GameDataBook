@@ -10,7 +10,7 @@ code/ch05/example_event.py and attempt_summary.py (outputs in out/ch05). The
 example's seq and session ID are the simulator's own. The event counts in
 the event table are from out/ch04/population.json. -->
 
-This chapter covers what a game should log, where each event comes from, how events travel from the game to storage, and how to describe them so the people who use them can trust them. It ends with the event contracts for Gem Garden, which the game server, the simulator, and the pipeline in Part II are built against.
+Part II is the record step of the analytics loop, and it starts with the events. This chapter covers what a game should log, where each event comes from, how events travel from the game to storage, and how to describe them so the people who use them can trust them. It ends with the event contracts for Gem Garden, which the game server, the simulator, and the pipeline in Part II are built against.
 
 Most of what this book measures depends on decisions made before any data exists. A retention curve, a difficulty estimate, an LTV model, and a red alert are all built
 from events that someone decided to log, in a shape someone chose, months
@@ -122,8 +122,7 @@ buy installs and report on the business, tend to work from MMP data. Studio
 teams, who design and tune the game, tend to work from custom telemetry.
 The two views disagree in small ways, such as which day an install happened
 and what counts as revenue, and a good data team knows which fits each
-question. They're the studio's and the publisher's seats from
-@sec-data-science-for-games, looking at the same players through two kinds of data.
+question. They're the studio's and the publisher's seats, looking at the same players through two kinds of data.
 
 ## How Events Get Logged
 
@@ -305,17 +304,14 @@ film is a recording of inputs, it only plays back correctly on the version
 of the game that recorded it. Halo's support team has warned players of the
 later rerelease, *Halo: The Master Chief Collection*, that game updates can
 invalidate saved films.[^c05-mcc-films]
-@sec-determinism-headless-play-and-replays deals with the same problem for
-Gem Garden.
+Gem Garden's rules version exists for the same problem.
 
 For Gem Garden, the analytics events are summaries. The most important is
 `level_end`, which says how a level attempt went: the result, moves used,
 score, goals left, and boosters used. We don't send an analytics event for
 every move. Move-by-move data belongs in two other places:
 
-- **Replays for playtesting.** The seed and the moves are enough to
-  replay a game exactly, as @sec-determinism-headless-play-and-replays
-  shows. Bots and playtests in Part IV use them.
+- **Replays for playtesting.** The seed and the moves are enough to replay a game exactly. Bots and playtests in Part IV use them.
 - **Replay files players share.** A later feature will let a player save
   a level as a compact binary `.replay` file, and send it to a friend who
   can watch it play out. The file is its own artifact, not telemetry. The
@@ -326,7 +322,7 @@ every move. Move-by-move data belongs in two other places:
 Every event, from the client or the server, carries the same envelope of
 common fields, with the event's own fields in a payload. Here is a
 `level_end` event from Gem Garden, from one of the attempts the simulator
-played move by move on the real engine (@sec-simulating-players). The
+played move by move on the real engine. The
 player reached level 115, one of the levels past 50 that keep coming in a
 live game, caught both of its hummingbirds, and ran out of moves with two
 layers of moss and two stones left.
@@ -412,10 +408,9 @@ And the event counts the hammers used in the level, even though
 the outcome" should take one table, not a join. `extra_moves_bought` does
 the same for extra moves, and stays 0 until the game offers them. The last
 four fields describe power-ups, the Garden Hoses, Sprinklers, Butterflies,
-and Rainbows from @sec-a-match-3-game-from-scratch, and how often the board
+and Rainbows, and how often the board
 had to be reshuffled. The engine already reports every power-up it makes
-and fires, and every combo, in the events each move returns
-(@sec-determinism-headless-play-and-replays). The client doesn't send those
+and fires, and every combo, in the events each move returns. The client doesn't send those
 move events as telemetry. Instead, `level_end` counts them, by the names
 players see rather than the engine's, so `combos` holds keys such as
 `"butterfly+hose"`. Power-ups deserve the space because they're how most
@@ -441,7 +436,7 @@ the experiment, the variant, and the time. Putting assignments in every
 event's envelope is tempting, but they change during a session, and the
 exposure event records exactly when a player first saw the change, which is
 what @sec-experiments needs. Gem Garden's server sends it for the game's
-first experiment, three more moves on level 12 (@sec-the-game-server).
+first experiment, three more moves on level 12, the change the analytics loop proposed for its hardest early level.
 
 ## The Events Gem Garden Sends
 
@@ -492,7 +487,7 @@ And `daily_reward_claimed` exists only as a simulator option, for the
 feature launch in @sec-player-features-at-portfolio-scale. One, `attribution`, only exists on mobile, where an MMP
 decides which campaign drove an install.
 
-The simulator in @sec-simulating-players writes eight of these events, the
+The simulator writes eight of these events, the
 ones its players need: installs, attribution, heartbeats, level attempts,
 lives, coins, and purchases. Its players don't use hammers, open the store,
 or sign in, so those events stay empty in its lake. The game server
@@ -532,8 +527,7 @@ An event contract is a file that describes one event: its name, its source,
 its owner, whether the game has the feature yet, its fields, their types,
 and what every value means. Contracts are the fix for most of this
 chapter's failure list, because they make the event list something you can
-read, check, and generate code from. They apply the rule from
-@sec-determinism-headless-play-and-replays to events. The description
+read, check, and generate code from. They apply the rule of one copy of each definition to events. The description
 lives in one place, and everything else is generated from it, so there's
 no second copy to drift. Here's the contract for `level_end`,
 abbreviated.
@@ -755,7 +749,7 @@ DuckDB queries for sessions and `seq` gaps. Tested with the tools image
 
 ## Conclusion
 
-Most telemetry failures come from the gap between the people who write a game's code and the people who analyze its data. Everything in this chapter is a way of closing that gap.
+Most telemetry failures come from the gap between the people who write a game's code and the people who analyze its data. Everything in this chapter is a way of closing that gap, so the record step of the analytics loop captures what the question will need.
 
 The first step is knowing where each kind of data comes from. An MMP is the source of truth for installs and revenue, a custom backend gives models their fidelity, and one install ID ties them together. The server logs what it's the authority for. Client events carry IDs, timestamps, and sequence numbers, because duplicates, bad clocks, and lost events will happen to every game that ships.
 

@@ -2,7 +2,7 @@
 
 ::: {.content-visible when-format="html:js"}
 This is the free online edition of *Making Games with Data*, a hands-on guide to building,
-measuring, and tuning games with data. It is a working draft. Chapters 1 to 21 and 27 are drafted, and the rest are outlines.
+measuring, and tuning games with data. It is a working draft. Chapters 1 to 28 are drafted, and the rest are outlines.
 :::
 
 ::: {.content-visible unless-format="html:js"}

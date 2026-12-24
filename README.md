@@ -15,8 +15,8 @@ against it.
 **Play the game:** [Gem Garden in your browser](https://bgweber.github.io/GameDataBook/play/),
 with nothing to install.
 
-**Status:** work in progress. Chapters 1 to 21 and 27 are drafted, which
-covers Parts I to III and most of Part IV. The other chapters are outlines
+**Status:** work in progress. Chapters 1 to 28 are drafted, which
+covers Parts I to V. The other chapters are outlines
 with the sources each one will draw on. Read the draft at
 <https://bgweber.github.io/GameDataBook/>, or see [OUTLINE.md](OUTLINE.md)
 for the plan.

@@ -1,1 +1,9 @@
 # Understanding Players, Quantitative and Qualitative {.unnumbered}
+
+::: {.content-visible unless-format="pdf"}
+This part is the analyze step. It reads what players do in telemetry and
+why they do it in research, from the first minutes of play to retention,
+personas, and features a team doesn't write by hand. It ends with
+experiments, which tell a real change from noise and turn an analysis
+into a tested change.
+:::

@@ -1,1 +1,13 @@
 # Monetization and Growth {.unnumbered}
+
+::: {.content-visible unless-format="pdf"}
+This part turns the analytics loop toward the players who pay. It asks
+who should get an offer, which items each player should see, what a new
+player is worth, and where to buy more players like them. Two threads run
+through it. Each chapter starts from a vendor's model or a common practice
+and asks when building your own is worth it. And each finds that the
+usual way to grade a model can mislead, whether that's held-out data,
+attributed installs, or a single backtest. So it keeps a randomized test
+beside the model, such as a random sample of payers, a live test of
+recommenders, or a holdout of regions.
+:::

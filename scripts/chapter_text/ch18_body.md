@@ -1,9 +1,6 @@
-This chapter measures Gem Garden's difficulty three ways, in the order a studio meets them. The first is a level's starting board, before anyone plays. The second is simulated play, and the third is the attempts real players make. Each is graded against the truth the simulator keeps. The chapter ends with the question designers care about most, whether a hard level is a bad one.
+Part IV is the refine step of the analytics loop, and it starts with the thing most refinements change, a level's difficulty. It measures Gem Garden's difficulty three ways, in the order a studio meets them. The first is a level's starting board, before anyone plays. The second is simulated play, and the third is the attempts real players make. Each is graded against the truth the simulator keeps. The chapter ends with the question designers care about most, whether a hard level is a bad one.
 
-I mentioned Crazy Cake Swap in @sec-determinism-headless-play-and-replays,
-where I wrote a Java copy of the game so bots could play the levels our
-procedural generator made, and in @sec-simulating-players, where those
-bots looked two or three moves ahead. Those bots had one job, rating how hard each level was. The generator could
+On Crazy Cake Swap, I wrote a Java copy of the game so bots could play the levels our procedural generator made, and those bots looked two or three moves ahead. Those bots had one job, rating how hard each level was. The generator could
 make hundreds of candidate levels, and every one of them needed a
 difficulty rating before a designer decided whether to keep it. Our first plan was simple. Let a bot play each level many times in the
 simulator and rate it by the average number of moves it needed to win.
@@ -17,9 +14,7 @@ how widely each level's moves were spread.
 
 We also wanted a way to rate a level without playing it at all. The idea
 came from building the bot. Looking two or three moves ahead means judging
-how close each future board is to the goal, which takes an evaluation
-function, the objective that @sec-simulating-players called one of the
-two hard parts of that project. We built one, drawing on research from King and on
+how close each future board is to the goal, which takes an evaluation function, the objective that was one of the two hard parts of that project. We built one, drawing on research from King and on
 what I'd learned writing a Tetris agent as an undergraduate, and it could
 score a freshly generated level directly. So we had two ratings for every
 level, an evaluation of its starting board and the average moves a bot
@@ -72,8 +67,7 @@ its plays happen to finish early. Across the ⟪spread_n⟫ levels that need bet
 
 ![The share of plays won within each move limit for two levels in the pool, ⟪pair_a⟫ and ⟪pair_b⟫, played by the bot at a typical new player's skill with no limit, 100 plays each. The dashed line is a limit of ⟪common⟫ moves.](../assets/difficulty-spread.png){#fig-difficulty-spread fig-alt="Two rising curves of the share of plays won by each move limit, from 0 to 80 moves. Both levels average about ⟪pair_a_mean_r⟫ moves, but at a limit of ⟪common⟫ moves one curve is at ⟪pair_hi_win⟫ and the other at ⟪pair_lo_win⟫."}
 
-Each curve is a survival curve turned upside down, the same tool
-@sec-retention-and-churn used for players, with a play's moves in place of
+Each curve is a survival curve turned upside down, the same tool used for players' retention, with a play's moves in place of
 a player's days. Tactile Games modeled the moves players use on 4,000
 levels of *Lily's Garden* this way, fitting a negative binomial
 distribution to each level, and found it described most of them well.[^c18-lilys]
@@ -202,8 +196,7 @@ from play.
 ## What Raw Win Rates Hide
 
 The simplest measure of a level's difficulty from player data is its win
-rate, the share of attempts that win. Gem Garden's telemetry has every
-attempt from @sec-simulating-players's 100,000 reference installs, with
+rate, the share of attempts that win. Gem Garden's telemetry has every attempt from the simulator's 100,000 reference installs, with
 ⟪d_attempts⟫ attempts on levels 1 to 50.
 
 The simulator also knows each level's true difficulty. We define it as
@@ -276,8 +269,7 @@ estimates like these are also how @sec-calibrating-the-simulator will fit
 the simulator's players to real ones.
 
 The same model checks the labels in the level files. Gem Garden's level 12,
-the level @sec-data-science-for-games used to introduce the analytics loop
-and @sec-experiments tested with three more moves, is tagged "hard." For a
+the level the analytics loop started with and the first experiment tested with three more moves, is tagged "hard." For a
 new player, it's the ⟪l12_rank⟫th easiest of 50, with a true chance of
 ⟪l12_true⟫ a try. The levels tagged hard have an average true chance of
 ⟪tier_hard⟫, and those tagged super hard ⟪tier_super⟫. A tier is a

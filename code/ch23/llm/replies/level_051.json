@@ -1,0 +1,1 @@
+{"id": 51, "rows": 10, "cols": 9, "colors": 4, "moves": 24, "layout": [".........", ".........", ".........", "2.2.2.2.2", "JJ.JJJ.JJ", "2.2.2.2.2", "JJJ...JJJ", "..3...3..", ".JJJJJJJ.", "........."], "goals": [{"type": "clear_jelly"}, {"type": "break_blockers"}]}

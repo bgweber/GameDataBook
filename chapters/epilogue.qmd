@@ -1,0 +1,42 @@
+# Epilogue {#sec-epilogue .unnumbered}
+
+::: {.callout-note}
+## Coming soon
+
+This epilogue is a placeholder, a few pages to close the book. It will cover:
+
+- What we built: a game, a simulator with ground truth, a pipeline, bots, a level generator, and the models that run a live game
+- What the simulator can't teach, and how to keep learning from real players
+- Where game data science is heading: live ops, privacy, and AI
+- Where Gem Garden goes next
+:::
+
+<!-- Planning notes, kept out of the rendered book:
+
+- Ben, Dec 23: Part VI trimmed. The standalone Conclusion chapter became
+  this short, unnumbered epilogue (about two pages), and Running the
+  Analytics Function merged into Building a Great Data Team.
+
+- Thread from Ch 1 (Ben, Dec 17): close the loop. The book started with an AI that played StarCraft and grew into AI that builds, tunes, and personalizes a game. Return to the four threads: replays as data, the metagame as drift, authored behavior plus learning, and the gap between bots and real players.
+
+- What you have built: a game, a simulator with ground truth, an analytics
+  pipeline, a dashboard, playtesting bots, a level generator, and the models
+  that run a live game.
+- What the simulator can't teach, and how to keep learning from real players.
+- Where the live version of the game goes next: a public fork of this
+  repository that real people can play, with a read-only metrics dashboard.
+
+- To consider (Ben, Dec 23): a full-page timeline,
+  `assets/epilogue-timeline.png` from `scripts/figures/epilogue_timeline.py`,
+  of Ben's roles (UC Santa Cruz to Windfall) with the book's stories placed
+  by year and chapter. Use it only if it teaches, not as a memoir page. Ideas:
+  retitle it "Where This Book's Examples Come From"; the argument that the
+  questions repeat while the tools change (build or buy: Sonamine,
+  AlgoLift, ad tech bid models; did it work: SOE's holdout, Chartboost's
+  champion and challenger, Ch 28's geo test); the Ch 1 arc from AI that
+  plays a game (EISBot) to AI that builds, tunes, and personalizes one; a
+  shaded 2014 to 2018 band for the community years the preface describes,
+  as a call to share again. Before using it: Ben confirms every role's
+  years (dashed edges mark estimates), and decide how much Windfall belongs.
+  No logos (trademarks); names as text.
+-->

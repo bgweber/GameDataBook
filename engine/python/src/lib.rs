@@ -1,7 +1,7 @@
 //! Thin PyO3 wrapper. Everything crosses the boundary as JSON strings so the
 //! Python API matches the WASM API; match3/__init__.py adds the Python face.
 
-use match3_core::{bot_play_plan, bot_play_search, Event, Game, Level, Move, PlanStats, RULES_VERSION};
+use match3_core::{generate, generate_hard, tune_moves, GenParams, bot_play_plan, bot_play_search, move_options, Event, Game, Level, Move, PlanStats, RULES_VERSION};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -58,6 +58,13 @@ impl RawGame {
 
     fn state_hash(&self) -> u64 {
         self.inner.state_hash()
+    }
+
+    /// Every legal move from here with what each bot would make of it
+    /// (core/src/bot.rs, move_options), as JSON. Reads the game only.
+    #[pyo3(signature = (bot_seed=0, rollouts=0, depth=3))]
+    fn move_options_json(&self, bot_seed: u64, rollouts: u32, depth: u32) -> String {
+        move_options(&self.inner, bot_seed, rollouts, depth).to_string()
     }
 
     fn clone_game(&self) -> Self {
@@ -143,11 +150,39 @@ fn outcome(level: &Level, seed: u64, g: Game, moves: Vec<Move>, stats: PlanStats
     .to_string())
 }
 
+/// A level from the generator's passes (core/src/generate.rs, Chapter 23).
+/// Settings are JSON; any left out take their defaults.
+#[pyfunction]
+fn generate_level_json(seed: u64, params_json: &str) -> PyResult<String> {
+    let p: GenParams = serde_json::from_str(params_json).map_err(|e| err(format!("bad settings JSON: {e}")))?;
+    Ok(serde_json::to_string(&generate(seed, &p)).unwrap())
+}
+
+/// Sets a level's move limit from skill-`skill` bot playouts so the bot
+/// wins a share `target`. Returns {"level": ..., "report": ...}.
+#[pyfunction]
+fn tune_moves_json(level_json: &str, seed: u64, games: u32, skill: f64, target: f64) -> PyResult<String> {
+    let level = Level::from_json(level_json).map_err(err)?;
+    let (l, r) = tune_moves(&level, seed, games, skill, target);
+    Ok(serde_json::json!({"level": l, "report": r}).to_string())
+}
+
+/// The web game's "Generate level": a random hard level the skill-1 bot can
+/// finish. Returns {"level": ..., "report": ...}.
+#[pyfunction]
+fn generate_hard_json(seed: u64) -> String {
+    let (l, r) = generate_hard(seed);
+    serde_json::json!({"level": l, "report": r}).to_string()
+}
+
 #[pymodule]
 fn _match3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<RawGame>()?;
     m.add_function(wrap_pyfunction!(bot_play_json, m)?)?;
     m.add_function(wrap_pyfunction!(bot_search_json, m)?)?;
+    m.add_function(wrap_pyfunction!(generate_level_json, m)?)?;
+    m.add_function(wrap_pyfunction!(tune_moves_json, m)?)?;
+    m.add_function(wrap_pyfunction!(generate_hard_json, m)?)?;
     m.add("RULES_VERSION", RULES_VERSION)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())

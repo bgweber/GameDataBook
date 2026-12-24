@@ -90,8 +90,7 @@ readout can use the same groups, and people across teams mean the same
 thing. That's why the shape of a segmentation matters less than whether
 people use it.
 
-@sec-mixed-methods already covered segmentation as a product of research
-and data together: clustering telemetry, then asking players through
+Segmentation works best as a product of research and data together: clustering telemetry, then asking players through
 surveys and interviews what the clusters mean, and published motivation
 models like Bartle's and Quantic Foundry's. This chapter does the
 telemetry half for real, on players whose hidden traits we know, so we can
@@ -197,13 +196,12 @@ Two things stand out. The quick leavers are, at their centers, players
 who barely started, one session each, and the split between winning and
 stuck is mostly the luck of their first few levels. And the typical
 spender is a struggling player, not a skilled one, which fits a game that
-sells extra moves and lives. Reading players is the telemetry version of
-the interviews in @sec-mixed-methods. It catches persona names that promise more
+sells extra moves and lives. Reading players is the telemetry version of a user research interview. It catches persona names that promise more
 than their members show, and it gives designers a real player to picture.
 
 ## What Personas Don't Capture
 
-The simulator also knows each player's hidden traits (@sec-simulating-players), so we can ask how
+The simulator also knows each player's hidden traits, so we can ask how
 much of each one the four personas explain, the share of a trait's
 variance that lies between personas rather than within them
 (@tbl-segment-traits).
@@ -315,14 +313,11 @@ each for one kind of bad actor:
 
 - **The ledger.** No first win pays more than 120 coins, the reward for a
   super hard level. Coins per first win above that flags 195 of the 200
-  double grants (the other 5 never won a level) and no fair players. The
-  server's events make this check possible (@sec-telemetry-design,
-  @sec-the-game-server), since every coin change carries its reason and
+  double grants (the other 5 never won a level) and no fair players. The server's events make this check possible, since every coin change carries its reason and
   the balance after it.
 - **Speed.** No person averages under 2 seconds a move across their
   games. That flags all 200 bots and no fair players.
-- **Replay.** Gem Garden's engine is deterministic
-  (@sec-determinism-headless-play-and-replays), so a level's seed and the
+- **Replay.** Gem Garden's engine is deterministic, so a level's seed and the
   moves a player made decide the result. The server can replay a reported
   win and see whether it's real. Of 300 honest wins replayed, 300 replay
   to wins. Of 298 tampered wins replayed, none do. Each replay takes about
@@ -340,7 +335,7 @@ Replay is the strongest check a game can have, and it's only possible
 because the engine was built for it. A game whose results depend on frame
 timing or floating-point differences between devices can't check a
 client's claim on the server, and has to fall back on statistics.
-@sec-the-game-server trusts the results clients report, as most games'
+Gem Garden's server trusts the results clients report, as most games'
 servers do. At about 4 milliseconds a replay, a server can afford to
 replay a sample of everyone's wins and every win of a flagged player.
 
@@ -406,9 +401,9 @@ cloud. Tested with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 
 Personas are a product for the studio, not for the player. Gem Garden's four, sorted the way a studio would and named for what players did, describe behavior well and the traits behind it poorly. They explain 20% of the variance in skill and 1% in patience. That's fine for a vocabulary a team shares, and a reason not to drive the game with them.
 
-No single detector caught all 600 bad actors. The autoencoder found 98% of double grants and 47% of bots, but only 8% of tampered clients, because a careful cheat doesn't look unusual. The ledger, a speed floor, and replay on the engine each caught all or nearly all of one kind, with no false alarms. Replay works only because the engine from @sec-determinism-headless-play-and-replays is deterministic, a payoff from a decision made long before anyone thought about cheating.
+No single detector caught all 600 bad actors. The autoencoder found 98% of double grants and 47% of bots, but only 8% of tampered clients, because a careful cheat doesn't look unusual. The ledger, a speed floor, and replay on the engine each caught all or nearly all of one kind, with no false alarms. Replay works only because the engine is deterministic, a payoff from a decision made long before anyone thought about cheating.
 
-Next, we turn from describing players to predicting what they'll do, with
+Personas and detectors are both analysis a team can act on. Next, we turn from describing players to predicting what they'll do, with
 features a team doesn't have to write by hand.
 
 [^c15-madden-viz]: Ben Weber, "10 Years of Data Science Visualizations," Towards Data Science, November 4, 2017. The 2010 entry, "Player Archetypes in Madden NFL 11." <!-- https://towardsdatascience.com/10-years-of-data-science-visualizations-af1dd8e443a7 -->

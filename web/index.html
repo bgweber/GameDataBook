@@ -24,6 +24,7 @@
       <select id="level" aria-label="Level"></select>
       <span id="tier-badge" class="tier-badge"></span>
       <button id="new" title="Same level, new random board">New board</button>
+      <button id="generate" title="A new random level, hard but playable">Generate level</button>
     </div>
   </header>
   <div id="audio-toggles">
@@ -43,6 +44,7 @@
         <div class="title-start">
           <select id="title-level" aria-label="Level"></select>
           <button id="play" class="primary">Play</button>
+          <button id="title-generate" title="A new random level, hard but playable">Generate level</button>
         </div>
         <div id="title-account" class="title-account"></div>
         <p id="book-link" class="small book-link" hidden>The companion game to
@@ -133,6 +135,8 @@
           <button id="next" class="primary">Next level</button>
           <button id="again">Play again</button>
           <button id="to-menu">Menu</button>
+          <!-- Local builds (and the public build with ?dev): save this game's replay. -->
+          <button id="result-download" hidden>Download replay</button>
         </div>
       </div>
     </div>

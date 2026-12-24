@@ -18,6 +18,7 @@
     docker compose run --rm try 10 --stale-levels 40
     docker compose run --rm try 13                 # the survey and its nonresponse correction
     docker compose run --rm try 27                 # the LTV walkthrough
+    docker compose run --rm try 28                 # postbacks, a geo test, and yield curves
 
 Each exercise calls the chapter's own scripts, which WALKTHROUGH.md lists
 one by one, and prints a short summary. Their full outputs go to out/try/,
@@ -689,8 +690,18 @@ def ch13(a) -> None:
 
 
 def ch27(a) -> None:
-    print("Running the LTV walkthrough on stand-in data (under a minute)...", flush=True)
-    check(run(PY, "code/ltv/run_all.py", quiet=False))
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} Gem Garden installs for a year each and running the "
+          "LTV walkthrough, about two minutes...", flush=True)
+    check(run(PY, "code/ltv/run_all.py", "--installs", str(n), quiet=False))
+
+
+def ch28(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} Gem Garden installs, fitting the LTV model, then postbacks, a geo test, "
+          "and yield curves, about two minutes...", flush=True)
+    check(run(PY, "code/ltv/run_all.py", "--installs", str(n)))
+    check(run(PY, "code/ch28/ua.py", "--installs", str(n), "--out", "ua_try.json", quiet=False))
 
 
 # Chapter 19: fitting the simulator's players to a hidden population.
@@ -769,20 +780,147 @@ def ch21(a) -> None:
     print("  (rank: Spearman correlation with the typical player's moves needed, by level)")
 
 
+# Chapter 22: how human do the bots play? Move matching and setup moves
+# against the playtest replays in playtest/ch22/, or stand-in replays.
+def ch22(a) -> None:
+    print("Comparing the bots with the playtest replays in playtest/ch22/ "
+          "(stand-in replays if there are none), a few minutes...", flush=True)
+    check(run(PY, "code/ch22/humanlike.py", "--bot-seeds", "1", "--out", "humanlike_try.json"))
+    r = json.loads((OUT / "ch22" / "humanlike_try.json").read_text())
+    who = "stand-in player" if r["standin"] else "person"
+    print(f"  {r['games']} games, {r['positions']:,} positions; the {who}'s moves matched by:")
+    for k, v in r["match"].items():
+        t3 = f", top 3 {pct(v['top3'])}" if v.get("top3") is not None else ""
+        print(f"    {k:<12} top 1 {pct(v['top1'])}{t3}")
+    g = r["groups"]["islands"]
+    print(f"  setup moves a game on the islands: {who} {g['person_setup']:.1f}, greedy {g['greedy_setup']:.1f}, "
+          f"greedy + planner {g['planner_setup']:.1f}")
+
+
+# Chapter 23: the design loop against the "Generate level" button, on a
+# few new levels after level 50
+def ch23(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Generating levels {a.levels} two ways and playing them with {n:,} hidden installs, "
+          "a few minutes...", flush=True)
+    check(run(PY, "code/ch23/design_loop.py", "--levels", a.levels, "--installs", str(n),
+              "--pop", "20", "--gens", "4", "--curve-games", "20", "--final-games", "40",
+              "--out", "design_loop_try.json"))
+    r = json.loads((OUT / "ch23" / "design_loop_try.json").read_text())
+    f = r["funnel"]
+    print(f"  the loop generated {f['generated']:,} candidates, {f['generated'] - f['broke_rules']:,} passed "
+          f"the rules, {f['to_simulator']} reached the simulator; {sum(r['passed'].values())} of "
+          f"{len(r['levels'])} levels passed the quality check")
+    print("  level  target  loop (limit)  button (limit)   win rates on the hidden players")
+    for l in r["levels"]:
+        k = str(l)
+        print(f"  {l:>5}  {pct(r['targets'][k]):>6}  {pct(r['rates']['loop'][k]):>5} ({r['loop'][k]['limit']})"
+              f"     {pct(r['rates']['button'][k]):>5} ({r['button'][k]['limit']})")
+    m = r["mae"]
+    print(f"  average miss from the target: loop {pct(m['loop_real'])}, button {pct(m['button_real'])}")
+
+
+# Chapter 24: Gem Garden's economy on the hidden players: the server's
+# life clock, coin hoarding, grinding, one currency against two, the
+# out-of-moves offer with Chapter 20's experiment, and a rewarded ad.
+def ch24(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Running Gem Garden's economy experiments on {n:,} hidden installs, about five minutes...",
+          flush=True)
+    check(run(PY, "code/ch24/economy.py", "--installs", str(n), "--out", "economy_try.json"))
+    r = json.loads((OUT / "ch24" / "economy_try.json").read_text())
+
+    def line(label, s):
+        print(f"  {label:<32} revenue ${s['revenue_30']:.2f}, payers {pct(s['payers_30'])}, "
+              f"week 5 {pct(s['week5'])}")
+    line("as built (lives back at sessions)", r["as_built"])
+    line("lives on the server's clock", r["server"])
+    c = r["coins"]
+    print("  median coins, still playing in week 4: "
+          + ", ".join(f"day {d} {c[d]['median']:,.0f}" for d in sorted(c, key=int))
+          + f"; nonpayers short of a refill on day 28: {pct(r['hoard']['nonpayer_dry'])}")
+    for g in r["grind"]:
+        line(f"grinding, {g['coins']} coins a replay win", g)
+    for p in r["prices"]:
+        line(f"{'one currency' if p['regen'] == 'none' else 'two currencies'}, refill {p['refill_coins']:,}", p)
+    o = r["offer"]
+    line("out-of-moves offer", o)
+    print(f"   offers taken {pct(o['extra_moves']['take_rate'])} of the time, won {pct(o['extra_moves']['won'])}")
+    for s in r["offer_sensitivity"]:
+        line(f"   offer, pack setting {s['pack_shift']:+g}", s)
+    print("  Chapter 20's experiment, moves added: revenue without / with the offer")
+    X = {(e["offer"], e["offset"]): e for e in r["experiment"]}
+    for d in sorted({e["offset"] for e in r["experiment"]}):
+        print(f"   {d:+d}: ${X[('without', d)]['revenue_30']:.2f} / ${X[('with', d)]['revenue_30']:.2f}, "
+              f"week 5 {pct(X[('without', d)]['week5'])} / {pct(X[('with', d)]['week5'])}")
+    ad = r["ad"]
+    print(f"  rewarded ad: {ad['ads_30']:.2f} views a player, ad revenue ${ad['ad_revenue_30']:.4f}, "
+          f"purchases {ad['change']['revenue_30']:+.3f}")
+
+
+# Chapter 25: buy or build a first-purchase model, then target a personal
+# discount over three quarters (a purchase model, a random sample, an uplift
+# model), graded against the truth.
+def ch25(a) -> None:
+    n = a.installs if a.installs != 5000 else 100000
+    print(f"Running Gem Garden's offer targeting on {n:,} hidden installs, about four minutes...", flush=True)
+    check(run(PY, "code/ch25/propensity.py", "--installs", str(n), "--out", "propensity_try.json"))
+    r = json.loads((OUT / "ch25" / "propensity_try.json").read_text())
+    f = r["first_purchase"]
+    print(f"  first purchase, mean AUC over the backtest: vendor {f['vendor_auc']:.3f}, in house {f['in_house_auc']:.3f}")
+    p = r["payers"]
+    print(f"  payers {p['n']:,}; offer to everyone ${p['uplift_all']:+.3f} a payer (se {p['uplift_all_se']:.3f})")
+    q1, q2 = r["quarter1"], r["quarter2"]
+    print(f"  quarter one, purchase model with a holdout: estimate ${q1['estimate']:+.2f} "
+          f"(se {q1['estimate_se']:.2f}), truth ${q1['true']:+.2f}")
+    print(f"  quarter two, random sample: estimate ${q2['estimate']:+.2f} (se {q2['estimate_se']:.2f}), "
+          f"truth ${q2['true']:+.2f}")
+    for k in ("everyone", "random", "least_likely", "most_likely", "two_stage", "uplift_model", "response"):
+        x = r["quarter3"][k]
+        print(f"  quarter three, {k:13s} {x['n']:6,} payers, ${x['per_targeted']:+.3f} a targeted payer "
+              f"(se {x['per_targeted_se']:.3f}), sure things {pct(x['sure_things'])}")
+    c = r["quarter3"]["curve"][-1]
+    print(f"  uplift model refit on {r['draws']} random halves: mean ${c['uplift_mean']:+.3f} "
+          f"(${c['uplift_min']:+.3f} to ${c['uplift_max']:+.3f}); response model ${c['response_mean']:+.3f}")
+
+
+
+# Chapter 26: a store of player-made decorations, three recommenders,
+# offline recall, and a live test against a store with no recommendations.
+def ch26(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Running Gem Garden's decoration store on {n:,} hidden installs, about two minutes...", flush=True)
+    check(run(PY, "code/ch26/recs.py", "--installs", str(n), "--out", "recs_try.json"))
+    r = json.loads((OUT / "ch26" / "recs_try.json").read_text())
+    t = r["train"]
+    print(f"  eight logged weeks: {t['purchases']:,} purchases of {t['items_sold']:,} decorations "
+          f"(top 1% of decorations: {pct(t['top1pct_items_share'])} of purchases)")
+    for k, name in (("top", "top sellers"), ("cf", "collaborative filtering"), ("tower", "two-tower")):
+        o = r["offline"][k]
+        print(f"  offline, {name:24s} top 4 {pct(o['at_4'])}, top 20 {pct(o['at_20'])}, "
+              f"taste fit of top 4 {r['offline_fit4'][k]:.2f}")
+    for k, name in (("top", "top sellers"), ("cf", "collaborative filtering"), ("tower", "two-tower"),
+                    ("tower_rank", "two-tower, ranked")):
+        x = r["online"][k]
+        print(f"  live, {name:24s} {x['inc_purchases']:+7,.0f} purchases, ${x['inc_revenue_per_visitor']:+.3f} "
+              f"a visitor (se {x['inc_revenue_se']:.3f})")
+
 CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 12: ch12, 13: ch13,
-            14: ch14, 15: ch15, 16: ch16, 17: ch17, 18: ch18, 19: ch19, 20: ch20, 21: ch21,
-            27: ch27}
+            14: ch14, 15: ch15, 16: ch16, 17: ch17, 18: ch18, 19: ch19, 20: ch20, 21: ch21, 22: ch22, 23: ch23, 24: ch24, 25: ch25, 26: ch26,
+            27: ch27, 28: ch28}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
     ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
     ap.add_argument("--installs", type=int, default=5000,
-                    help="installs to simulate (Chapter 4, and 12, 13, and 14 where the default is 20,000) or people (Chapters 6 and 10); default 5,000")
+                    help="installs to simulate (Chapter 4, and 12, 13, 14, 23, and 24 where the default is 20,000, and 25 where it is 100,000) or people (Chapters 6 and 10); default 5,000")
     ap.add_argument("--target", type=float, default=0.8,
                     help="Chapter 20: the win rate to tune levels 1 to 10 to (default 0.8)")
     ap.add_argument("--identity-scale", type=float, default=1.0,
                     help="Chapter 6: multiply the reinstall, browser, and storage-reset rates")
+    ap.add_argument("--levels", default="51-53",
+                    help="Chapter 23: the new levels to generate, such as 51-55 (default 51-53)")
     ap.add_argument("--level", type=int, default=2, help="Chapter 2: the level to show and play (default 2)")
     ap.add_argument("--break", dest="broken", action="store_true",
                     help="Chapter 5: break a few events and run the validator on them")

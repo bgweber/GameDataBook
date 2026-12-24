@@ -1,6 +1,6 @@
 """Rebuild the body of a template-filled chapter from its reference run.
 
-Chapters 17 to 21 have bodies generated from a template, so every
+Chapters 17 to 28 have bodies generated from a template, so every
 Gem Garden number in the text comes from a script's JSON output. Edit the
 template (chNN_body.md here), never the generated text in the chapter, then
 run from the repo root:
@@ -10,7 +10,7 @@ run from the repo root:
 
 Everything in the chapter above the BODY marker comment (title, sourcing
 note, planning notes) is kept as is and edited directly in the .qmd.
-Placeholders look like ⟪key⟫ (Ch 18 to 21) or ⟪json.path|format⟫ (Ch 17).
+Placeholders look like ⟪key⟫ (Ch 18 to 25) or ⟪json.path|format⟫ (Ch 17).
 The JSON inputs are under out/ (gitignored); regenerate them with the
 chapter's code/chNN scripts (see WALKTHROUGH.md) if they are missing.
 """
@@ -35,6 +35,20 @@ CHAPTERS = {
          ["fill20.py", "out/ch20/tuning.json", "ch20_body.md", "2"]),
     21: ("chapters/21-playtesting-with-bots.qmd",
          ["fill21.py", "out/ch21/bots.json", "ch21_body.md", "2", "4"]),
+    22: ("chapters/22-bots-that-play-like-people.qmd",
+         ["fill22.py", "out/ch22/humanlike.json", "ch22_body.md", "5"]),
+    23: ("chapters/23-generating-levels.qmd",
+         ["fill23.py", "out/ch23/design_loop.json", "ch23_body.md", "4"]),
+    24: ("chapters/24-economy-design.qmd",
+         ["fill24.py", "out/ch24/economy.json", "ch24_body.md", "5"]),
+    25: ("chapters/25-propensity-and-uplift.qmd",
+         ["fill25.py", "out/ch25/propensity.json", "ch25_body.md", "4"]),
+    26: ("chapters/26-recommendations-and-personalized-offers.qmd",
+         ["fill26.py", "out/ch26/recs.json", "ch26_body.md", "two"]),
+    27: ("chapters/27-predicting-ltv.qmd",
+         ["fill27.py", "out/ltv/results.json", "ch27_body.md", "two"]),
+    28: ("chapters/28-user-acquisition-and-attribution.qmd",
+         ["fill28.py", "out/ch28/ua.json", "ch28_body.md", "two"]),
 }
 
 def fill(n):

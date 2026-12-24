@@ -43,8 +43,8 @@ data science.
 
 It's also a good fit for a book, for three reasons. First, the game is turn
 based. Nothing happens until the player moves, so a program can play it as
-fast as the rules can run, which is what bots and simulated players need
-(@sec-determinism-headless-play-and-replays). Second, it comes in levels.
+fast as the rules can run, which is what bots and simulated players
+need. Second, it comes in levels.
 Each level is a small, self-contained problem with a goal and a move limit,
 and a level attempt is a natural unit for measuring difficulty, retention,
 and spend. Third, its difficulty can't be read off the board. Deciding
@@ -216,10 +216,9 @@ the last six, are super hard, with five colors instead of four.
 
 The levels in this draft have had one rough tuning pass. Each takes 20 to
 30 moves, and a model of a player built from a random bot predicts that
-about two thirds of attempts are won. That model is a guess, and
-@sec-measuring-difficulty and @sec-tuning-difficulty replace it with better
-ones. @sec-generating-levels covers how the levels themselves are
-generated.
+about two thirds of attempts are won. That model is a guess. Part IV
+replaces it with difficulty measured from play, and with levels that are
+tuned and generated against that measure.
 
 ## A Small Economy
 
@@ -237,13 +236,11 @@ Around the levels sits the smallest economy that later chapters need:
 - **The store.** Coins buy a refill of lives and packs of hammers. Real
   money only ever buys coins, and there are no ads.
 
-That's enough to ask the questions later chapters answer. Where players run
-out of lives is a difficulty question (@sec-tuning-difficulty). How coins
-flow in and out is an economy question (@sec-economy-design). Who buys
-coins, and when, drives offers
-(@sec-recommendations-and-personalized-offers) and lifetime value
-(@sec-predicting-ltv). The prices in the web game are placeholders until
-@sec-economy-design sets them.
+That's enough to start the analytics loop. Where players run out of lives
+is a difficulty question. How coins flow in and out is an economy question,
+and the web game's prices are placeholders until the economy is tested
+(@sec-economy-design). Who buys coins, and when, drives offers and lifetime
+value, which Part V predicts.
 
 ## Rules Apart from Rendering
 
@@ -261,8 +258,7 @@ that feel connected: a hose that sprays outward cell by cell, tiles that
 pop the moment its spray reaches them, and gems that slide together into
 the power-up they make. But the split pays for itself quickly. The same
 engine compiles to WebAssembly for the browser and to a Python package for
-bots and the simulator, so there's one copy of the rules
-(@sec-determinism-headless-play-and-replays). And the two halves fail in
+bots and the simulator, so there's one copy of the rules. And the two halves fail in
 different ways, which makes bugs easier to place. Other match-3 teams have
 reached the same structure, with a simulation that publishes events and a
 presentation layer that subscribes to them.[^c02-schevaev]
@@ -335,8 +331,8 @@ recorded game. The events are also the raw material for telemetry, which
 - **Mechanics combine in ways nobody planned.** Seed pods built into a
   wall set each other off, so one burst cleared the whole wall in a single
   move. A burst also used to wait for the board to refill before it
-  cleared, so a power-up that fell into it fired with nothing touching it
-  (@sec-determinism-headless-play-and-replays). Weeds left alone overgrew a board until no swap was possible. Play
+  cleared, so a power-up that fell into it fired with nothing touching
+  it. Weeds left alone overgrew a board until no swap was possible. Play
   every pair of mechanics together, and let a bot play many games of every
   level before players do.
 - **Input has more states than it seems.** A drag that's cancelled, a
@@ -371,7 +367,7 @@ scripts behind each one.*
 
 Gem Garden is a match-3 game because the genre is turn based, comes in levels, and has a difficulty that can't be calculated, only measured. The rest of the book leans hardest on that last property.
 
-The rules themselves are simple to state. A move follows a fixed order of swap, match, create, clear, hit, and fall, repeated as long as cascades keep coming. Four power-ups reward bigger matches, and a few deliberate rules, such as protecting new power-ups and aiming the Butterfly at the goal, make them feel fair. Eleven board pieces each add a different kind of difficulty, and 50 levels introduce them one at a time before mixing them. A small economy of lives, coins, and hammers gives later chapters spending and churn to study.
+The rules themselves are simple to state. A move follows a fixed order of swap, match, create, clear, hit, and fall, repeated as long as cascades keep coming. Four power-ups reward bigger matches, and a few deliberate rules, such as protecting new power-ups and aiming the Butterfly at the goal, make them feel fair. Eleven board pieces each add a different kind of difficulty, and 50 levels introduce them one at a time before mixing them. A small economy of lives, coins, and hammers gives the analytics loop spending and churn to ask about.
 
 The choice that matters most is where those rules live. They're in one engine that knows nothing about drawing, and the web game only animates what the engine reports. That's the first place this book keeps one copy of a definition, and it won't be the last.
 

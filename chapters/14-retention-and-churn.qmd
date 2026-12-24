@@ -73,7 +73,7 @@ whose label decides who gets a message should know how many of its
 
 ## Retention Curves and Censoring
 
-@sec-core-metrics-and-the-dashboard measured retention day by day. A
+The dashboard measured retention day by day. A
 survival curve asks a slightly different question, the share of installs
 that haven't left yet by each day. The hard part is the players whose
 story isn't over. A player who installed on day 28 of a 60-day simulation
@@ -110,7 +110,7 @@ lose many players on the first day too, which is why
 
 ## A Churn Model From the First Week
 
-The churn model in @sec-simulating-players predicted day 7 from day 1. This
+The first churn model, built with the simulator, predicted day 7 from day 1. This
 one uses a player's first week. Its features are what the telemetry
 records on days 0 to 6: sessions, days played, level attempts, win rate,
 the share of wins on the first try, levels cleared, times out of lives,
@@ -181,7 +181,7 @@ model's prediction for each change beside what happened. For easier
 levels, the model predicts 0.07 fewer days played, and the truth is 0.05
 fewer. For harder levels, the model predicts no change, and the truth is
 0.08 fewer days. Both changes cost players, because the levels already sit
-near the difficulty sweet spot that @sec-simulating-players described,
+near the difficulty sweet spot the simulator's players showed,
 and moving either way loses someone, the bored or the frustrated. That's
 the Madden finding about win rates between 40% and 60% in another form,
 and it's something a model of the existing game can't show. It never saw
@@ -192,8 +192,7 @@ is one tool for asking what a model learned. SHAP values are another. They
 split each prediction into a contribution from each feature, using
 Shapley values from game theory.[^c14-shap] Both are good at that
 question, and both inherit the model's limit. A model learns
-associations. Where a change can be tested, with the experiments of
-@sec-experiments, test it. Where it can't, read the drivers as hypotheses.
+associations. Where a change can be tested, test it. Where it can't, read the drivers as hypotheses.
 
 ## From Churn Risk to an Offer
 
@@ -208,8 +207,7 @@ struggling, and it has the same problem as a discount in DC Universe
 Online. Some players it helps, some it doesn't, and for some it backfires.
 
 The engine measures what the booster is worth. Its bot played all 50
-levels again with the two power-ups placed at the start, on the same seeds
-as the table in @sec-simulating-players, and its win rate rose from 69.7%
+levels again with the two power-ups placed at the start, on the same seeds as the simulator's win-rate table, and its win rate rose from 69.7%
 to 79.6% across levels and skills. Weak players gain the most, about 18
 points at a skill of 0.2, and strong players almost nothing, 2 points at
 0.8. During the offer, the simulator draws the player's results from that
@@ -242,7 +240,7 @@ reaches more of them and loses 0.53 days a player.
 
 What works is to measure the offer's effect directly. The rule that gains
 days, 0.26 a player, comes from a pilot. Half of the earlier installs got
-the offer at random, a randomized test like those of @sec-experiments. On average the pilot lost 0.67 days a player, so the
+the offer at random, a randomized test. On average the pilot lost 0.67 days a player, so the
 offer looked like a failure. But a model of the outcome for the players
 who got it, and another for the players who didn't, together predict each
 player's gain from the offer. The 10% with the highest predicted gain are
@@ -273,8 +271,7 @@ A churn model learns how players behaved in the game as it was. Games
 change every week. New levels, a new event, an economy tweak, or a new
 source of installs changes how players behave, and a model trained before
 the change scores players after it by old rules. The StarCraft metagame I
-studied for my dissertation kept changing as top players adapted to each
-other (@sec-data-science-for-games), and models of players drift the same
+studied for my dissertation kept changing as top players adapted to each other, and models of players drift the same
 way. The fix is unglamorous. Retrain on a schedule, keep a holdout to
 check the model against, and watch its calibration, not just its AUC,
 after every release. @sec-live-ops comes back to the events that cause the biggest
@@ -306,8 +303,7 @@ Pointers to the state of the art:
 - **Acting on predictions, tested.** Wooga's churn study did what most
   teams skip. It contacted predicted churners with free currency in a
   randomized test, and found no significant difference in churn from the
-  control group.[^c14-wooga-exp] An accurate churn model doesn't promise
-  that acting on it works (@sec-experiments).
+  control group.[^c14-wooga-exp] An accurate churn model doesn't promise that acting on it will work.
 - **The question to answer with the simulator:** how much of the uplift
   model's gain survives a smaller pilot, a different offer, or a pilot run
   on a different season of installs. `code/ch14/retention.py` makes each a
@@ -347,7 +343,7 @@ Even the label is a choice. With a 3-day window, 30% of churners came back, and 
 
 A Madden-style driver analysis read sessions and win rate as drivers, and the simulator showed that both easier and harder levels cost players. A start booster helped frustrated players, hurt bored ones, and lost days on average, even when aimed at the highest churn risk. Only a model of uplift from a randomized pilot found the players it helps. It's the idea behind the two models on *DC Universe Online*, done with an experiment.
 
-Churn models describe who leaves. Deciding who to act on takes an experiment. Next, we sort players into personas, and look for the ones who aren't playing fair.
+Churn models describe who leaves. Deciding who to act on takes an experiment, the point where the analytics loop's analysis becomes a tested change. Next, we sort players into personas, and look for the ones who aren't playing fair.
 
 [^c14-dcuo]: Ben Weber, "7 Recommendations for Data Science Leaders," Game Developer, October 24, 2017. <!-- https://www.gamedeveloper.com/business/7-recommendations-for-data-science-leaders -->
 [^c14-dcuo-lecture]: Ben Weber, "Game Analytics & Machine Learning," guest lecture, UC Santa Cruz CMPM 146 (slides), on membership conversion in DC Universe Online. <!-- https://www.slideshare.net/slideshow/game-analytics-machine-learning/59126255 -->

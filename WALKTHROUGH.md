@@ -61,6 +61,9 @@ docker compose run --rm try 18    # each level's difficulty three ways (Rasch, r
 docker compose run --rm try 19    # fit the simulator to a hidden population, then the payer, creative, and booster tests, about two minutes
 docker compose run --rm try 20    # the sweet spot from telemetry and from an experiment, levels 1 to 10 tuned to a target, and a rule for stuck players, about two minutes
 docker compose run --rm try 21    # the bot ladder on the shipped levels and the islands: win rates and rank agreement with the typical player, about two minutes
+docker compose run --rm try 22    # how human do the bots play: move matching and setup moves against the playtest replays (Ben's 27 replays, or stand-in replays if `playtest/ch22/` is empty), about five minutes
+docker compose run --rm try 23    # make levels 51 to 53 with the design loop and with the Generate level button, and play both with hidden players, about four minutes
+docker compose run --rm try 24    # Gem Garden's economy on 20,000 hidden installs: coin balances, grinding, one currency or two, the out-of-moves offer, and a rewarded ad, about five minutes
 docker compose run --rm try 27    # the LTV walkthrough on stand-in data
 ```
 
@@ -247,8 +250,36 @@ What to expect, and how long each takes on a laptop:
   player 53%, with the planner 62%; islands: greedy 46%, greedy + combos
   + planner 62.5%, typical 7.5%, with the planner 13.8%. Rank
   correlations this small a sample are noisy.
-- **`try 27`** (under a minute): the walkthrough's results, ending with 10
-  of 12 campaign decisions agreeing.
+- **`try 22`** (about five minutes; Ben's 27 playtest replays in
+  `playtest/ch22/`): 515 positions; the person's moves matched top 1 by
+  random 7.0%, greedy 30.1% (top 3 63.3%), the typical player 11.6%,
+  greedy + planner 30.6%, search 15.1%, and the imitation model 30.3%
+  (top 3 57.7%); setup moves a game on the islands, the person
+  0.9, greedy 0.5, greedy + planner 1.1 (one bot seed a game).
+- **`try 23`** (about three and a half minutes): levels 51 to 53, a
+  smaller search (20 settings, 4 generations, 20 games a skill), 20,000
+  hidden installs. The loop generated 320 candidates, 210 passed the
+  rules, 24 reached the simulator, and all 3 levels passed the quality
+  check. Hidden players' win rates (target, loop, button): level 51 70.8%,
+  75.2%, 25.0%; level 52 70.9%, 67.8%, 5.2%; level 53 71.0%, 60.8%, 5.6%.
+  Average miss: loop 5.9 points, button 59.0. `--levels 51-55` makes more.
+- **`try 24`** (about five minutes; 20,000 hidden installs): revenue per
+  player over 30 days $0.53 as built and with lives on the server's clock;
+  median coins of week-4 players 680, 1,880, 3,280, and 6,320 on days 1,
+  7, 14, and 28; grinding at 10, 25, and 50 coins, revenue $0.47, $0.49,
+  and $0.48, week 5 9.1%, 10.3%, and 10.8% (11.3% without); two
+  currencies at refills of 250, 500, and 1,000, $0.45, $0.53, and $0.57
+  (week 5 about 11.3%), one currency $2.02, $2.33, and $2.71 (week 5
+  9.7%, 9.0%, and 7.4%); the out-of-moves offer $1.07 (taken 49.6%, won
+  46.2%), $1.53 and $0.83 at the pack settings either side; Chapter 20's
+  experiment at 6 fewer moves $1.23 without the offer and $2.72 with it;
+  the rewarded ad 0.40 views a player and purchases -$0.20.
+- **`try 27`** (about two minutes; Dec 23 cloud run): 20,000 simulated
+  installs played for a year, then the walkthrough. True day-365 to day-30
+  ratio 1.30; day-30 bias -30% single stage, -16% two stage; at day 365
+  the two-stage model is -24% with per-campaign plateau curves and -1%
+  with the power curve (errors cancelling at this size); 8 of 12 campaign
+  calls right.
 
 ## Chapter 1: Data Science for Games
 
@@ -826,16 +857,215 @@ the sample island is built on level 50 (typical 5%, with the planner 40%).
 `try 21` leaves out search and plays 4 games a level (`--no-search
 --sample-tries 40`).
 
+## Chapter 22: Bots That Play Like People
+
+```
+docker compose run --rm python code/ch22/playtest_levels.py
+docker compose run --rm python code/ch22/humanlike.py
+python scripts/figures/ch22_figures.py
+python scripts/chapter_text/build.py 22
+```
+
+`playtest_levels.py` writes the four playtest islands (levels 901 to 904)
+from Chapter 21's island generator; the local game lists them after level
+50. `humanlike.py` reads the playtest's replays from `playtest/ch22/` (the
+web game's "download replay" files, in the order saved), or with none
+there, or with `--standin`, plays stand-in replays with a stand-in player
+on the same 27 games. At every position it asks the engine for every legal
+move and each bot's choice (`Game.move_options`), scores move matching,
+counts setup moves with one detector for the person and the bots (5 bot
+seeds a game), and fits a conditional logit with leave-one-game-out
+validation. About seven and a half minutes in the cloud. Expected on
+Ben's 27 replays (Dec 22): 515 positions; top 1 random 7.0%, greedy
+30.1%, typical 11.6%, combos 29.1%, planner 30.6%, both 28.3%, search
+15.1%, imitation 30.3%; setup moves a game on the islands, the person
+0.94, greedy 0.52, planner 1.13, typical + planner 2.09; sample island
+1.25 in the first four games and 0.50 in the last four. At 319 of the 515
+positions the person's move wasn't among greedy's best (greedy's best
+fired or combined power-ups at 195). `ch22_figures.py` also draws
+`humanlike-disagree`, four boards of one setup move, replaying the game
+from `playtest/ch22/` with the shared `scripts/figures/boards.py`.
+
+## Chapter 23: Generating Levels
+
+```
+docker compose run --rm python code/ch18/evaluation.py
+docker compose run --rm python code/ch23/design_loop.py
+docker compose run --rm python code/ch23/llm_levels.py
+python scripts/figures/ch23_figures.py
+python scripts/figures/ch23_generated_board.py
+python scripts/chapter_text/build.py 23
+```
+
+`design_loop.py` needs Chapter 18's reference levels
+(`out/ch18/evaluation_levels.csv`, falling back to the try run's) and
+Chapter 19's fit (`out/ch19/calibrate.json`). It fits the target curve on
+the calibrated players' win rates on levels 1 to 50, runs the design loop
+for levels 51 to 70 (an evolutionary search over the generator's settings
+scored by Chapter 18's evaluation function, the rules, the greedy bot,
+and the calibrated prediction with a 3-point quality check), makes the
+same levels with the Generate level button's method, measures both sets
+at 100 games a skill, and plays each with 100,000 hidden players (seed
+23, 70 days). The search and tables are saved to
+`out/ch23/design_loop_stages.pkl`; a rerun with the same `--out` reuses
+them. About 28 minutes on two cores. Expected: 8,160 candidates, 5,642
+pass the rules, 204 reach the simulator, 29 pass the quality check; 17 of
+20 levels ship a passing candidate (59, 66, and 67 don't); the hidden
+players miss the target by 3.5 points on the loop's levels and 45.8 on
+the button's; 19,857 players reach level 51 and play 7.9 more days after
+it with the loop's levels (predicted 8.4), with $0.76 less revenue
+(predicted $0.70). `llm_levels.py` grades the eight levels in `code/ch23/llm/replies/`,
+written once by Claude from `code/ch23/llm/prompt.md` and
+`requests.json` (Dec 22, 2026; illustrative, not regenerated by the
+script), through the same checks, in about 2 minutes. Expected: all 8
+load, 7 follow the rules (level 54 differs from shipped level 48 in 23%
+of its cells), the bot finishes all 7, and none passes the quality
+check: the six regular levels are predicted at 98% to 100% (94% or more
+even at 20 moves) against a target of about 71%, and the super-hard one
+at 4% (6% at 30 moves) against 51%. `ch23_figures.py` draws the funnel,
+the win-rate chart, and three full-page grids of eight levels (the
+button's 51 to 58, eight of the loop's, and the language model's).
+`ch23_generated_board.py` draws Figure 23.1 with the
+web client in headless Chrome; it needs `web/node_modules`, Chrome, and
+the `playwright` Python package, so run it outside Docker.
+
+## Chapter 24: Economy Design
+
+```
+docker compose run --rm python code/ch24/economy.py
+python scripts/figures/ch24_figures.py
+python scripts/chapter_text/build.py 24
+```
+
+`economy.py` plays Chapter 19's hidden players (100,000 installs over 30
+days, seed 24, followed for 70 days) through the simulator's `economy`
+option about 16 times, each on the same players, and reports a player's
+first 30 days. It checks the server's life clock against the simulator's
+session shortcut, follows coin balances, pays coins for replays (10, 25,
+and 50), ties lives to coins at three refill prices, adds the
+out-of-moves offer (5 moves for 300 coins, with two other pack settings),
+reruns Chapter 20's move-limit experiment with and without it, and adds a
+rewarded ad. It saves `out/ch24/economy.json.partial` after each run and
+picks up from it when rerun. About 24 minutes on two cores. Expected:
+revenue $0.487 as built and $0.482 on the server's clock (week 5 11.3%);
+median coins 6,320 on day 28; grinding leaves revenue within the noise
+and cuts week 5 by 2.4, 1.4, and 0.8 points; one currency earns $1.95,
+$2.25, and $2.69 at refills of 250, 500, and 1,000 against $0.42, $0.48,
+and $0.54, with week 5 of 9.4%, 8.7%, and 7.1% against about 11.3%; the
+offer earns $1.07 (12.4% pay), $1.48 and $0.80 at the other settings; at
+6 fewer moves $2.52 with the offer against $1.19 without; the ad 0.41
+views and -$0.163 in purchases.
+
+## Chapter 25: Propensity and Uplift
+
+```
+docker compose run --rm python code/ch25/propensity.py --installs 600000 --part 0 &
+docker compose run --rm python code/ch25/propensity.py --installs 600000 --part 1
+docker compose run --rm python code/ch25/propensity.py --installs 600000
+python scripts/figures/ch25_figures.py
+python scripts/chapter_text/build.py 25
+```
+
+`propensity.py` plays Chapter 19's hidden players (600,000 installs over 30
+days, seed 25, followed for 70 days) in chunks of 50,000 through the
+simulator's `economy` option with the `discount` setting (30% off coin
+packs bought after running out of lives, for two weeks from day 14, with
+a log-odds shift in the chance to buy). It backtests a vendor-style and an
+in-house first-purchase model, then plays every payer twice from day 14,
+with and without the offer, on the same random numbers (five pairs at the
+main shift of 1.0, one at 0.5 and 1.5). The two `--part` runs simulate
+half the chunks each, in parallel, and save them under
+`out/ch25/cache_600000_25/`; the third run joins them and fits the models
+(about 80 seconds, and reruns of the models reuse the cache). Payers are
+split into three quarters by install day: quarter one targets the 30%
+least likely to buy with a 20% holdout, quarter two offers to a random
+half, and quarter three grades seven rules, with the uplift and response
+models refit on ten random halves at three sizes. About 14 minutes on two
+cores. Expected: first-purchase AUC 0.839 vendor and 0.858 in
+house; 14,355 payers, 80% lapse; quarter one holdout -$0.45
+(se 0.27) against a truth of -$0.03; quarter two random sample
++$0.31 (se 0.30) against -$0.04; quarter three per targeted
+payer: everyone +$0.01, purchase model -$0.02, two stages
+-$0.01, uplift model +$0.19, response model +$0.31; refits: uplift
+model +$0.00 (-$0.24 to +$0.20), response model +$0.25. `try 25`
+runs 100,000 installs in about 4 minutes, with much noisier results.
+
+## Chapter 26: Recommendations and Personalized Offers
+
+```
+docker compose run --rm python code/ch26/recs.py
+python scripts/figures/ch26_figures.py
+python scripts/chapter_text/build.py 26
+```
+
+`recs.py` plays Chapter 19's hidden players (200,000 installs over eight
+weeks, seed 26, to day 84) for their sessions only, cached in
+`out/ch26/sessions_200000_26.parquet`, then runs the decoration store in
+`sim/gemsim/ugc_store.py` on them: 6,360 player-made decorations
+from 400 creators (3,000 on day 0, 40 a day), hidden tastes and
+styles, four "For you" slots, and theme pages. Weeks 1 to 8 log under a
+top-sellers list. It trains user-based collaborative filtering, a two-tower
+model (PyTorch, `code/ch26/two_tower.py`, days 0 to 41), and a ranking
+model (boosted trees, days 42 to 55), tests retrieval offline at days 42
+and 49, and runs weeks 9 to 12 once per recommender and once with no slots.
+About 15 minutes on two cores (collaborative filtering's weekly refits are
+the slow part). Expected: 17,155 logged purchases, top 1% of
+decorations 82% of them; offline top 4: top sellers
+53%, collaborative filtering 54%, two-tower
+47%; taste fit of top 4: 0.17, 0.22, 0.26 (random
+0.13, best 0.53); ranking AUC 0.76 against
+0.65 for the cosine; live revenue added a visitor: top
+sellers +$0.083, collaborative filtering
++$0.159, two-tower +$0.221,
+ranked +$0.229. `try 26` runs 20,000 installs in about a
+minute in the cloud.
+
 ## Chapter 27: Predicting LTV
 
 ```
+docker compose run --rm python code/ltv/simdata.py --part 0 &
+docker compose run --rm python code/ltv/simdata.py --part 1
+docker compose run --rm python code/ltv/simdata.py
 docker compose run --rm python code/ltv/run_all.py
+docker compose run --rm python code/ltv/figures.py
+python scripts/chapter_text/build.py 27
 ```
 
-Expected (stand-in data, in `out/ltv/results.json`): a true day-365 to
-day-30 ratio of 4.4; the single-stage model's day-30 predictions average
-17% below the truth and the two-stage model's 5%; the classifier's AUC is
-0.91.
+The simulation plays 200,000 installs (seed 27) for a year each, plus four
+reruns from day 7 for the truth: about 8 minutes on two cores (492 s in
+the cloud, Dec 23), cached in `out/ltv/sim_200000_27/`. `run_all.py` takes
+about a minute. Expected (in `out/ltv/results.json`): true LTV $0.421 by
+day 365 and $0.328 by day 30 (ratio 1.29); 10.8% of installs spend in some
+run; day-30 bias -9.5% single stage, -2.7% two stage, spend AUC 0.968;
+ratio fits (days 7 to 30/60/90/150) power 2.25/1.96/1.80/1.67, log
+1.67/1.64/1.60/1.55, plateau 1.22/1.26/1.27/1.28; day-365 bias BG/NBD
++200%, single -10%, two stage with the power curve +36%, with one plateau
+curve -4%, with plateau curves by campaign -4%; campaign calls right 11
+of 12 (8 with the power curve, 10 with one plateau curve), the miss
+net_b_android at 0.90 against a true 1.08, one of 6 close calls; bottom
+nine deciles predicted 48% low; bootstrap median error 32%, 19%, 13%, 6%,
+4% at 100 to 10,000 installs.
+
+## Chapter 28: User Acquisition and Attribution
+
+```
+docker compose run --rm python code/ch28/ua.py
+docker compose run --rm python scripts/figures/ch28_figures.py
+python scripts/chapter_text/build.py 28
+```
+
+Needs Chapter 27's cached simulation and `out/ltv/` results; then it runs
+in seconds. Expected (in `out/ch28/ua.json`, seed 28): mean error in iOS
+value per install 14.0% from opted-in players only, 21.2% two-day revenue
+in $1 steps, 21.4% on the exponential scale, 19.3% predicted LTV on the
+exponential scale, 9.8% and 8.9% once calibrated with opted-in players;
+99.8% of postbacks fine, a small studio (a tenth the installs) 51% none
+and 49% coarse; scale step 16.3%, rounding at most 7.8%. Geo holdout, long
+design: every interval covers the truth; short design misses net_e (0.234
+against 0.55). net_e attributed ROAS 1.167, incremental 0.642. Yield
+curves: 3 of 6 viable; weekly spend current $2,752 (profit -$709), ROAS
+rule $0, fitted $319 (profit $246), true best $369 ($285), fitted on
+attributed ROAS $713 ($153).
 
 ## Scaling up
 

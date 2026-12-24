@@ -65,7 +65,7 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 21. **Playtesting with Bots.** Can a bot tell you how hard a level is before any player sees it?
 22. **Bots That Play Like People.** How do you build bots that play the way people do?
 23. **Generating Levels.** Can you generate levels that hit a target difficulty curve, and check them without human playtesters?
-24. **Economy Design.** How do coins, lives and boosters flow through the game, and what breaks when they don't balance?
+24. **Economy Design.** How do coins, lives, and boosters flow through the game, and what breaks when they don't balance?
 
 ### Part V: Monetization and Growth
 
@@ -78,10 +78,9 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 
 29. **Live Ops.** How do you run events, seasons, sales and content updates, and know what they did?
 30. **Red Alerts.** DAU just dropped. Is it real, where is it, and what caused it?
-31. **Building a Great Data Team.** How do you structure, staff and sustain the team that does the work in this book?
-32. **Running the Analytics Function.** How do analytics teams turn findings into changes in the game?
+31. **Building a Great Data Team.** How do you build the team that does the work in this book, and how does it turn findings into changes in the game? (Merged with Running the Analytics Function, Dec 23.)
 
-**Conclusion.** What you built, what the simulator can't teach, and the live version.
+**Epilogue** (unnumbered, a few pages). What you built, what the simulator can't teach, and the live version.
 
 **Appendices:** A. Glossary. B. Further reading, by part.
 
@@ -156,17 +155,16 @@ of posts, talks, papers and repositories, and where each chapter stands:
 | 19 | Calibrating the Simulator | Partial | Drafted |
 | 20 | Tuning Difficulty | Partial | Drafted |
 | 21 | Playtesting with Bots | Strong | Drafted |
-| 22 | Bots That Play Like People | Partial | Outline |
-| 23 | Generating Levels | Strong | Outline |
-| 24 | Economy Design | New | Outline |
-| 25 | Propensity and Uplift | Strong | Outline |
-| 26 | Recommendations and Personalized Offers | Strong | Outline |
-| 27 | Predicting LTV | Partial | Drafted (stand-in data) |
-| 28 | User Acquisition and Attribution | Strong | Outline |
+| 22 | Bots That Play Like People | Partial | Drafted (Ben's 27-game playtest) |
+| 23 | Generating Levels | Strong | Drafted |
+| 24 | Economy Design | New | Drafted (Ascend story; economy experiments) |
+| 25 | Propensity and Uplift | Strong | Drafted (SOE buy-or-build and two-stage story; offer targeting) |
+| 26 | Recommendations and Personalized Offers | Strong | Drafted (Landmark and Riot; UGC decoration store; CF vs two-tower retrieval and ranking; offline vs live) |
+| 27 | Predicting LTV | Partial | Drafted (simulated players, Dec 23) |
+| 28 | User Acquisition and Attribution | Strong | Drafted |
 | 29 | Live Ops | Partial | Outline |
 | 30 | Red Alerts | Partial | Outline |
 | 31 | Building a Great Data Team | Strong | Outline |
-| 32 | Running the Analytics Function | Strong | Outline |
 
 *Strong*: directly builds on published work or shipped systems.
 *Partial*: earlier work covers part of it, with new methods or updated code
