@@ -3,7 +3,7 @@
 ::: {.callout-note}
 ## Coming soon
 
-This chapter is a placeholder. It takes up one question: How do you structure, staff, and sustain the team that does the work in this book?
+This chapter is a placeholder. It takes up one question: How do you build the team that does the work in this book, and how does it turn findings into changes in the game?
 
 It will cover:
 
@@ -12,20 +12,26 @@ It will cover:
 - What the data team owns, and where user research sits
 - Hiring the first data people at a studio
 - Building versus buying analytics tools
+- Working with designers, product managers, and user researchers
+- Meeting cadence, from Analytics 101 to business reviews
+- Four ways to act on an insight
 - Data informed, not data driven
 - Blameless postmortems, and what counts as delivered
 - Live events, red alerts, and avoiding burnout
+- Communicating findings, and careers in game data
 
 It draws on the sources below.
 :::
+
+<!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games*, Part Three: Communication](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
 
 <!-- Planning notes, kept out of the rendered book:
 
 What it will cover:
 
-The first half is the team's structure; the second half is the culture it
-works in. A companion to @sec-running-the-analytics-function, which covers
-the team's week-to-week process.
+Three parts: the team's structure, how it works week to week, and the
+culture it works in. Merged with the outline of "Running the Analytics
+Function" (Ben, Dec 23, from Gemini's suggestion to trim Part VI).
 
 **Structure**
 
@@ -69,6 +75,15 @@ the team's week-to-week process.
   from my own work: Sony Online Entertainment moved from Sonamine's upsell
   models to its own, and Zynga built its own LTV model in 2019 rather than
   adopting AlgoLift. In both, the vendor was the baseline to beat.
+
+**How the team works**
+
+- Working with designers, product managers, and user researchers.
+- Meeting cadence: Analytics 101, data scrums, insight meetings, and
+  business reviews.
+- Four ways to act on an insight: hand off results, own a model, share a
+  model, show ROI.
+- Communicating findings, and careers in game data.
 
 **Culture**
 
@@ -127,6 +142,13 @@ Sources this chapter will draw on, starting with my own earlier work:
 - Google re:Work, "Guide: Understand team effectiveness" (Project Aristotle). Psychological safety as the strongest predictor of team effectiveness. <!-- https://rework.withgoogle.com/en/guides/understanding-team-effectiveness -->
 - IGDA, Developer Satisfaction Survey. Crunch and long hours across the industry, surveyed since 2014. In the 2023 survey, 28% of respondents said their job involved crunch, down from 33% in 2021 (press release). <!-- https://igda.org/resources/igda-developer-satisfaction-survey/ https://igda.org/?p=8060 -->
 - World Health Organization, "Burn-out an 'occupational phenomenon'," 2019. <!-- https://www.who.int/news-room/detail/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases -->
+- Holding Effective Data Meetings (slides). Presented at the Gaming Analytics Summit, San Francisco, April 30, 2015, while at Daybreak Game Company. <!-- https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348 -->
+- Holding Effective Analytics Meetings with Product Teams <!-- https://medium.com/p/2f792add1cf9 -->
+- Building an Applied Science Portfolio (slides) <!-- https://www.slideshare.net/slideshow/building-an-applied-science-portfolio/187893937 -->
+- Gaming Analytics Summit (Innovation Enterprise, San Francisco, about 2014 to 2018): talks on building analytics teams and data culture inside studios. Surviving material is scattered. Speakers included Activision, EA, Ubisoft, and Bungie (2014); Sega, King, Sony PlayStation, Rovio, and Minecraft (2015); and Tapjoy, Wargaming, and Ubisoft (2017). <!-- TODO: search SlideShare and LinkedIn for surviving decks by these speakers. -->
+- Dmitri Williams (Ninja Metrics), "Analytics 101," GDC 2015. Instrumentation, how analytics is used across an organization, and getting to actionable insight. Williams was also a professor at USC, one of the few voices with both academic research and industry practice in game analytics. <!-- https://gdcvault.com/play/1022436/Analytics -->
+- Nick Ross (TinyCo), "How to Lie with Analytics," GDC. Mistakes made building a studio BI system: event tracking, sampling, and significance versus speed. <!-- https://www.gdcvault.com/play/1018012 -->
+- IGDA, "Analytics and Data Science Roundtable," GDC Festival of Gaming. Framing questions, combining quantitative and qualitative insight, and keeping analytics in service of creativity: the closest GDC has come to a game data science track. <!-- https://schedule.gdconf.com/session/analytics-and-data-science-roundtable-presented-by-the-igda/917246 -->
 - Phil Mansell (Jagex), "Analytics in Action: Data in a Creative Culture," GDC Europe 2015. Bringing analytics into the creative process without undermining it. <!-- https://gdcvault.com/play/1022839 -->
 - Laralyn McWilliams (The Workshop), "Metrics Aren't the Message: It's About Happy Players," GDC. A designer's counterweight to metrics-first live games. <!-- https://gdcvault.com/play/1019730 -->
 - Yves Jacquier (Ubisoft), "The Alchemy and Science of Machine Learning for Games," GDC 2019. Ubisoft's strategy for bringing ML from research into production. <!-- https://gdcvault.com/play/1025653/The-Alchemy-and-Science-of -->

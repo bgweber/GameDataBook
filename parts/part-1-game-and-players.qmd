@@ -1,1 +1,10 @@
 # The Game and Its Players {.unnumbered}
+
+::: {.content-visible unless-format="pdf"}
+The analytics loop of question, record, analyze, and refine needs a game
+to run on and players to play it. This part builds both. Gem Garden is a
+match-3 game whose rules live in one engine, shared by the browser game,
+the bots, and the simulator. Its simulated players install, play, pay,
+and leave, and the simulator keeps the truth about each of them, so every
+answer later in the book can be graded.
+:::

@@ -25,6 +25,10 @@ RUN python3 -m venv /venv && pip install --no-cache-dir --upgrade pip "maturin>=
 COPY tools/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
+# PyTorch for Chapter 26's two-tower model, the CPU-only build (the default
+# build also bundles GPU libraries, which the book never uses).
+RUN pip install --no-cache-dir torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+
 # The engine as the match3 package. The source is copied, built, and removed;
 # at run time the repository's own engine/ is mounted at /book/engine.
 COPY engine/ /src/engine/

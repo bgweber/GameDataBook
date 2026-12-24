@@ -70,8 +70,7 @@ Battlefield 1 wasn't unusual. I've seen the same split at every studio
 where I worked on data, in different forms (@fig-lake-gap).
 
 At Microsoft Studios, around the Xbox One launch, game events were staged
-in Cosmos as raw text and loaded into SQL Server for analysts, which
-@sec-telemetry-design describes. Cosmos had everything, but loading a new
+in Cosmos as raw text and loaded into SQL Server for analysts. Cosmos had everything, but loading a new
 table took work from several engineering teams. At EA in 2016, the raw
 telemetry was in Pond, and analysts worked from aggregates in the SQL
 warehouse, with a promotion process between them. Zynga went the other
@@ -256,8 +255,7 @@ question that gold didn't answer had to go back to bronze, through
 promotion. With a silver layer, the Battlefield 1 team would have queried
 the beta's match events directly the day after the beta ended. The same
 goes for Zynga's count table, which belongs in bronze, as the raw record,
-and not as the table everyone queries. The medallion fix @sec-telemetry-design
-described for the count table is exactly this, a silver table per event
+and not as the table everyone queries. The fix for Zynga's count table is exactly this, a silver table per event
 built from it.
 
 ## Gem Garden's Lake
@@ -343,8 +341,7 @@ Five things happen in it:
   only later files have, which is what happens to a field a new release
   adds. @sec-the-pipeline-at-scale shows it on a simulated release.
 
-The rest of silver follows the same pattern. Sessions come from the
-heartbeat query in @sec-telemetry-design, run on silver heartbeats. Each
+The rest of silver follows the same pattern. Sessions come from the heartbeat query, run on silver heartbeats. Each
 session gets a start, a length, and a count of heartbeats. Attempts join
 each `level_start` to its `level_end` by `attempt_id`, and a start without
 an end is kept as an abandoned attempt rather than dropped. On the
@@ -359,8 +356,7 @@ pipeline's rule and a new one by the client's.
 The simulator's events arrive within seconds and exactly once, which real events don't. A phone that loses its connection retries, and sometimes the first
 try got through, so the same event arrives twice. A player on a plane
 plays a few levels offline, and the events reach the server hours or days
-later, in one batch. The collector in @sec-the-game-server removes
-duplicates it sees close together, but a retry that arrives much later,
+later, in one batch. The game server's collector removes duplicates it sees close together, but a retry that arrives much later,
 or a batch replayed after an outage, gets past it. Silver has to handle
 both.
 
@@ -396,8 +392,7 @@ There are two ways to live with this, and most pipelines use both:
   is the simplest way to be right at this size. At a studio's size, it
   rebuilds a window of days.
 - **Say when a number is final.** A dashboard shows yesterday's DAU as
-  provisional and marks it final after the window closes. That's the same
-  idea as revenue in @sec-the-game-server, where refunds keep arriving for
+  provisional and marks it final after the window closes. That's the same idea as revenue on the game server, where refunds keep arriving for
   weeks.
 
 Because each layer is rebuilt from bronze, and bronze keeps every event
@@ -413,12 +408,10 @@ the event's envelope. They cost almost nothing to store, and they let every
 later table answer two questions without a join back to bronze. Was this
 player in the analytics set when this happened? And could this row be tied
 to an account? The gold tables built from client events filter on
-consent, and the identity work in @sec-identity uses `signed_in` to
-measure coverage. @sec-governance-lineage-quality-and-privacy uses the
+consent, and the identity map uses `signed_in` to measure coverage. @sec-governance-lineage-quality-and-privacy uses the
 same columns to process deletion requests through every layer.
 
-In the reference lake, every player consented, because the identity layer
-from @sec-identity is off. Run the pipeline on the identity lake and the
+In the reference lake, every player consented, because the simulator's identity layer is off. Run the pipeline on the identity lake and the
 filter does real work.
 
 ### Gold, Checked Against the Truth
@@ -447,8 +440,7 @@ layers to each other instead, for example that every purchase in silver
 appears in gold's revenue.
 
 Revenue here is gross, before store fees and refunds. Gem Garden's server
-issues refunds and chargebacks through its fake store and records each as
-a `purchase_reversed` event (@sec-the-game-server). The simulator's lake
+issues refunds and chargebacks through its fake store and records each as a `purchase_reversed` event. The simulator's lake
 has none, so the pipeline doesn't net them out yet. When it does, each
 reversal joins to its original purchase and comes off that purchase's
 revenue.
@@ -535,8 +527,7 @@ become final.
 
 *Status: the pipeline and the mess script work today, on the simulator's
 events; `WALKTHROUGH.md` has them one by one, with DuckDB queries to
-explore each layer. The game server's collector (@sec-the-game-server)
-writes bronze in the same layout, and `code/ch08/pipeline.py lake_server`
+explore each layer. The game server's collector writes bronze in the same layout, and `code/ch08/pipeline.py lake_server`
 builds silver and gold from it. Tested with the
 tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
@@ -547,7 +538,7 @@ The data that hurt most at Microsoft, EA, and Zynga wasn't missing. It was compl
 
 Three changes in tools closed the gap: interactive compute on the lake, storage separate from compute, and catalogs with lineage. The bronze, silver, and gold layers organize what's left. Bronze keeps every event as it arrived, silver gives analysts one clean, typed row per event, filed by when it happened, and gold answers questions. Silver is the layer EA didn't have.
 
-Gem Garden's lake does all of it with Parquet and DuckDB. It removes duplicates, absorbs late events, carries consent on every row, and matches the simulator's truth to the cent.
+Gem Garden's lake does all of it with Parquet and DuckDB, so the record step of the analytics loop ends in tables an analyst can trust. It removes duplicates, absorbs late events, carries consent on every row, and matches the simulator's truth to the cent.
 
 With clean tables in hand, we can count. Next, we define the core metrics
 of a free-to-play game and build the dashboard that reports them.

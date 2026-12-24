@@ -1,1 +1,9 @@
 # Instrumentation and the Analytics Pipeline {.unnumbered}
+
+::: {.content-visible unless-format="pdf"}
+This part is the record step of the analytics loop. It designs the events
+Gem Garden sends, works out who is playing, and builds the server, the
+lake, the metrics, and the rules that govern them. A question can only be
+answered with data the game recorded, so each choice here decides what
+the later parts can ask.
+:::

@@ -1,1 +1,10 @@
 # Designing the Game with Data {.unnumbered}
+
+::: {.content-visible unless-format="pdf"}
+This part is the refine step. It measures Gem Garden's difficulty, fits
+the simulator to the players, and tunes the first ten levels. Then it
+builds bots that play like people, generates new levels and tests them
+before anyone plays, and ends with the economy around the levels. Every
+change is a prediction from the simulator, and each one names the
+assumption it rests on.
+:::

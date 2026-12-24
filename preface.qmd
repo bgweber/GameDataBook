@@ -150,7 +150,7 @@ can't, tell you.** Read @sec-data-science-for-games,
 @sec-a-match-3-game-from-scratch, then
 @sec-funnels-and-the-first-time-user-experience, @sec-mixed-methods,
 @sec-measuring-difficulty, @sec-tuning-difficulty, @sec-economy-design,
-@sec-live-ops and @sec-running-the-analytics-function. Skip the code
+@sec-live-ops, and @sec-building-a-great-data-team. Skip the code
 blocks. Every chapter closes with a conclusion that sums it up.
 
 **You want to build bots that play and levels that generate themselves.**
@@ -164,8 +164,7 @@ game and the simulator, @sec-measuring-difficulty, then
 @sec-simulating-players, @sec-core-metrics-and-the-dashboard,
 @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn,
 @sec-experiments, @sec-predicting-ltv, try each chapter's ideas on Gem
-Garden as you go, and finish with @sec-building-a-great-data-team and
-@sec-running-the-analytics-function.
+Garden as you go, and finish with @sec-building-a-great-data-team.
 
 **You're not sure.** Play the game first, at
 <https://bgweber.github.io/GameDataBook/play/>. Clear five levels, then

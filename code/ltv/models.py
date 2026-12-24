@@ -87,6 +87,8 @@ def btyd_baseline(train, test, data, horizon=365):
 CURVES = {
     "power": lambda t, a, b: a * t ** b,
     "log": lambda t, a, b: a + b * np.log(t),
+    # rises fast, then levels off at a: for games whose players leave early
+    "plateau": lambda t, a, k: a * t / (t + k),
 }
 
 
@@ -95,7 +97,8 @@ def fit_curve(curve: pd.DataFrame, kind: str, max_age: int, min_age: int = WEEK)
     how many installs have reached it, so thin, old ages count for less."""
     c = curve[(curve.age >= min_age) & (curve.age <= max_age)]
     f = CURVES[kind]
-    params, _ = curve_fit(f, c.age, c.rev_per_install,
+    p0 = [2 * c.rev_per_install.max(), 10.0] if kind == "plateau" else None
+    params, _ = curve_fit(f, c.age, c.rev_per_install, p0=p0,
                           sigma=1 / np.sqrt(c.installs),
                           maxfev=10_000)
     return lambda t: f(np.asarray(t, float), *params)

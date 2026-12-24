@@ -74,8 +74,7 @@ their free tier.[^c11-ga-post]
 In this book's terms, both outputs were bronze. The BigQuery table held
 raw JSON in one column, and the Avro files held the same messages, as
 sent. Splitting them into one typed table per event was left to a later
-step, which is the silver layer of @sec-the-lake and the event contracts
-of @sec-telemetry-design. The design held up. Land the raw events
+step, which is the job of Gem Garden's silver layer and its event contracts. The design held up. Land the raw events
 cheaply, in a form you can always reprocess, and build everything else
 from them.
 
@@ -104,8 +103,7 @@ scores go back to the game server as a table it reads.
 ## What a Player Weighs
 
 Before choosing services, it helps to know the size of the problem.
-`code/ch11/scale.py` measures it from the 100,000-install lake behind
-@sec-simulating-players. Over 61 simulated days, the lake has
+`code/ch11/scale.py` measures it from the simulator's 100,000-install reference lake. Over 61 simulated days, the lake has
 31,281,435 events from 583,287 active player-days, a player-day being one
 install on one day it played or paid. That's 53.6 events per active
 player-day. Sent as JSON, the way the client and server send them, a
@@ -125,10 +123,9 @@ them out for bigger games.
 : Gem Garden's event volume at the scale of bigger games, from the rates per active player-day in the simulated lake. Peak rates use the busiest minute of the busiest simulated day. {#tbl-scale-volume}
 
 Two things temper these numbers. Gem Garden logs a summary per level
-attempt and a heartbeat a minute, not every move, which @sec-telemetry-design
-chose to keep volume down. A game that logs every action, or a shooter
+attempt and a heartbeat a minute, not every move, a choice made to keep volume down. A game that logs every action, or a shooter
 that logs positions, sends far more. Riot Games has described processing
-20 TB of analytics data a day (@sec-data-science-for-games), about 68
+20 TB of analytics data a day, about 68
 times the JSON a day of a 10-million-player Gem Garden. And real
 traffic is burstier than the simulator's. Players arrive in waves around
 launches, events, and sales. When Supercell launched *Squad Busters*, the
@@ -137,8 +134,7 @@ volume of data during the launch.[^c11-snowplow]
 
 Even so, an analytics pipeline is a modest stream next to the systems a
 game sits beside. At 10 million daily players, Gem Garden peaks near
-11,000 events a second. Aarki's bidder, from @sec-the-game-server,
-handled more than five million requests a second. The hard parts of a
+11,000 events a second. Aarki's bidder handled more than five million requests a second. The hard parts of a
 game's pipeline at scale are rarely the rate of events arriving. They're
 the cost of reading the history again, and the number of people and
 tables that depend on it.
@@ -152,10 +148,8 @@ left the typed tables to jobs downstream.
 
 Most of what a game data team reports doesn't gain from streaming. DAU,
 retention, revenue by day, and LTV feed daily decisions, and a day's
-numbers aren't final when the day ends anyway. On Chapter 8's messy copy
-of the lake, a day closed at midnight undercounts its DAU by 0.77% on
-average, and waiting three days cuts that to 0.02% (@sec-the-lake). A
-streaming DAU would show a number that's guaranteed to change.
+numbers aren't final when the day ends anyway. On the messy copy of the lake, a day closed at midnight undercounts its DAU by 0.77% on
+average, and waiting three days cuts that to 0.02%. A streaming DAU would show a number that will change.
 
 Streaming earns its cost where a decision can't wait. Some examples:
 
@@ -171,7 +165,7 @@ Streaming earns its cost where a decision can't wait. Some examples:
 
 Decisions on a player's own session, such as which offer to show after a
 loss, aren't the pipeline's job at all. They belong to the game server,
-which reads a table or calls a model (@sec-the-game-server). So the
+which reads a table or calls a model. So the
 design this book follows streams into bronze, builds silver and gold in
 batch, and streams only the few numbers that drive a decision within the
 hour.
@@ -184,7 +178,7 @@ each query for the bytes it processes, and partitioning and clustering a
 table reduce the bytes a query has to read.[^c11-bq-pricing] Other
 warehouses bill by compute time instead, which grows with the same thing.
 
-Gem Garden's pipeline in @sec-the-lake rebuilds every table from all of
+Gem Garden's laptop pipeline rebuilds every table from all of
 bronze on every run. That's the simplest way to be right, and at a
 laptop's size it takes a couple of minutes. But each day's run reads a
 day more than the last. @fig-scale-window replays the 61 days of the
@@ -197,7 +191,7 @@ follows the number of players.
 
 ![How much bronze a daily run reads on each day of the simulation, for a run that rebuilds everything and one that reads only the last four days of arrivals. Installs stop after day 30, so the window's line falls as players leave, while the full rebuild keeps growing.](../assets/scale-window.png){#fig-scale-window fig-alt="A line chart of gigabytes of bronze read by a daily run, by day of the simulation from 1 to 61. The orange line, rebuild everything, rises steadily from near zero to about 2.7 GB on day 61. The blue line, read the last four days of arrivals, rises to about 0.3 GB around day 30 and then falls slowly to under 0.1 GB. A note at the top reads: over 61 days, 93 GB read against 10.9 GB, 8.5 times as much. A second note reads: simulated data, 100,000 installs."}
 
-The window is safe because of a choice made in @sec-the-lake. Bronze is
+The window is safe because of a choice made when the lake was designed. Bronze is
 partitioned by the day each event arrived, not the day it happened. A
 late event from a phone that was offline for a week lands in today's
 partition, so a run that reads today's partition sees it. On the messy
@@ -231,8 +225,7 @@ the lineage graph @sec-governance-lineage-quality-and-privacy parsed by
 hand. Tests are SQL too. A test is a query that returns the rows that
 break a rule, and it passes when it returns none.[^c11-dbt-tests]
 `dbt build` runs the models and their tests in order, and stops a table's
-downstream models when its tests fail. @sec-the-lake described Riot's
-move from notebooks to dbt.
+downstream models when its tests fail. Riot moved from notebooks to dbt for the same reason.
 
 Porting a pipeline to a new tool is where a second copy of the SQL
 usually starts. So `code/ch11/dbt_run.py` doesn't ask you to rewrite
@@ -268,7 +261,7 @@ On a first build, the clause disappears and the model reads all of
 bronze. On every run after that, it reads only the partitions in the
 window and replaces silver's rows for the event IDs it read. The last
 condition keeps a retry that arrives after the window from replacing the
-first copy, which is the rule Chapter 8's silver follows.
+first copy, which is the rule the laptop pipeline's silver follows.
 
 The script then replays the end of the messy reference lake the way a
 studio runs it. It builds everything that arrived before the last three
@@ -277,11 +270,10 @@ the three days with an incremental run of 45 to 47 seconds. All
 76 tests passed after every run. Most of an incremental run's time went
 to the session and gold tables and to the tests, which still read all of
 silver. At a studio's size, those would be windowed too. At the end, every gold table and
-every silver event table matched what Chapter 8 and 9's scripts built by
-rebuilding everything, row for row. The incremental runs read a window
+every silver event table matched what the laptop scripts built by rebuilding everything, row for row. The incremental runs read a window
 and came out the same.
 
-That's also the answer to the promotion review in @sec-the-lake, where a
+That's also the answer to the promotion review at EA, where a
 data engineering team checked every new table by hand. With the models
 and tests in version control, a new table is a pull request, `dbt build`
 runs its tests on the way in, and people review the logic, not the
@@ -305,8 +297,7 @@ Some rename or redefine something, and the old clients don't update the
 day the new one ships. For weeks, bronze holds both versions. A Square
 Enix team building a streaming pipeline on Google Cloud described a
 custom Dataflow step that merged a new JSON schema into the BigQuery
-table's whenever a field was added, in real time.[^c11-square-enix] The
-contracts in @sec-telemetry-design settle the rules before any code runs.
+table's whenever a field was added, in real time.[^c11-square-enix] Gem Garden's contracts settle the rules before any code runs.
 Adding an optional field is safe and keeps the same version. Any other change is breaking, so it bumps the version, and the pipeline reads both
 versions until the old one stops arriving.
 
@@ -322,8 +313,7 @@ rewrites bronze to add them, and leaves the original lake alone. A real rollout 
 The additive change is the quiet one. Read with the first file's schema,
 which is DuckDB's default when files differ,[^c11-duckdb-schemas] silver
 had no `hints_shown` column at all, and nothing failed. The new field
-just wasn't there. Read with `union_by_name`, as @sec-the-lake's pipeline
-now does, silver kept it on 826,849 attempts and left it empty on the
+just wasn't there. Read with `union_by_name`, as the laptop pipeline now does, silver kept it on 826,849 attempts and left it empty on the
 rest. A field that vanishes without an error is the worst kind of
 problem, because nobody looks for it.
 
@@ -382,8 +372,7 @@ only which dates it covers. That's why the dates belong in its parameters.
 
 ## Catalogs and Platforms at a Studio's Scale
 
-At a studio's scale, a catalog takes over the lineage that
-@sec-governance-lineage-quality-and-privacy read from the SQL. It records
+At a studio's scale, a catalog takes over the lineage that Gem Garden reads from its SQL. It records
 every table, who owns it, who can read it, and which tables it was built
 from. Studios that talk about their platforms in public describe the same
 pieces this chapter built, at a larger size. Supercell, with nearly 300
@@ -430,8 +419,7 @@ track champion and challenger models in the registry.
 
 Some of the pipelines I build now don't need Spark at all
 (@fig-scale-model-pipelines). BigQuery prepares the training set in SQL.
-After training, the model is exported as ONNX, the format Chapter 7's
-Aarki bidder loaded, and imported into BigQuery ML, which runs
+After training, the model is exported as ONNX, the format Aarki's bidder loaded, and imported into BigQuery ML, which runs
 predictions with SQL over the tables in the warehouse.[^c11-bqml-onnx]
 Scoring a two-tower model no longer means starting GPU machines for the run, only running a query. The adoption of ONNX has made deep learning models
 much easier to deploy this way. A model trained in any framework that exports to it can be scored wherever
@@ -440,12 +428,10 @@ warehouse.
 
 ![Two versions of a model pipeline run by Vertex AI Pipelines. In the first, Spark prepares the training set and GPU machines both train and score. In the second, BigQuery prepares the data, the trained model is exported as ONNX, and BigQuery ML scores every row in SQL, so only training needs machines of its own.](../assets/scale-model-pipelines.png){#fig-scale-model-pipelines fig-alt="Two rows of four boxes joined by arrows. Row 1, prepare in Spark, score on GPU machines: Spark reads the raw tables and prepares the training set; train on GPU machines; model registry with champion and challenger; score every row on GPU machines. Row 2, prepare and score in the warehouse: BigQuery SQL prepares the training set; train on GPU machines; model registry, export the model as ONNX; BigQuery ML scores every row in SQL. Under each row: Vertex AI Pipelines runs the steps in order, on a schedule. A note at the bottom reads: orange steps run on machines the pipeline starts; aqua steps run inside the warehouse."}
 
-For a game, this is the third way of getting a model into the game from
-@sec-the-game-server, precompute and look up, done where the data
+For a game, this is the third way of getting a model into a game, precompute and look up, done where the data
 already is. A propensity or LTV model scores every player overnight, in
 the warehouse, and the server reads the table. The arc from my first
-Dataflow job in 2017 to these pipelines is the one @sec-the-lake traced
-for storage and compute. There are fewer systems to run, and more of the
+Dataflow job in 2017 to these pipelines is the same one storage and compute followed. There are fewer systems to run, and more of the
 work happens where the data already sits.
 
 ## Frontier Methods
@@ -455,8 +441,7 @@ Pointers to the state of the art:
 - **Open table formats in the warehouse.** BigQuery can manage Apache
   Iceberg tables whose Parquet files sit in the studio's own storage
   buckets, so the same copy of the data serves BigQuery and other
-  engines.[^c11-bq-iceberg] With @sec-the-lake's table formats and open
-  catalogs, the trend is one copy of the data with many engines on it,
+  engines.[^c11-bq-iceberg] With open table formats and open catalogs, the trend is one copy of the data with many engines on it,
   the data's own version of one copy of each definition.
 - **Models scored in the warehouse.** Importing trained models into the
   warehouse, as BigQuery ML does with ONNX, TensorFlow, and XGBoost
@@ -528,8 +513,7 @@ by name keeps a new field, a version-aware line in silver absorbs a
 renamed value, and runs that take their dates and replace what they
 build make backfills safe. Models now train and score in managed services too, some inside the warehouse.
 
-That completes Part II. Part III puts the pipeline to work, starting with the
-first minutes of play, in @sec-funnels-and-the-first-time-user-experience.
+That completes Part II and the record step of the analytics loop. Part III puts the pipeline to work on the analyze step, starting with the first minutes of play.
 
 [^c11-ga-post]: Ben Weber, "A Fully-Managed Game Analytics Pipeline," Game Developer, April 1, 2018. <!-- https://www.gamedeveloper.com/programming/a-fully-managed-game-analytics-pipeline- -->
 [^c11-ga-repo]: Ben Weber, "A Fully-Managed Game Analytics Architecture," GitHub, bgweber/GameAnalytics, 2018. The post (previous note) is the source of the description. <!-- https://github.com/bgweber/GameAnalytics -->

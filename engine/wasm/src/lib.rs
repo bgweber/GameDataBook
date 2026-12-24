@@ -1,12 +1,20 @@
 //! wasm-bindgen wrapper for the browser. JSON strings in and out, matching
 //! the Python API, so the web client and the simulator see the same shapes.
 
-use match3_core::{Game, Level, Move, RULES_VERSION};
+use match3_core::{generate_hard, Game, Level, Move, RULES_VERSION};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
 pub fn rules_version() -> u32 {
     RULES_VERSION
+}
+
+/// The "Generate level" button: a random hard level the skill-1 bot can
+/// finish, as JSON {"level": ..., "report": ...} (core/src/generate.rs).
+#[wasm_bindgen(js_name = generateHard)]
+pub fn generate_hard_level(seed: u32) -> String {
+    let (level, report) = generate_hard(seed as u64);
+    serde_json::json!({"level": level, "report": report}).to_string()
 }
 
 #[wasm_bindgen(js_name = Game)]

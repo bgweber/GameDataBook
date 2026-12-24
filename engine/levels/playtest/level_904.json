@@ -1,0 +1,31 @@
+{
+ "id": 904,
+ "rows": 10,
+ "cols": 9,
+ "colors": 5,
+ "moves": 29,
+ "layout": [
+  ".........",
+  "...H.H...",
+  "...######",
+  "4.4#4444#",
+  "4.4#4444#",
+  ".JJ######",
+  "..JJKJJ..",
+  "....4....",
+  "4.......4",
+  "....4...."
+ ],
+ "goals": [
+  {
+   "type": "clear_jelly"
+  },
+  {
+   "type": "break_blockers"
+  },
+  {
+   "type": "catch_hummingbirds",
+   "count": 2
+  }
+ ]
+}

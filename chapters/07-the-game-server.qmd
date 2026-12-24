@@ -57,16 +57,14 @@ the game server.
 To ship, I worked with a server engineer who rewrote the logic in C++
 inside the game's own code. That left two implementations of one
 algorithm, the one I had tested and the one players saw, and nothing that
-checked they agreed. It's the same parity problem as Crazy Cake Swap's
-simulator in @sec-determinism-headless-play-and-replays, and it came from
+checked they agreed. It's the same parity problem as Crazy Cake Swap's simulator, and it came from
 the same place: the system that mattered was one my team didn't own, which is how most studios are organized. Game engineering owns the server
 and its ledger of currency, purchases, and progress, and it doesn't take
 code from the analytics team, for good reasons: a bug in the ledger loses
 players' money, and the server team is the one paged when it breaks.
 Analytics is a consumer. It reads what the server records, helps tune and
 calibrate the game, and builds models, but it doesn't touch the ledger.
-I'd been on the asking side of a line like this before, on *Ryse*
-(@sec-telemetry-design), where the events I needed belonged to a studio
+I'd been on the asking side of a line like this before, on *Ryse*, where the events I needed belonged to a studio
 with other priorities. My
 previous book drew the same line between the team that runs an ad
 platform's bidder and the machine learning team that feeds it
@@ -127,8 +125,7 @@ the change itself was. It isn't delayed by a phone going offline, it
 doesn't depend on the player's clock, and a player can't fake it by
 editing their client.
 
-Gem Garden's contracts mark each event's source
-(@sec-telemetry-design). The server sends `coins_changed`, `purchase`,
+Gem Garden's contracts mark each event's source. The server sends `coins_changed`, `purchase`,
 and `account_linked`, among others; the client sends `level_start`,
 `level_end`, `heartbeat`, and the other events about play itself. When the
 two disagree, for example a client that reports a coin balance the
@@ -180,7 +177,7 @@ for five minutes, 18,003 events in all, the collector kept 50, dropped
 and counted 17,950, raised one alert, and the rest of the day's data went
 on as before (@fig-server-flood).
 
-![A runaway client against the per-install budget, from the Chapter 7 replay. One client sends 60 heartbeats a second for five minutes; events arriving at the collector jump about fifty-fold for that hour, while what's written to the lake keeps the day's usual rhythm.](../assets/server-flood.png){#fig-server-flood fig-alt="A step chart of client events per hour over one day, February 10, on a log scale. A blue line, events written to the lake, stays between about 50 and 400 an hour all day. A red line, events arriving at the collector, matches it except at hour 12, when it jumps to about 18,000; the shaded gap between them is labeled over budget, dropped and counted. A note says one client sends 60 heartbeats a second for 5 minutes."}
+![A runaway client against the per-install budget, from the server replay. One client sends 60 heartbeats a second for five minutes; events arriving at the collector jump about fifty-fold for that hour, while what's written to the lake keeps the day's usual rhythm.](../assets/server-flood.png){#fig-server-flood fig-alt="A step chart of client events per hour over one day, February 10, on a log scale. A blue line, events written to the lake, stays between about 50 and 400 an hour all day. A red line, events arriving at the collector, matches it except at hour 12, when it jumps to about 18,000; the shaded gap between them is labeled over budget, dropped and counted. A note says one client sends 60 heartbeats a second for 5 minutes."}
 
 Gem Garden's public game, the one at the book's website, stays free and
 open: it sends nothing and asks for nothing, and the local build of the
@@ -274,7 +271,7 @@ revenue settled at $1,521.49, 93.6% of the first report
 (@fig-server-revenue). The server records each reversal as a
 `purchase_reversed` event, and @sec-the-lake has them to handle.
 
-![Revenue revised as reversals arrive, from the Chapter 7 replay: the $1,625.33 of 267 purchases, by days since each purchase. Refunds arrive in the first ten days and chargebacks weeks later, so the first report is the highest the number will ever be.](../assets/server-revenue.png){#fig-server-revenue fig-alt="A step chart over 60 days of revenue as a percentage of the $1,625.33 first reported. A dashed gray line, gross, stays at 100. A green line, after store refunds, drops in steps over the first ten days to about 93.9 and stays there. An orange line, net after chargebacks, follows it and then steps down twice more, near day 29 and day 57, ending about 93.6."}
+![Revenue revised as reversals arrive, from the server replay: the $1,625.33 of 267 purchases, by days since each purchase. Refunds arrive in the first ten days and chargebacks weeks later, so the first report is the highest the number will ever be.](../assets/server-revenue.png){#fig-server-revenue fig-alt="A step chart over 60 days of revenue as a percentage of the $1,625.33 first reported. A dashed gray line, gross, stays at 100. A green line, after store refunds, drops in steps over the first ten days to about 93.9 and stays there. An orange line, net after chargebacks, follows it and then steps down twice more, near day 29 and day 57, ending about 93.6."}
 
 ## Getting Models into the Game
 
@@ -336,7 +333,7 @@ analytics side fills in batch, and @sec-propensity-and-uplift and
 
 ## Identity and Deletion on the Server
 
-The identity map from @sec-identity becomes a server table here. The
+The identity map becomes a server table here. The
 server sends `account_linked` when a player signs in, and holds each
 install's link to an account with the time it started and the time it
 ended, so a later analysis can rebuild the map as it was on any day. It
@@ -382,7 +379,7 @@ months of a game in a couple of minutes, with refunds landing weeks after
 their purchases.
 
 To test it, I replayed the simulator's players through it. The replay
-takes 1,000 players from the Chapter 4 lake, all 188 payers among them,
+takes 1,000 players from the simulator's reference lake, all 188 payers among them,
 and makes each call their game would have made, in order: a hello when a
 session opens, batches of events, refills, purchases through the fake
 store, and the MMP's attribution postbacks. Like a real phone, it sometimes
@@ -406,8 +403,7 @@ ended. One player's levels ran up to 40 and then dropped back to 24. The
 simulator plans each day's sessions from a player's favorite hour and
 never checks whether the previous day's play ran past it, so for some
 players two stretches of play interleave, as if one person played on two
-phones at once. Every chapter from
-@sec-simulating-players on had used these events, and none of their
+phones at once. Every earlier chapter had used these events, and none of their
 checks caught it, because the totals were right. Only the order was
 wrong, and a server that keeps a running balance notices order. The replay
 reports those installs and leaves them out of the grade.
@@ -480,7 +476,7 @@ doesn't send events to the server, by design. Tested with the tools image
 
 The game server is where a game keeps its promises, and analytics sees it from the side of the team that doesn't own it. The server's own events are the most reliable data a game has, because each is written in the same step as the change it describes. Client events come through a collector that checks them, stamps them, and keeps one bad build from flooding the lake.
 
-Decisions reach players through remote config, run by the product team, as long as every event says which config produced it. Revenue stays provisional until refunds and chargebacks have had time to arrive. A model reaches players as weights in config, a table the server reads, or a model the server runs live. It shouldn't reach them as an unchecked translation, like the one on *EverQuest Landmark*.
+Decisions reach players through remote config, run by the product team, as long as every event says which config produced it. That makes the server the place where the refine step of the analytics loop ships. Revenue stays provisional until refunds and chargebacks have had time to arrive. A model reaches players as weights in config, a table the server reads, or a model the server runs live. It shouldn't reach them as an unchecked translation, like the one on *EverQuest Landmark*.
 
 A server that keeps its own books also checks everything upstream of it. On its first run, Gem Garden's caught a bug in the simulator that every chapter before it had missed.
 

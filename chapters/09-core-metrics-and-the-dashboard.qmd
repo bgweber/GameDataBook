@@ -160,7 +160,7 @@ Each definition hides a decision:
   them does.
 - **Installs or people.** These metrics count install IDs. A player with
   two devices counts twice, and a reinstall looks like a new player.
-  @sec-identity measured the difference. Counted by install ID, D30
+  The identity map measured the difference. Counted by install ID, D30
   retention was 2.6%, against 5.8% for the people behind those installs.
 - **Gross or net.** ARPDAU and ARPPU here use net revenue: what players
   paid, less the store's share. The store fee is an assumption, 30% in
@@ -338,8 +338,7 @@ There's a second kind of dashboard in every studio, and analysts rarely
 build it. Operational metrics are about keeping the game running: players
 online minute by minute, requests per second to each API, error rates,
 and latency. They come from the game servers, not the lake, and they're
-owned by the engineering team that runs those servers, as
-@sec-the-game-server described (@fig-metric-paths).
+owned by the engineering team that runs those servers (@fig-metric-paths).
 
 ![Two paths from the game to a dashboard. Analytics reads one set of definitions over the lake, with numbers that are final after a few days. Operations samples the servers every few seconds, for live health and paging.](../assets/metric-paths.png){#fig-metric-paths fig-alt="A diagram in two stages. Stage 1, analytics, one set of definitions read by every report: a gray Lake box (silver and gold tables, updated daily, Chapter 8) leads to a blue player_days box (one row per install per day played), then to a bolder blue Definitions box (DAU, retention, ARPDAU, golden metric, as code), which fans out to four green boxes: Dashboard, Notebooks, Alerts, and Experiments. A note says owned by analytics, daily, final after a few days, and the same number everywhere. Stage 2, operations, live health of the servers, owned by engineering: orange boxes for Game servers (players online, requests, errors, latency), Metrics agent (counters sampled every few seconds), and Time-series store (minutes to weeks of history), fanning out to Ops dashboard, Paging, and Launch room. Notes list open source Grafana, cloud Google Cloud Monitoring, or managed Datadog, and say that players online this minute won't match DAU from the lake, and shouldn't, because they count different things."}
 
@@ -371,8 +370,7 @@ For the analytics team, three things matter about this second path:
 
 Every metric in this chapter counts only what the lake can see.
 Players who declined analytics send no client events, so they're not in
-DAU, retention, or the golden metric. Their purchases still reach the
-lake as server events (@sec-the-game-server), so revenue includes them.
+DAU, retention, or the golden metric. Their purchases still reach the lake as server events, so revenue includes them.
 That makes ARPDAU slightly too high whenever consent is incomplete,
 because the numerator has every payer and the denominator only the
 players who agreed to be counted. In the reference lake everyone consented, so the
@@ -380,9 +378,7 @@ two agree. A studio should report coverage next to each metric, the share
 of players or revenue it can see, and @sec-governance-lineage-quality-and-privacy
 covers what consent allows.
 
-Anonymous players are counted, but by install, not by person. As
-@sec-identity showed, that makes retention look worse than it is, and
-it's why the dashboard should say which level each metric counts.
+Anonymous players are counted, but by install, not by person. As the identity map showed, that makes retention look worse than it is, so the dashboard should say which level each metric counts.
 
 ## Frontier Methods
 
@@ -445,7 +441,7 @@ tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 
 A game's core metrics are only useful if every report computes them the same way, so Gem Garden defines them once, as code, and the dashboard, notebooks, and alerts all read the same definitions.
 
-The golden metric comes first. Zynga counted an action, Twitch a view that lasted, and EA days of play. On the simulator, session days in the first week picked out the players who stayed better than any count of play, and revenue barely beat chance. Gem Garden still uses level attempts as its golden metric, because designers can act on it, and reads it next to session days and the win rate.
+The golden metric comes first, because it's the number every turn of the analytics loop is judged by. Zynga counted an action, Twitch a view that lasted, and EA days of play. On the simulator, session days in the first week picked out the players who stayed better than any count of play, and revenue barely beat chance. Gem Garden still uses level attempts as its golden metric, because designers can act on it, and reads it next to session days and the win rate.
 
 The standard metrics, DAU, MAU, retention, ARPDAU, conversion, and ARPPU, each hide decisions about what counts as active, whose day, installs or people, and gross or net. The user walk explains why DAU moved. Dashboard tools come and go, and I've used most of them. What lasts are the definitions, and queries anyone can see. The operational dashboards that keep the game running are a separate system, owned by engineering.
 

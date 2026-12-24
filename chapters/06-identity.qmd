@@ -155,8 +155,7 @@ device, or a vendor, or depends on consent. A second kind of consent sits
 beside tracking. Many games ask players in the European Union and the UK to
 agree before collecting gameplay analytics, and
 @sec-governance-lineage-quality-and-privacy covers the rules behind that.
-Gem Garden's event envelope carries the choice as `consent.analytics`
-(@sec-telemetry-design), and a player who declines sends only the events
+Gem Garden's event envelope carries the choice as `consent.analytics`, and a player who declines sends only the events
 needed to run the service, such as purchases and coin balances.
 
 ## When Sources Don't Share an ID
@@ -201,10 +200,7 @@ stand in for Google sign-in. The game issues an ID token with the same
 fields as Google's and keys the account by its subject ID. When a player
 signs in, the game links the browser to the account and decides what
 happens to the progress on each side. If only one side has progress, the
-game keeps it; if both do, it asks the player which to keep. Its contract
-is `account_linked`, a server event with the install, the account, and what
-happened to the progress (@sec-telemetry-design), which the game server
-sends (@sec-the-game-server).
+game keeps it; if both do, it asks the player which to keep. Its contract is `account_linked`, a server event the game server sends, with the install, the account, and what happened to the progress.
 
 The web game is one player's view of identity. To measure what identity
 does to a game's metrics, we need many players behaving the way real ones
@@ -363,10 +359,7 @@ typical one.
 
 This is where privacy enters the book as a thread, not a separate topic.
 Every metric from here on has a population it can see, and it should say
-which one. @sec-core-metrics-and-the-dashboard defines metrics with that
-coverage in mind, @sec-governance-lineage-quality-and-privacy covers the
-rules themselves, and @sec-user-acquisition-and-attribution shows what ATT
-did to attribution from the advertiser's side.
+which one. The metrics later in this part are defined with that coverage in mind, and @sec-governance-lineage-quality-and-privacy covers the rules themselves.
 
 ## Opting Out and Deletion
 
@@ -482,8 +475,7 @@ browser ID changes, and the account stays.
 measurements work today, on a separate run, so the main lake behind
 @sec-simulating-players and @sec-telemetry-design still has one install
 per person. The chapter's numbers come from 30,000 people, and
-`WALKTHROUGH.md` shows how to scale up to them. The game server
-(@sec-the-game-server) keeps the account links. Tested with the tools
+`WALKTHROUGH.md` shows how to scale up to them. The game server keeps the account links. Tested with the tools
 image (Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
 
@@ -491,7 +483,7 @@ image (Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 
 "Who is a player" has more than one answer. A game sees install IDs and, for players who sign in, account IDs, and each survives different things: reinstalls, new devices, cleared browsers, and players' privacy choices. Apple, Google, and browsers have narrowed what a game can learn without asking. The identity that lasts is the one players give you by signing in.
 
-An identity map ties installs to players with deterministic rules and keeps events as they were sent. On the simulator, it brought D30 retention from 2.6% back to 4.9%, against a true 5.8%, without a single false merge. The rest of the gap is players nothing in the events can link. The other views a game has of its players, through consent and through accounts, each see a skewed part of them, so every metric should say which part it sees.
+An identity map ties installs to players with deterministic rules and keeps events as they were sent. On the simulator, it brought D30 retention from 2.6% back to 4.9%, against a true 5.8%, without a single false merge. The rest of the gap is players nothing in the events can link. The other views a game has of its players, through consent and through accounts, each see a skewed part of them, so every metric should say which part it sees. That's the first limit on the record step of the analytics loop: a game can only analyze the players it can see.
 
 Zynga's two data sets taught me the last lesson. Joining sources works only when they share an ID, so the best time to choose your join keys is before the first event.
 

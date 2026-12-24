@@ -1,7 +1,7 @@
 # Using the Book and the Repository in a Course
 
-First draft, December 16, 2026; updated December 21, 2026, when chapters
-1 to 21 and 27 were drafted. The book is written for a game analytics
+First draft, December 16, 2026; updated December 22, 2026, when chapters
+1 to 27 were drafted. The book is written for a game analytics
 course to lean on heavily, for its topics and for hands-on assignments. It
 isn't a textbook: it keeps its practitioner's voice and its stories from
 real studios, and it has no end-of-chapter questions or problem sets.
@@ -45,8 +45,19 @@ analyze and models to fit. This page describes what is there to work with.
   `match3.bot_search`, a Monte Carlo search bot (Chapter 21). Chapter 19
   fits the simulator's player settings to telemetry, so students can
   calibrate a model against a population whose true settings are known.
+- **A level generator.** `match3.generate_level` builds a level in passes
+  from settings a student can change, and `match3.generate_hard` is the web
+  game's "Generate level" button (Chapter 23). The design loop in
+  `code/ch23/design_loop.py` searches the settings, tests candidates with
+  bots, and grades new levels on the hidden players, so students can try
+  their own generators against the same test.
+- **An economy to change.** The simulator's `economy` option (Chapter 24)
+  puts lives on the server's clock, pays coins for grinding, ties lives to
+  coins, and adds an out-of-moves offer and a rewarded ad, so students can
+  change prices and see revenue and retention move on players whose
+  willingness to pay is known.
 - **One command per chapter.** `docker compose run --rm try <chapter>`,
-  for chapters 1 to 21 and 27, runs a chapter's example in 1 to 5 minutes and prints a short summary;
+  for chapters 1 to 27, runs a chapter's example in 1 to 5 minutes and prints a short summary;
   `WALKTHROUGH.md` has the scripts behind each one and what they print.
 - **No accounts or licenses.** Everything runs in Docker on a laptop with
   8 GB of memory. Package versions are pinned, so every student with the
@@ -110,10 +121,10 @@ it command that runs on the shared framework.
 | Surveys, playtests, and mixed methods | 13 | Drafted |
 | Retention, churn, and segmentation | 14 to 16 | Drafted |
 | Experiments | 17 | Drafted |
-| Difficulty, playtesting bots, and level generation | 18 to 23 | 18 to 21 drafted; 22 and 23 outlines |
-| Game economies and monetization | 24 to 26 | Outlines |
-| Lifetime value and user acquisition | 27 to 28 | 27 drafted (stand-in data); 28 outline |
-| Live operations and data teams | 29 to 33 | Outlines |
+| Difficulty, playtesting bots, and level generation | 18 to 23 | Drafted |
+| Game economies and monetization | 24 to 26 | Drafted |
+| Lifetime value and user acquisition | 27 to 28 | Drafted |
+| Live operations and data teams | 29 to 31 | Outlines |
 
 ## Where it could fit
 

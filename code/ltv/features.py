@@ -1,13 +1,13 @@
 """Features and labels for chapter 27: one row per install, built from the
-first seven days, with labels that respect what has been observed by a
-given calendar day ("today")."""
+first seven days of Gem Garden's simulated players, with labels that
+respect what has been observed by a given calendar day ("today")."""
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
 WEEK = 7
-CATEGORICAL = ["platform", "country_tier", "network"]
+CATEGORICAL = ["platform", "country_tier", "campaign"]
 
 
 def build_table(data: dict[str, pd.DataFrame], today: int) -> pd.DataFrame:
@@ -23,9 +23,14 @@ def build_table(data: dict[str, pd.DataFrame], today: int) -> pd.DataFrame:
         "days_active_7": g.day.nunique(),
         "sessions_7": g.sessions.sum(),
         "blocks_7": g.blocks.sum(),          # distinct 4-hour blocks active
-        "moves_7": g.moves.sum(),
+        "minutes_7": g.minutes.sum(),
+        "attempts_7": g.attempts.sum(),       # level attempts
+        "wins_7": g.wins.sum(),
+        "max_level_7": g.max_level.max(),
+        "out_of_lives_7": g.out_of_lives.sum(),   # times the player ran out of lives
         "active_late_week": g.day.max().ge(4).astype(int),
     })
+    play["win_rate_7"] = play.wins_7 / play.attempts_7.where(play.attempts_7 > 0)
     d1 = ses[ses.day == 0].set_index("device_id")
     play["sessions_d1"] = d1.sessions
 
@@ -43,10 +48,9 @@ def build_table(data: dict[str, pd.DataFrame], today: int) -> pd.DataFrame:
 
     t = inst.set_index("device_id").join(play).join(spend)
     fill0 = [c for c in list(play.columns) + list(spend.columns)
-             if c != "first_purchase_day"]
+             if c not in ("first_purchase_day", "win_rate_7")]
     t[fill0] = t[fill0].fillna(0)
-    for c in ["tutorial_done", "added_friend", "joined_team", "opened_store"]:
-        t[c] = t[c].astype(int)
+    t["ran_out_of_lives"] = (t.out_of_lives_7 > 0).astype(int)
     for c in CATEGORICAL:
         t[c] = t[c].astype("category")
 
@@ -62,10 +66,11 @@ def build_table(data: dict[str, pd.DataFrame], today: int) -> pd.DataFrame:
 
 
 FEATURES = [
-    "platform", "country_tier", "network",
-    "days_active_7", "sessions_7", "blocks_7", "moves_7", "active_late_week",
-    "sessions_d1", "tutorial_done", "added_friend", "joined_team",
-    "opened_store", "spend_7", "purchases_7", "max_purchase_7",
+    "platform", "country_tier", "campaign",   # campaign: network x platform
+    "days_active_7", "sessions_7", "blocks_7", "minutes_7", "active_late_week",
+    "sessions_d1", "attempts_7", "wins_7", "win_rate_7", "max_level_7",
+    "out_of_lives_7", "ran_out_of_lives", "coins_d7",
+    "spend_7", "purchases_7", "max_purchase_7",
     "first_purchase_day", "spend_d1", "spend_d4_d7",
 ]
 

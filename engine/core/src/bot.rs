@@ -464,6 +464,107 @@ fn greedy_move(g: &Game) -> Option<Move> {
     best.map(|(_, m)| m)
 }
 
+/// Every move a bot could play from this position, with what each bot
+/// would make of it, for comparing bots with a person's replay move by
+/// move (Chapter 22). For each legal move (no hammers): its first-cascade
+/// score (what the plain bot ranks by), its goal hits, whether it makes a
+/// power-up and how many goal cells that power-up would reach, for a swap
+/// of two plain gems the most goal cells a power-up made on the next move
+/// could reach (judged on a copy reseeded from `bot_seed`, blind to the
+/// real refills), whether it fires or combines power-ups, and with
+/// `rollouts` above 0 the search bot's value. `choices` gives the combo
+/// planner's move, the power-up planner's move and whether it's a setup
+/// move, and the search bot's move. Reads the game only.
+pub fn move_options(g: &Game, bot_seed: u64, rollouts: u32, depth: u32) -> serde_json::Value {
+    use serde_json::json;
+    let mut moves: Vec<Move> = g.legal_moves().into_iter().filter(|m| !matches!(m, Move::Hammer { .. })).collect();
+    if moves.is_empty() {
+        moves = g.legal_swaps();
+    }
+    let goals = g.goal_cells();
+    let mut blind = Pcg32::new(bot_seed, 23);
+    let mut out = Vec::new();
+    let mut search_best: Option<(f64, Move)> = None;
+    for m in &moves {
+        let mut h = g.clone();
+        let Ok(ev) = h.step(m) else { continue };
+        let uses = match m {
+            Move::Swap { a, b } => is_power_up(g, *a) || is_power_up(g, *b),
+            Move::Tap { .. } => true,
+            Move::Hammer { .. } => false,
+        };
+        let combo = matches!(m, Move::Swap { a, b } if is_power_up(g, *a) && is_power_up(g, *b));
+        let makes = !uses && g.swap_makes_power_up(m);
+        let reach_now = if makes { power_up_reach(g, m, &goals).map_or(0, |(n, _)| n) } else { 0 };
+        let mut setup_reach = 0;
+        if !uses && !makes {
+            let mut c = g.clone();
+            c.reseed(((blind.next_u32() as u64) << 32) | blind.next_u32() as u64);
+            if c.step(m).is_ok() && c.status == Status::InProgress {
+                let ga = c.goal_cells();
+                for x in c.legal_swaps().iter().filter(|x| c.swap_makes_power_up(x)) {
+                    if let Some((k, _)) = power_up_reach(&c, x, &ga) {
+                        setup_reach = setup_reach.max(k);
+                    }
+                }
+            }
+        }
+        let mut search = serde_json::Value::Null;
+        if rollouts > 0 {
+            let mut total = 0.0;
+            for _ in 0..rollouts {
+                let mut r = g.clone();
+                r.reseed(((blind.next_u32() as u64) << 32) | blind.next_u32() as u64);
+                if r.step(m).is_err() {
+                    continue;
+                }
+                let mut k = 0;
+                while r.status == Status::InProgress && k < depth {
+                    let Some(n) = greedy_move(&r) else { break };
+                    if r.step(&n).is_err() {
+                        break;
+                    }
+                    k += 1;
+                }
+                total += match r.status {
+                    Status::Won => 1000.0 + r.moves_left as f64,
+                    Status::InProgress => -goal_work_left(&r),
+                    _ => -goal_work_left(&r) - 1000.0,
+                };
+            }
+            let avg = total / rollouts as f64;
+            if search_best.map_or(true, |(b, _)| avg > b + 1e-9) {
+                search_best = Some((avg, *m));
+            }
+            search = json!(avg);
+        }
+        out.push(json!({
+            "move": m,
+            "score": bot_score(&ev),
+            "goal_hits": goal_hits(&ev),
+            "makes_power_up": makes,
+            "reach": reach_now,
+            "setup_reach": setup_reach,
+            "uses_power_up": uses,
+            "combo": combo,
+            "search": search,
+        }));
+    }
+    let mut pick = Pcg32::new(bot_seed, 29);
+    let combo_choice = plan_combo(g, &moves, &mut pick);
+    let mut blind2 = Pcg32::new(bot_seed, 31);
+    let plan = plan_power_up(g, &moves, &mut blind2, best_goal_score(g, &moves));
+    json!({
+        "options": out,
+        "choices": {
+            "combo": combo_choice,
+            "planner": plan.map(|(m, _)| m),
+            "planner_setup": plan.map_or(false, |(_, s)| s),
+            "search": search_best.map(|(_, m)| m),
+        }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -619,4 +720,22 @@ mod tests {
         let wins = |skill: f64| (0..40).filter(|&s| bot_play(&level1(), s, skill, s).0.status == Status::Won).count();
         assert!(wins(1.0) > wins(0.0));
     }
+    #[test]
+    fn move_options_reads_the_game_and_agrees_with_the_bots() {
+        let lv = level1();
+        let g = Game::new(lv, 3).unwrap();
+        let before = g.state_hash();
+        let o = move_options(&g, 5, 2, 2);
+        assert_eq!(g.state_hash(), before, "reads only");
+        let opts = o["options"].as_array().unwrap();
+        assert!(!opts.is_empty());
+        // The plain bot's best score is the top score among the options.
+        let best = opts.iter().map(|x| x["score"].as_f64().unwrap()).fold(f64::MIN, f64::max);
+        let mut h = g.clone();
+        let m = greedy_move(&g).unwrap();
+        let s = bot_score(&h.step(&m).unwrap());
+        assert!((s - best).abs() < 1e-9);
+        assert!(!o["choices"]["search"].is_null());
+    }
+
 }

@@ -58,8 +58,7 @@ skips the client entirely and calls the rules engine directly. On one core,
 the Rust engine plays about 440 games of level 1 a second with a random
 bot, and the Python package plays about 300, because every move and its
 events cross from Rust into Python. A hundred thousand games take a few
-minutes, which is what @sec-simulating-players needs to simulate a
-population of players, and what the design chapters need to measure every
+minutes, which is what a simulated population of players needs, and what the design chapters need to measure every
 level many times. Games are independent of each other, so when a few
 minutes isn't enough, the same games can be spread across many machines, as
 I've done before with a data pipeline that ran game simulations at
@@ -257,8 +256,7 @@ go out of sync when a player left the game, and its notes warned that
 replays already recorded under the bug would stay
 broken.[^c03-liquipedia-patch]
 
-Those stories mattered to me directly. The StarCraft bot from
-@sec-data-science-for-games learned from *Brood War* replays of expert
+Those stories mattered to me directly. My StarCraft bot learned from *Brood War* replays of expert
 play,[^c03-starcraft-mining] and a replay that no longer plays back is data
 you can no longer read. Gem Garden's answer is
 the rules version. A replay records which rules it was played under, and a
@@ -388,9 +386,7 @@ rules after the fact and find out later where I was wrong.
 The lesson reaches past game rules. Any definition kept in two places by
 hand drifts the same way, whether it's a game's rules, an event's schema,
 or a warehouse's dictionary of level names. This book keeps one copy of
-each where it can. Gem Garden has one engine, @sec-telemetry-design keeps
-event contracts as code, and @sec-governance-lineage-quality-and-privacy
-builds its level dictionary from the game's own level definitions.
+each where it can. Gem Garden has one engine, keeps its event contracts as code, and builds its level dictionary from the game's own level definitions.
 
 ## Frontier Methods
 
@@ -455,7 +451,7 @@ Determinism takes five things: one seeded source of randomness, integer state, a
 
 Golden replays catch changes to the common mechanics right away. The rare ones slip past a small suite, as the Rainbow change did, so they need more replays and targeted tests. And no replay catches a rule that was wrong from the start, like the seed pod burst that set off power-ups during the refill. Only a check against the written rules finds that kind of bug. The idea underneath all of it, one copy of each definition, comes back for events, metrics, and dictionaries in the chapters ahead.
 
-With a fast game we can trust, we can fill it with players. Next, we build
+With a fast game we can trust, the analytics loop has something to run on, but it still needs players. Next, we build
 the simulated players who install Gem Garden, play it, pay, and leave.
 
 [^c03-pavel-schevaev]: Pavel Schevaev (BIT.GAMES), "Divide and Conquer: Deterministic and Scripted Match-3 Engine," 80.lv, 2022. <!-- https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/ -->

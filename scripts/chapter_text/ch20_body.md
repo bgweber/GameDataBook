@@ -1,14 +1,13 @@
-This chapter tunes Gem Garden's difficulty with the simulator that @sec-calibrating-the-simulator calibrated. It starts with the question designers ask most about difficulty, what win rate keeps players playing, and answers it twice. The first answer comes from the live game's telemetry, where skill biases it, and the second from a randomized experiment on move limits. Then the chapter tunes the first ten levels to an 80% win rate, predicts the effect with the calibrated simulator, and checks the prediction against the players. It ends with a rule that adds moves for a player who is stuck, and with the parts of difficulty that data can't decide.
+This chapter tunes Gem Garden's difficulty with the calibrated simulator, the refine step of the analytics loop on the game's first ten levels. It starts with the question designers ask most about difficulty, what win rate keeps players playing, and answers it twice. The first answer comes from the live game's telemetry, where skill biases it, and the second from a randomized experiment on move limits. Then the chapter tunes the first ten levels to an 80% win rate, predicts the effect with the calibrated simulator, and checks the prediction against the players. It ends with a rule that adds moves for a player who is stuck, and with the parts of difficulty that data can't decide.
 
-On *Sunset Overdrive*, the open-world Xbox One game from @sec-funnels-and-the-first-time-user-experience,
-players fought mobs, waves of enemies that came at them in small arenas.
+On *Sunset Overdrive*, the open-world Xbox One game, players fought mobs, waves of enemies that came at them in small arenas.
 How hard those fights should be was a design decision, and Insomniac's
 designers made it. Most of the work happened in design and in playtests.
 The Microsoft Studios user research team ran the playtests and measured
 how often players failed each arena encounter. I was mostly an observer on
 this part of the project, and I helped compile the data we sent to
 Insomniac as feedback. The designers then changed the strength and size of
-the mobs to get the difficulty they wanted.
+the mobs to get the difficulty they were after.
 
 That's how difficulty tuning works on a console game. The team tunes before
 launch with a few hundred playtest sessions, and then the game ships. A
@@ -19,8 +18,7 @@ Measure how often players fail, compare that with the difficulty the
 designer wants, and change the content. What differs is how much data
 there is, and how easily that data can mislead you.
 
-This chapter tunes with the skill bot from @sec-simulating-players, through
-the simulator that @sec-calibrating-the-simulator fit to the players. The
+This chapter tunes with the skill bot, through the simulator calibrated to the players. The
 next two chapters build better bots. They sharpen the measurement, but
 tuning doesn't have to wait for them. The order matters in another way.
 Tuning against a simulator that hasn't been calibrated tunes the game for
@@ -42,7 +40,7 @@ designed and ⟪tab_p6⟫ at 6 more. At skill 0.2, near the players' average,
 it goes from ⟪tab2_m6⟫ to ⟪tab2_z⟫ to ⟪tab2_p6⟫. The simulator reads these tables through a new option, so its
 output with the option off is unchanged.
 
-The players are @sec-calibrating-the-simulator's "real" population, the
+The players are the calibration's "real" population, the
 one whose traits stayed hidden from the fit. Here they stand in for the
 live game, ⟪installs⟫ installs over 30 days. With the levels as designed,
 they win ⟪live_win⟫ of their attempts in the first week. By day 30,
@@ -61,7 +59,7 @@ is on that curve, what moving it will do, and what it costs.
 
 ## The Sweet Spot in Telemetry
 
-My Madden NFL 11 work, described in @sec-retention-and-churn, asked what
+My Madden NFL 11 work asked what
 win rate was best for retention, and found that players with win rates
 between 40% and 60% played the most games.[^c20-madden] We presented that
 as a correlation, and it's the kind of answer telemetry gives. A studio can
@@ -94,9 +92,7 @@ player.
 To learn what difficulty does, change the difficulty and nothing else. The
 experiment splits new installs at random into five groups of ⟪arm_n⟫. One
 group plays the designed levels, and the others play every level with 6
-fewer, 3 fewer, 3 more, or 6 more moves. @sec-experiments built the
-machinery, and level 12's three extra moves were a one-level version of
-this test.
+fewer, 3 fewer, 3 more, or 6 more moves. Level 12's three extra moves were a one-level version of this test.
 
 : Five groups of new players, each playing every level with a different move limit, over each player's first 30 days. Week-5 retention has a standard error of about ⟪z_week5_se⟫ points in each group. Simulated data. {#tbl-tuning-experiment}
 
@@ -126,7 +122,7 @@ their levels. The observed curve also counts only players with at least 10 attem
 The right panel shows why the curve is flat near the top. Every move added
 trades one kind of quitting for another. Frustration quits fall from
 ⟪m6_frust⟫ to ⟪p6_frust⟫ across the groups, and boredom quits rise from
-⟪m6_bored⟫ to ⟪p6_bored⟫. That's the trade-off behind the sweet spot in @sec-simulating-players, and the experiment found it without knowing how the simulator works. In a real game the same trade happens, but nobody
+⟪m6_bored⟫ to ⟪p6_bored⟫. That's the trade-off behind the simulator's sweet spot, and the experiment found it without knowing how the simulator works. In a real game the same trade happens, but nobody
 labels a quit with its reason.
 
 Revenue moves the other way. Players in the hardest group run out of lives
@@ -194,8 +190,7 @@ before and after. The calibrated simulator predicted an average win rate of
 @tbl-tuning-limits lists the limits themselves, the change a designer would
 make in each level file. Nothing in this chapter writes them back. The
 tuning is a forecast, and the studio's next step would be to ship the new
-limits to a share of players as an experiment, as @sec-experiments did for
-level 12.
+limits to a share of players as an experiment, as the first experiment did for level 12.
 
 Getting each level's win rate right is the easy part. What a studio wants
 to know is what the change does to players, and the calibrated simulator
@@ -220,8 +215,7 @@ prediction beside what happened to the real players.
 
 The simulator predicted the change in win rate, frustration, and revenue
 well. It predicted ⟪pr_days⟫ days played, and the real players played
-⟪rl_days⟫, so it overestimated the gain by about ⟪overshoot⟫. It also predicted boredom quits would rise by ⟪pr_bored_abs⟫ points, and they rose by ⟪rl_bored_abs⟫. The gap comes from boredom. @sec-calibrating-the-simulator's
-fit couldn't separate boredom tolerance from skill and early quitting, and
+⟪rl_days⟫, so it overestimated the gain by about ⟪overshoot⟫. It also predicted boredom quits would rise by ⟪pr_bored_abs⟫ points, and they rose by ⟪rl_bored_abs⟫. The gap comes from boredom. The calibration couldn't separate boredom tolerance from skill and early quitting, and
 it settled on a value higher than the real one, so its players tolerate
 easy wins better than the real players do. Easier levels are exactly where
 that matters. With boredom tolerance set to its real value, the same
@@ -254,8 +248,7 @@ with and without the rule. A studio would test the rule like any other
 change, with an experiment, and @sec-experiments says how many players that
 takes. The rule should also be logged. An attempt with extra moves is a
 different level from the designed one, and an analyst who measures level
-difficulty from telemetry, as in @sec-measuring-difficulty, needs to know
-which attempts were adjusted.
+difficulty from telemetry needs to know which attempts were adjusted.
 
 A hidden rule also raises a question of honesty. Players who learn that a
 game eases up after losses may feel the game was rigged, or may lose on
@@ -299,7 +292,7 @@ No metric would have suggested it, and no test of retention could have
 improved it. The meaning comes from the design.
 
 Gem Garden is a long way from *Train*, but the division of labor is the
-same. In @sec-data-science-for-games, EISBot combined strategies learned
+same. EISBot combined strategies learned
 from replays with tactics I wrote by hand. Tuning works the same way, with
 a designer's curve and settings learned from players. The designer decides
 what the game should feel like, and the data says how far the game is from
@@ -358,8 +351,7 @@ because of the one setting its fit couldn't pin down. A rule that adds
 moves after three losses helped stuck players at a cost in revenue. In both
 cases the data measured the trade-offs, and the designer chose among them.
 
-So far, the bot that measures every level is the simple skill bot from
-@sec-simulating-players. Next, we ask what makes a bot a good playtester.
+So far, the bot that measures every level is the simple skill bot. Next, we ask what makes a bot a good playtester.
 
 [^c20-balance]: Ian Schreiber and Brenda Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781498799577 -->
 

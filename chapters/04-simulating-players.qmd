@@ -11,7 +11,7 @@ papers. -->
 
 This chapter builds Gem Garden's players. They're a simulated population who install the game, play it, pay, and leave, and the simulator keeps the truth behind each of them. It starts with how the simulator plays the real game at two speeds and checks one against the other. Then it covers who installs the game, what a day of play looks like, and why players quit, with a difficulty sweet spot that emerges from the model instead of being written into it. It follows one player through the simulator's output and ends with the book's first model, a prediction of day-7 churn graded against the truth.
 
-The engine from @sec-determinism-headless-play-and-replays can play Gem Garden as fast as a computer allows, but a game needs players, and real
+Gem Garden's engine can play the game as fast as a computer allows, but a game needs players, and real
 players come with a problem beyond privacy. Their data shows what they did, but never why,
 and never what they would have done otherwise. A player who stops opening
 the game might have quit, or might be on vacation, and the data looks the
@@ -20,8 +20,7 @@ same.
 Simulated players have been part of my work since my first project at
 Zynga, and that project taught me what a simulator has to get right. On
 Crazy Cake Swap, a bot played each generated level hundreds or thousands of
-times in the Java simulator I wrote
-(@sec-determinism-headless-play-and-replays). It chose each move by
+times in the Java simulator I wrote. It chose each move by
 looking two or three moves ahead, and mixing bots that looked ahead
 different distances stood in for players of different strengths. Two things about that project were hard. The first was choosing an objective function that made
 the bot play well. The second was that the simulator had its own copy of
@@ -32,8 +31,7 @@ runs, and
 the simulator checks its fast estimates against games played move by move,
 so it can tell when the two disagree.
 
-The question under all of this goes back to the StarCraft bot in
-@sec-data-science-for-games. EISBot played to win. It played better than I
+The question under all of this goes back to my StarCraft bot. EISBot played to win. It played better than I
 did, and it was still far from a professional. It was judged on whether it
 won, never on whether it played like a person. It also started every game
 fresh, with no memory of the last one, and nothing in it could get
@@ -64,8 +62,7 @@ lives in the engine (`engine/core/src/bot.rs`) and has one setting, skill.
 Before each move, with probability equal to its skill, it looks one move
 ahead. It tries every legal move on a copy of the game and plays the one
 that does the most for the level's goals. Otherwise it plays a random legal
-move. A bot of skill 0 is the random bot from
-@sec-determinism-headless-play-and-replays, and a bot of skill 1 always
+move. A bot of skill 0 is the random bot that tests the engine, and a bot of skill 1 always
 looks ahead. A skill of 0.3 means a player who sees the good move about a
 third of the time, which is a fair description of how most people play a
 match-3 game on a bus. The Crazy Cake Swap bot varied its strength by how
@@ -89,8 +86,7 @@ the player's own skill, without playing a move.
 Averages hide how much levels differ, and @fig-sim-win-heatmap shows the
 whole table. At skill 0.2, the bot wins 92% of its games on level 19 and
 20% on level 49. The skill a player needs to win two attempts in three is
-0.27 for the median level, and 0.57 for level 30, the hardest. This is the
-difficulty curve of @sec-a-match-3-game-from-scratch, measured.
+0.27 for the median level, and 0.57 for level 30, the hardest. This is the game's designed difficulty curve, measured.
 
 ![The win-rate table. Each cell is 100 games by the bot at one level and skill. The orange line marks, for each level, the skill at which the bot wins two games in three.](../assets/sim-win-heatmap.png){#fig-sim-win-heatmap fig-alt="Heatmap of win rate, from light to dark blue, with levels 1 to 50 across and the bot's skill from 0 to 1 up. Almost every level is dark above skill 0.6. An orange step line, the skill needed to win two games in three, wanders between about 0.1 and 0.4, drops to 0 at level 19, and peaks near 0.57 at level 30 and 0.53 near level 49."}
 
@@ -122,10 +118,8 @@ would narrow it further.
 
 One more check guards the table. It records the rules version and a hash of
 the level files it was measured on, and the simulator refuses to run if
-either has changed. This is the drift problem from
-@sec-determinism-headless-play-and-replays one level up. A table measured
-on last week's game describes last week's game. When the seed pod fix in
-@sec-determinism-headless-play-and-replays moved the rules to v10, the
+either has changed. This is the engine's drift problem one level up. A table measured
+on last week's game describes last week's game. When the seed pod fix moved the rules to v10, the
 simulator stopped until the table was measured again. Only the 17 levels
 with seed pods changed, but some changed a lot. On levels 4, 23, 26, and
 28, the skill bot's win rate fell about 7 to 9 points, averaged across skills,
@@ -136,9 +130,7 @@ It's tempting to build two simulators, one that plays levels for tuning and
 one that models players for analytics. One simulator with two speeds is
 better. A level designer and an analyst can disagree about many things, but
 they shouldn't disagree about how hard level 30 is because each used a
-different bot of their own. It's the rule from
-@sec-determinism-headless-play-and-replays again, one copy of each
-definition, applied to the bot.
+different bot of their own. It's the rule of one copy of each definition again, applied to the bot.
 
 ## Who Installs Gem Garden
 
@@ -196,7 +188,7 @@ attempt is at the next level they haven't beaten. A win pays coins the
 first time, 50, 80, or 120 by the level's tier, and moves them on to the
 next level; a loss costs them a life.
 
-The economy is the web game's (@sec-a-match-3-game-from-scratch). A player
+The economy is the web game's. A player
 has five lives, gets one back every 30 minutes, and runs out after five
 losses in a row. Out of lives, a player with 500 coins often spends them on
 a refill. A player without the coins may buy a coin pack, more likely the
@@ -494,7 +486,7 @@ Gem Garden's players come from one bot and a handful of hidden traits. The bot, 
 
 The players play on habits, spend when stuck, and quit when frustration or boredom passes their limits. Nobody wrote a best difficulty into those rules, and one emerged anyway, at a win rate of about two in three.
 
-The simulator writes the events a real game would send and keeps the truth beside them. Our first model showed what that truth is for. The D7 churn label overstated true churn, and the truth showed how far the model was from what's knowable. Every later chapter uses the truth the same way.
+The simulator writes the events a real game would send and keeps the truth beside them. Our first model showed what that truth is for. The D7 churn label overstated true churn, and the truth showed how far the model was from what's knowable. Every later chapter uses the truth the same way, to grade each turn of the analytics loop: what it recorded, what it concluded, and whether the change it made helped.
 
 The events the simulator writes follow a contract, and every later chapter
 depends on it. Next, we design that contract.

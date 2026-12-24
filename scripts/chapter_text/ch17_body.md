@@ -6,9 +6,7 @@ test, first on 1% of players, then on 10%. He said Zynga was running several
 hundred tests at any given time for every one of its games, and that no
 player was in more than one at once.[^c17-pincus] By the time I joined
 Zynga, that habit had become a platform. EOS, its experimentation and
-remote config service, let product managers define treatment groups and
-roll out winners themselves, and the game's golden metric was the
-yardstick (@sec-core-metrics-and-the-dashboard).
+remote config service, let product managers define treatment groups and roll out winners themselves, and the game's golden metric was the yardstick.
 
 Testing became the norm well beyond Zynga. In 2012, GSN Games told GDC
 audiences that most social game developers already claimed to A/B test,
@@ -26,8 +24,7 @@ In free-to-play games most metrics have long tails, so a few players can
 swing a result. Players expect the same game on every device they own.
 Some effects are so small that a test has to run for a long time. And
 what a test teaches about one game rarely carries over to the
-next.[^c17-darley] The same year, at the Gaming Analytics Summit
-(@sec-mixed-methods), a user researcher who found the talks focused on A/B testing for the best
+next.[^c17-darley] The same year, at the Gaming Analytics Summit, a user researcher who found the talks focused on A/B testing for the best
 conversion rate asked the Candy Crush presenter why an audience member had
 picked one prize over another. Told that King learns about players from
 their data, he replied, "Wouldn't it be easier just to ask?"[^c17-knopf] A
@@ -42,17 +39,12 @@ This chapter runs Gem Garden's first experiments and grades each one against the
 
 An experiment needs three things recorded where they happen: who was
 assigned to which group, who was exposed to the change, and what they did
-afterward. Gem Garden's server already handles the first two
-(@sec-the-game-server). Its version 2 config adds an experiment on level 12, the
-level @sec-data-science-for-games used as its example of one that might be
-too hard, which completes the loop @sec-mixed-methods describes, a design
-change confirmed by a test. It gives a tenth of installs three more moves on
+afterward. Gem Garden's server already handles the first two. Its version 2 config adds an experiment on level 12, the level the analytics loop started with, as one that might be too hard. The test closes that loop with a design change confirmed by an experiment. It gives a tenth of installs three more moves on
 level 12, with another tenth as the control group. The server assigns groups with `events/assign.py`, a
 hash of the install ID and the experiment's salt, so the simulator and the
 analysis can compute the same group for any player. And it sends an
 `experiment_exposure` event the first time an assigned player starts
-level 12, the moment the variant first changes something they see
-(@sec-telemetry-design).
+level 12, the moment the variant first changes something they see.
 
 The difference between assignment and exposure matters because most
 assigned players never see the change. Of the 100,000 simulated installs,
@@ -67,8 +59,7 @@ fair, because both groups define exposure the same way, as starting
 level 12, before the extra moves can matter.
 
 The unit of assignment matters too. Gem Garden assigns by install ID,
-which every install has from its first launch, signed in or not
-(@sec-identity). That makes groups stable for anonymous players, at the
+which every install has from its first launch, signed in or not. That makes groups stable for anonymous players, at the
 cost that a player who reinstalls gets a new install ID and can land in
 the other group. At Twitch, we learned how much the unit matters on the
 mobile website. In 2017 I supported the mobile web client, which had no
@@ -76,8 +67,7 @@ chat, and the team added chat to it, read-only, since posting in Twitch
 chat requires signing in and a much larger share of mobile web sessions
 were logged out than on the desktop site. We tested whether it moved the
 golden metric, watching for more than five minutes, which Twitch had
-chosen partly because it counts logged-out viewers too
-(@sec-core-metrics-and-the-dashboard).
+chosen partly because it counts logged-out viewers too.
 
 The first analysis said chat made no difference, but it couldn't be
 trusted. Because so many users were logged out, the test bucketed them
@@ -134,14 +124,10 @@ Gem Garden will ever have.
 
 Two lessons follow. First, an easier level can lower the golden metric.
 Players who clear level 12 sooner retry it less, so they make fewer
-attempts even though they've lost nothing. That's the trap
-@sec-core-metrics-and-the-dashboard warned about, and why Gem Garden never
-reads its golden metric alone. Session days and the win rate guard it. Second, a change to one level is a
+attempts even though they've lost nothing. That's the risk in any single number, and why Gem Garden never reads its golden metric alone. Session days and the win rate guard it. Second, a change to one level is a
 small change to the whole game, which is why King runs long A/B tests on
 changes to Candy Crush levels, whose effects ripple through the
-progression.[^c17-king-levels] Measure a level change on the level, where
-@sec-mixed-methods says to measure a fix, on the metric that found the
-problem, and treat the whole-game metrics as checks that nothing broke.
+progression.[^c17-king-levels] Measure a level change on the level, on the metric that found the problem, and treat the whole-game metrics as checks that nothing broke.
 
 ## How Many Players a Test Needs
 
@@ -233,9 +219,7 @@ developer raise the share over time or halt the rollout if something goes
 wrong.[^c17-play] The store, not the game, does the assignment. That made
 it possible to test a new engine at scale, on real players and real
 devices, before every player had it. The Unity build eventually reached
-all players. The same tool limits the damage of a bug like the crash in
-@sec-funnels-and-the-first-time-user-experience, where one build crashed
-on one phone. Shipped to a small share first, it shows up in a split of
+all players. The same tool limits the damage of a bug like the release crash, where one build crashed on one phone. Shipped to a small share first, it shows up in a split of
 the funnel before it reaches everyone.
 
 We had used staged rollouts at Twitch for the same reason. The mobile app
@@ -421,9 +405,7 @@ from the same co-installs behind the app clusters in my other
 book,[^c17-adtech-glove] where each cell's affinity was the number of
 devices with both apps over the number with either, a Jaccard index. For
 each impression, the feature looked up the advertiser's app against every
-app already installed on the device and kept the highest score. The new model
-was a challenger to the champion, as in
-@sec-player-features-at-portfolio-scale.
+app already installed on the device and kept the highest score. The new model was a challenger to the champion.
 
 We scaled it up the way we scaled every model. A smoke test at 0.1% of
 traffic confirmed the model wasn't broken, then the challenger ramped to
@@ -519,8 +501,7 @@ The stories behind these tests share one lesson. Zynga's habit of
 testing, Twitch's logged-out viewers, Zynga Poker's new engine, and
 Chartboost's challenger all depended on getting the comparison right
 before reading the result: the right unit, the right groups, the right
-metric, and the right length. Next, we measure difficulty, the thing
-most changes to a puzzle game end up touching.
+metric, and the right length. That completes Part III and the analyze step, ending where the analytics loop turns analysis into a tested change. Part IV is the refine step, and it starts by measuring difficulty, the thing most changes to a puzzle game end up touching.
 
 [^c17-pincus]: Mark Pincus, "Quick and Frequent Product Testing and Assessment," from "A Serious Take on Internet Game Play," Stanford eCorner, October 28, 2009. <!-- https://stvp.stanford.edu/clips/quick-and-frequent-product-testing-and-assessment -->
 

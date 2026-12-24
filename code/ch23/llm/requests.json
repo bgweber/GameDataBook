@@ -1,0 +1,10 @@
+[
+ {"level": 51, "request": "Level 51, a regular level for players who have finished level 50. They should win about 70% of their attempts. Use logs and one layer of moss, 4 colors, and 20 to 30 moves."},
+ {"level": 52, "request": "Level 52, a regular level. Players should win about 70% of their attempts. Feature stones, which only power-ups can break, so leave plenty of room to make power-ups. 4 colors, 20 to 30 moves."},
+ {"level": 53, "request": "Level 53, a regular level. Players should win about 70% of their attempts. Mix seed pods and logs. 4 colors, 20 to 30 moves."},
+ {"level": 54, "request": "Level 54, a regular level on a tall board. Players should win about 70% of their attempts. Use acorns and hummingbirds, with a few logs. 4 colors, 20 to 30 moves."},
+ {"level": 55, "request": "Level 55, a super-hard level. Players should win only about 50% of their attempts. Use two layers of moss under walls of logs, 5 colors, 20 to 30 moves."},
+ {"level": 56, "request": "Level 56, a regular level. Players should win about 70% of their attempts. Use thorny vines and logs, with holes in the bottom corners. 4 colors, 20 to 30 moves."},
+ {"level": 57, "request": "Level 57, a regular level. Players should win about 70% of their attempts. Use flowers and a planter box. 4 colors, 20 to 30 moves."},
+ {"level": 58, "request": "Level 58, a regular level. Players should win about 70% of their attempts. Use weeds and one layer of moss. 4 colors, 20 to 30 moves."}
+]

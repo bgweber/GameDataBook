@@ -111,6 +111,9 @@ class Log:
     crashes: list = field(default_factory=list)      # (player, ts, level): a level that crashed on start (Chapter 12)
     rewards: list = field(default_factory=list)      # (player, ts, streak, coins): daily rewards claimed (Chapter 16)
     updates: list = field(default_factory=list)      # (player, ts): installed the new client build (Chapter 17)
+    replays: list = field(default_factory=list)      # (player, ts, level, won, coins): grinding a beaten level (Chapter 24)
+    extra_moves: list = field(default_factory=list)  # (player, ts, level, coins, left, won): out-of-moves offers taken (Chapter 24)
+    ads: list = field(default_factory=list)          # (player, ts, usd): rewarded ads watched for a life (Chapter 24)
 
 
 def sigmoid(x: float) -> float:
@@ -123,7 +126,8 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     reseed: tuple | None = None, combos: dict | None = None,
                     crash: dict | None = None, keep_playing: bool = False,
                     daily_reward: dict | None = None, level_change: dict | None = None,
-                    client: dict | None = None, difficulty: dict | None = None) -> None:
+                    client: dict | None = None, difficulty: dict | None = None,
+                    economy: dict | None = None) -> None:
     """Plays one player from install to the end of the simulation or to quitting.
 
     With `trace`, also records the player's hidden state as it changes (after
@@ -195,6 +199,36 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     a lasting lift and a novelty boost that fades. Without `client`,
     nothing changes.
 
+    With `economy`, a dict (Chapter 24), the economy changes. Its draws
+    come from their own random stream (`seed`, player), so the player's
+    other draws are unchanged until a choice changes an outcome; without
+    it, nothing changes.
+    - `regen`: "session" (the default: lives come back at the start of a
+      session), "always" (also before every attempt, as the game server
+      does), or "none" (no timer: lives come back only by paying coins).
+    - `refill_coins`: the price of a full refill (default REFILL_COINS).
+    - `replay_coins`: coins for a win on a level already beaten. A player
+      who has lost the current level `grind_after` times (default 2) and
+      can't afford a refill replays the beaten level they're likeliest to
+      win, instead of trying again (`log.replays`). A replay won counts as
+      an easy win for boredom; one lost costs a life like any loss.
+    - `extra_moves`, a dict (`moves`, `coins`, and `win`, base level to an
+      array over the table's skill grid: the chance that the extra moves
+      win an attempt lost at the limit): after running out of moves, the
+      player is offered more moves for coins. They take it with a chance
+      that rises as the goals left shrink, buying a coin pack first if
+      short (willingness to pay, frustration, and how close they came,
+      shifted by `pack_shift`),
+      and win with the table's chance scaled by how close they came
+      (`log.extra_moves`).
+    - `ad`, a dict (`watch`, `usd`, `cap`): out of lives, the player
+      watches a rewarded ad for one life with chance `watch`, up to `cap`
+      a day, before thinking about a refill (`log.ads`).
+    - `discount`, a dict (`days`, `usd`, `shift`), Chapter 25's personal
+      offer: on those days from the install day, a coin pack bought when
+      out of lives costs `usd` times its price (product `<pack>_sale`),
+      and the chance of buying one rises by `shift` in log-odds.
+
     With `keep_playing`, the player never quits (a playtest, where people
     play for the session they signed up for); the quit draw still happens,
     so the rest of the run's random numbers are unchanged."""
@@ -213,6 +247,22 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     update_rng = (np.random.default_rng([client["seed"], k, 17])
                   if client is not None and client.get("eligible") else None)
     updated_at = None
+    econ = economy or {}
+    econ_rng = np.random.default_rng([economy.get("seed", 24), k, 24]) if economy is not None else None
+    regen_mode = econ.get("regen", "session")
+    refill_coins = econ.get("refill_coins", REFILL_COINS)
+    replay_coins = econ.get("replay_coins", 0)
+    extra = econ.get("extra_moves")
+    ad = econ.get("ad")
+    disc = econ.get("discount")
+
+    def on_sale(day):
+        """Chapter 25's personal discount: on days `disc["days"]` from the
+        install day, coin packs bought when out of lives cost `disc["usd"]`
+        of their price, and the chance of buying rises by `disc["shift"]`
+        (log-odds). Draws no extra random numbers."""
+        return disc is not None and disc["days"][0] <= day - first_day < disc["days"][1]
+    ad_day, ads_today = None, 0
     if combos is not None:
         learn_rng = np.random.default_rng([combos["seed"], k, 12])
         if learn_rng.random() >= combos.get("never", 0.3):
@@ -221,6 +271,8 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
 
     def regen(now: float) -> None:
         nonlocal lives, life_clock
+        if regen_mode == "none":
+            return
         if lives < MAX_LIVES and life_clock is not None:
             back = int((now - life_clock) // LIFE_SECONDS)
             if back > 0:
@@ -265,6 +317,18 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
             else:
                 budget = 1 + rng.poisson(p.session_attempts - 1)
             for _ in range(budget):
+                if regen_mode == "always":
+                    regen(t)
+                if lives == 0 and ad is not None and (ad_day != day or ads_today < ad["cap"]) \
+                        and econ_rng.random() < ad["watch"]:
+                    ads_today = ads_today + 1 if ad_day == day else 1
+                    ad_day = day
+                    lives = 1
+                    if life_clock is None and regen_mode != "none":
+                        life_clock = t
+                    log.ads.append((k, t, ad["usd"]))
+                    log.lives.append((k, t, 1, lives, "rewarded_ad", None))
+                    t += 30.0                       # the ad
                 if lives == 0:
                     if (offer and offer["days"][0] <= day - first_day < offer["days"][1]
                             and (gifted != day or gifts < offer.get("refills", 0))
@@ -273,21 +337,24 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                         gifted = day
                         log.lives.append((k, t, MAX_LIVES, MAX_LIVES, "offer", None))
                         lives, life_clock = MAX_LIVES, None
-                    elif coins >= REFILL_COINS and rng.random() < 0.6:
-                        coins -= REFILL_COINS
-                        log.coins.append((k, t, -REFILL_COINS, coins, "lives_refill", None))
+                    elif coins >= refill_coins and rng.random() < 0.6:
+                        coins -= refill_coins
+                        log.coins.append((k, t, -refill_coins, coins, "lives_refill", None))
                         log.lives.append((k, t, MAX_LIVES, MAX_LIVES, "refill", None))
                         lives, life_clock = MAX_LIVES, None
-                    elif rng.random() < sigmoid(p.spend - 2.9 + 0.3 * frustration):
+                    elif rng.random() < sigmoid(p.spend - 2.9 + 0.3 * frustration
+                                                + (disc["shift"] if on_sale(day) else 0.0)):
                         pack = COIN_PACKS[0] if p.spend < 1.0 else COIN_PACKS[1] if p.spend < 2.5 else COIN_PACKS[2]
+                        if on_sale(day):
+                            pack = (pack[0] + "_sale", round(pack[1] * disc["usd"], 2), pack[2])
                         log.purchases.append((k, t, pack[0], pack[1], pack[2], spent == 0.0))
                         if trace is not None:
                             trace.append({"kind": "purchase", "t": t, "usd": pack[1]})
                         spent += pack[1]
                         coins += pack[2]
                         log.coins.append((k, t, pack[2], coins, "purchase", None))
-                        coins -= REFILL_COINS
-                        log.coins.append((k, t, -REFILL_COINS, coins, "lives_refill", None))
+                        coins -= refill_coins
+                        log.coins.append((k, t, -refill_coins, coins, "lives_refill", None))
                         log.lives.append((k, t, MAX_LIVES, MAX_LIVES, "refill", None))
                         lives, life_clock = MAX_LIVES, None
                     else:
@@ -300,6 +367,27 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     frustration += crash.get("frustration", 1.0)
                     t += 20.0                       # the load, then the crash
                     break
+                if replay_coins and level > 1 and tries >= econ.get("grind_after", 2) and coins < refill_coins:
+                    # Grind: replay the beaten level likeliest to be won, for coins.
+                    gskill = min(1.0, p.skill + p.learning * math.log1p(total)) - shift
+                    top = min(level - 1, lv.count)
+                    g = max(range(1, top + 1), key=lambda l: lv.p_win(l, gskill))
+                    gwon = econ_rng.random() < lv.p_win(g, gskill)
+                    gused = lv.moves_won[lv.base(g)] if gwon else lv.moves[lv.base(g)]
+                    t += gused * econ_rng.uniform(3.0, 6.0) + 15.0
+                    if gwon:
+                        coins += replay_coins
+                        log.coins.append((k, t, replay_coins, coins, "replay_reward", g))
+                        boredom += 1.0
+                    else:
+                        lives -= 1
+                        if life_clock is None:
+                            life_clock = t
+                        log.lives.append((k, t, -1, lives, "level_lost", g))
+                        frustration += 1.0
+                        boredom *= 0.5
+                    log.replays.append((k, t, g, gwon, replay_coins if gwon else 0))
+                    continue
                 tries += 1
                 total += 1
                 if learn_rng is not None and learned_at is None and learn_p > 0 and learn_rng.random() < learn_p:
@@ -363,6 +451,30 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     else:
                         used = allowed
                         result, left = "out_of_moves", float(np.clip(rng.normal(lv.left_lost[base], 0.08), 0.02, 1))
+                        if extra is not None:
+                            # The out-of-moves offer: more moves for coins.
+                            close = 1.0 - left
+                            take = False
+                            if coins >= extra["coins"]:
+                                take = econ_rng.random() < sigmoid(-2.0 + 4.0 * close)
+                            elif econ_rng.random() < sigmoid(p.spend - 2.9 + extra.get("pack_shift", 0.0)
+                                                             + 0.3 * frustration + 1.5 * (close - 0.5)):
+                                pack = COIN_PACKS[0] if p.spend < 1.0 else COIN_PACKS[1] if p.spend < 2.5 else COIN_PACKS[2]
+                                log.purchases.append((k, t, pack[0], pack[1], pack[2], spent == 0.0))
+                                spent += pack[1]
+                                coins += pack[2]
+                                log.coins.append((k, t, pack[2], coins, "purchase", None))
+                                take = True
+                            if take:
+                                coins -= extra["coins"]
+                                log.coins.append((k, t, -extra["coins"], coins, "extra_moves", level))
+                                q = float(np.interp(min(max(skill, 0.0), 1.0), lv.skills, extra["win"][base]))
+                                q = min(1.0, max(0.0, q * close / max(0.05, 1.0 - lv.left_lost[base])))
+                                won = econ_rng.random() < q
+                                log.extra_moves.append((k, t, level, extra["coins"], left, won))
+                                if won:
+                                    used = allowed + int(econ_rng.integers(1, extra["moves"] + 1))
+                                    result, left = "win", 0.0
                 duration = used * rng.uniform(3.0, 6.0) + 15.0
                 entry = "next_level" if tries == 1 else "retry"
                 log.attempts.append((k, level, tries, t, t + duration, result, used, allowed, left, entry, lives, base, seed, score))

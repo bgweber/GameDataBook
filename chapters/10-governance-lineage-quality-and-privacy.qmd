@@ -118,8 +118,7 @@ whose numerator comes from one pipeline and whose denominator comes from
 another is wrong in a way no query will flag. Gem Garden has the same two
 kinds of data. Purchases, coins, and sign-ins come from the game server
 for every player, and gameplay comes from the client, only from players
-who allowed analytics. @sec-the-lake already found one gap between
-them. Sessions counted from heartbeats came to 1,239,076 against 1,244,067
+who allowed analytics. The lake's own checks already found one gap between them. Sessions counted from heartbeats came to 1,239,076 against 1,244,067
 client session IDs, because a session that ends before its first heartbeat
 never shows up.
 
@@ -163,22 +162,18 @@ ID, or an MMP device ID.
 On Gem Garden's lake, the SQL describes 15 jobs and 25 tables, and 23 of
 those tables carry player IDs (@fig-lineage-graph). Only `daily` and
 `levels`, the two gold tables of counts, don't. The graph's most useful
-lesson is the box it can't connect. The replay store from
-@sec-determinism-headless-play-and-replays holds sampled attempts with
+lesson is the box it can't connect. The replay store holds sampled attempts with
 their install IDs, and the simulator writes it directly. No SQL builds it,
-so lineage read from SQL alone can't see it. Replays were where my own data
-work started (@sec-data-science-for-games), and they're still the easiest
+so lineage read from SQL alone can't see it. Replays were where my own data work started, and they're still the easiest
 store to forget. Every studio has tables like
 that, such as an export someone made for a vendor, a notebook's cached
 extract, or a feature table a model wrote. A catalog has to list them
 anyway, which is why catalogs register every store and not only the ones
-a pipeline writes. @sec-the-lake followed catalogs from the Hive
-Metastore to Unity Catalog, which records lineage alongside the tables
+a pipeline writes. Catalogs grew from the Hive Metastore to Unity Catalog, which records lineage alongside the tables
 it governs.
 
 Lineage also changes how a studio promotes new tables.
-@sec-the-lake described how the Battlefield 1 beta's data waited on a
-manual review by a separate team. With lineage and checks, the review
+The Battlefield 1 beta's data waited on a manual review by a separate team. With lineage and checks, the review
 becomes a gate. A new job declares what it reads and writes, the checks
 run on what it produced, and the job reaches production when they pass.
 People still review the logic, but nobody has to trace the dependencies
@@ -199,14 +194,11 @@ that December came from data I pulled. Kotaku couldn't find the second
 play on it, "Cougar Cross," in the playbook, and Cummings said it may have become Titans Cross.[^c10-kotaku]
 
 My takeaway is that the dictionaries in a data warehouse have to be kept
-in sync with the game's definition. It's the failure from
-@sec-determinism-headless-play-and-replays in another place, a second copy
+in sync with the game's definition. It's the engine's drift problem in another place, a second copy
 of a definition drifting from the first. Zynga had the same problem on the
 tracking side. Its telemetry definitions lived in Google Sheets, and the
 sheets could drift out of sync with the tracking the games actually
-implemented. @sec-telemetry-design keeps Gem Garden's event contracts as
-code for that reason, and this chapter does the same for its level
-dictionary.
+implemented. Gem Garden keeps its event contracts as code for that reason, and this chapter treats its level dictionary the same way.
 
 A studio has no truth table, so its checks compare the layers with each
 other and with the game's own definition. Each check in
@@ -256,16 +248,10 @@ is about consent, and it's the subject of the next two sections.
 
 ## Consent, Children, and Retention
 
-Consent in Gem Garden is data, like the flags in a bid request. Every
-event's envelope carries the player's analytics choice
-(@sec-telemetry-design), every silver row carries it as a column
-(@sec-the-lake), and gold tables built from gameplay filter on it. A
-player who declines sends only the events needed to run the game, and
-@sec-identity showed what that does to coverage.
+Consent in Gem Garden is data, like the flags in a bid request. Every event's envelope carries the player's analytics choice, every silver row carries it as a column, and gold tables built from gameplay filter on it. A
+player who declines sends only the events needed to run the game, and the identity map showed what that does to coverage.
 
-A withdrawal is narrower than a deletion. It stops collection from that
-moment (@sec-identity). The game server takes withdrawals and stops
-accepting the player's analytics events (@sec-the-game-server), and the
+A withdrawal is narrower than a deletion. It stops collection from that moment. The game server takes withdrawals and stops accepting the player's analytics events, and the
 lake's job is to prove that nothing got through. In the simulation,
 nobody told the players' clients to stop, so the check fires. The 300
 simulated withdrawals left 16,679 gameplay events that arrived afterward,
@@ -313,10 +299,9 @@ an install ID doesn't anonymize the rows it's on.
 
 ## Deletion, End to End
 
-@sec-identity showed that a deletion request usually names one ID, and
+A deletion request usually names one ID, and
 that only the identity map knows which other IDs belong to the same
-player. @sec-the-game-server takes the request and hands the IDs to the
-lake. `code/ch10/deletion.py` does the lake's part, in four steps:
+player. The game server takes the request and hands the IDs to the lake. `code/ch10/deletion.py` does the lake's part, in four steps:
 
 1. **Resolve.** The identity map, rebuilt from the events, turns the
    named ID into every install, account, and MMP device ID of the same
@@ -376,7 +361,7 @@ honest thing is to know the size of the gap.
 
 ## When the Graph Outruns Consent
 
-The identity map in @sec-identity is a small device graph. It joins
+Gem Garden's identity map is a small device graph. It joins
 installs through accounts the player signed in to and devices the player
 let the MMP recognize. Every link rests on something the player chose.
 Device graphs in ad tech have often been built from links the player
@@ -408,8 +393,7 @@ route.
 
 For Gem Garden, the rule is that every link in the identity map needs a
 consent state that allows it. The account link is the player's own. The
-MMP link depends on the advertising ID, which depends on ATT, and
-@sec-identity flagged it as the one to check against platform policy.
+MMP link depends on the advertising ID, which depends on ATT, and the identity map flagged it as the one to check against platform policy.
 Nothing in the lake should rebuild an identifier the player turned off.
 
 ## Rules Aimed at Games
@@ -483,8 +467,7 @@ check against a level dictionary from an older build and watch 45.2% of
 attempts fail.
 
 *Status: lineage, checks, and deletion work today on the simulator's
-events; `WALKTHROUGH.md` has the scripts one by one. The game server
-(@sec-the-game-server) takes requests and queues them in this chapter's
+events; `WALKTHROUGH.md` has the scripts one by one. The game server takes requests and queues them in this chapter's
 format; here the queue is made from the simulator's people. Tested with the
 tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2, sqlglot 30.41).*
 :::
@@ -495,7 +478,7 @@ Every number in a lake should be able to say where it came from, whether it's ri
 
 Lineage answers the first question, and the pipeline's own SQL describes it, apart from the stores no SQL builds, which a catalog has to list. Checks between layers, and against the game's own definition, answer the second. A check on the level dictionary would have caught my Madden mistake before the game team did. Consent, retention, and deletion answer the third. On the simulator, 300 deletion requests went through every layer and the scans proved it. The truth still found 25 installs beyond the identity map's reach.
 
-The rules have only moved toward more protection, so a lake has to be built for them from the start. All three answers lean on the idea behind Gem Garden's engine,
+The rules have only moved toward more protection, so a lake has to be built for them from the start, and so does the record step of the analytics loop. All three answers lean on the idea behind Gem Garden's engine,
 one copy of each definition. Lineage comes from the pipeline's own SQL,
 the level dictionary from the game's own files, and every deletion from
 one identity map.

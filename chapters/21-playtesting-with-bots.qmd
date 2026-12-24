@@ -44,16 +44,12 @@ serves people through the browser and agents through `legal_moves`,
 `clone`, and `step`, with exact replays. What it skipped was the step that
 matters most. It read the bot's win rates as players' win rates, with no
 check of how well the bot plays like a person. That's the question this
-chapter and the next take up. @sec-calibrating-the-simulator fit the
-simulator's players to telemetry, and @sec-tuning-difficulty tuned with
-them. A bot's verdict is a measurement, and like any measurement it has to
+chapter and the next take up. The simulator's players have been fit to telemetry, and the first ten levels were tuned with them. A bot's verdict is a measurement, and like any measurement it has to
 be calibrated before anyone acts on it.
 
 ## A Bot Is Only as Good as Its Engine
 
-The Crazy Cake Swap simulator from
-@sec-determinism-headless-play-and-replays taught me the first
-requirement. Our bots played its levels thousands of times, on a copy of
+The Crazy Cake Swap simulator taught me the first requirement. Our bots played its levels thousands of times, on a copy of
 the game's rules written again in Java. When a bot's results looked wrong,
 the cause usually wasn't how the bot played. The copy had parity
 differences with the Unity game, so a bot could reach states where the
@@ -76,7 +72,7 @@ makes that measurement worth deciding on.
 
 ## A Ladder of Bots
 
-The engine's bot from @sec-simulating-players has one setting, skill. With
+The engine's bot has one setting, skill. With
 probability equal to its skill, it tries every legal move on a copy of the
 game and plays the one that does the most for the level's goals. Otherwise
 it plays at random. It scores only a move's first cascade, the part a
@@ -87,9 +83,7 @@ This chapter builds a ladder from that bot, one capability at a time:
 
 - **Random** plays any legal move (skill 0).
 - **Greedy** always looks one move ahead for the goals (skill 1).
-- **Greedy + combos** also brings power-ups together and combines them,
-  the planner @sec-funnels-and-the-first-time-user-experience added for
-  players who learned combos, here on every move.
+- **Greedy + combos** also brings power-ups together and combines them, the planner built for players who learned combos, here on every move.
 - **Greedy + planner** also builds power-ups where they'll reach what's
   left of the goals, and sets one up a move ahead when none can be made
   now. It's new in this chapter.
@@ -98,12 +92,10 @@ This chapter builds a ladder from that bot, one capability at a time:
   that the chapter returns to at the end.
 
 Two more bots stand in for players. The **typical player** is the bot at
-skill 0.2, near the median new player that
-@sec-measuring-difficulty used. The **typical player + planner** is the
+skill 0.2, near the median new player. The **typical player + planner** is the
 same bot with the new planner.
 
-The levels are Gem Garden's 50 shipped levels and the 40 islands from
-@sec-measuring-difficulty, rebuilt with the same generator and seed. An
+The levels are Gem Garden's 50 shipped levels and the 40 islands used to test difficulty measures, rebuilt with the same generator and seed. An
 island is a block of obstacles walled in by holes. No gem can sit next to
 it, so only power-ups can break it. Every bot plays every level
 20 times (the search bot 5), on the same game seeds,
@@ -129,8 +121,7 @@ well its ranking of the levels agrees with the players' ranking.
 
 Gem Garden's players, in the simulator, are the skill bot. That's a
 limit of this chapter, and an honest one. Agreement with the typical
-player is agreement with the simulator's model of players, which
-@sec-calibrating-the-simulator fit to telemetry. It isn't agreement with
+player is agreement with the simulator's model of players, which calibration fit to telemetry. It isn't agreement with
 people. @sec-bots-that-play-like-people brings in people.
 
 Win rates at the limit can't rank levels that a bot always wins, so the
@@ -196,9 +187,7 @@ accident. Some land where they can reach the island, and most don't. A
 player who sees that the island needs a power-up next to it plays
 differently. They make matches that build a power-up in the right place,
 and when no match can make one, they spend a move setting one up. Players
-who learn this beat islands, and players who don't stall on them. It's the
-same split @sec-funnels-and-the-first-time-user-experience found for
-combos.
+who learn this beat islands, and players who don't stall on them. It's the same split players showed when they learned combos.
 
 ## Teaching the Bot to Set Up Power-Ups
 
@@ -210,8 +199,7 @@ the match that did the most for them right then, and it never spent a move
 on anything else. It made power-ups when a good match happened to make
 one, and it fired them wherever they landed.
 
-The second step was the combo planner from
-@sec-funnels-and-the-first-time-user-experience. It moves power-ups
+The second step was the combo planner built for the first-time experience. It moves power-ups
 toward each other so that they can be combined for a much bigger blast,
 even when that move does little for the goals. That's the first time the
 bot spent a move on setup, and it's why the greedy bot with combos wins
@@ -275,12 +263,10 @@ every island rests on an assumption about how many players set up power-ups,
 and how often. The same assumption reaches beyond islands. On the first
 ten levels, at their shipped limits, the planner moves the typical
 player's average win rate from 57% to 68%, and level 3
-from 45% to 80%. @sec-tuning-difficulty tuned those
-levels with the bot that doesn't plan. If players do set up power-ups,
+from 45% to 80%. The first ten levels were tuned with the bot that doesn't plan. If players do set up power-ups,
 the moves it added are more generous than the target needed.
 
-This is the same problem @sec-calibrating-the-simulator ran into with
-boredom tolerance. A setting that the data can't pin down stays a guess,
+This is the same problem calibration ran into with boredom tolerance. A setting that the data can't pin down stays a guess,
 and every prediction that depends on it inherits the guess. Telemetry can
 narrow it. A setup move is a swap that makes no match toward the goals but
 lets the next swap make a power-up, and the engine can find those moves in
@@ -355,8 +341,7 @@ cloud.*
 
 ## Conclusion
 
-A bot's verdict on a level depends on the skills it has, and a strong bot
-isn't a good playtester. On Gem Garden's shipped levels, every bot from
+A bot lets the analytics loop test a level before any player sees it, but its verdict depends on the skills it has, and a strong bot isn't a good playtester. On Gem Garden's shipped levels, every bot from
 greedy up wins nearly every game, so their win rates say nothing, and the
 bots that rank the levels most like the typical player are the ones that
 fail where it fails. On islands, the verdict turns on one skill, setting

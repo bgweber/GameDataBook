@@ -78,11 +78,9 @@ seen enough installs from that creative to learn the difference.
 Both problems are the same problem. A model is calibrated for the
 population it was fit to, and when the population changes, the calibration
 goes with it. To decide whether a new model could be trusted, we didn't
-argue about its offline metrics. We ran it as a challenger against the
-champion in an A/B test, the way @sec-experiments describes.
+argue about its offline metrics. We ran it as a challenger against the champion in an A/B test.
 
-Gem Garden's simulator needs the same discipline. @sec-simulating-players gave its
-players traits for skill, patience, boredom, habits, and willingness to pay.
+Gem Garden's simulator needs the same discipline. The simulator gave its players traits for skill, patience, boredom, habits, and willingness to pay.
 Each trait's distribution there is an assumption chosen to look plausible.
 Every analysis in this book has been graded against a simulator whose
 players might not resemble anyone's. Calibration is what makes the simulation approach in this book more than a convenient fiction.
@@ -93,8 +91,7 @@ Gem Garden has no real players, so the chapter makes some. A "real"
 population of 100,000 installs is drawn from the same simulator with six
 trait settings changed from their defaults, and those settings stay hidden
 until the end of the chapter. Everything the fit gets to see is telemetry,
-statistics a studio could compute from its own events. The fit matches
-twelve, each measured over a player's first 30 days:
+statistics a studio could compute from its own events. The fit matches twelve of them, each measured over a player's first 30 days:
 
 - **Retention:** the share who play on day 1, day 7, and day 30, the
   average number of days played, and the share who play a single session
@@ -161,8 +158,7 @@ Nothing in a studio's telemetry records why a player left.
 That limit matters more than the good news. A calibrated simulator can be
 trusted for what its fit pinned down, and an analysis that depends on a
 setting the fit couldn't pin down, like an experiment aimed at bored
-players, needs evidence from somewhere else. @sec-mixed-methods gave the
-usual source. Surveys and playtests can say why players leave, which is
+players, needs evidence from somewhere else, and user research is the usual source. Surveys and playtests can say why players leave, which is
 exactly what telemetry can't.
 
 ## Calibration Curves
@@ -208,8 +204,7 @@ its plan when it saw one.[^c19-gda] Calibrated models in production need the sam
 ## Predicting an Experiment
 
 The strongest test of a calibrated simulator is to predict an experiment
-before it runs. @sec-experiments tested Chapter 14's start booster, which
-put power-ups on the board from day 7 to day 21 after install. Here, each simulator predicts the booster's effect, and a test on the real players measures it. Each comparison uses 20,000 players in matched pairs, one run with the booster and one without.
+before it runs. The start booster, tested as an experiment in Part III, put power-ups on the board from day 7 to day 21 after install. Here, each simulator predicts the booster's effect, and a test on the real players measures it. Each comparison uses 20,000 players in matched pairs, one run with the booster and one without.
 
 | Effect of the start booster, days 0 to 29 | Default simulator | Calibrated simulator | Real players |
 |:--|--:|--:|--:|
@@ -226,8 +221,7 @@ result that could have killed the feature. The real players lost almost
 nothing, and the calibrated simulator's prediction of +0.07 (±0.02) is much
 closer, though it's still off by more than its standard error. Part of the
 miss traces back to boredom, the setting the fit couldn't pin down.
-@sec-retention-and-churn found that the booster helps frustrated players
-and hurts bored ones, and the fit overestimated boredom tolerance. With
+The booster helps frustrated players and hurts bored ones, and the fit overestimated boredom tolerance. With
 boredom tolerance set to its real value and everything else left as
 fitted, the calibrated simulator's prediction falls to +0.03. A simulator can't replace the
 experiment. A calibrated one is a better place to decide which experiments
@@ -271,8 +265,7 @@ Tested with numpy 2.4.6, pandas 3.1.2, scipy 1.17.1, and scikit-learn
 
 ## Conclusion
 
-A simulator is a model, and its traits are settings to fit, not facts to
-assume. Fitting them by simulated moments brought Gem Garden's simulator from a typical gap of 23.8 standard errors to 0.9, and an emulator kept the search cheap. At that gap, the simulator's retention, play, and spending match the real population's.
+A simulator is a model, and its traits are settings to fit, not facts to assume. Calibration is what lets the refine step of the analytics loop trust a prediction before a change ships. Fitting them by simulated moments brought Gem Garden's simulator from a typical gap of 23.8 standard errors to 0.9, and an emulator kept the search cheap. At that gap, the simulator's retention, play, and spending match the real population's.
 
 The fit recovered five of the six hidden settings, and the one it missed,
 boredom tolerance, is the one the telemetry can't separate from skill and
