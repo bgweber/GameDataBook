@@ -354,8 +354,6 @@ bug hits about 1,300 players, few of whom pay, so its cost in revenue is
 noise (on the reference run of 100,000 it's a third), while its cost in
 level 3 wins is as clear as in the chapter.
 
-*Status: runs today with Docker, in about two minutes in the cloud. Tested
-with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 :::
 
 ## Conclusion

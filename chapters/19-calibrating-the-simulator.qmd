@@ -256,13 +256,10 @@ Fit the simulator to a hidden population and grade the fit:
 docker compose run --rm try 19
 ```
 
-It simulates a real population of 20,000 installs and fits the six settings with 36 small runs. Then it checks the answer and runs the p_spend, creative, and booster tests. The whole run takes about 2 minutes. Then change `REAL` in
+It simulates a real population of 20,000 installs and fits the six settings with 36 small runs. Then it checks the answer and runs the p_spend, creative, and booster tests. The whole run takes about five minutes. Then change `REAL` in
 `code/ch19/calibrate.py` to a population of your own, or drop a statistic
 from `STATS`, and see which settings the fit can still recover.
 
-*Status: runs today with Docker, in about 2 minutes in the cloud.
-Tested with numpy 2.4.6, pandas 3.1.2, scipy 1.17.1, and scikit-learn
-1.9.1.*
 :::
 
 ## Conclusion

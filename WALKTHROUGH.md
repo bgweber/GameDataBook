@@ -27,8 +27,19 @@ below are what those versions produce.
 
 To start over, delete the `lake`, `lake_messy`, `lake_identity`,
 `lake_identity_deleted`, and `out` folders. To
-rebuild the tools image after changing the engine or the requirements, run
-`docker compose build sim`.
+rebuild the tools image after changing the engine or the requirements, run `docker compose build try` (the same image serves every tools service). The `try` command checks the image against `engine/` and says when it needs this.
+
+## The simulator's version
+
+Every Gem Garden number in the book comes from one locked version of the
+simulator, 1.0, recorded in `sim/LOCK.json`: hashes of the simulator's
+code, its win-rate tables, the engine, the shipped levels, and the pinned
+Python packages. `docker compose run --rm python -m sim.gemsim.lock` says
+whether yours matches, and `try` prints a note when it doesn't. Changing
+the simulator is fine, and several exercises ask you to; your results then
+won't match the book's. A change meant to stay gets a new version
+(`python -m sim.gemsim.lock --bump 1.1`) and the book's numbers are
+regenerated from it. The build checks the lock on every push.
 
 ## Each chapter in one command
 
@@ -57,20 +68,27 @@ docker compose run --rm try 14    # churn labels, a churn model, retention drive
 docker compose run --rm try 15    # segments for the studio, and bad actors found four ways
 docker compose run --rm try 16    # features from the contracts, a new feature's events, and the leak
 docker compose run --rm try 17    # experiments graded against the truth: level 12, peeking, a staged rollout, revenue
-docker compose run --rm try 18    # each level's difficulty three ways (Rasch, raw, and an evaluation function), about two minutes
-docker compose run --rm try 19    # fit the simulator to a hidden population, then the payer, creative, and booster tests, about two minutes
-docker compose run --rm try 20    # the sweet spot from telemetry and from an experiment, levels 1 to 10 tuned to a target, and a rule for stuck players, about two minutes
-docker compose run --rm try 21    # the bot ladder on the shipped levels and the islands: win rates and rank agreement with the typical player, about two minutes
-docker compose run --rm try 22    # how human do the bots play: move matching and setup moves against the playtest replays (Ben's 27 replays, or stand-in replays if `playtest/ch22/` is empty), about five minutes
-docker compose run --rm try 23    # make levels 51 to 53 with the design loop and with the Generate level button, and play both with hidden players, about four minutes
-docker compose run --rm try 24    # Gem Garden's economy on 20,000 hidden installs: coin balances, grinding, one currency or two, the out-of-moves offer, and a rewarded ad, about five minutes
-docker compose run --rm try 27    # the LTV walkthrough on stand-in data
+docker compose run --rm try 18    # each level's difficulty three ways (Rasch, raw, and an evaluation function), about five minutes
+docker compose run --rm try 19    # fit the simulator to a hidden population, then the payer, creative, and booster tests, about five minutes
+docker compose run --rm try 20    # the sweet spot from telemetry and from an experiment, levels 1 to 10 tuned to a target, and a rule for stuck players, about five minutes
+docker compose run --rm try 21    # the bot ladder on the shipped levels and the islands: win rates and rank agreement with the typical player, about five minutes
+docker compose run --rm try 22    # how human do the bots play: move matching and setup moves against the playtest replays (Ben's 27 replays, or stand-in replays if `playtest/ch22/` is empty), 10 to 15 minutes
+docker compose run --rm try 23    # make levels 51 to 53 with the design loop and with the Generate level button, and play both with hidden players, about ten minutes
+docker compose run --rm try 24    # Gem Garden's economy on 20,000 hidden installs: coin balances, grinding, one currency or two, the out-of-moves offer, and a rewarded ad, 10 to 15 minutes
+docker compose run --rm try 25    # buy or build a purchase model, and three quarters of offers graded against the truth, about eight minutes
+docker compose run --rm try 26    # the decoration store: logged weeks, an offline test, and four live weeks for each recommender
+docker compose run --rm try 27    # the LTV walkthrough on 20,000 simulated installs, four or five minutes
+docker compose run --rm try 28    # postbacks, geo holdout tests, and yield curves on the same installs, a few minutes
+docker compose run --rm try 29    # a weekend sale and a discount club, graded against the truth, about two minutes
+docker compose run --rm try 30    # a quarter with four incidents, four detectors, and the LTV model on a broken lake, about a minute
+docker compose run --rm try 31    # trace two events from contract to metrics, about four minutes
+docker compose run --rm try epilogue  # check and tune the 15 new levels again from their drafts, 15 to 20 minutes
 ```
 
 Options: `try 2 --level 7` looks at another level, `try 4 --installs 20000`
-runs a larger sample (about ten minutes; AUC against true quits of 0.684
-for logistic regression and 0.692 for boosted trees, which now pull
-ahead), `try 5 --break` breaks a few events for the
+runs a larger sample (about 15 minutes; AUC against true quits of 0.692
+for logistic regression and 0.686 for boosted trees, which close most of
+the gap but don't pull ahead until the chapter's 100,000 installs), `try 5 --break` breaks a few events for the
 validator to find, and `try 6 --identity-scale 2` doubles the reinstall,
 browser, and storage-reset rates. `try 7 --flood` adds a runaway client
 to the server's day. `try 8 --offline 0.2` sends a fifth of
@@ -86,101 +104,103 @@ What to expect, and how long each takes on a laptop:
 - **`try 1`** (seconds): the bot wins level 1 with 4,630 points in 9 moves,
   then a count of every event type, led by 326 `fell` and 193 `spawned`,
   and the events of move 1, the first to make a power-up.
-- **`try 2`** (about a minute, longer the first time while the tests
-  compile): all the engine's tests pass; level 2's layout with a key; and
+- **`try 2`** (about a minute; about two minutes the first time, while the engine's tests compile): all the engine's tests pass; level 2's layout with a key; and
   the bot's win rate over 300 games at skills 0.1, 0.3, and 0.5: 47.3%,
   76.0%, and 92.0%.
 - **`try 3`** (under a minute): the golden replays pass on the engine, then
   fail on the broken copy, where the replay of level 1 stops matching at
   move 2.
-- **`try 4`** (two to three minutes): 1,597,933 events and 3,127 attempts
+- **`try 4`** (two to three minutes): 1,642,959 events and 3,147 attempts
   played move by move; 3,484 installs with seven days of data, 1,045 of
-  them in the test set; 81.2% look gone by day 7 and 64.9% truly quit; AUC
-  0.686 (0.696 against true quits) for logistic regression, 0.612 (0.638)
-  for boosted trees, and 0.684 for the oracle; and one saved game replayed
+  them in the test set; 81.7% look gone by day 7 and 65.1% truly quit; AUC
+  0.673 (0.674 against true quits) for logistic regression, 0.625 (0.638)
+  for boosted trees, and 0.700 for the oracle; and one saved game replayed
   to the same final state and score.
 - **`try 5`** (under a minute with the lake from `try 4`): no problems in
-  the events; 3,127 attempts, with wins making 29.6 power-ups and losses
-  17.6, and 68.4% of wins setting off a combo against 33.7% of losses; and
-  one `level_end` event whose replayed score is 13,580, as the event says,
-  with `seq` 115. With `--break`, the validator finds 37 results not in the
+  110,366 events; 3,147 attempts, with wins making 29.6 power-ups and losses
+  17.5, and 68.0% of wins setting off a combo against 33.9% of losses; and
+  one `level_end` event whose replayed score is 11,530, as the event says,
+  with `seq` 317. With `--break`, the validator finds 37 results not in the
   contract, 30 events without a `seq`, and 25 fields not in the contract,
-  in 1,466 events.
-- **`try 6`** (two to three minutes): 5,000 people made 6,455 install IDs
-  and 16.6% signed in; the map finds 5,354 players with no false merges;
-  D1, D7, and D30 are 37.6%, 17.2%, and 2.9% counted by install ID, 36.0%,
-  19.1%, and 5.2% by the map, and 35.2%, 19.5%, and 5.9% by true person;
-  signed-in players bring in 53.8% of revenue. With `--identity-scale 2`,
-  7,845 install IDs, and D30 falls to 1.3% by install ID, against 4.4% by
-  the map and 5.8% by true person.
-- **`try 7`** (about two minutes on a laptop with the lake from `try 4`): 1,000
-  players, all 188 payers among them, replayed through the server: 34,544
-  calls and 328,520 client events, with 2,606 resent events dropped as
-  duplicates and 2,793 refused after 2 deletion requests; $1,625.33 gross
-  from 267 purchases, with 15 refunds and chargebacks by the last day and
-  1 more after it, leaving $1,521.49 net; the server's coins and lives
-  agree with the simulator's on 948 of 948 graded installs (2 deleted and
-  50 tangled installs aren't graded); 67 installs exposed to the level 12 test, 41 control and 26
-  treatment. With `--flood`, 18,003 events in five minutes from one
-  client: 50 accepted, 17,950 over budget, one alert, and the three bad
-  events rejected with their reasons.
+  in 1,473 events.
+- **`try 6`** (three to four minutes): 5,000 people made 6,458 install IDs
+  and 17.9% signed in; the map finds 5,376 players with no false merges; D1,
+  D7, and D30 are 37.3%, 16.2%, and 3.3% counted by install ID, 36.3%,
+  18.4%, and 5.6% by the map, and 35.4%, 18.9%, and 6.6% by true person;
+  signed-in players bring in 52.2% of revenue. With `--identity-scale 2`,
+  7,863 install IDs, and D30 falls to 1.5% by install ID, against 5.1% by
+  the map and 6.8% by true person.
+- **`try 7`** (about two minutes on a laptop with the lake from `try 4`):
+  1,000 players, all the payers among them, replayed through the server:
+  37,941 calls and 371,867 client events, with 3,296 resent events dropped
+  as duplicates and 1,899 refused after 3 deletion requests; $2,170.34 gross
+  from 366 purchases, with 20 refunds and chargebacks by the last day and 5
+  more in the 60 days after, leaving $2,004.59 net; the server's coins and
+  lives agree with the simulator's on 938 of 938 graded installs (3 deleted
+  and 59 tangled installs aren't graded); 82 installs exposed to the level
+  12 test, 52 control and 30 treatment. With `--flood`, 18,003 events in
+  five minutes from one client: 50 accepted, 17,950 over budget, one alert,
+  and the three bad events rejected with their reasons.
 - **`try 8`** (under a minute with the lake from `try 4`): gold finds all
-  5,000 installs, 317,461 attempts, and $1,625.33 of revenue, matching
-  the truth, with no install's levels cleared different; on the messy
-  copy, 2,462 sessions sent late (a median of 5.8 hours, a 99th
-  percentile of 4.1 days) and 12,087 repeated events, which would make
-  attempts 1.0% too high if counted from bronze; 1.7% of client events
-  land after their day, so closing each day at midnight undercounts DAU
-  by 0.7% on average (1.8% at worst), waiting one day by 0.2%, and three
-  days by 0.0%; and gold from the messy copy identical to the clean
-  lake's.
-- **`try 9`** (seconds with the lake from `try 8`): day 30 has DAU 827,
-  DAU/MAU 0.17, ARPDAU $0.042 net, conversion 0.8%, and 10.9 level
-  attempts per DAU; D1, D7, and D30 retention of 34.8%, 19.2%, and 5.6%
-  on Android and 36.6%, 20.0%, and 6.3% on iOS; the user walk into Feb 3,
-  890 - 375 lapsed + 148 new + 164 reactivated = 827; revenue $1,625.33,
-  matching the truth; golden-metric AUCs led by session days (0.717),
-  then sessions (0.705), minutes (0.692), level attempts (0.689), levels
-  cleared (0.674), and revenue (0.505); and the dashboard in
-  `out/try/ch09/dashboard.html`.
-- **`try 10`** (about a minute and a half, or seconds with the identity
-  lake from `try 6`): the SQL describes 15 jobs and 25 tables, 23 of them
-  with player IDs; 19 of 20 checks pass, and the one that fails finds
-  2,909 gameplay events sent after a consent withdrawal; 25 payers never
-  sent a client install event ($247.66 of $1,625.33), all of them players
-  who declined analytics; 50 deletion requests (6 named an account, 44 an
-  install) resolve to 57 installs, 5 requests to more than one; 18,425
-  bronze rows deleted; after the rebuild, the scan still finds 35 rows in
-  the replay store, and the final scan is clean; the 2,909 events after
-  the 50 withdrawals removed; graded against the truth, 57 of 60 installs
-  found, with 3 requests leaving 3 installs behind; and all 20 checks pass
-  on the cleaned lake. With `--stale-levels 40`, the dictionary check
-  also fails, on 578 levels and 45.2% of attempts.
-- **`try 11`** (one to two minutes): one active player-day is 55.0 events,
-  30.2 KB as JSON and 4.9 KB as Parquet, and the busiest minute is 2.50
-  times the day's average; at 10 million DAU that's 549,533,324 events a
-  day, 15,901 a second at peak, and 17.79 TB of Parquet a year; rebuilding
-  everything reads 8.6 times the bronze of a 3-day window over 61 days (44
-  times on the last day); the dbt project has 14 models and 76 tests, and
-  a full build through March 4 plus incremental runs through March 7 pass
+  5,000 installs, 324,396 attempts, and $2,170.34 of revenue, matching the
+  truth, with no install's levels cleared different; on the messy copy,
+  2,511 sessions sent late (a median of 5.8 hours, a 99th percentile of 4.2
+  days) and 12,418 repeated events, which would make attempts 1.0% too high
+  if counted from bronze; 1.6% of client events land after their day, so
+  closing each day at midnight undercounts DAU by 0.8% on average (1.6% at
+  worst), waiting one day by 0.1%, and three days by 0.0%; and gold from the
+  messy copy identical to the clean lake's. With `--offline 0.2`, 8.1% of
+  client events land late, and the midnight close undercounts DAU by 3.9% on
+  average (6.1% at worst), one day of waiting by 0.6%, and three days by
+  0.1%.
+- **`try 9`** (seconds with the lake from `try 8`): day 30 has DAU 834,
+  DAU/MAU 0.17, ARPDAU $0.069 net, conversion 1.1%, and 11.0 level attempts
+  per DAU; D1, D7, and D30 retention of 34.5%, 19.2%, and 6.1% on Android
+  and 36.4%, 19.1%, and 7.1% on iOS; the user walk into Feb 3, 857 - 359
+  lapsed + 148 new + 188 reactivated = 834; revenue $2,170.34, matching the
+  truth; golden-metric AUCs led by session days (0.727), then sessions
+  (0.711), minutes (0.697), level attempts (0.695), levels cleared (0.687),
+  and revenue (0.506); and the dashboard in `out/try/ch09/dashboard.html`.
+- **`try 10`** (about a minute and a half, or seconds with the identity lake
+  from `try 6`): the SQL describes 15 jobs and 25 tables, 23 of them with
+  player IDs; 19 of 20 checks pass, and the one that fails finds 2,508
+  gameplay events sent after a consent withdrawal; 35 payers never sent a
+  client install event ($427.44 of $2,170.34), all of them players who
+  declined analytics; 50 deletion requests (6 named an account, 44 an
+  install) resolve to 61 installs, 10 requests to more than one; 18,618
+  bronze rows deleted; after the rebuild, the scan still finds 43 rows in
+  the replay store, and the final scan is clean; the 2,508 events after the
+  50 withdrawals removed; graded against the truth, 61 of 65 installs found,
+  with 3 requests leaving 4 installs behind; and all 20 checks pass on the
+  cleaned lake. With `--stale-levels 40`, the dictionary check also fails,
+  on 713 levels and 46.0% of attempts.
+- **`try 11`** (one to two minutes): one active player-day is 55.3 events,
+  30.5 KB as JSON and 4.9 KB as Parquet, and the busiest minute is 2.67
+  times the day's average; at 10 million DAU that's 553,296,626 events a
+  day, 17,098 a second at peak, and 17.87 TB of Parquet a year; rebuilding
+  everything reads 8.5 times the bronze of a 3-day window over 61 days (41
+  times on the last day); the dbt project has 14 models and 76 tests, and a
+  full build through March 7 plus incremental runs through March 10 pass
   every test; gold and silver match the scripts row for row; one day's
-  arrivals reach back up to 7 event dates, 9 days at most; running the
-  last day again changes 0 of 14 tables; dbt's lineage and Chapter 10's
-  both have 26 edges; and the simulated release keeps `hints_shown` when
-  bronze is read by name and drops it with the first file's schema, the
-  win rate after the rename is 35.2% ignoring the version and 67.0%
-  reading by version (67.0% true), and 1 of 14 contract tests on
-  `level_end` fails, on 12,039 rows.
-- **`try 12`** (about two minutes): on 20,000 installs, 96.4% win level 1,
-  77.3% win level 3, 46.9% win level 10, and 19.1% play on day 7; won
-  level 3 of those who started it is 94.6% to 96.4% in every build and
-  phone except build 1.1.0 on phone C, at 55.5%, where 69.7% of level 3
-  starts have no end; the bug's 1,321 players won level 3 46.6% of the
-  time against 79.7% without it (their revenue, $341 against $257, is
-  noise at this size); in the 100-player playtest, 93.0% had combined two
-  power-ups by attempt 3 but 3.0% had learned to plan combos, combos per
-  attempt were 0.858 before learning and 1.564 after, and a player's own
-  rate finds learners with AUC 0.821.
+  arrivals reach back up to 9 event dates, 14 days at most; running the last
+  day again changes 0 of 14 tables; dbt's lineage and Chapter 10's both have
+  26 edges; and the simulated release keeps `hints_shown` when bronze is
+  read by name and drops it with the first file's schema, the win rate after
+  the rename is 34.3% ignoring the version and 66.6% reading by version
+  (66.6% true), and 1 of 14 contract tests on `level_end` fails, on 14,077
+  rows. With `storm` deleted from the contract, every run reports the
+  `accepted_values` test on `level_end.result` failed and the 14 models
+  downstream skipped.
+- **`try 12`** (about six minutes): on 20,000 installs, 96.4% win level 1,
+  77.3% win level 3, 46.9% win level 10, and 19.1% play on day 7; won level
+  3 of those who started it is 94.6% to 96.4% in every build and phone
+  except build 1.1.0 on phone C, at 55.5%, where 69.7% of level 3 starts
+  have no end; the bug's 1,321 players won level 3 46.6% of the time against
+  79.7% without it (their revenue, $341 against $257, is noise at this
+  size); in the 100-player playtest, 93.0% had combined two power-ups by
+  attempt 3 but 3.0% had learned to plan combos, combos per attempt were
+  0.858 before learning and 1.564 after, and a player's own rate finds
+  learners with AUC 0.821.
 - **`try 13`** (under a minute): on 20,000 installs, 3,931 players are
   shown the day-7 survey and 627 answer (16.0%), from 1.8% of players who
   played one day of their first week to 28.8% of those who played all
@@ -190,91 +210,99 @@ What to expect, and how long each takes on a laptop:
   in week one and 18.2% quit from frustration within 14 days; and on
   levels 1 to 4, 89% to 97% of quitters left for no game reason, against
   68.2% frustrated on level 49.
-- **`try 14`** (about three minutes): on 20,000 installs, the churn label
-  is right for 68.7%, 90.4%, 97.2%, and 99.3% of labeled players with 3,
-  7, 14, and 28 idle days (589 on a break at 3 days); the churn model's
-  AUC is 0.718 against the label and 0.568 against who truly quits by day
-  21; for easier levels the driver model predicts -0.10 days played and
-  the truth is -0.07, for harder levels +0.05 and -0.07; two weeks of
-  start boosters cost 0.64 days a player in the pilot, +0.80 for players
-  who would quit from frustration and -1.83 for boredom; and offered to
-  250 players by each rule, every rule loses days, the uplift rule least
-  of the model-based ones (-0.14), because the pilot is too small. With
-  100,000 installs the uplift rule gains (+0.26).
-- **`try 15`** (about a minute and a half): on 20,000 installs with 40 of
-  each kind of bad actor, four segments (about 42% regulars, 33% quick
-  leavers who were winning, 21% quick leavers who were stuck, and 5%
-  spenders with 98% of revenue) that explain 19% of the variance in skill
-  and 1% in patience; the autoencoder's worst 1% catches all 40 bots, 39
-  of 40 double grants, and 4 of 40 tampered clients; the ledger catches 39
-  double grants, the speed check 40 bots, and replay 299 of 299 tampered
-  wins, all with no fair players flagged.
-- **`try 16`** (about a minute and a half the first time, which simulates
-  `lake_ch16/`; 20 seconds after): 58 features from six events before the
-  daily reward ships, 64 after; churn AUC 0.757 without the six new
-  features and 0.820 with them; seven hand-built features reach 0.743; the leak's offline AUC 0.983 against
-  0.819 live; 4,233 first-purchase scores published to the game server.
-- **`try 17`** (about four minutes): 20,000 installs simulated twelve ways
+- **`try 14`** (about seven minutes): on 20,000 installs, the churn label is
+  right for 68.7%, 90.4%, 97.2%, and 99.3% of labeled players with 3, 7, 14,
+  and 28 idle days (589 on a break at 3 days); the churn model's AUC is
+  0.718 against the label and 0.568 against who truly quits by day 21; for
+  easier levels the driver model predicts -0.10 days played and the truth is
+  -0.07, for harder levels +0.05 and -0.07; two weeks of start boosters cost
+  0.64 days a player in the pilot, +0.80 for players who would quit from
+  frustration and -1.83 for boredom; and offered to 250 players by each
+  rule, every rule loses days, the uplift rule least of the model-based ones
+  (-0.14), because the pilot is too small. With 100,000 installs the uplift
+  rule gains (+0.26). With free refills as the offer, the uplift rule gains
+  +0.19 days a player even at 20,000.
+- **`try 15`** (about three minutes): on 20,000 installs with 40 of each
+  kind of bad actor, four segments (about 42% regulars, 33% quick leavers
+  who were winning, 21% quick leavers who were stuck, and 5% spenders with
+  98% of revenue) that explain 19% of the variance in skill and 1% in
+  patience; the autoencoder's worst 1% catches all 40 bots, 39 of 40 double
+  grants, and 4 of 40 tampered clients; the ledger catches 39 double grants,
+  the speed check 40 bots, and replay 299 of 299 tampered wins, all with no
+  fair players flagged.
+- **`try 16`** (about three minutes the first time, which simulates
+  `lake_ch16/`; under a minute after): 58 features from six events before
+  the daily reward ships, 64 after; churn AUC 0.757 without the six new
+  features and 0.820 with them; seven hand-built features reach 0.743; the
+  leak's offline AUC 0.983 against 0.819 live; 4,233 first-purchase scores
+  published to the game server.
+- **`try 17`** (about nine minutes): 20,000 installs simulated twelve ways
   in memory; the level 12 experiment (three more moves) against its true
-  effect, A/A tests with and without daily peeking, a staged rollout's
-  three estimates against the truth, the start booster's revenue test with
-  and without CUPED, the players a group needs to detect a 5% change in
-  each metric, and how often t-test and bootstrap intervals contain the
-  truth. The reference run (100,000 installs, about 16
-  minutes) finds attempts on level 12 down 7%, no detectable effect on the
-  golden metric, 30% of A/A tests significant at some daily look, and a
-  rollout effect of 28% by comparing groups and 20% by difference in
-  differences against a true 11%.
-- **`try 18`** (about two minutes): on 20,000 installs, 661,284 attempts
+  effect, A/A tests with and without daily peeking, a staged rollout's three
+  estimates against the truth, the start booster's revenue test with and
+  without CUPED, the players a group needs to detect a 5% change in each
+  metric, and how often t-test and bootstrap intervals contain the truth. At
+  20,000 installs: level 12 attempts -0.08 against a true -0.09, 26.4% of
+  A/A tests significant at some daily look, a rollout effect of 17.9% by
+  comparing groups and 6.5% by difference in differences against a true
+  10.8%, and CUPED landing on the true -$0.097. The reference run (100,000
+  installs, about 16 minutes) finds attempts on level 12 down 7%, no
+  detectable effect on the golden metric, 30% of A/A tests significant at
+  some daily look, and a rollout effect of 28% by comparing groups and 20%
+  by difference in differences against a true 11%.
+- **`try 18`** (about five minutes): on 20,000 installs, 661,284 attempts
   and a typical new player at skill 0.207; raw win rates overstate a new
-  player's chance by 7.2 points on levels 1 to 10 and 17.5 on 31 to 50;
-  rank correlation with the truth 0.921 raw, 0.940 Rasch, 0.948 Rasch
-  with practice; level 12 the 6th easiest; then 171 levels rated from
-  their starting boards, the evaluation function reaching 0.83 with the
-  power-up-only feature and islands taking 1.49x the moves it predicts
-  after the last step.
-- **`try 19`** (about two minutes): typical gap 12.0 standard errors with
+  player's chance by 7.2 points on levels 1 to 10 and 17.5 on 31 to 50; rank
+  correlation with the truth 0.921 raw, 0.940 Rasch, 0.948 Rasch with
+  practice; level 12 the 6th easiest; then 171 levels rated from their
+  starting boards, the evaluation function reaching 0.83 with the
+  power-up-only feature and islands taking 1.49x the moves it predicts after
+  the last step.
+- **`try 19`** (about five minutes): typical gap 12.0 standard errors with
   the default simulator and 1.1 after the fit; skill fit 0.192 against a
   real 0.190, boredom 7.1 against 8.0; the new creative predicted at 3.7%
   paying against 1.4% actual; the start booster's effect on days played
   -0.18 (default), +0.03 (calibrated), and -0.02 (real).
-- **`try 20`** (about two minutes): week-5 retention by first-week win
-  rate peaks at 27.6% in the 70s; the experiment's week 5 from 4.5% (6
-  fewer moves) to 12.4% (3 more) and revenue from $1.31 to $0.10; moves
-  added to levels 1 to 10 of +6, +5, +5, +6, +6, +3, +4, +4, -1, and +6;
-  days played +0.20 predicted, +0.16 with real boredom, +0.12 real; the
-  rule touches 6.6% of attempts.
-- **`try 21`** (about two minutes): every bot but search, 4 games a level
-  on the 50 shipped levels and 40 islands. Shipped levels won at the
-  limit: random about 25%, greedy and greedy + combos 100%, typical
-  player 53%, with the planner 62%; islands: greedy 46%, greedy + combos
-  + planner 62.5%, typical 7.5%, with the planner 13.8%. Rank
-  correlations this small a sample are noisy.
-- **`try 22`** (about five minutes; Ben's 27 playtest replays in
+- **`try 20`** (about five minutes): week-5 retention by first-week win rate
+  peaks at 27.6% in the 70s; the experiment's week 5 from 4.5% (6 fewer
+  moves) to 12.4% (3 more) and revenue from $1.31 to $0.10; moves added to
+  levels 1 to 10 of +6, +5, +5, +6, +6, +3, +4, +4, -1, and +6; days played
+  +0.08 predicted, +0.10 with real boredom, +0.12 real; the rule touches
+  6.6% of attempts and adds 0.16 days.
+- **`try 21`** (about five minutes): every bot but search, 4 games a level
+  on the 50 shipped levels and 40 islands. Shipped levels won at the limit:
+  random about 25%, greedy and greedy + combos 100%, typical player 53%,
+  with the planner 62%; islands: greedy 46%, greedy + combos + planner
+  62.5%, typical 7.5%, with the planner 13.8%. Rank correlations this small
+  a sample are noisy.
+- **`try 22`** (10 to 15 minutes; Ben's 27 playtest replays in
   `playtest/ch22/`): 515 positions; the person's moves matched top 1 by
-  random 7.0%, greedy 30.1% (top 3 63.3%), the typical player 11.6%,
-  greedy + planner 30.6%, search 15.1%, and the imitation model 30.3%
-  (top 3 57.7%); setup moves a game on the islands, the person
-  0.9, greedy 0.5, greedy + planner 1.1 (one bot seed a game).
-- **`try 23`** (about three and a half minutes): levels 51 to 53, a
-  smaller search (20 settings, 4 generations, 20 games a skill), 20,000
-  hidden installs. The loop generated 320 candidates, 210 passed the
-  rules, 24 reached the simulator, and all 3 levels passed the quality
-  check. Hidden players' win rates (target, loop, button): level 51 70.8%,
-  75.2%, 25.0%; level 52 70.9%, 67.8%, 5.2%; level 53 71.0%, 60.8%, 5.6%.
-  Average miss: loop 5.9 points, button 59.0. `--levels 51-55` makes more.
-- **`try 24`** (about five minutes; 20,000 hidden installs): revenue per
+  random 7.0%, greedy 30.1% (top 3 63.3%), the typical player 11.6%, greedy
+  + planner 30.6%, search 15.1%, and the imitation model 30.3% (top 3
+  57.7%); setup moves a game on the islands, the person 0.9, greedy 0.5,
+  greedy + planner 1.1 (one bot seed a game).
+- **`try 23`** (about ten minutes, plus `try 19` first if it hasn't run):
+  levels 51 to 53, a smaller search (20 settings, 4 generations, 20 games a
+  skill), 20,000 hidden installs, played with Chapter 19's calibrated
+  players. On the run behind this entry the loop generated 560 candidates,
+  344 passed the rules, 42 reached the simulator, and all 3 levels passed
+  the quality check. Hidden players' win rates (target, loop, button): level
+  51 69.2%, 74.0%, 25.0%; level 52 69.3%, 76.1%, 26.0%; level 53 69.4%,
+  65.7%, 13.2%. Average miss: loop 5.1 points, button 47.9. The exact
+  numbers depend on the calibration `try 19` produced. `--levels 51-55`
+  makes more.
+- **`try 24`** (10 to 15 minutes; 20,000 hidden installs): revenue per
   player over 30 days $0.53 as built and with lives on the server's clock;
-  median coins of week-4 players 680, 1,880, 3,280, and 6,320 on days 1,
-  7, 14, and 28; grinding at 10, 25, and 50 coins, revenue $0.47, $0.49,
-  and $0.48, week 5 9.1%, 10.3%, and 10.8% (11.3% without); two
-  currencies at refills of 250, 500, and 1,000, $0.45, $0.53, and $0.57
-  (week 5 about 11.3%), one currency $2.02, $2.33, and $2.71 (week 5
-  9.7%, 9.0%, and 7.4%); the out-of-moves offer $1.07 (taken 49.6%, won
-  46.2%), $1.53 and $0.83 at the pack settings either side; Chapter 20's
-  experiment at 6 fewer moves $1.23 without the offer and $2.72 with it;
-  the rewarded ad 0.40 views a player and purchases -$0.20.
-- **`try 27`** (about two minutes; Dec 23 cloud run): 20,000 simulated
+  median coins of week-4 players 680, 1,880, 3,280, and 6,320 on days 1, 7,
+  14, and 28; grinding at 10, 25, and 50 coins, revenue $0.47, $0.49, and
+  $0.48, week 5 9.1%, 10.3%, and 10.8% (11.3% without); two currencies at
+  refills of 250, 500, and 1,000, $0.45, $0.53, and $0.57 (week 5 about
+  11.3%), one currency $2.02, $2.33, and $2.71 (week 5 9.7%, 9.0%, and
+  7.4%); the out-of-moves offer $1.07 (taken 49.6%, won 46.2%), $1.53 and
+  $0.83 at the pack settings either side; Chapter 20's experiment at 6 fewer
+  moves $1.23 without the offer and $2.72 with it; the rewarded ad 0.40
+  views a player and purchases -$0.20.
+- **`try 27`** (four or five minutes): 20,000 simulated
   installs played for a year, then the walkthrough. True day-365 to day-30
   ratio 1.30; day-30 bias -30% single stage, -16% two stage; at day 365
   the two-stage model is -24% with per-campaign plateau curves and -1%
@@ -987,8 +1015,7 @@ house; 14,355 payers, 80% lapse; quarter one holdout -$0.45
 +$0.31 (se 0.30) against -$0.04; quarter three per targeted
 payer: everyone +$0.01, purchase model -$0.02, two stages
 -$0.01, uplift model +$0.19, response model +$0.31; refits: uplift
-model +$0.00 (-$0.24 to +$0.20), response model +$0.25. `try 25`
-runs 100,000 installs in about 4 minutes, with much noisier results.
+model +$0.00 (-$0.24 to +$0.20), response model +$0.25. `try 25` runs 100,000 installs in about eight minutes, with much noisier results.
 
 ## Chapter 26: Recommendations and Personalized Offers
 
@@ -1017,8 +1044,7 @@ decorations 82% of them; offline top 4: top sellers
 0.65 for the cosine; live revenue added a visitor: top
 sellers +$0.083, collaborative filtering
 +$0.159, two-tower +$0.221,
-ranked +$0.229. `try 26` runs 20,000 installs in about a
-minute in the cloud.
+ranked +$0.229. `try 26` runs 20,000 installs in two or three minutes; at that size the two-tower model's offline recall falls below the top sellers' (22% against 47% top 4) and the live gaps between recommenders narrow ($0.114 to $0.195 a visitor).
 
 ## Chapter 27: Predicting LTV
 
@@ -1091,8 +1117,7 @@ days -$3,344); with no waiting +$10,638; one weekend in four +$1,875.
 Club: 3,292 members of 10,229 eligible (32%); true lift +11% at 0.75 in
 log-odds (-20% with no leaning in, break-even between 0.5 and 0.75);
 members against non-members +77%, before and after -78%, against
-non-members' change +16%, LTV baseline +13%. `try 29` (20,000 installs)
-runs in under a minute.
+non-members' change +16%, LTV baseline +13%. `try 29` (20,000 installs) runs in about two minutes.
 
 ## Chapter 30: Red Alerts
 
@@ -1124,7 +1149,7 @@ joins the crash, sale, and tracking pages to one change each (builds 1.4.0, the 
 and the outage to none. The LTV model
 retrained on the lake: -30% at worst (day 61), -19% on the day of the fix,
 low until day 75 without quarantine and day 64 with it; a 42% overbid to
-hold bids. `try 30` (30,000 installs) runs in under a minute.
+hold bids. `try 30` (30,000 installs) runs in about a minute; at that size the LTV comparison is noisy (on one run, low until day 70 without quarantine and day 79 with it).
 
 ## Chapter 31: Building a Great Data Team
 
@@ -1144,7 +1169,7 @@ in `sim/gemsim/lake.py` and `server/gemserver/collector.py`,
 (daily, levels, installs, player_days), so all 10 metrics; end to end.
 `daily_reward_claimed`, logged in `sim/gemsim/lake.py`, 19,528 rows in
 bronze and silver, first on day 20, no gold table and no metric; stops
-after silver. `try 31` runs the same steps (`--events` traces your own).
+after silver. `try 31` runs the same steps in about four minutes, most of it simulating the lake (`--events` traces your own).
 
 ## Epilogue: Fifteen New Levels
 
@@ -1162,12 +1187,11 @@ The playtesting bot is Ch 21's planner at skill 0.7 (setup on), which wins
 200 games a level with no limit. About eight minutes. Expected (in
 `out/epilogue/levels.json`): all 15 pass; Medium (905 to 914) at 38% to
 42% for the bot, Hard (915 to 919) at 17% to 22%; 38 revisions in all.
-`try epilogue` runs the same checks with `--no-ship` (the shipped levels
-stay as they are), about eight minutes (498 s in the cloud, Dec 24).
+`try epilogue` runs the same checks with `--no-ship` (the shipped levels stay as they are), 15 to 20 minutes on a laptop.
 
 ## Scaling up
 
-The exercises above are sized to run in one to five minutes on a laptop,
+The exercises above are sized to run in one to fifteen minutes on a laptop,
 so you can change something and see the result right away. The chapters'
 own numbers come from larger runs, which give steadier results and take
 longer. To reproduce them, raise the sizes:

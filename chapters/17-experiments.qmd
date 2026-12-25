@@ -563,8 +563,6 @@ fifth of the players, which results become inconclusive? Then change
 `CLIENT["novelty"]` at the top of `code/ch17/experiments.py` to 0 and run
 it again. How much of the first week's effect was novelty?
 
-*Status: runs today with Docker, in about 4 minutes in the cloud.
-Tested with numpy 2.4.6, pandas 3.1.2, and scipy 1.17.1.*
 :::
 
 ## Conclusion

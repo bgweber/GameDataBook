@@ -395,8 +395,6 @@ traits, and what each check catches. Then change `K` at the top of
 merge or split. Or change the autoencoder's middle layer from 3 units to
 6. Does it then reproduce the bad actors too well to find them?
 
-*Status: runs today with Docker, in about a minute and a half in the
-cloud. Tested with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 :::
 
 ## Conclusion

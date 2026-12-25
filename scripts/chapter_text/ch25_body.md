@@ -337,7 +337,6 @@ the rules' standard errors grow about two and a half times, and their
 order can change from one seed to the next. To try your own offer, change the discount or its
 effect at the top of `code/ch25/propensity.py`.
 
-*Status: runs today with Docker, in about ⟪try_minutes⟫ minutes in the cloud.*
 :::
 
 ## Conclusion

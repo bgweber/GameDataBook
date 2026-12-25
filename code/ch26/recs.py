@@ -235,7 +235,14 @@ def main():
     t0 = time.time()
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.metrics import roc_auc_score
-    import two_tower as TT
+    try:
+        import two_tower as TT
+    except ModuleNotFoundError as e:
+        if e.name != "torch":
+            raise
+        sys.exit("Chapter 26's two-tower model needs PyTorch, which the tools image has. Without Docker, "
+                 "install the small CPU-only build:\n"
+                 "  pip install torch --index-url https://download.pytorch.org/whl/cpu")
 
     def say(msg):
         print(f"[{time.time() - t0:5.0f} s] {msg}", flush=True)

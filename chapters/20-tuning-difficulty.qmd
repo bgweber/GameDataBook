@@ -370,14 +370,11 @@ docker compose run --rm try 20 --target 0.7
 ```
 
 It runs the observational curve, the five-group experiment, the tuning, and
-the dynamic difficulty rule on 10,000 installs, in about 2
-minutes. It tunes with Chapter 19's calibrated simulator, so if you haven't
+the dynamic difficulty rule on 10,000 installs, in about five minutes. It tunes with Chapter 19's calibrated simulator, so if you haven't
 run `try 19`, it runs that first. Without `--target` it tunes to 80%. Try a high target such as 0.9
 and watch boredom quits, or change `DDA` in `code/ch20/tuning.py` to help
 players after two losses instead of three.
 
-*Status: runs today with Docker, in about 2 minutes in the
-cloud. Tested with numpy 2.4.6 and pandas 3.1.2 in the tools image.*
 :::
 
 ## Conclusion

@@ -1,6 +1,11 @@
 project:
   type: book
   output-dir: _book
+  # Copied to the site root as is, next to the sitemap.xml that Quarto
+  # writes from book.site-url.
+  resources:
+    - robots.txt
+
   # Turns the EPUB into a native ebook: part pages, contents, copyright page.
   post-render:
     - scripts/polish_epub.py
@@ -100,6 +105,8 @@ format:
     toc-depth: 2
     number-sections: true
     number-depth: 1
+    # Google Search Console verification tag, in every page's <head>.
+    include-in-header: styles/gsc-verification.html
 
   # --- 7" x 10" black-and-white print interior (Amazon KDP) ------------
   pdf:

@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 import pyarrow as pa
+import match3
 import pyarrow.dataset as ds
 
 from .identity import BROWSERS, Identity
@@ -22,7 +23,7 @@ from .play import COIN_PACKS, MAX_LIVES, STARTING_COINS
 
 SIM_START = datetime(2026, 1, 5, tzinfo=timezone.utc)   # a Monday
 APP_VERSION = "1.0.0"
-RULES_VERSION = 10
+RULES_VERSION = match3.RULES_VERSION   # the engine that played, one copy
 COUNTRIES = {1: ["US", "GB", "DE", "JP", "CA"], 2: ["BR", "MX", "PL", "ES"], 3: ["IN", "ID", "PH", "VN"]}
 LOCALES = {"US": "en-US", "GB": "en-GB", "DE": "de-DE", "JP": "ja-JP", "CA": "en-CA", "BR": "pt-BR",
            "MX": "es-MX", "PL": "pl-PL", "ES": "es-ES", "IN": "en-IN", "ID": "id-ID", "PH": "en-PH", "VN": "vi-VN"}

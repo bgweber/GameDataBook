@@ -457,19 +457,11 @@ docker compose run --rm try 10
 
 It uses the identity lake from @sec-identity, or simulates 5,000 people
 first. On that run, the SQL describes 15 jobs and 25 tables, 23 of them
-with player IDs. Nineteen of 20 checks pass, and the one that fails finds
-2,909 gameplay events sent after a withdrawal. The 50 deletion requests
-resolve to 57 installs, 18,425 bronze rows are deleted, the scan after
-the rebuild still finds 35 rows in the replay store, and the final scan
-is clean. Graded against the truth, 3 requests left 3 installs behind,
+with player IDs. Nineteen of 20 checks pass, and the one that fails finds 2,508 gameplay events sent after a withdrawal. The 50 deletion requests resolve to 61 installs, 18,618 bronze rows are deleted, the scan after the rebuild still finds 43 rows in the replay store, and the final scan
+is clean. Graded against the truth, 3 requests left 4 installs behind,
 and all 20 checks pass on the cleaned lake. Add `--stale-levels 40` to
-check against a level dictionary from an older build and watch 45.2% of
-attempts fail.
+check against a level dictionary from an older build and watch 46.0% of attempts fail.
 
-*Status: lineage, checks, and deletion work today on the simulator's
-events; `WALKTHROUGH.md` has the scripts one by one. The game server takes requests and queues them in this chapter's
-format; here the queue is made from the simulator's people. Tested with the
-tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2, sqlglot 30.41).*
 :::
 
 ## Conclusion

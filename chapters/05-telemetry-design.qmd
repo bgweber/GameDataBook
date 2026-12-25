@@ -338,7 +338,7 @@ layers of moss and two stones left.
   "account_id": null,
   "client_session_id": "97cdf5c4-c10a-4209-bafc-bcf9c47ab8aa",
   "app_version": "1.0.0",
-  "rules_version": 9,
+  "rules_version": 10,
   "platform": "android",
   "consent": {
     "analytics": true
@@ -738,13 +738,6 @@ add `--break`: it breaks a copy of one day's `level_end` events, with a
 missing `seq`, a result the contract doesn't list, and a field it doesn't
 have, and the validator reports each one.
 
-*Status: the contracts in `events/contracts/`, the validator, and the
-simulator's events work today. The contracts match what the web game does,
-but the game doesn't send events yet. The game server's collector
-(@sec-the-game-server) checks the simulated players' events against the
-same contracts on the way in. `WALKTHROUGH.md` has the scripts one by one, and
-DuckDB queries for sessions and `seq` gaps. Tested with the tools image
-(Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
 
 ## Conclusion

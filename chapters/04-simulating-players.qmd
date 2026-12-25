@@ -469,14 +469,11 @@ docker compose run --rm try 4
 
 It takes two or three minutes on a laptop. With 5,000 installs, the boosted
 trees overfit and score below logistic regression, the reverse of the
-100,000-install run behind this chapter. Add `--installs 20000`, which
-takes about ten minutes, and the boosted trees pull ahead against true
-quits.
+100,000-install run behind this chapter. Add `--installs 20000`, which takes about 15 minutes, and the boosted
+trees close most of the gap against true quits, 0.686 to logistic
+regression's 0.692. It takes the chapter's 100,000 installs for them to
+pull ahead.
 
-*Status: runs today with Docker. `WALKTHROUGH.md` has the chapter's other
-scripts, the results to expect, and how to scale up to the 100,000 installs
-behind the chapter's numbers. Tested with the tools image (Python 3.11,
-numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
 
 ## Conclusion

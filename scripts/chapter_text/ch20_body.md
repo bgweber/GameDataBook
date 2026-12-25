@@ -331,8 +331,6 @@ run `try 19`, it runs that first. Without `--target` it tunes to 80%. Try a high
 and watch boredom quits, or change `DDA` in `code/ch20/tuning.py` to help
 players after two losses instead of three.
 
-*Status: runs today with Docker, in about ⟪try_minutes⟫ minutes in the
-cloud. Tested with numpy 2.4.6 and pandas 3.1.2 in the tools image.*
 :::
 
 ## Conclusion

@@ -155,12 +155,10 @@ Play the new levels in the browser:
 docker compose up --build
 ```
 
-Then open `http://localhost:8080/?level=905`, or pick any of levels 905 to 919 from the list. To check and tune them again from the drafts, which takes about eight minutes:
+Then open `http://localhost:8080/?level=905`, or pick any of levels 905 to 919 from the list. To check and tune them again from the drafts, which takes about 15 to 20 minutes:
 
 ```bash
 docker compose run --rm try epilogue
 ```
-
-*Status: runs today on the engine's bots. Tested with the tools image (Python 3.11).*
 
 :::

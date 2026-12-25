@@ -206,9 +206,6 @@ It simulates a real population of 20,000 installs and fits the six settings with
 `code/ch19/calibrate.py` to a population of your own, or drop a statistic
 from `STATS`, and see which settings the fit can still recover.
 
-*Status: runs today with Docker, in about ⟪try_minutes⟫ minutes in the cloud.
-Tested with numpy 2.4.6, pandas 3.1.2, scipy 1.17.1, and scikit-learn
-1.9.1.*
 :::
 
 ## Conclusion

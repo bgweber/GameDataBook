@@ -424,19 +424,12 @@ docker compose run --rm try 9
 ```
 
 It uses the lake from @sec-the-lake, or builds one first. On 5,000
-installs, day 30 has a DAU of 827, ARPDAU of $0.042, and 10.9 level
-attempts per DAU; the walk adds up, and revenue matches the truth at
-$1,625.33. Session days again does best at picking out players still
+installs, day 30 has a DAU of 834, ARPDAU of $0.069, and 11.0 level attempts per DAU; the walk adds up, and revenue matches the truth at $2,170.34. Session days again does best at picking out players still
 playing at day 30. Then open `out/try/ch09/dashboard.html`. Add
 `--as-of 2026-01-20` to see the game earlier in its first month, or
 change a definition in `code/ch09/metrics.py` and run it again. The
 dashboard, the table by country, and the checks all change with it.
 
-*Status: the metrics, checks, and dashboard work today on the
-simulator's events; `WALKTHROUGH.md` has the scripts one by one. Gem Garden's
-dashboard doesn't draw the live ops calendar yet; @sec-live-ops describes
-the table it would read. Tested with the
-tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
 ## Conclusion

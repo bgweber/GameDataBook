@@ -517,19 +517,12 @@ docker compose run --rm try 8
 ```
 
 It uses the lake from @sec-simulating-players, or simulates one first.
-On 5,000 installs it finds every install, all 317,461 attempts, and
-$1,625.33 of revenue, matching the truth. On the messy copy, a table built
-from bronze would count 1.0% too many attempts, and closing each day at
-midnight undercounts DAU by 0.7% on average. Gold from the messy copy is
+On 5,000 installs it finds every install, all 324,396 attempts, and $2,170.34 of revenue, matching the truth. On the messy copy, a table built
+from bronze would count 1.0% too many attempts, and closing each day at midnight undercounts DAU by 0.8% on average. Gold from the messy copy is
 identical to gold from the clean lake. Then add `--offline 0.2`, so a
 fifth of sessions are played offline, and see how long a day takes to
 become final.
 
-*Status: the pipeline and the mess script work today, on the simulator's
-events; `WALKTHROUGH.md` has them one by one, with DuckDB queries to
-explore each layer. The game server's collector writes bronze in the same layout, and `code/ch08/pipeline.py lake_server`
-builds silver and gold from it. Tested with the
-tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
 ## Conclusion

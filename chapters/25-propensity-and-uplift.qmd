@@ -426,13 +426,11 @@ docker compose run --rm try 25
 ```
 
 It runs the buy-or-build backtest and the three quarters of offers on
-100,000 installs, and prints each rule's incremental revenue against
-the truth, in about 4 minutes. With a sixth of the payers,
+100,000 installs, and prints each rule's incremental revenue against the truth, in about eight minutes. With a sixth of the payers,
 the rules' standard errors grow about two and a half times, and their
 order can change from one seed to the next. To try your own offer, change the discount or its
 effect at the top of `code/ch25/propensity.py`.
 
-*Status: runs today with Docker, in about 4 minutes in the cloud.*
 :::
 
 ## Conclusion

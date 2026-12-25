@@ -17,7 +17,30 @@ players who play it, and do the work of a game data team on the data it
 produces, from the first event the game logs, through the pipeline and the
 dashboard, to the models, experiments, and alerts that run a live game.
 
+## The Book and Its Repository
+
+This book comes with a repository, and the two are one project. The
+chapters explain the methods, and the repository at
+<https://github.com/bgweber/GameDataBook> is a working reference
+implementation of everything they describe: a game data team's whole
+stack, built for one game. It holds the Rust engine and the browser game,
+a player simulator that keeps the truth about every player it creates, a
+game server, a lake with its pipeline and dashboard, and the bots, models,
+experiments, and alerts from every part of the book. Every number and
+figure about Gem Garden comes from a script in it, and every chapter's Try
+it is one command that runs there.
+
+The repository is also where the book is meant to be changed. Every
+assumption behind the simulated players is a setting you can edit, from
+how they spend and quit to how often they reinstall, so you can see which
+results hold up when the world changes and which don't. You can redesign a
+level, break a rule, or add an event and follow it to the dashboard.
+Libraries and tools will change faster than the problems this book covers,
+and a working system you can rerun keeps its value after the tools in it
+have moved on.
+
 ## What You Will Learn
+
 
 You'll learn the methods game data teams use, and you'll build the systems
 around them. The book follows a game from its first build to a live

@@ -464,18 +464,12 @@ ID, by the map, and by true person:
 docker compose run --rm try 6
 ```
 
-It takes two or three minutes. Then add `--identity-scale 2`, which doubles
+It takes three or four minutes. Then add `--identity-scale 2`, which doubles
 the reinstall, browser, and storage-reset rates, and see how far
 install-level D30 drifts and how much the map gets back. In the web game,
 sign in with one dev account, clear the site's data, and sign in again. The
 browser ID changes, and the account stays.
 
-*Status: the simulator's identity layer, the identity map, and the
-measurements work today, on a separate run, so the main lake behind
-@sec-simulating-players and @sec-telemetry-design still has one install
-per person. The chapter's numbers come from 30,000 people, and
-`WALKTHROUGH.md` shows how to scale up to them. The game server keeps the account links. Tested with the tools
-image (Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
 
 ## Conclusion

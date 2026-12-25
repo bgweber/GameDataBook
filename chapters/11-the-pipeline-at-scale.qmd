@@ -494,10 +494,6 @@ become a test, delete `storm` from the `result` values in
 test on `level_end` fails and names the column. Put the value back
 afterward.
 
-*Status: runs today with Docker. The first run after this
-change needs `docker compose build` to add dbt to the tools image. Tested
-with dbt-core 1.12.8, dbt-duckdb 1.12.0, and DuckDB 2.0.1, in about
-a minute and a half in the cloud.*
 :::
 
 ## Conclusion

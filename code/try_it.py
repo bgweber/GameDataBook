@@ -361,7 +361,8 @@ def ch09(a) -> None:
         print(f"    {g['labels'][k]:16s} {r3(v)}")
     extra = ["--as-of", a.as_of] if a.as_of else []
     check(run(PY, "code/ch09/dashboard.py", "lake", *extra))
-    print("The dashboard is out/try/ch09/dashboard.html: open it in a browser.")
+    when = f", as of {a.as_of}," if a.as_of else ""
+    print(f"The dashboard{when} is out/try/ch09/dashboard.html: open it in a browser.")
 
 
 # Chapter 10: lineage from the SQL, checks between layers, and deletion requests carried through.
@@ -443,8 +444,14 @@ def ch11(a) -> None:
     d = json.loads((OUT / "ch11" / "dbt_lake_messy.json").read_text())
     for r in d["runs"]:
         failed = f", FAILED: {', '.join(r['failed'])}" if r["failed"] else ""
+        if r.get("skipped"):
+            failed += f", {r['skipped']} skipped downstream"
         print(f"  {r['kind']:<11} through {r['through']}: {r['models']} models, {r['tests']} tests"
               f"{failed} ({r['seconds']:.0f} s)")
+    if d.get("stopped"):
+        print("  a test failed, so dbt skipped the models downstream of it; the test names the column.\n"
+              "  Put the contract back and run this again for the rest.")
+        return
     diff = {k: v for k, v in d["gold_vs_scripts"].items() if v.get("only_dbt") or v.get("only_scripts")}
     print("  gold and silver match Chapter 8 and 9's scripts row for row" if not diff
           else f"  tables that differ from the scripts: {diff}")
@@ -476,8 +483,8 @@ def ch11(a) -> None:
 def ch14(a) -> None:
     n = a.installs if a.installs != 5000 else 20000
     print(f"Simulating {n:,} installs four ways, in memory: as they are, with easier and harder "
-          "levels, and with and without two weeks of start boosters from day 7 "
-          "(about 3 minutes)...", flush=True)
+          "levels, and with and without the offer, `OFFER` in code/ch14/retention.py "
+          "(several minutes)...", flush=True)
     check(run(PY, "code/ch14/retention.py", "--installs", str(n), "--out", "retention_try.json"))
     r = json.loads((OUT / "ch14" / "retention_try.json").read_text())
     for row in r["labels"]:
@@ -491,7 +498,7 @@ def ch14(a) -> None:
         print(f"  {k} levels: the driver model predicts {arms[k]['model_says']:+.2f} days played, "
               f"the truth is {arms[k]['true_change']:+.2f}")
     t = r["targeting"]
-    print(f"  start boosters for two weeks, pilot effect {t['pilot_effect_days']:+.2f} days a player; "
+    print(f"  the offer, pilot effect {t['pilot_effect_days']:+.2f} days a player; "
           f"by why players quit: " + ", ".join(f"{k} {v['extra_days']:+.2f}" for k, v in t["by_reason"].items()))
     for name, v in t["rules"].items():
         print(f"  offer to {name}: {v['extra_days_per_player']:+.2f} days a player, "
@@ -528,7 +535,7 @@ def ch15(a) -> None:
 # the point-in-time leak, and scores published to the game server.
 def ch16(a) -> None:
     print("Generating features from the event contracts on a 20,000-install lake with a daily reward "
-          "shipped on day 20 (it's simulated the first time, about a minute)...", flush=True)
+          "shipped on day 20 (it's simulated the first time, a few minutes)...", flush=True)
     check(run(PY, "code/ch16/features.py"))
     r = json.loads((OUT / "ch16" / "features.json").read_text())
     for day, v in r["snapshots"].items():
@@ -598,7 +605,7 @@ def ch18(a) -> None:
 # tests with and without peeking, a staged rollout, and a revenue test.
 def ch17(a) -> None:
     n = a.installs if a.installs != 5000 else 20000
-    print(f"Simulating {n:,} installs ten ways in memory (about three minutes)...", flush=True)
+    print(f"Simulating {n:,} installs ten ways in memory (several minutes)...", flush=True)
     check(run(PY, "code/ch17/experiments.py", "--installs", str(n), "--out", "experiments_try.json"))
     r = json.loads((OUT / "ch17" / "experiments_try.json").read_text())
     L = r["level12"]
@@ -695,7 +702,7 @@ def ch13(a) -> None:
 def ch27(a) -> None:
     n = a.installs if a.installs != 5000 else 20000
     print(f"Simulating {n:,} Gem Garden installs for a year each and running the "
-          "LTV walkthrough, about two minutes...", flush=True)
+          "LTV walkthrough, a few minutes...", flush=True)
     check(run(PY, "code/ch27/ltv.py", "--installs", str(n), "--out", "ltv_try.json"))
     r = json.loads((OUT / "ch27" / "ltv_try.json").read_text())
     b = r["bias"]
@@ -713,10 +720,37 @@ def ch27(a) -> None:
 def ch28(a) -> None:
     n = a.installs if a.installs != 5000 else 20000
     print(f"Simulating {n:,} Gem Garden installs, fitting the LTV model, then postbacks, a geo test, "
-          "and yield curves, about two minutes...", flush=True)
+          "and yield curves, a few minutes...", flush=True)
     check(run(PY, "code/ch27/ltv.py", "--installs", str(n), "--out", "ltv_try.json"))
-    check(run(PY, "code/ch28/ua.py", "--installs", str(n), "--ltv", "ltv_try.json", "--out", "ua_try.json",
-              quiet=False))
+    check(run(PY, "code/ch28/ua.py", "--installs", str(n), "--ltv", "ltv_try.json", "--out", "ua_try.json"))
+    r = json.loads((OUT / "ch28" / "ua_try.json").read_text())
+    m, inc, y = r["measurement"], r["incrementality"], r["yield"]
+    lv = m["rev_exp"]["levels"]
+    nets = len(m["truth"])
+    print(f"  iOS postbacks for {m['ios_installs']:,} installs, {m['opt_in']:.0%} opted in to tracking: "
+          f"{m['share_true_spenders_by_d2']:.0%} of eventual spenders paid in the {m['window_days']}-day window; "
+          + ", ".join(f"{share:.0%} {level}" for level, share in lv.items()) + " values")
+    print(f"  each way of valuing a campaign, against true LTV ({nets} campaigns, "
+          f"{m['true_calls_profitable']} truly profitable):")
+    names = {"opted_in_only": "opted-in players only", "rev_linear": "two-day revenue, $1 steps",
+             "rev_exp": "two-day revenue, exponential", "rev_exp_cal": "  + calibrated on opted-in",
+             "pltv_exp": "predicted LTV, exponential", "pltv_exp_cal": "  + calibrated on opted-in"}
+    for k, label in names.items():
+        g = m[k]
+        print(f"    {label:32s} mean error {g['mean_abs_err']:.0%}, calls right {g['calls_right']} of {nets}")
+    print(f"  geo holdout tests, incremental ROAS (truth, then {inc['designs']['short']['weeks']} weeks with "
+          f"{inc['designs']['short']['holdout']:.0%} held out, then {inc['designs']['long']['weeks']} weeks with "
+          f"{inc['designs']['long']['holdout']:.0%}):")
+    for net, v in inc.items():
+        if net == "designs":
+            continue
+        s, l = v["short"], v["long"]
+        print(f"    {net:7s} attributed {v['roas_attributed']:.2f}, true {v['roas_incremental']:.2f}; "
+              f"short {s['estimate']:.2f} ({s['ci'][0]:+.2f} to {s['ci'][1]:+.2f}), "
+              f"long {l['estimate']:.2f} ({l['ci'][0]:+.2f} to {l['ci'][1]:+.2f})")
+    print(f"  yield curves from {y['weeks']} weeks of spend: {y['viable']} of {len(y['nets'])} networks get a "
+          f"usable fit; weekly profit at today's spend {y['profit']['current']:+,.2f}, "
+          f"at the best split {y['profit']['best']:+,.2f}")
 
 
 
@@ -807,7 +841,7 @@ def ch20(a) -> None:
     n = a.installs if a.installs != 5000 else 10000
     print(f"Tuning Gem Garden's difficulty on {n:,} installs: the observed curve, a five-group "
           f"experiment on move limits, levels 1 to 10 tuned to {a.target:.0%}, and a rule for stuck "
-          "players (about three minutes)...", flush=True)
+          "players (a few minutes)...", flush=True)
     cal = OUT / "ch19" / "calibrate.json"
     if not cal.exists():
         cal = OUT / "ch19" / "calibrate_try.json"
@@ -879,7 +913,13 @@ def ch23(a) -> None:
     n = a.installs if a.installs != 5000 else 20000
     print(f"Generating levels {a.levels} two ways and playing them with {n:,} hidden installs, "
           "a few minutes...", flush=True)
-    check(run(PY, "code/ch23/design_loop.py", "--levels", a.levels, "--installs", str(n),
+    cal = OUT / "ch19" / "calibrate.json"
+    if not cal.exists():
+        cal = OUT / "ch19" / "calibrate_try.json"
+    if not cal.exists():
+        print("  Chapter 23 plays its levels with Chapter 19's calibrated players; running try 19 first...", flush=True)
+        ch19(a)
+    check(run(PY, "code/ch23/design_loop.py", "--levels", a.levels, "--installs", str(n), "--calibrated", str(cal),
               "--pop", "20", "--gens", "4", "--curve-games", "20", "--final-games", "40",
               "--out", "design_loop_try.json"))
     r = json.loads((OUT / "ch23" / "design_loop_try.json").read_text())
@@ -939,7 +979,7 @@ def ch24(a) -> None:
 # model), graded against the truth.
 def ch25(a) -> None:
     n = a.installs if a.installs != 5000 else 100000
-    print(f"Running Gem Garden's offer targeting on {n:,} hidden installs, about four minutes...", flush=True)
+    print(f"Running Gem Garden's offer targeting on {n:,} hidden installs, several minutes...", flush=True)
     check(run(PY, "code/ch25/propensity.py", "--installs", str(n), "--out", "propensity_try.json"))
     r = json.loads((OUT / "ch25" / "propensity_try.json").read_text())
     f = r["first_purchase"]
@@ -986,6 +1026,31 @@ CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch
             27: ch27, 28: ch28, 29: ch29, 30: ch30, 31: ch31, "epilogue": epilogue}
 
 
+def check_engine_build() -> None:
+    """Stop with one clear line if the image's match3 package is older than engine/."""
+    built = pathlib.Path(os.environ.get("VIRTUAL_ENV", "/venv")) / "engine.fingerprint"
+    if not built.parent.exists():
+        return  # not in the tools image, so the package was built some other way
+    sys.path.insert(0, str(ROOT / "tools"))
+    from engine_fingerprint import fingerprint
+    if built.exists() and built.read_text().strip() == fingerprint(ROOT / "engine"):
+        return
+    print("The tools image was built from an older version of engine/ than the one in this folder.\n"
+          "Rebuild it, which takes a few minutes, and run this again:\n"
+          "  docker compose build try")
+    sys.exit(1)
+
+
+def check_sim_lock() -> None:
+    """Say so, once, if the simulator isn't the version the book's numbers came from."""
+    sys.path.insert(0, str(ROOT))
+    from sim.gemsim import lock
+    diff = lock.changed()
+    if diff:
+        print(f"Note: the simulator differs from version {lock.locked()['sim_version']}, the one the book's "
+              f"numbers come from ({', '.join(diff)} changed), so results may not match the book's.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
     ap.add_argument("chapter", type=lambda x: int(x) if x.isdigit() else x,
@@ -1018,6 +1083,8 @@ def main() -> None:
     ap.add_argument("--window-days", type=int, default=3,
                     help="Chapter 11: how many days back each incremental run reads (default 3)")
     a = ap.parse_args()
+    check_engine_build()
+    check_sim_lock()
     t = time.time()
     CHAPTERS[a.chapter](a)
     print(f"Done in {time.time() - t:.0f} s.")

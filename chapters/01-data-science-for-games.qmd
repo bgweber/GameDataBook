@@ -315,8 +315,7 @@ and sends no telemetry. The simulated players are the ones the game server
 serves and the pipeline measures. Events from the game server, the
 simulator, and the MMP land in a lake, next to truth tables that only the
 simulator can write, and everything after reads from there, from the
-dashboard to the models and settings that go back into the game. By the
-end, every box in it is something you've built and can run.
+dashboard to the models and settings that go back into the game. By the end, every box in it is something you've built and can run. Each one also has a home in the book's repository, from `engine/` and `web/` to `sim/`, `server/`, and `events/`, so the figure doubles as a map of the code.
 
 Simulated data has limits, and the book is honest about them. A simulator
 shows how a method works, not how large its gains will be in a real game.
@@ -457,12 +456,6 @@ docker compose run --rm try 1
 Write down three questions a designer might ask about these levels and
 which events would answer each one. Which can't be answered from the
 engine's events alone?
-
-*Status: runs today. The game needs only a browser; the command needs
-Docker and runs from the top of the repository folder. Its first run builds
-the book's tools image, which takes a few minutes once. The engine's events
-describe the board; the telemetry built on top of them, with player IDs,
-sessions, and timestamps, is designed in @sec-telemetry-design.*
 
 :::
 

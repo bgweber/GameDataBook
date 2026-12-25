@@ -393,16 +393,13 @@ docker compose run --rm try 16
 ```
 
 It simulates 20,000 installs with the daily reward shipping on day 20
-(about a minute, the first time only), then prints each snapshot's
+(about three minutes, the first time only), then prints each snapshot's
 features, the models' AUCs, the hand-built baseline, the features that
 matter most, the leak, and the published scores. To ship
 the daily reward later, change `RELEASE_DAY` at the top of
 `code/ch16/features.py` to 28, delete `lake_ch16/`, and run it again. How
 many days of a new event does a model need before it helps?
 
-*Status: runs today with Docker, in about a minute and a half in the
-cloud. Tested with numpy 2.4.6, pandas 3.1.2, duckdb 2.0.1, and
-scikit-learn 1.9.1.*
 :::
 
 ## Conclusion

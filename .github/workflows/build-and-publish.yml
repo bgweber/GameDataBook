@@ -36,8 +36,14 @@ jobs:
 
       - uses: quarto-dev/quarto-actions/setup@v2
 
+            # The book's numbers come from one locked version of the simulator
+      # (sim/LOCK.json); a change to it has to come with a new version.
+      - name: Check the simulator lock
+        run: python -m sim.gemsim.lock --check
+
       - name: Render HTML
         run: quarto render --to html
+
 
       # The companion game, published with the book at /play/
       # (https://bgweber.github.io/GameDataBook/play/). The public build

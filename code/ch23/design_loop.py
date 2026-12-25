@@ -414,6 +414,8 @@ def main():
     ap.add_argument("--curve-games", type=int, default=CURVE_GAMES, help="games a skill for the prediction")
     ap.add_argument("--workers", type=int, default=max(1, mp.cpu_count()))
     ap.add_argument("--out", default="design_loop.json")
+    ap.add_argument("--calibrated", default=str(ROOT / "out" / "ch19" / "calibrate.json"),
+                    help="Chapter 19's fit of the simulator to the hidden players")
     a = ap.parse_args()
     POP, GENS, CURVE_GAMES = a.pop, a.gens, a.curve_games
     lo, hi = (int(x) for x in a.levels.split("-"))
@@ -422,7 +424,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
     lv = load_levels(HERE.parent / "data" / "skill_rates.csv", HERE.parent / "data" / "levels.csv")
-    cal = json.loads((ROOT / "out" / "ch19" / "calibrate.json").read_text())
+    cal = json.loads(pathlib.Path(a.calibrated).read_text())
     fit = np.array([p["fit"] for p in cal["params"]])
     real = C.REAL
     shipped = shipped_levels()

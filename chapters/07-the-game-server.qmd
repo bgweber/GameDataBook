@@ -465,11 +465,6 @@ each group instead of 10%, and run it again. Before you look, guess which
 numbers will move and by how much. The exposures should, and the ledger's
 grade shouldn't.
 
-*Status: the server, its replay, and the flood work today, on the
-simulator's players; `WALKTHROUGH.md` has the scripts one by one, and
-`server/check.py` tests the routes the replay doesn't use. The web game
-doesn't send events to the server, by design. Tested with the tools image
-(Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
 ## Conclusion

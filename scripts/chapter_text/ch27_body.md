@@ -768,12 +768,6 @@ loss, and check its calibration at day 30. Build the features from the
 first three days instead of seven, and see how much the campaign ranking
 suffers for acting four days earlier.
 
-*Status: runs today on simulated Gem Garden players, about ⟪try_minutes⟫
-minutes. The chapter's numbers come from 200,000 installs (`python
-code/ch27/simdata.py`, about ⟪ref_minutes⟫ minutes on two cores, then
-`python code/ch27/ltv.py`). Tested with the tools image (Python 3.11, LightGBM 4.7.0,
-shap 0.51.0, lifetimes 0.11.3).*
-
 :::
 
 ## Conclusion
