@@ -1,12 +1,33 @@
-"""Run chapter 27's LTV pipeline end to end and write results and figures.
+"""Chapter 27: predicting LTV, on the simulator, graded against the
+simulator's truth.
 
-    cd code/ltv && python run_all.py
+    python code/ch27/simdata.py --part 0 &   # optional: simulate in halves (about 8 minutes on two cores)
+    python code/ch27/simdata.py --part 1
+    python code/ch27/ltv.py                  # the reference run
+    python code/ch27/ltv.py --installs 20000 --out ltv_try.json   # try 27
+    python scripts/figures/ch27_figures.py   # redraws the chapter's figures
 
-Writes out/ltv/results.json (the numbers quoted in the chapter) and the
-figures in assets/. The data comes from Gem Garden's simulator
-(simdata.py): 200,000 installs over 150 days, each played for a year.
+The data comes from Gem Garden's simulator (simdata.py): Chapter 19's
+hidden players install over 150 days from 12 paid campaigns and organic,
+and each plays a full year. The studio's view is the first seven days of
+each install; the truth is each install's expected net revenue by day 30
+and day 365. The modules:
 
-    python run_all.py --installs 20000   # a quick pilot in out/ltv/pilot
+- simdata.py: the simulated installs, with costs per install and campaign
+  shares as assumptions, cached in out/ch27/sim_<installs>_<seed>/.
+- features.py: one row per install from the first seven days, labels that
+  respect what has been observed by "today," and the pooled cohort curve.
+- models.py: the BG/NBD and Gamma-Gamma baseline, single-stage LightGBM
+  (Tweedie), two-stage LightGBM (spend probability times a capped, scaled
+  amount), and cohort-curve extrapolation from day 30 to day 365.
+- ltv.py (this file): the time-based split, training, scoring, grading
+  against the truth, SHAP values, the bootstrap of cohort size, and the
+  campaign ROAS table.
+
+Results go to out/ch27/ltv.json (or --out), and the tables the figures and
+Chapter 28 read go to a folder of the same name (out/ch27/ltv/). Every
+number quoted in the chapter comes from ltv.json with the default seed
+(27), through scripts/chapter_text/fill27.py.
 """
 from __future__ import annotations
 
@@ -23,7 +44,7 @@ from features import build_table, cohort_curve
 import simdata
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "out" / "ltv"
+OUT = ROOT / "out" / "ch27"
 TODAY = 150                # the day the models are trained
 TRAIN = (0, 80)            # install days used for training
 VALID = (80, 90)           # early stopping
@@ -35,11 +56,9 @@ def split(t, lo, hi):
     return t[(t.install_day >= lo) & (t.install_day < hi)].copy()
 
 
-def main(n=200_000):
-    global OUT
-    if n != 200_000:
-        OUT = OUT / "pilot"
-    OUT.mkdir(parents=True, exist_ok=True)
+def main(n=200_000, out_name="ltv.json"):
+    ART = OUT / pathlib.Path(out_name).stem   # tables for the figures and Chapter 28
+    ART.mkdir(parents=True, exist_ok=True)
     data = simdata.generate(n)
     table = build_table(data, TODAY)
     train, valid = split(table, *TRAIN), split(table, *VALID)
@@ -137,7 +156,7 @@ def main(n=200_000):
     sv = shap.TreeExplainer(clf).shap_values(sample[m.FEATURES])
     sv = sv[1] if isinstance(sv, list) else sv
     svd = pd.DataFrame(sv, columns=m.FEATURES)
-    svd.to_parquet(OUT / "shap_clf.parquet")
+    svd.to_parquet(ART / "shap_clf.parquet")
     res["shap_rank"] = list(svd.abs().mean().sort_values(ascending=False).index)
     res["shap_mean_abs"] = svd.abs().mean().round(3).to_dict()
     xs = sample.reset_index(drop=True)
@@ -146,7 +165,7 @@ def main(n=200_000):
         res[f"shap_{f}_quintiles"] = {
             "x": xs.groupby(q)[f].mean().round(3).tolist(),
             "shap": svd[f].groupby(q).mean().round(3).tolist()}
-    sample[m.FEATURES].to_parquet(OUT / "shap_sample.parquet")
+    sample[m.FEATURES].to_parquet(ART / "shap_sample.parquet")
 
     # --- details the chapter quotes ----------------------------------------
     nonpay = t.spend_7 == 0
@@ -190,15 +209,38 @@ def main(n=200_000):
     res["wrong_calls_two"] = list(camp.index[(camp.roas_true >= 1) != (camp.roas_two >= 1)])
     res["wrong_calls_close"] = int(rep.loc[res["wrong_calls_two"], "close_call"].sum())
 
-    ua_report(scored).to_csv(OUT / "ua_report.csv")
-    scored.to_parquet(OUT / "scored.parquet")
-    curve.to_parquet(OUT / "curve.parquet")
-    camp.to_parquet(OUT / "campaigns.parquet")
-    single.save_model(OUT / "single.txt")
-    clf.save_model(OUT / "clf.txt")
-    amt.save_model(OUT / "amt.txt")
-    (OUT / "results.json").write_text(json.dumps(res, indent=2))
-    print(json.dumps(res, indent=2))
+    ua_report(scored).to_csv(ART / "ua_report.csv")
+    scored.to_parquet(ART / "scored.parquet")
+    curve.to_parquet(ART / "curve.parquet")
+    camp.to_parquet(ART / "campaigns.parquet")
+    single.save_model(ART / "single.txt")
+    clf.save_model(ART / "clf.txt")
+    amt.save_model(ART / "amt.txt")
+    # --- the year's true curve, the fits against it, and cohort size --------
+    tc = true_curve(data)
+    tc.to_parquet(ART / "true_curve.parquet")
+    res["fit30_d365"] = {k: round(float(m.fit_curve(curve, k, 30)(365)), 3)
+                         for k in ("power", "log", "plateau")}
+    res["true_curve"] = {str(a): round(float(tc.rev.iloc[a - 1]), 4) for a in (7, 30, 60, 90, 365)}
+    curves = bootstrap(scored)
+    res["bootstrap_curves"] = {c: {str(k): round(float(v), 4) for k, v in d.items()}
+                               for c, d in curves.items()}
+    res["bootstrap_median_err"] = {str(k): round(float(v), 3)
+                                   for k, v in curves["pred365_two"].items()}
+    res["wrong_calls"] = res["wrong_calls_two"]
+    (OUT / out_name).write_text(json.dumps(res, indent=2))
+    b, bc = res["bias"], res["bootstrap_median_err"]
+    print(f"{res['installs']:,} installs: true LTV ${res['true_ltv_d365']:.3f} by day 365, "
+          f"${res['true_ltv_d30']:.3f} by day 30 (ratio {res['true_ratio']})")
+    print(f"day-30 bias: single stage {res['bias_d30']['single']:+.1%}, two stage "
+          f"{res['bias_d30']['two']:+.1%}; spend AUC {res['clf_auc']}")
+    print(f"day-365 bias: BG/NBD {b['btyd']:+.0%}, single {b['single']:+.0%}, two stage with the "
+          f"power curve {b['power']:+.0%}, one plateau curve {b['pooled']:+.0%}, "
+          f"plateau curves by campaign {b['two']:+.0%}")
+    print(f"campaign calls right: {res['roas_decisions_agree']} of {res['campaigns']} "
+          f"(missed: {', '.join(res['wrong_calls']) or 'none'})")
+    print("bootstrap median error: " + ", ".join(f"{float(v):.0%} at {int(k):,}" for k, v in bc.items()))
+    print(f"Results in {(OUT / out_name).relative_to(ROOT)}, tables in {ART.relative_to(ROOT)}/")
 
 
 def ua_report(t, margin=0.15, min_installs=3000):
@@ -216,6 +258,33 @@ def ua_report(t, margin=0.15, min_installs=3000):
     return camp.round(2)
 
 
+def true_curve(data):
+    """Cumulative net revenue per install over a full year, from every
+    install's year in the simulator (the future the studio can't see)."""
+    daily = data["purchases"].groupby("day").net.sum().reindex(range(365), fill_value=0)
+    return pd.DataFrame({"age": np.arange(1, 366),
+                         "rev": daily.cumsum().values / len(data["installs"])})
+
+
+def bootstrap(t, sizes=(100, 300, 1000, 3000, 10000), reps=400):
+    """Median error of a cohort's mean predicted LTV against its realized
+    year, for random cohorts of each size."""
+    rng = np.random.default_rng(27)
+    out = {}
+    for col in ("pred365_single", "pred365_two"):
+        med = {}
+        for k in sizes:
+            errs = []
+            for _ in range(reps):
+                i = rng.choice(len(t), k, replace=False)
+                s = t.iloc[i]
+                with np.errstate(divide="ignore"):
+                    errs.append(abs(s[col].mean() / s.realized_d365.mean() - 1))
+            med[k] = float(np.median(errs))
+        out[col] = med
+    return out
+
+
 def recent_bias(t, col):
     r = t[t.install_day >= RECENT[0]]
     return r[col].mean() / r.true_ltv_d365.mean() - 1
@@ -224,4 +293,6 @@ def recent_bias(t, col):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--installs", type=int, default=200_000)
-    main(ap.parse_args().installs)
+    ap.add_argument("--out", default="ltv.json")
+    a = ap.parse_args()
+    main(a.installs, a.out)

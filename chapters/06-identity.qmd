@@ -33,7 +33,6 @@ another advantage. They were standardized across games, which suited
 portfolio-level modeling. As Zynga built layered tables on top of the raw
 ztrack events, joining the two sources got easier, but the coverage gap had
 already shaped years of work.
-
 The lesson I took from it is that identity is a design decision, made when
 the first event is logged, and that "who is a player" has more than one
 answer. 

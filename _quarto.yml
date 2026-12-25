@@ -134,7 +134,7 @@ format:
       - BoldItalicFont=*-BoldItalic
     sansfont: "TeX Gyre Heros"
     monofont: "DejaVu Sans Mono"
-    monofontoptions: [Scale=0.8]
+    monofontoptions: [Scale=0.8, HyphenChar=None]
     fontsize: 10pt
     linestretch: 1.06
     highlight-style: monochrome

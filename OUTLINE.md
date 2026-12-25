@@ -76,11 +76,11 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 
 ### Part VI: Running a Live Game
 
-29. **Live Ops.** How do you run events, seasons, sales and content updates, and know what they did?
+29. **Measuring Live Ops.** How do you run events, seasons, sales and content updates, and know what they did?
 30. **Red Alerts.** DAU just dropped. Is it real, where is it, and what caused it?
 31. **Building a Great Data Team.** How do you build the team that does the work in this book, and how does it turn findings into changes in the game? (Merged with Running the Analytics Function, Dec 23.)
 
-**Epilogue** (unnumbered, a few pages). What you built, what the simulator can't teach, and the live version.
+**Epilogue** (unnumbered, drafted Dec 24). Fifteen new levels, 905 to 919, written by a language model and tuned with the book's methods; what the loop can't do; where the field is heading; make it yours.
 
 **Appendices:** A. Glossary. B. Further reading, by part.
 
@@ -162,9 +162,9 @@ of posts, talks, papers and repositories, and where each chapter stands:
 | 26 | Recommendations and Personalized Offers | Strong | Drafted (Landmark and Riot; UGC decoration store; CF vs two-tower retrieval and ranking; offline vs live) |
 | 27 | Predicting LTV | Partial | Drafted (simulated players, Dec 23) |
 | 28 | User Acquisition and Attribution | Strong | Drafted |
-| 29 | Live Ops | Partial | Outline |
-| 30 | Red Alerts | Partial | Outline |
-| 31 | Building a Great Data Team | Strong | Outline |
+| 29 | Measuring Live Ops | Strong | Drafted |
+| 30 | Red Alerts | Strong | Drafted |
+| 31 | Building a Great Data Team | Strong | Drafted |
 
 *Strong*: directly builds on published work or shipped systems.
 *Partial*: earlier work covers part of it, with new methods or updated code

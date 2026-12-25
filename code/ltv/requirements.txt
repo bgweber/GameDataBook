@@ -1,9 +1,0 @@
-numpy
-pandas
-pyarrow
-scipy
-scikit-learn
-lightgbm
-shap
-lifetimes
-matplotlib

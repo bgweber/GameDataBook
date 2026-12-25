@@ -328,7 +328,8 @@ Pointers to the state of the art:
   Rasch model with practice here.[^c18-isaksen]
 
 @sec-playtesting-with-bots and @sec-bots-that-play-like-people build bots like these
-for Gem Garden.
+for Gem Garden. The first builds a search-based planner, and the second
+fits bots to my own playtest games.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Measure every level's difficulty three ways and grade each against the
@@ -367,7 +368,6 @@ practice ranked the levels best.
 Hard levels weren't the problem they look like. Gem Garden's hardest
 quarter cost a few more players and brought in about half the revenue,
 and King's level 65 tells the same story at scale.
-
 Next, we use these measurements to make the simulator's players behave
 more like real ones.
 

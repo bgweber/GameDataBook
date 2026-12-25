@@ -1,6 +1,6 @@
 """Chapter 28: user acquisition and attribution, graded against the truth.
 
-Reads Chapter 27's simulated installs (code/ltv/simdata.py, 200,000
+Reads Chapter 27's simulated installs (code/ch27/simdata.py, 200,000
 installs over 150 days from 12 paid campaigns and organic, each played for
 a year) and adds what a UA team sees on top of them:
 
@@ -21,10 +21,11 @@ a year) and adds what a UA team sees on top of them:
 Everything marked ASSUMPTION is made up for the chapter; the text names
 each one.
 
-    python code/ltv/simdata.py            # Chapter 27's installs (cached)
-    python code/ltv/run_all.py            # Chapter 27's models (out/ltv/)
+    python code/ch27/simdata.py           # Chapter 27's installs (cached)
+    python code/ch27/ltv.py               # Chapter 27's models (out/ch27/ltv.json)
     python code/ch28/ua.py                # writes out/ch28/ua.json
-    (with --installs 20000, both read and write the pilot run instead)
+    python code/ch27/ltv.py --installs 20000 --out ltv_try.json   # try 28
+    python code/ch28/ua.py --installs 20000 --ltv ltv_try.json --out ua_try.json
 """
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ from scipy.optimize import brentq
 from scipy.stats import spearmanr
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "code" / "ltv"))
+sys.path.insert(0, str(ROOT / "code" / "ch27"))
 import features as F  # noqa: E402
 import models as M  # noqa: E402
 import simdata  # noqa: E402
@@ -80,7 +81,7 @@ CPI_SLOPE = 0.25
 WEEKS, SPEND_SD = 26, 0.4
 
 
-LTV_OUT = ROOT / "out" / "ltv"   # Chapter 27's results (out/ltv/pilot for a smaller run)
+LTV_OUT = ROOT / "out" / "ch27" / "ltv"   # Chapter 27's tables, beside its results (--ltv)
 
 
 def encode_exp(v):
@@ -183,7 +184,7 @@ def measurement(data, rng):
     old = inst.install_day < SCORE[0]
     seen_old = inst.device_id[old & inst.device_id.isin(seen_ids)]
     r30_2 = ratio_from(data, seen_old, 30, WINDOW)
-    c27 = json.loads((LTV_OUT / "results.json").read_text())
+    c27 = json.loads(LTV_OUT.with_suffix(".json").read_text())
     r365_30 = c27["ratios"]["plateau_90"]
     t["pltv"] = t.pred30_2d * r365_30
 
@@ -352,10 +353,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--installs", type=int, default=200_000)
     ap.add_argument("--out", default="ua.json")
+    ap.add_argument("--ltv", default="ltv.json", help="Chapter 27's results in out/ch27/")
     a = ap.parse_args()
     global LTV_OUT
-    if a.installs != 200_000:
-        LTV_OUT = LTV_OUT / "pilot"
+    LTV_OUT = LTV_OUT.parent / pathlib.Path(a.ltv).stem
     t0 = time.time()
     data = simdata.generate(a.installs)
     rng = np.random.default_rng(SEED)

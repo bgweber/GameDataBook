@@ -15,9 +15,8 @@ against it.
 **Play the game:** [Gem Garden in your browser](https://bgweber.github.io/GameDataBook/play/),
 with nothing to install.
 
-**Status:** work in progress. Chapters 1 to 28 are drafted, which
-covers Parts I to V. The other chapters are outlines
-with the sources each one will draw on. Read the draft at
+**Status:** a first draft of the whole book: Chapters 1 to 31 and the
+epilogue, which builds 15 new levels for the game (905 to 919). Read the draft at
 <https://bgweber.github.io/GameDataBook/>, or see [OUTLINE.md](OUTLINE.md)
 for the plan.
 
@@ -146,7 +145,8 @@ image pins the package versions the book's numbers come from
 results to expect.
 
 See [`engine/README.md`](engine/README.md) and
-[`web/README.md`](web/README.md) for working on the code.
+[`web/README.md`](web/README.md) for working on the code. Working with a
+coding agent? Point it at [`AGENTS.md`](AGENTS.md) first.
 
 ## Teaching with the book
 

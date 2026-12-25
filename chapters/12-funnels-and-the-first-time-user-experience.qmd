@@ -363,7 +363,6 @@ with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 A funnel is usually the first analysis a new game gets, and it says where players stop, not why. Gem Garden's first-week funnel, built from release telemetry, had its biggest drops where many players were leaving anyway. Splitting it by build and phone found a crash on level 3 that the total hid, and the contract's rule that every start has an end showed what it was.
 
 *Sunset Overdrive* asked a different question, whether new players learn what the game needs them to, and we measured it by the interactions players used, not by how far they got. In a Gem Garden playtest, almost every player combined power-ups by accident, so a threshold said everyone had learned. A rate per player picked out the ones who actually had.
-
 Next, we put
 telemetry together with surveys and playtests, and see what each kind of
 evidence adds to the others.

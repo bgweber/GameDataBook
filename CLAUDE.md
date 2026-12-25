@@ -77,16 +77,19 @@ reference for every style and build question).
 | Ch 17, Experiments | Drafted (Dec 19; Ben's questions answered) | Pincus at Stanford (2009) opening; GSN, Greer, the CUPED paper, Darley, Knopf for standard practice; Ben's stories: Twitch mobile web chat test (read-only chat, logged-out users, bucketing mismatch, logged groups, no shift), Twitch staged rollouts (Jan 2017 post, July 2017 overhaul), Zynga Poker 2014 overhaul and late-2021 Unity move, Chartboost champion and challenger (matched cohorts, standardized bootstrap, overwhelming support across apps); every number from `code/ch17/experiments.py` (simulator in memory, `out/ch17/experiments.json`); level 12 rates from `code/ch17/level12_moves.py`; figures from `ch17_figures.py`; `try 17` |
 | Ch 18, Measuring Difficulty | Drafted (Dec 20) | Crazy Cake Swap opening (Ben's account; no further CCS details), Ben's Tetris and Dataflow story, King's level 65; evaluation function built for Gem Garden (`code/ch18/evaluation.py`: 285 levels and variants incl. islands, five feature steps, ridge on log moves, grouped CV), plus `difficulty.py` (raw, Rasch, practice, hard vs bad). Body generated from `scripts/chapter_text/ch18_body.md` (`build.py 18`); `try 18` about 2 minutes |
 | Ch 19, Calibrating the Simulator | Drafted (Dec 20) | Ben's DSP p_spend calibration story (20-bucket curves, bots, creatives, champion and challenger); fits six trait settings to twelve telemetry statistics by simulated moments with a quadratic emulator (`code/ch19/calibrate.py`), grades recovery against a hidden population, p_spend calibration and a mismatched-creative shift, and predicts Ch 17's start booster. `make_players` takes `traits=` and `campaigns=` (defaults unchanged, checked by hash). Body generated from `scripts/chapter_text/ch19_body.md` (`build.py 19`); `try 19` about 2 minutes |
-| Ch 20, Tuning Difficulty | Drafted (Dec 21) | Ben's Sunset Overdrive mob-wave story (research team measured arena failure rates; Ben observed and helped compile the data; Insomniac's designers decided); Madden 40-60%; observed sweet spot vs a five-group move-limit experiment; levels 1 to 10 tuned to 80% with the calibrated simulator and graded on Ch 19's hidden players (boredom explains the miss); a +3-moves-after-3-losses rule; L4D's director (pacing, not difficulty), Hamlet, EA's seeds, Polymorph, Game Balance, *Train*. Numbers from `code/ch20/tuning.py` (`out/ch20/tuning.json`); move tables `sim/data/skill_rates_moves.csv`; simulator option `difficulty`; body from `scripts/chapter_text/ch20_body.md` (`build.py 20`); `try 20` about 2 minutes |
+| Ch 20, Tuning Difficulty | Drafted (Dec 21) | Ben's Sunset Overdrive mob-wave story (research team measured arena failure rates; Ben observed and helped compile the data; Insomniac's designers decided); Madden 40-60%; observed sweet spot vs a five-group move-limit experiment; levels 1 to 10 tuned to 80% with the calibrated simulator and graded on Ch 19's hidden players (boredom explains the miss); a +3-moves-after-3-losses rule; L4D's director (pacing, not difficulty), Hamlet, EA's seeds, Polymorph, Game Balance (Train removed, Ben, Dec 24). Numbers from `code/ch20/tuning.py` (`out/ch20/tuning.json`); move tables `sim/data/skill_rates_moves.csv`; simulator option `difficulty`; body from `scripts/chapter_text/ch20_body.md` (`build.py 20`); `try 20` about 2 minutes |
 | Ch 21, Playtesting with Bots | Drafted (Dec 21) | ChatGPT's move-limit session (read bot win rates as players'); Crazy Cake Swap's parity point (Ben's correction); a ladder of eight bots on 50 shipped levels and Ch 18's 40 islands; scoring a bot by rank agreement, not wins; the island deep dive and the new power-up planner (`setup`, blind lookahead) with board figures; which bot is right (setup share to measure in Ch 22); Monte Carlo search as the perfect-player ceiling. Numbers from `code/ch21/bots.py` (`out/ch21/bots.json`); body from `scripts/chapter_text/ch21_body.md` (`build.py 21`); `try 21` about 2 minutes |
 | Ch 22, Bots That Play Like People | Drafted (Dec 22), on Ben's 27-game playtest (replays in `playtest/ch22/`) | Ben's EISBot story (three papers: strategy prediction, particle model, learning from demonstration for GDA; expert A-tier-and-up training data; AIIDE 2010 73% and 48%); five ways others measure human-like play; a 27-game playtest on four islands (levels 901 to 904) and levels 1 to 10; move matching per bot, setup moves by one detector, an imitation model (conditional logit, leave one game out); what a simulator needs. Engine `move_options`; numbers from `code/ch22/humanlike.py` (`out/ch22/humanlike.json`); body from `scripts/chapter_text/ch22_body.md` (`build.py 22`); `try 22` about 5 minutes |
 | Ch 23, Generating Levels | Drafted (Dec 22) | Ben's ProMP (2010 Mario AI level generation track, won by one vote; six passes; didn't adapt) and Infinite Adaptive Mario (Sept 2010, adapted); the Applied AI team's neuroevolution funnel at Zynga (crossbred levels, hundreds of candidates, symmetry rules to under 100, simulated); Gem Garden's generator in six passes (engine `generate.rs`, Python `match3.generate_level`, `generate_hard`, `tune_moves`, the web game's Generate level button); the design loop (search with Ch 18's evaluation function, rules, bots, calibrated prediction with Ch 20's quality check); levels 51 to 70 made by the loop and by the button, graded on Ch 19's hidden players. Fig 23.1 is Ben's generated level, transcribed. Numbers from `code/ch23/design_loop.py` (`out/ch23/design_loop.json`); body from `scripts/chapter_text/ch23_body.md` (`build.py 23`); `try 23` about 4 minutes |
 | Ch 24, Economy Design | Drafted (Dec 22) | Ben's *Ascend: Hand of Kul* story (analyst who pulled the data showing items falling apart; Souls the one currency; perpetual beta; Destiny loot cave); sources and sinks (Unity, Lehdonvirta, *Game Balance*, Machinations); the simulator's `economy` option (server life clock, grinding, one currency, out-of-moves offer, rewarded ad); Ch 20's experiment with the offer; Empires & Puzzles passes (discussion); dated EU virtual-currency rules. Numbers from `code/ch24/economy.py` (`out/ch24/economy.json`); body from `scripts/chapter_text/ch24_body.md` (`build.py 24`); `try 24` about 5 minutes |
 | Ch 25, Propensity and Uplift | Drafted (Dec 23) | Ben's SOE buy-or-build story (Sonamine baseline, in-house first-purchase model won on backtest and AUC, Nick Lim's point; renewal offers by churn risk with a random holdout, then a response model, thresholds on each); AutoModel as the bridge; four groups (Radcliffe and Surry); the simulator's `discount` economy setting; three quarters (purchase model, random sample, uplift model) with two stage diagrams; paired runs graded seven targeting rules; uplift model refit on ten random halves; Wooga, Pixelberry, and Sifa cases. Numbers from `code/ch25/propensity.py` (`out/ch25/propensity.json`); body from `scripts/chapter_text/ch25_body.md` (`build.py 25`); `try 25` about 4 minutes |
 | Ch 26, Recommendations and Personalized Offers | Drafted (Dec 23) | Ben's Landmark story (UGC storefront, thousands of items, EQ Next; Mahout testbed, user-based CF, built into the server with the game team) and rebuild-today two-tower design (his intent-signals post), Chartboost's two-tower bid price predictor (hundreds of campaigns to dozens), Riot's Your Shop; the simulator's decoration store (`sim/gemsim/ugc_store.py`); top sellers, user-based CF, two-tower (PyTorch) with a ranking model; offline recall vs live test; dated pricing-law section (FTC Aug 2026, NY, CT, EU DFA). Numbers from `code/ch26/recs.py` (`out/ch26/recs.json`); body from `scripts/chapter_text/ch26_body.md` (`build.py 26`); `try 26` about two minutes |
-| Ch 27, Predicting LTV | Drafted on the simulator (Dec 23) | Ben's Zynga in-housing story (2019, instead of AlgoLift; owned end to end; won on backtests, closer to actuals; studio heads convinced); 200,000 simulated installs a year each (`code/ltv/simdata.py`); plateau curves by campaign; numbers from `out/ltv/results.json`; body from `scripts/chapter_text/ch27_body.md` (`build.py 27`); `try 27` about two minutes; see "Ch 27, Predicting LTV" below |
+| Ch 27, Predicting LTV | Drafted on the simulator (Dec 23) | Ben's Zynga in-housing story (2019, instead of AlgoLift; owned end to end; won on backtests, closer to actuals; studio heads convinced); 200,000 simulated installs a year each (`code/ch27/simdata.py`); plateau curves by campaign; numbers from `code/ch27/ltv.py` (`out/ch27/ltv.json`, tables in `out/ch27/ltv/`); figures from `ch27_figures.py`; body from `scripts/chapter_text/ch27_body.md` (`build.py 27`); `try 27` about two minutes; see "Ch 27, Predicting LTV" below |
 | Ch 28, User Acquisition and Attribution | Drafted on the simulator (Dec 23) | Ben's unshipped Zynga proposal (predicted LTV in a 6-bit exponential conversion value); yield curves as common practice; postbacks, geo holdout, and yield curves on Ch 27's installs (`code/ch28/ua.py`); numbers from `out/ch28/ua.json`; body from `scripts/chapter_text/ch28_body.md` (`build.py 28`); `try 28` about two minutes; see "Ch 28" below |
-| Ch 29 to 31 and the epilogue (Part VI) | Outlines | Coming soon callout, planning notes, Sources (Ben's work first); see the Part VI handoff below |
+| Ch 29, Measuring Live Ops | Drafted (Dec 24) | Ben's SOE Double Station Cash story (2013 to 2015: the layover after promotions, a regular cadence that trained players to wait) and his EA subscription analysis (2015 to 2016: 10% discount, the cannibalization concern, pre and post against an LTV model, about +15% LTV; the game isn't named); Steam's 2015 change, cooldowns, Haro, Nair; daylight saving time's 23-hour day; a double-coins weekend sale with players who wait (simulator `sale` with `horizon`); a 20% discount club graded three ways against paired runs; Empires & Puzzles, Brawl Stars, the EU DFA proposal. Numbers from `code/ch29/liveops.py` (`out/ch29/liveops.json`); body from `scripts/chapter_text/ch29_body.md` (`build.py 29`); `try 29` under a minute; see "Ch 29, Measuring Live Ops" below |
+| Ch 30, Red Alerts | Drafted on the simulator (Dec 24) | Ben's S2S click tracking story on an ad tech DSP (unnamed; 30% conversion drop, daily retrains learned it, overbids rose, an analyst's approval request caught it, revert a day later, lake quarantine about a week in); Cox's GDC Online 2011 levels; Zynga Poker's soccer false alarm; Riot, Roblox, and Bungie postmortems; Twitch five W's; 150,000 simulated installs, a quiet and an incident quarter (`code/ch30/redalerts.py`); see the Ch 30 log entry |
+| Ch 31, Building a Great Data Team | Drafted (Dec 24) | Theme: teams that can follow an event from the hook to the query. Ben's Daybreak embedded and central roles and four meetings (2015 talk), EA's two central teams (Marketing Intelligence under the CMO, EADP under the CTO; different identities; Battlefield 1 with JIRA as the interface; Databricks in hindsight), the Twitch mobile pod (about ten people, 2017) and the gap to production, Second Dinner (vendor numbers, attributed); a trace of `level_end` (end to end) and `daily_reward_claimed` (stops at silver) on a 5,000-install lake (`code/ch31/trace.py`, `out/ch31/trace.json`); see the Ch 31 log entry |
+| Epilogue | Drafted (Dec 24) | Ben's idea: the book's last output is 15 new levels (905 to 914 Medium at 40%, 915 to 919 Hard at 20%), written by Claude from briefs, checked by Ch 23's rules, tuned by Ch 21's planner at skill 0.7 (matched to Ben's 24 of 27 playtest wins), in the game after the islands; template-filled (`epilogue_body.md`, `fillepilogue.py`, `build.py epilogue`); figure `epilogue-levels` (six boards); see the Epilogue log entry |
 
 The game (Rust engine, web client, Docker) is built at rules v10. The player
 simulator (`sim/gemsim`) is built (Dec 14; see "Player simulator" below),
@@ -103,13 +106,13 @@ the chapter logs below it (Ch 25 to 28 are the newest), then the rest of
 the file. The Dec 20 handoff after this one is older but still describes
 the template workflow and the checks.
 
-- **Where things stand.** Chapters 1 to 28 are drafted, so Parts I to V
-  are done as first drafts. Part VI is outlines: Ch 29 Live Ops, Ch 30 Red
-  Alerts, Ch 31 Building a Great Data Team (merged from the old 31 and 32;
-  see "Part VI trimmed"), and the unnumbered `chapters/epilogue.qmd`. Each
-  has a "Coming soon" callout, planning notes in a hidden comment, and a
-  Sources list. The PDF renders to 336 pages with 0 leaked notes and no
-  overflow; the runts left are in tables, URLs, or Sources lists.
+- **Where things stand.** Chapters 1 to 31 are drafted, so Parts I to V
+  and Chs 29 to 31 (Dec 24) are done as first drafts. Ch 31 Building a
+  Great Data Team was merged from the old 31 and 32 (see "Part VI
+  trimmed"). The unnumbered epilogue is drafted too (Dec 24), so the
+  whole book is a first draft. The PDF renders to 356 pages with 0 leaked
+  notes and no overflow; the runts left are in tables, URLs, or Sources
+  lists.
 - **Git.** Ben commits everything himself, so the Dec 23 work may still be
   uncommitted when you start. Check with `git status` (read-only git is
   fine) and never run git commands that change the repo.
@@ -164,6 +167,37 @@ the template workflow and the checks.
   scikit-learn 1.9.1, SHAP 0.51.0, and PyTorch CPU (Ch 26). The engine's
   Python package builds with `cd engine/python && maturin develop
   --release`.
+- **Ben's dates (Dec 24):** SOE 2013 to 2015; EA 2015 to 2016. Ch 29's
+  other decisions are at the top of its planning notes.
+- **Ch 29 naming (Ben, Dec 24):** the anchor is told as a subscription
+  service at EA with a 10% discount; don't name the game anywhere in the
+  book or in the repo's notes, which are public.
+- **Ch 29's story (Ben, Dec 23 and 24).** The theme is cannibalization:
+  does a 10% discount make players spend less? Similar to SOE's (Ch 25),
+  but a standing opt-in discount, not a targeted offer; players who use it
+  have higher LTV (+15%). An incrementality analysis at EA: would a
+  subscription's discount on in-game purchases make subscribers spend
+  less? Ben found that
+  subscribers who used the discount spent more than they would have
+  without it, over years of data, against an LTV model's expected spend,
+  because engaged players opt in and would outspend non-subscribers
+      anyway. Method: a pre and post analysis; the self-selected players
+  spent more over their lifetime after opting in, leaning into the
+  discount the way people chase credit card rewards (Ben, Dec 23).
+  Details and the open questions are in Ch 29's planning notes.
+  Ch 30 gets an ad tech story (details to come).
+- **Part VI simulator scope (Ben, Dec 23: "do b for both chapters").**
+  Ch 29: flash sales only (`economy["sale"]`, with players who learn to
+  wait); no content-cadence release schedule. Ch 30: real behavioral
+  incidents (Ch 12's `crash`, a misconfigured sale, and the new `outage`
+  option); no injected tracking bugs. Both options are in
+  `sim/gemsim/play.py` (Dec 23), off by default; 1,500 players at seed 4
+  hash identically to the old code (`a396aa7bb027c6fb`), so Ch 1 to 28
+  keep their numbers. A first smoke run (1,500 players, 60 days): a
+  half-price sale every 7 days for 2 days with `shift` 1.0 lifts revenue
+  sharply; `wait` 1.5 barely moved it at that size, so tune the settings
+  at chapter scale. An outage skips draws for the players it hits, so
+  compare outage runs on large samples or by paired players.
 - **Threads to carry into Part VI.** Part V's intro names two: when to
   build your own model instead of a vendor's, and keeping a randomized
   test beside every model (a random sample, a live test, a geo holdout).
@@ -403,6 +437,21 @@ code changes. Both chapters now run 10 pages.
 
 ### Ch 27, Predicting LTV (Dec 23, 2026)
 
+- **Ch 27 brought to the Ch 20 to 28 conventions (Ben, Dec 23: "it was
+  drafted out of order").** Code in `code/ch27/` (`ltv.py` writes every
+  number to `out/ch27/ltv.json`, including the true curve, the fits, the
+  bootstrap, and the wrong calls the old `figures.py` used to add; about
+  15 seconds after the cached simulation); `ltv.py` and `try 27` print
+  short summaries; figures restyled to the later chapters' style (10 pt,
+  no in-figure titles since the captions carry them, 3.4 to 3.8 inch
+  heights, the note naming `code/ch27/simdata.py`); one-sentence
+  paragraphs and comma-heavy sentences fixed in the template. The
+  reference rebuild matched the old text except those edits. Render:
+  336 pages, no leaks, no runts or overflow in Ch 27.
+- **Ch 27 stays the longest chapter (Ben, Dec 23: "its my magnum opus").**
+  Don't trim it for length or flatten its subsections to match the others.
+
+
 - **Ben (Dec 23):** never say a second version is still in use; say he
   led the initial effort to bring it in house and it has been iterated on
   and improved since. No mention of zLift anywhere in the book.
@@ -421,7 +470,7 @@ code changes. Both chapters now run 10 pages.
   Adoption (Ben, Dec 23): part of a larger effort to make performance
   marketing data driven; "the data spoke for itself" and drove adoption.
   Don't mention Zynga's executives or a gut-to-data culture change.
-- **Data (`code/ltv/simdata.py`):** Ch 19's REAL traits, 200,000 installs
+- **Data (`code/ch27/simdata.py`):** Ch 19's REAL traits, 200,000 installs
   over 150 days, 25% organic and 12 paid campaigns (5 networks + social, x
   iOS/Android, intent shifts +0.10 to -0.45), economy regen "always", a
   year each; truth = mean of the studio's run and 4 reruns from day 7
@@ -444,6 +493,128 @@ code changes. Both chapters now run 10 pages.
   and the rest (nonpayer plateau ratio 2.37 against a true 1.77; deciles
   closer, campaigns worse); left as a Try it exercise.
 - `standin.py` was deleted (Dec 23); the simulator replaced it.
+
+### Epilogue (Dec 24, 2026)
+
+Ben's plan: build new levels as the book's output, using the PCG and
+tuning chapters, with an LLM (not ProMP) and unique levels. He asked for
+targets of 40% (named Medium, 905 to 914) and 20% (Hard, 915 to 919),
+lots of revision and tuning, no timeline figure, and no Train. Ben first
+said "trained on my gameplay", then asked for automated playtesting, not
+move-by-move prediction, with reasonable sim time: the playtesting bot is
+Ch 21's planner at skill 0.7, chosen only because its win rate on his 27
+playtest games (88.5%) matches his (88.9%). `code/epilogue/levels.py`
+runs Ch 23's checks (load, mirrored, half playable, three goals, a goal
+for every piece, 25% novelty against levels 1 to 50, the islands, and the
+other new levels), a unique mechanics-and-goals signature in each tier,
+the greedy bot finishing 15 of 16, then 200 planner games with no limit
+and the limit (15 to 40) closest to the target, within 3 points. Drafts
+and revision reasons in `code/epilogue/llm/`; 38 revisions. Ben kept all
+ten Medium levels after playing them, and said the Hard ones are good.
+The web game loads `engine/levels/epilogue/` (names and tiers in the
+level list), and `engine/core/tests/rules.rs` tests the folder. The
+table and figure are unnumbered (an unnumbered epilogue would otherwise
+number them 31.x); the levels table is split in two (Medium, Hard) so
+neither splits across a page. Gemini pass (Dec 24): the note sits above
+the tables, as captions do elsewhere; `try epilogue` added to try_it.py
+(levels.py `--no-ship --out levels_try.json`).
+
+### Ch 31, Building a Great Data Team (Dec 24, 2026)
+
+Template-filled: `scripts/chapter_text/ch31_body.md` and `fill31.py`
+(checks), `build.py 31` from `out/ch31/trace.json`. The one script,
+`code/ch31/trace.py`, follows events from the contract, through the code
+that logs them (a string search of `sim/gemsim`, `server/gemserver`,
+`engine/core/src`, `web/src`), bronze and silver row counts, and Ch 10's
+lineage graph, to whether `gold.player_days` (all of Ch 9's metrics) is
+downstream. Reference lake `lake_ch31` (gitignored): 5,000 installs,
+`--daily-reward-day 20`, Ch 8's pipeline. Finding: `daily_reward_claimed`
+and `coins_changed` both stop at silver in the pipeline's lineage; Ch 16's
+features read bronze directly, outside it. No figures (Ben, Dec 24:
+two were tried, a team-structures diagram and a trace diagram, and
+removed); one table (`tbl-team-trace`). Try it (Ben, Dec 24: option 1): an ownership map of each trace, a row per step with its owner and whether it crosses a team boundary; the daily reward's silver-to-gold step has no owner; closing it is one sentence (`try 31 --events`).
+The cloud copy needed the engine's Python package rebuilt (`bot_play`
+gained `combo` and `setup`) and sqlglot installed. Ben asked for about
+eight pages without figures (Dec 24): added metrics certification (Ben's
+topic: certify a metric once every step behind it has an owner, its
+lineage runs to owned contracts, its checks pass, and changes are
+reviewed; the central team owns certification), off-the-shelf analytics
+and when a studio outgrows it, Drew Harry's checklist, and a studio-and-publishing paragraph
+(LTV curves and the shared change timeline), research placement (Ryse
+callback), decision records, staged hiring, careers (Ben's roles),
+communicating findings, and three details from "7 Recommendations"
+(EA's embedded hire, PRs, EA's R package and notebooks, sharing forums).
+Ch 31 runs pages 333 to 340; the epilogue starts on 341. Pending for Ben: the items in the chapter's sourcing
+comment.
+
+### Ch 30, Red Alerts (Dec 24, 2026)
+
+Drafted while Ben was away for an hour (he approved web reads ahead of
+time). Template-filled like Ch 29: `scripts/chapter_text/ch30_body.md`
+and `fill30.py` (checks for every claim), `build.py 30`, figures from
+`scripts/figures/ch30_figures.py` (redalerts-outage, -tracking, -ltv),
+two tables (incidents and their cost; the detector scorecard).
+Simulator: one new option, `economy["sale"]["misconfig"]` (a dict from
+calendar day to its own `usd` and `coins`), off by default; the 1,500
+player hash is unchanged (a396aa7bb027c6fb). The tracking bug is option A
+(Ben, Dec 24: yes), applied to the lake view in `redalerts.py`, not the
+simulator. Detectors: daily alarms on totals (DAU or lake revenue below
+85% of the same day last week), hourly bands on totals and by platform
+(median of the same hour 1 to 3 weeks back, robust spread over the
+trailing two weeks, flagged hours replaced in the history so incidents
+don't echo, two hours in a row), and calendar bands (same hour 2 and 4
+weeks back, the sale cycle) by platform with three checks (the new-install
+funnel by platform, coins per dollar on sale purchases, lake against
+receipts). A page belongs to the latest incident whose window it starts
+in, and only to incidents on its platform. The LTV model is small: first-
+week revenue from the first two days, retrained daily on the last 14
+matured cohorts, PoissonRegressor on log1p features. Pending for Ben (in
+the chapter's sourcing comment): the S2S paragraphs in his voice; Twitch's
+five W's; whether taking coins back is a call for the game's leads.
+Gemini pass (Dec 24, afternoon): daily reads are stamped with the day's
+last hour (a page can't read a day before it's over), so the daily alarm
+and the receipts check both page 24 hours into the tracking bug; the text
+says the receipts are reconciled daily, as against the stores' daily
+sales reports, and could run hourly. Added the change timeline table
+(`TIMELINE` in redalerts.py, a decoy matchmaking deploy) and the query
+that joins each first page to it; player reports as a detector; an
+on-call paragraph; the bridge to Ch 31 names on-call load and burnout.
+Ch 30 now fills pages 325 to 332.
+
+### Ch 29, Measuring Live Ops (Dec 24, 2026)
+
+- **Shape (Ben, Dec 23 and 24):** explaining a live game's numbers, three
+  questions of rising difficulty (why revenue moved, did a sale add
+  anything, who chose the discount), then events and passes, Frontier
+  Methods, Try it, and the conclusion. No incidents (Ch 30) and no example
+  that makes a real company look bad. Title "Measuring Live Ops"; label
+  `sec-live-ops`.
+- **Stories:** SOE's Double Station Cash days and the EA subscription
+  analysis, in Ben's words; check with Ben that Double Station Cash days
+  gave twice the Station Cash per purchase (the text says so). The game in
+  the EA story is never named.
+- **Simulator:** `economy["sale"]` (Dec 23) gained `horizon` (Dec 24):
+  players who have bought on a sale wait only when the next sale starts
+  within that many days. Off by default; 1,500 players at seed 4 still
+  hash `a396aa7bb027c6fb`. Ch 29's sale is double coins at full price
+  (`coins` 2.0, `usd` 1.0), like Double Station Cash, not half price: at
+  half price the heaviest spenders bought as often for half the money, so
+  sales lost revenue.
+- **Code (`code/ch29/liveops.py`):** 200,000 installs of Ch 19's real
+  traits arriving every day to day 120 (calendar day 0 is Monday, Jan 5,
+  2026; spring forward is day 62, March 8). Sales: four runs on the same
+  per-player seeds (no sales; every weekend from day 40 with `wait` 1.5
+  and `horizon` 7; the same with no waiting; one weekend in four), cached
+  in `out/ch29/cache_<n>_29.npz`. Club: a base run reseeded at each
+  player's day 14, then members (installs from day 30, joining by
+  log-odds -2.2 + 1.2 per s.d. of log minutes, still playing in week two)
+  replayed with 20% off at five lean-in settings (main 0.75). The LTV
+  baseline is a Poisson regression on log features trained on installs
+  before day 30; a tree ensemble underpredicted the heaviest members by
+  about half with so few training installs. Level attempts, not revenue,
+  show the daylight saving dip, since one day's revenue is too noisy.
+- **Results:** see WALKTHROUGH.md's Chapter 29 section. `fill29.py`
+  checks each claim.
 
 ### Ch 28, User Acquisition and Attribution (Dec 23, 2026)
 
@@ -775,9 +946,9 @@ code changes. Both chapters now run 10 pages.
   and 48% of ladder players outranked.
 - **Playtest (agreed Dec 22):** 27 games. Playtest island 1 (Ch 21's sample
   island) 8 times; islands 2 to 4 (on levels 24, 9, 40) 3 times each;
-  levels 1 to 10 once each. Islands in `engine/levels/playtest/`
-  (`code/ch22/playtest_levels.py`), listed after level 50 in local builds
-  only (`web/src/main.ts`). Replays now carry `saved_at` and a timestamped
+    levels 1 to 10 once each. Islands in `engine/levels/playtest/`
+  (`code/ch22/playtest_levels.py`), listed after level 50 in every build,
+  the public one included since Dec 24 (Ben; `web/src/main.ts`). Replays now carry `saved_at` and a timestamped
   file name, for play order.
 - **Engine:** `move_options(g, bot_seed, rollouts, depth)` in bot.rs (read
   only; every legal non-hammer move with score, goal hits, power-up made
@@ -847,7 +1018,10 @@ code changes. Both chapters now run 10 pages.
   research measured failure rates for small arena encounters in playtests;
   Insomniac's designers changed mob strength and size; Ben mostly observed
   and helped compile the data. The design voices plan put *Game Balance*
-  and *Train* here ("Where Tuning Stops"). Ben, Dec 21: no Romeros-at-UCSC passage in the preface; reference Brenda's book (*Game Balance*) where it fits (Ch 20 done; Ch 24's economy). Level 10 missing 80% at +6 moves is a level that fails a quality check (modify or discard), a check Ch 23's PCG pipeline adds.
+  and *Train* here ("Where Tuning Stops"). Dec 24: Train removed from the
+  book (Ben: don't mention it anywhere); "Where Tuning Stops" now cites
+  *Game Balance* only, edited in both ch20_body.md and the qmd by hand
+  (no out/ch20 on either machine, so build.py 20 can't run). Ben, Dec 21: no Romeros-at-UCSC passage in the preface; reference Brenda's book (*Game Balance*) where it fits (Ch 20 done; Ch 24's economy). Level 10 missing 80% at +6 moves is a level that fails a quality check (modify or discard), a check Ch 23's PCG pipeline adds.
 - **Engine:** `skill_rates.rs` takes a sixth argument, a move offset for
   every level (at least 5 moves), on the same seeds. Tables at -6, -3, +3,
   +6 in `sim/data/skill_rates_moves.csv` (column `delta`), stamped;
@@ -2762,9 +2936,18 @@ Docker Desktop and nothing else.
   browser ID plus an optional dev sign-in with made-up `@example.com`
   accounts (HS256 tokens with Google's claim names); real Google sign-in
   belongs to a hosted version later.
-- Ch 27's code: `code/ltv/` (simulator data `simdata.py`, models,
-  `run_all.py`, figures). Every number in the chapter comes from
-  `out/ltv/results.json` (seed 27). Ch 28's code is `code/ch28/ua.py`,
+- `AGENTS.md` (Dec 23) is the reader-facing guide for coding agents:
+  layout, commands, and the rules (analysis never reads `lake/truth/`,
+  keep seeds, change rules in the engine, main scripts write numbers and
+  figure scripts only read). Keep it short, and update it when the layout
+  changes. This file stays the author's notes.
+- Ch 27's code: `code/ch27/` (simulator data `simdata.py`, `features.py`,
+  `models.py`, and the main script `ltv.py`; moved from `code/ltv/` on
+  Dec 23 to match the other chapters). Every number in the chapter comes
+  from `out/ch27/ltv.json` (seed 27); `ltv.py` also writes the tables the
+  figures and Ch 28 read to `out/ch27/ltv/` (`ltv_try/` for `--out
+  ltv_try.json`). Figures from `scripts/figures/ch27_figures.py`, which
+  only reads. Ch 28's `ua.py` takes `--ltv` to pick Ch 27's run. Ch 28's code is `code/ch28/ua.py`,
   built on Ch 27's cache, with numbers from `out/ch28/ua.json`.
 
 ## Working with Ben
@@ -2839,6 +3022,70 @@ Docker Desktop and nothing else.
   (Machinations, Adams and Dormans; Ben's Ascend story). Decide after Part
   IV whether "Design" returns to the subtitle (option: "Simulation,
   Analytics, Experimentation, Design, and Personalization").
+
+- **Design-side books, woven in (Ben, Dec 23: "expand the book
+  audience").** Besides *Game Balance* and *Game Mechanics*: Will Luton,
+  *Free-to-Play: Making Money From Games You Give Away* (New Riders, 2013;
+  not "Free2Play"); Charlie Czerkawski, *Game Economy Design: Metagame,
+  Monetization and Live Operations* (CRC Press, Oct 2024); Oscar Clark,
+  *Playing with Balance: Game Economy Design* (CRC Press, 2026); Stanislav
+  (not Miloš) Stanković, *Game Design for Free-to-Play Live Service*
+  (Springer, 2024). Placed in the preface (a shelf paragraph after "Who
+  This Book Is For"), Ch 20 (Clark beside Game Balance), Ch 24 (Luton,
+  Czerkawski, Clark after Machinations), Ch 29's planning notes and
+  Sources (Czerkawski, Clark, Stanković), and Appendix B. Claims about
+  them come from publisher descriptions and tables of contents only;
+  check against the books before saying more. Luton's Appendix C is an
+  interview with Mark Pincus (March 2013), a possible link to Ch 17.
+- **Audience (Ben, Dec 20 to 23).** The book is for everyone who builds
+  and runs a live game: designers, PMs and producers, engineers (game,
+  server, data, ML), analysts, data scientists, and user researchers,
+  plus career changers and students. The preface's "Who This Book Is
+  For" and reading paths (designer, PM, and engineer paths, Dec 23) say
+  so. It isn't a textbook.
+- **Never mention Train (Ben, Dec 24).** Brenda Romero's *Train* is out of
+  the book; cite Ian Schreiber and Brenda Romero's *Game Balance* for design
+  judgment instead.
+- **Ch 30 plan (Dec 24).** The planning notes in `chapters/30-red-alerts.qmd`
+  hold the anchor (Ben's S2S click tracking change, from "The ML Death
+  Spiral"), supporting stories, the code reds sources (Cox's severity
+  scale from GDC Online 2011, Riot, Roblox, Bungie), and option A (a
+  tracking bug on a broken lake copy; Ben said yes). Ben's S2S details
+  are in the notes; the code reds section stays general, with his ad tech
+  example as the one first-hand story (also told in his AdtechBook Ch 40).
+- **Ch 9's dashboard and the live ops calendar (Dec 24).** Ch 9 now says
+  its dashboard doesn't draw the calendar yet and points to Ch 29's table.
+  In the simulator and engine pass, consider adding calendar annotations
+  (shaded event bands) to `code/ch09/dashboard.py`, then restore Ch 9's
+  "comes with Chapter 29" wording.
+- **Repo polish for readers' coding agents (Ben, Dec 23: "add a note to
+  work on this at the end").** Already done on Dec 23: Ch 27's code moved
+  from `code/ltv/` to `code/ch27/` like every other chapter, and
+  `AGENTS.md` at the repo root covers `try_it.py`, `lake/bronze/` against
+  `lake/truth/`, and the Rust and Python build. Confirmed Dec 23: the reference run
+  from `code/ch27/` (200,000 installs, the tools image's package
+  versions) rebuilt Ch 27 and Ch 28 with every number unchanged. At the
+  end: (1) run `try 27` and `try 28` on Ben's laptop; (2) reread
+  `AGENTS.md` against the final layout; (3) decide what a reader's Claude
+  Code sees, since it loads `CLAUDE.md` automatically and this file is
+  the author's notes (one option: move these notes elsewhere and make
+  `CLAUDE.md` a short pointer to `AGENTS.md`).
+- **Companion labs, later (Ben, Dec 23: "lets wait on adding this in
+  later").** Keep each chapter's Try it as the quick start, and add deeper
+  30 to 60 minute labs outside the manuscript (for example `course/labs/`,
+  one markdown file per chapter). Each lab: a baseline run (the `try NN`
+  command and reference numbers), two or three guided modifications drawn
+  from the chapter's Try it and Frontier Methods, and a check against the
+  simulator's truth (`lake/truth/` or a test script) with one or two
+  design or product questions. A `labs/README.md` tip on pointing a
+  coding agent at a lab file and its `code/chNN/` folder. Do this after
+  the book is code complete, with the Try it pass, as part of completing
+  the book (Ben, Dec 23). The labs sit outside the manuscript and don't
+  change it. Example tasks from the suggestion: Ch 8's DAU shortfall from
+  late events at `--offline 0.2`; Ch 28's postback schemes (the chapter
+  compares two-day revenue in $1 steps, on an exponential scale, and
+  predicted LTV, not "two-tower against equal-revenue buckets," so word
+  the task from the chapter). File names like `course/labs/ch08_lake.md`.
 
 Ben's plan (Dec 19): text first, then a simulator and engine pass, then
 every Try it once the book is closer to code complete.

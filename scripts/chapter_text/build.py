@@ -46,9 +46,17 @@ CHAPTERS = {
     26: ("chapters/26-recommendations-and-personalized-offers.qmd",
          ["fill26.py", "out/ch26/recs.json", "ch26_body.md", "two"]),
     27: ("chapters/27-predicting-ltv.qmd",
-         ["fill27.py", "out/ltv/results.json", "ch27_body.md", "two"]),
+         ["fill27.py", "out/ch27/ltv.json", "ch27_body.md", "two"]),
     28: ("chapters/28-user-acquisition-and-attribution.qmd",
          ["fill28.py", "out/ch28/ua.json", "ch28_body.md", "two"]),
+    29: ("chapters/29-live-ops.qmd",
+         ["fill29.py", "out/ch29/liveops.json", "ch29_body.md", "one"]),
+    30: ("chapters/30-red-alerts.qmd",
+         ["fill30.py", "out/ch30/redalerts.json", "ch30_body.md", "one"]),
+    31: ("chapters/31-building-a-great-data-team.qmd",
+         ["fill31.py", "out/ch31/trace.json", "ch31_body.md", "two"]),
+    "epilogue": ("chapters/epilogue.qmd",
+                 ["fillepilogue.py", "out/epilogue/levels.json", "epilogue_body.md", "eight"]),
 }
 
 def fill(n):
@@ -59,7 +67,7 @@ def fill(n):
                           capture_output=True, text=True, encoding="utf-8").stdout
 
 def main():
-    n = int(sys.argv[1]); check = "--check" in sys.argv
+    n = sys.argv[1]; n = int(n) if n.isdigit() else n; check = "--check" in sys.argv
     path = ROOT / CHAPTERS[n][0]
     raw = path.read_bytes().decode("utf-8")
     crlf = "\r\n" in raw

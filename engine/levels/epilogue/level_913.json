@@ -1,0 +1,26 @@
+{
+ "id": 913,
+ "name": "Weed Corners",
+ "tier": "medium",
+ "rows": 10,
+ "cols": 9,
+ "colors": 5,
+ "moves": 17,
+ "layout": [
+  ".........",
+  ".........",
+  ".........",
+  "W.......W",
+  "WW.....WW",
+  "WWW...WWW",
+  "WWWW.WWWW",
+  "WWW...WWW",
+  "WWWW.WWWW",
+  "WWWWWWWWW"
+ ],
+ "goals": [
+  {
+   "type": "break_blockers"
+  }
+ ]
+}

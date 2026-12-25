@@ -19,6 +19,7 @@
     docker compose run --rm try 13                 # the survey and its nonresponse correction
     docker compose run --rm try 27                 # the LTV walkthrough
     docker compose run --rm try 28                 # postbacks, a geo test, and yield curves
+    docker compose run --rm try 29                 # a weekend sale and a discount club, graded
 
 Each exercise calls the chapter's own scripts, which WALKTHROUGH.md lists
 one by one, and prints a short summary. Their full outputs go to out/try/,
@@ -689,20 +690,95 @@ def ch13(a) -> None:
               f"{pct(v['frustration'])} frustrated, {pct(v['no_game_reason'])} no game reason")
 
 
+# Chapter 27: a year of simulated installs, LTV models from their first week,
+# and each prediction graded against the true year.
 def ch27(a) -> None:
     n = a.installs if a.installs != 5000 else 20000
     print(f"Simulating {n:,} Gem Garden installs for a year each and running the "
           "LTV walkthrough, about two minutes...", flush=True)
-    check(run(PY, "code/ltv/run_all.py", "--installs", str(n), quiet=False))
+    check(run(PY, "code/ch27/ltv.py", "--installs", str(n), "--out", "ltv_try.json"))
+    r = json.loads((OUT / "ch27" / "ltv_try.json").read_text())
+    b = r["bias"]
+    print(f"  true LTV ${r['true_ltv_d365']:.3f} a device by day 365, ${r['true_ltv_d30']:.3f} by day 30")
+    print(f"  day-30 bias: single stage {r['bias_d30']['single']:+.1%}, two stage {r['bias_d30']['two']:+.1%}; "
+          f"spend AUC {r['clf_auc']}")
+    print(f"  day-365 bias: BG/NBD {b['btyd']:+.0%}, two stage with the power curve {b['power']:+.0%}, "
+          f"with plateau curves by campaign {b['two']:+.0%}")
+    print(f"  scale-or-cut calls right on {r['roas_decisions_agree']} of {r['campaigns']} campaigns")
+    print("The whole result is in out/try/ch27/ltv_try.json.")
 
 
+# Chapter 28: Chapter 27's installs, iOS postbacks, a geo holdout, and yield
+# curves for splitting a budget, graded against the truth.
 def ch28(a) -> None:
     n = a.installs if a.installs != 5000 else 20000
     print(f"Simulating {n:,} Gem Garden installs, fitting the LTV model, then postbacks, a geo test, "
           "and yield curves, about two minutes...", flush=True)
-    check(run(PY, "code/ltv/run_all.py", "--installs", str(n)))
-    check(run(PY, "code/ch28/ua.py", "--installs", str(n), "--out", "ua_try.json", quiet=False))
+    check(run(PY, "code/ch27/ltv.py", "--installs", str(n), "--out", "ltv_try.json"))
+    check(run(PY, "code/ch28/ua.py", "--installs", str(n), "--ltv", "ltv_try.json", "--out", "ua_try.json",
+              quiet=False))
 
+
+
+# Chapter 29: a weekend sale and a discount club on the simulator, with what
+# a studio would measure graded against each player's run without them.
+def ch29(a) -> None:
+    n = a.installs if a.installs != 5000 else 20000
+    print(f"Simulating {n:,} Gem Garden installs four ways (no sales, a sale every weekend, with and "
+          "without players who wait, and one weekend in four), then a discount club, about two minutes...",
+          flush=True)
+    check(run(PY, "code/ch29/liveops.py", "--installs", str(n), "--out", "liveops_try.json"))
+    r = json.loads((OUT / "ch29" / "liveops_try.json").read_text())
+    w, c = r["sales"]["weekly"], r["club"]
+    print(f"  weekend sale: the dashboard credits ${w['dashboard_incremental']:,.0f}, it really added "
+          f"${w['true_incremental']:,.0f} ({w['true_change']:+.1%})")
+    print(f"  without players who wait, it adds ${r['sales']['weekly_no_wait']['true_incremental']:,.0f}")
+    print(f"  discount club, {c['members']:,} members: true change {c['true_lift']:+.0%}; members against "
+          f"non-members {c['naive']:+.0%}, before and after {c['pre_post']:+.0%}, LTV baseline {c['ltv']:+.0%}")
+    print("The whole result is in out/try/ch29/liveops_try.json.")
+
+# Chapter 30: red alerts, scored against the incident log.
+def ch30(a) -> None:
+    n = a.installs if a.installs != 5000 else 30000
+    print(f"Simulating {n:,} Gem Garden installs through a quiet quarter and a quarter with four incidents "
+          "(a crash, an outage, a misconfigured sale, and a tracking bug), then scoring four detectors, "
+          "under a minute...", flush=True)
+    check(run(PY, "code/ch30/redalerts.py", "--installs", str(n), "--out", "redalerts_try.json"))
+    r = json.loads((OUT / "ch30" / "redalerts_try.json").read_text())
+    for name, v in r["detectors"].items():
+        caught = ", ".join(f"{k} {'in %.0fh' % x['hours'] if x['caught'] else 'missed'}"
+                           for k, x in v["incidents"].items())
+        print(f"  {name}: {caught}; {v['false_alarms']} false alarms")
+    L = r["ltv"]
+    print(f"  LTV model on the lake: {L['min_ratio'] - 1:+.0%} at worst; low until day {L['last_low_day']}, "
+          f"or day {L['last_low_day_quarantined']} with the broken days quarantined")
+    print("The whole result is in out/try/ch30/redalerts_try.json.")
+
+
+# The epilogue: the 15 new levels checked and tuned again from their drafts.
+def epilogue(a) -> None:
+    print("Checking and tuning the epilogue's 15 levels from their drafts with the playtesting bots, "
+          "about eight minutes (the shipped levels in engine/levels/epilogue/ are left as they are)...", flush=True)
+    check(run(PY, "code/epilogue/levels.py", "--no-ship", "--out", "levels_try.json"))
+    r = json.loads((OUT / "epilogue" / "levels_try.json").read_text())
+    for k in sorted(r["levels"], key=int):
+        v = r["levels"][k]
+        print(f"  {k} {v['name']}: " + (f"{v['limit']} moves, the bot wins {v['bot_win']:.0%}" if v["stage"] == "passed"
+                                        else f"{v['stage']}: {v['reason']}"))
+    print(f"  {r['passed']} of {len(r['levels'])} passed. The whole result is in out/try/epilogue/levels_try.json.")
+
+
+# Chapter 31: one event traced from the code that logs it to the metrics that read it.
+def ch31(a) -> None:
+    lake = ROOT / "lake_ch31"
+    if not (lake / "bronze" / "daily_reward_claimed").exists():
+        simulate(5000, "lake_ch31", "--daily-reward-day", "20")
+    if not (lake / "silver").exists():
+        print("Building silver and gold...", flush=True)
+        check(run(PY, "code/ch08/pipeline.py", "lake_ch31"))
+    p = run(PY, "code/ch31/trace.py", "lake_ch31", *a.events)
+    check(p)
+    print("  " + p.stdout.strip().replace("\n", "\n  "))
 
 # Chapter 19: fitting the simulator's players to a hidden population.
 def ch19(a) -> None:
@@ -907,12 +983,15 @@ def ch26(a) -> None:
 
 CHAPTERS = {1: ch01, 2: ch02, 3: ch03, 4: ch04, 5: ch05, 6: ch06, 7: ch07, 8: ch08, 9: ch09, 10: ch10, 11: ch11, 12: ch12, 13: ch13,
             14: ch14, 15: ch15, 16: ch16, 17: ch17, 18: ch18, 19: ch19, 20: ch20, 21: ch21, 22: ch22, 23: ch23, 24: ch24, 25: ch25, 26: ch26,
-            27: ch27, 28: ch28}
+            27: ch27, 28: ch28, 29: ch29, 30: ch30, 31: ch31, "epilogue": epilogue}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run a chapter's Try it exercise.")
-    ap.add_argument("chapter", type=int, choices=sorted(CHAPTERS))
+    ap.add_argument("chapter", type=lambda x: int(x) if x.isdigit() else x,
+                    choices=sorted(CHAPTERS, key=str), metavar="CHAPTER", help="a chapter number, or epilogue")
+    ap.add_argument("--events", nargs="*", default=[],
+                    help="Chapter 31: events to trace (default level_end and daily_reward_claimed)")
     ap.add_argument("--installs", type=int, default=5000,
                     help="installs to simulate (Chapter 4, and 12, 13, 14, 23, and 24 where the default is 20,000, and 25 where it is 100,000) or people (Chapters 6 and 10); default 5,000")
     ap.add_argument("--target", type=float, default=0.8,

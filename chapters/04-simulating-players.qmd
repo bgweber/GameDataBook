@@ -40,7 +40,6 @@ this chapter needs all of that. It isn't enough for it to play the game.
 It has to play the way the people it stands in for play, carry what
 happened in one session into the next, and quit for the reasons people
 quit. The simulator has to show how close it gets.
-
 In my previous book, every model ran against a simulated ad market whose
 true click and install rates were known, so each prediction could be
 checked against the truth rather than only against attributed

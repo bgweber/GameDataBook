@@ -1,0 +1,30 @@
+{
+ "id": 915,
+ "name": "Stone Fortress",
+ "tier": "hard",
+ "rows": 11,
+ "cols": 9,
+ "colors": 5,
+ "moves": 30,
+ "layout": [
+  ".........",
+  ".........",
+  ".5555555.",
+  ".5KKKKK5.",
+  ".5K...K5.",
+  ".5K.1.K5.",
+  ".5K...K5.",
+  ".5KKKKK5.",
+  ".555.555.",
+  "...222...",
+  "........."
+ ],
+ "goals": [
+  {
+   "type": "clear_jelly"
+  },
+  {
+   "type": "break_blockers"
+  }
+ ]
+}

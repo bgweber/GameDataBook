@@ -202,7 +202,7 @@ link saves exactly that:
 
 ```json
 {
-  "rules_version": 9,
+  "rules_version": 10,
   "level": 1,
   "seed": 12345,
   "moves": [

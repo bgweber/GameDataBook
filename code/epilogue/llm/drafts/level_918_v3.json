@@ -1,0 +1,31 @@
+{
+ "id": 918,
+ "name": "Bird Cage",
+ "tier": "hard",
+ "rows": 11,
+ "cols": 9,
+ "colors": 5,
+ "moves": 30,
+ "layout": [
+  ".........",
+  "..H...H..",
+  ".VVV.VVV.",
+  ".VHV.VHV.",
+  ".VVV.VVV.",
+  "VV.VVV.VV",
+  "V.VPPPV.V",
+  "..VPPPV..",
+  "..VVHVV..",
+  "HVV...VVH",
+  "VV.....VV"
+ ],
+ "goals": [
+  {
+   "type": "break_blockers"
+  },
+  {
+   "type": "catch_hummingbirds",
+   "count": 7
+  }
+ ]
+}

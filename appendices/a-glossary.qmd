@@ -1,6 +1,6 @@
 # Glossary {#sec-glossary}
 
-This glossary defines terms used throughout the book, and grows as chapters are written.
+This glossary defines terms used throughout the book. Each entry is short, and the chapters that use a term give the full treatment.
 
 **A/B test.** A randomized comparison of two or more versions of a game feature, measured on the same metrics.
 
@@ -12,13 +12,23 @@ This glossary defines terms used throughout the book, and grows as chapters are 
 
 **Bronze, silver, gold.** The layers of a medallion architecture: raw events, validated typed tables, and business-level aggregates and features.
 
+**Calibration.** Fitting a simulator's hidden player traits to a population's telemetry, so that its simulated players behave like the real ones.
+
 **Cascade.** In a match-3 game, new matches formed when tiles fall after a match is cleared.
 
+**Change timeline.** One table of every change to a game, from client releases and server deploys to config pushes, model retrains, experiments, and live ops, each stamped when it rolled out.
+
 **Churn.** A player stopping play, usually defined as no sessions for a set number of days.
+
+**Code red.** A studio's name for the response to an incident that is costing players or revenue, once the drop is known to be real and its cause is found.
+
+**CUPED.** Controlled-experiment Using Pre-Experiment Data. A way to narrow an experiment's intervals by adjusting each player's outcome by what their behavior before the test predicts. It can't be biased by the change, because it uses only data from before the test.
 
 **DAU / MAU.** Daily and monthly active users.
 
 **Determinism.** The property that the same starting state and the same inputs always produce the same result.
+
+**Difference in differences.** An estimate that compares each group's change from before to after, so that gaps between the groups that existed beforehand cancel out.
 
 **Event envelope.** The fields every telemetry event carries, such as IDs, timestamps, and versions, around its event-specific payload.
 
@@ -30,7 +40,11 @@ This glossary defines terms used throughout the book, and grows as chapters are 
 
 **Headless simulation.** Running game logic without rendering, as fast as the computer allows.
 
+**Holdout.** A randomly chosen group kept from a feature, offer, or campaign, so that its effect can be measured against them.
+
 **Identity map.** A table linking a player's install, device, and account IDs over time.
+
+**Incrementality.** The share of installs, purchases, or other outcomes that a campaign or offer caused, as opposed to ones that would have happened anyway.
 
 **Lineage.** A record of which jobs produced a dataset, used for impact analysis and deletion.
 
@@ -44,9 +58,19 @@ This glossary defines terms used throughout the book, and grows as chapters are 
 
 **Postback.** A message from an MMP reporting an attributed install or in-app event.
 
+**Propensity model.** A model that predicts how likely a player is to do something, such as buy in the next month. Compare uplift.
+
+**Quarantine.** Setting bad data aside without deleting it, such as events that fail their contract or days hit by a tracking bug, so that pipelines and models don't use it.
+
+**Rasch model.** The simplest model in item response theory. Each player has a skill and each level a difficulty, on one scale, and the chance of a win depends only on the gap between them.
+
 **Remote config.** Game parameters served by the backend, changeable without a new release.
 
 **ROAS.** Return on ad spend: revenue from players divided by what was spent to acquire them.
+
+**Sequential test.** An experiment whose intervals widen at every look, so that a team can check results every day without raising its false-positive rate.
+
+**Two-tower model.** A recommender with one network that turns a player into a vector and another that turns an item into a vector. The similarity between the two vectors ranks what to show.
 
 **Uplift.** The change in a player's behavior caused by a treatment, such as an offer, compared with no treatment.
 

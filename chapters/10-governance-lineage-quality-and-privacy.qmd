@@ -475,7 +475,6 @@ tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2, sqlglot 30.41).*
 ## Conclusion
 
 Every number in a lake should be able to say where it came from, whether it's right, and whether we're allowed to keep the data behind it.
-
 Lineage answers the first question, and the pipeline's own SQL describes it, apart from the stores no SQL builds, which a catalog has to list. Checks between layers, and against the game's own definition, answer the second. A check on the level dictionary would have caught my Madden mistake before the game team did. Consent, retention, and deletion answer the third. On the simulator, 300 deletion requests went through every layer and the scans proved it. The truth still found 25 installs beyond the identity map's reach.
 
 The rules have only moved toward more protection, so a lake has to be built for them from the start, and so does the record step of the analytics loop. All three answers lean on the idea behind Gem Garden's engine,

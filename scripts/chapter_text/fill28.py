@@ -2,7 +2,7 @@
 
     python scripts/chapter_text/fill28.py out/ch28/ua.json scripts/chapter_text/ch28_body.md [try_minutes] [try_installs]
 
-The reference run: Chapter 27's (code/ltv/simdata.py, run_all.py), then
+The reference run: Chapter 27's (code/ch27/simdata.py, ltv.py), then
 python code/ch28/ua.py and python scripts/figures/ch28_figures.py.
 """
 import json

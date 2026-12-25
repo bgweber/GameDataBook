@@ -1,0 +1,30 @@
+{
+ "id": 914,
+ "name": "Planter Pair",
+ "tier": "medium",
+ "rows": 10,
+ "cols": 9,
+ "colors": 4,
+ "moves": 25,
+ "layout": [
+  "...A.A...",
+  ".........",
+  ".PP...PP.",
+  ".PP...PP.",
+  ".........",
+  ".........",
+  ".........",
+  ".........",
+  ".........",
+  "........."
+ ],
+ "goals": [
+  {
+   "type": "break_blockers"
+  },
+  {
+   "type": "collect_acorns",
+   "count": 2
+  }
+ ]
+}

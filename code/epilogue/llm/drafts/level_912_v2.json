@@ -1,0 +1,30 @@
+{
+ "id": 912,
+ "name": "Twin Flowers",
+ "tier": "medium",
+ "rows": 11,
+ "cols": 9,
+ "colors": 4,
+ "moves": 25,
+ "layout": [
+  ".........",
+  ".........",
+  ".KJK.KJK.",
+  ".JFJ.JFJ.",
+  ".KJK.KJK.",
+  ".........",
+  ".KJK.KJK.",
+  ".JFJ.JFJ.",
+  ".KJK.KJK.",
+  ".........",
+  "........."
+ ],
+ "goals": [
+  {
+   "type": "clear_jelly"
+  },
+  {
+   "type": "break_blockers"
+  }
+ ]
+}

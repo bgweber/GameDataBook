@@ -56,7 +56,7 @@ fn set_board(g: &mut Game, rows: &[&str]) {
 #[test]
 fn levels_load() {
     let mut count = 0;
-    for folder in ["", "showcase", "mix", "playtest"] {
+    for folder in ["", "showcase", "mix", "playtest", "epilogue"] {
         for (name, lv) in levels_in(folder) {
             // Always 9 wide; 8 to 11 tall (Dec 13).
             assert_eq!(lv.cols, 9, "{name}: every level is 9 wide");
@@ -73,7 +73,8 @@ fn levels_load() {
 fn every_level_has_a_goal_for_what_is_on_its_board() {
     // Whatever a level puts on the board to clear is one of its goals: moss,
     // obstacles and vines, every acorn and every hummingbird.
-    for (name, lv) in levels_in("").into_iter().chain(levels_in("showcase")).chain(levels_in("mix")) {
+    for (name, lv) in levels_in("").into_iter().chain(levels_in("showcase")).chain(levels_in("mix"))
+        .chain(levels_in("epilogue")) {
         let g = Game::new(lv.clone(), 1).unwrap();
         let has = |f: &dyn Fn(&Goal) -> bool| lv.goals.iter().any(|x| f(x));
         let moss = g.cells.iter().any(|c| c.jelly > 0);

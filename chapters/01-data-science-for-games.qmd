@@ -267,7 +267,6 @@ many more attempts to pass level 12 than the levels around it, and that a
 large share of the players who reach it never pass it (analyze). The
 designer adds two moves to the level, and the team tests the change against
 the old version (refine). Now there's a new question. Does an easier level 12 keep more players, or does it make the game less satisfying?
-
 Answering that question is harder than it sounds, and Gem Garden's level 12 comes back several times in this book before @sec-experiments finally runs the test.
 
 <!-- Placeholder: illustrative values. Replace with simulator output once

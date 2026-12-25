@@ -56,3 +56,4 @@ node_modules/
 /lake_*_schema/
 /code/ch11/dbt/.user.yml
 /lake_ch16/
+/lake_ch31/

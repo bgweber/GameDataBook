@@ -3,7 +3,7 @@
 Chapter 19's hidden players (the REAL traits) install Gem Garden over 150
 days from 12 paid campaigns and organic search, and each plays a full year
 from install on the server's life clock. What the studio can see becomes
-three tables, in the shape the rest of `code/ltv/` reads:
+three tables, in the shape the rest of `code/ch27/` reads:
 
   installs   one row per device: install day, platform, country tier,
              network, campaign, cost per install, first-week flags, and
@@ -22,9 +22,9 @@ small because Gem Garden's economy is small: a year's net revenue per
 install is under a dollar. Campaigns differ only in platform and in an intent shift on
 how committed their players are (Chapter 19's campaign model).
 
-    python code/ltv/simdata.py --part 0 &   # optional: simulate in halves
-    python code/ltv/simdata.py --part 1
-    python code/ltv/simdata.py              # joins the halves (or runs all)
+        python code/ch27/simdata.py --part 0 &   # optional: simulate in halves
+    python code/ch27/simdata.py --part 1
+    python code/ch27/simdata.py              # joins the halves (or runs all)
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ from gemsim.play import Log, simulate_player  # noqa: E402
 from gemsim.players import make_players  # noqa: E402
 import calibrate as C  # noqa: E402
 
-OUT = ROOT / "out" / "ltv"
+OUT = ROOT / "out" / "ch27"
 SEED = 27
 INSTALL_DAYS = 150
 HORIZON = 365
@@ -155,7 +155,7 @@ def simulate_chunk(pl, lv, ks):
 
 
 def generate(n_devices: int = 200_000, part: int | None = None, parts: int = 2) -> dict | None:
-    """The three tables for `n_devices` installs, cached in out/ltv/sim_<n>/."""
+    """The three tables for `n_devices` installs, cached in out/ch27/sim_<n>_<seed>/."""
     cache = OUT / f"sim_{n_devices}_{SEED}"
     names = ("installs", "sessions", "purchases")
     if all((cache / f"{x}.parquet").exists() for x in names) and part is None:

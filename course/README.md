@@ -124,7 +124,9 @@ it command that runs on the shared framework.
 | Difficulty, playtesting bots, and level generation | 18 to 23 | Drafted |
 | Game economies and monetization | 24 to 26 | Drafted |
 | Lifetime value and user acquisition | 27 to 28 | Drafted |
-| Live operations and data teams | 29 to 31 | Outlines |
+| Live operations | 29 | Drafted |
+| Red alerts | 30 | Drafted |
+| Data teams | 31 | Drafted |
 
 ## Where it could fit
 

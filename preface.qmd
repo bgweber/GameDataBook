@@ -54,19 +54,27 @@ like people, so you know where to look.
 
 ## Who This Book Is For
 
-This book is for anyone who works with game data or wants to, and for the
-people who work alongside them. There are four groups of readers I had in
-mind:
+This book is for the people who build and run a live game: the designers
+and product managers who make its decisions, the engineers who build the
+game and the systems behind it, and the analysts and data scientists who
+measure it. Each part has its own primary readers:
 
-- **Analysts, data scientists, and ML engineers in games** who want to see
+- **Game designers** who want to test a difficulty curve, a level, or an
+  economy on thousands of players before real ones see it. Part IV is
+  written for them first, and Gem Garden is a game they can change.
+- **Product managers and producers** who decide with evidence. Parts III,
+  V, and VI cover what a metric can and can't say, how to run an
+  experiment, and what a model's prediction is worth.
+- **Engineers** on the game, the server, the data pipeline, and the
+  models. Parts I and II build an engine, a game server,
+  telemetry, and a lake, and Part V puts models into production.
+- **Analysts, data scientists, and user researchers** who want to see
   the whole system their work fits into, from the event the client logs to
   the decision a designer makes.
 - **Data practitioners from other domains** who are joining a game studio,
   or considering it, and need to learn how games differ: free-to-play
   economics, level design, live ops, and a player base where a small share
   of players drives most of the revenue.
-- **Designers, product managers, and user researchers** who want to know what
-  data can and can't tell them, and how to work with a data team.
 - **Students and job seekers** who want hands-on work that looks like the
   real job. Most chapters end with a way to try their ideas on Gem Garden.
 
@@ -76,6 +84,17 @@ And for any data scientist who wants to see a whole system built end to
 end, the book's game and simulator offer something rare, a complete
 pipeline from raw events to deployed models where the right answers are
 known.
+Designers have a shelf of their own on these questions. Ian Schreiber and
+Brenda Romero's *Game Balance* and Ernest Adams and Joris Dormans's *Game
+Mechanics: Advanced Game Design* cover balance and economies. For
+free-to-play, Will Luton's *Free-to-Play*, Charlie Czerkawski's *Game
+Economy Design*, Oscar Clark's *Playing with Balance*, and Stanislav
+Stanković's *Game Design for Free-to-Play Live Service* take the designer's
+side of economies, monetization, and live operations. Those books work
+mostly with spreadsheets, diagrams, and examples from shipped games. This
+one adds a game you can change and simulated players to test the change
+on, so a design decision and the evidence for it sit side by side.
+
 The book's center is free-to-play, live-service games, taught through a
 mobile-style puzzle game. The methods carry over to other genres and
 platforms, but the examples stay in that business, and the book doesn't
@@ -88,12 +107,14 @@ You should be comfortable with Python and SQL, and have trained a model
 with a library such as scikit-learn. Basic statistics, like confidence
 intervals and tests, will help with Parts III to V.
 
+If you're a designer or product manager, you can follow each chapter's
+argument without writing code, and each chapter's Try it runs from a single
+command.
 You don't need experience making games. The game engine is written in Rust
 and the browser client in TypeScript, but you won't need to change either
 to follow the book. You don't need a cloud account either. The game runs in
 your browser at <https://bgweber.github.io/GameDataBook/play/>, everything
-else runs on a laptop with Docker, and Google Cloud is the reference
-architecture for what the same design looks like in production.
+else runs on a laptop with Docker, and Google Cloud is the reference architecture for running it in production.
 
 ## How This Book Is Organized
 
@@ -106,6 +127,10 @@ Will Learn:
 - Part IV: Designing the Game with Data
 - Part V: Monetization and Growth
 - Part VI: Running a Live Game
+
+An epilogue then puts the design methods of Part IV to work on 15 new
+levels. A language model writes them, a playtesting bot tunes them, and you can
+play them in the browser after the islands.
 
 Most chapters open with the problem they solve, often through a story from
 my own work, and build up their topic from there. They end with a way to
@@ -145,13 +170,23 @@ and II in order, then @sec-funnels-and-the-first-time-user-experience,
 @sec-retention-and-churn, @sec-experiments, and finish with Part VI on live
 ops and red alerts.
 
-**You're a designer or product manager and want to know what data can, and
-can't, tell you.** Read @sec-data-science-for-games,
-@sec-a-match-3-game-from-scratch, then
-@sec-funnels-and-the-first-time-user-experience, @sec-mixed-methods,
-@sec-measuring-difficulty, @sec-tuning-difficulty, @sec-economy-design,
-@sec-live-ops, and @sec-building-a-great-data-team. Skip the code
-blocks. Every chapter closes with a conclusion that sums it up.
+**You're a game designer and want to test your design calls.** Read
+@sec-data-science-for-games and @sec-a-match-3-game-from-scratch, then
+@sec-funnels-and-the-first-time-user-experience and @sec-mixed-methods.
+Read all of Part IV, from @sec-measuring-difficulty to @sec-economy-design,
+and finish with @sec-live-ops. You can skip the code blocks, since every chapter ends with a conclusion that sums up the chapter.
+
+**You're a product manager or producer and want to decide with evidence.**
+Read @sec-data-science-for-games, @sec-core-metrics-and-the-dashboard,
+@sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn,
+and @sec-experiments. Then read @sec-tuning-difficulty,
+@sec-economy-design, @sec-predicting-ltv, and
+@sec-user-acquisition-and-attribution, and finish with Part VI.
+
+**You're a game, server, or tools engineer.** Read Part I in order, then
+@sec-telemetry-design, @sec-identity, @sec-the-game-server, and
+@sec-the-pipeline-at-scale. For bots and level generators, add
+@sec-playtesting-with-bots and @sec-generating-levels.
 
 **You want to build bots that play and levels that generate themselves.**
 Read @sec-a-match-3-game-from-scratch,

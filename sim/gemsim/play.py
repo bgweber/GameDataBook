@@ -114,6 +114,7 @@ class Log:
     replays: list = field(default_factory=list)      # (player, ts, level, won, coins): grinding a beaten level (Chapter 24)
     extra_moves: list = field(default_factory=list)  # (player, ts, level, coins, left, won): out-of-moves offers taken (Chapter 24)
     ads: list = field(default_factory=list)          # (player, ts, usd): rewarded ads watched for a life (Chapter 24)
+    outages: list = field(default_factory=list)      # (player, ts): a session lost to an outage (Chapter 30)
 
 
 def sigmoid(x: float) -> float:
@@ -127,7 +128,7 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                     crash: dict | None = None, keep_playing: bool = False,
                     daily_reward: dict | None = None, level_change: dict | None = None,
                     client: dict | None = None, difficulty: dict | None = None,
-                    economy: dict | None = None) -> None:
+                    economy: dict | None = None, outage: dict | None = None) -> None:
     """Plays one player from install to the end of the simulation or to quitting.
 
     With `trace`, also records the player's hidden state as it changes (after
@@ -228,6 +229,28 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
       offer: on those days from the install day, a coin pack bought when
       out of lives costs `usd` times its price (product `<pack>_sale`),
       and the chance of buying one rises by `shift` in log-odds.
+    - `sale`, a dict (`start`, `every`, `length`, `usd`, `shift`, `wait`,
+      and optionally `coins`), Chapter 29's flash sale on the live ops
+      calendar: from calendar day `start`, every `every` days for `length`
+      days, a coin pack bought when out of lives costs `usd` of its price
+      and gives `coins` times its coins (default 1; Chapter 30 sets a wrong
+      value for a misconfigured sale; `misconfig`, a dict from calendar
+      day to its own `usd` and `coins`, sets them for that day's sale
+      only), and the chance of buying rises by
+      `shift` in log-odds (product `<pack>_flash`). A player who has
+      bought on a sale has learned the calendar: on later days without a
+      sale, their chance of buying falls by `wait` in log-odds, because
+      they would rather wait. With `horizon` (days), they wait only when
+      the next sale starts within that many days. Draws no extra random
+      numbers.
+
+    With `outage`, a dict (`windows`, a list of (start day, end day) in
+    calendar days as floats, and optionally `platform` and `frustration`),
+    Chapter 30's incident: a session that would start inside a window
+    can't (the server is down, or the app won't load on that platform).
+    It's lost, with no events, logged in `log.outages`, the player's
+    frustration rises by `frustration` (default 0.5), and they try again
+    two hours later. Draws no extra random numbers.
 
     With `keep_playing`, the player never quits (a playtest, where people
     play for the session they signed up for); the quit draw still happens,
@@ -255,6 +278,26 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
     extra = econ.get("extra_moves")
     ad = econ.get("ad")
     disc = econ.get("discount")
+    sale = econ.get("sale")
+    learned_sale = False                   # bought on a flash sale, so waits for the next one
+
+    def flash(day):
+        """Chapter 29's flash sale, on the calendar: from day `sale["start"]`,
+        every `sale["every"]` days for `sale["length"]` days."""
+        return (sale is not None and day >= sale.get("start", 0)
+                and (day - sale.get("start", 0)) % sale["every"] < sale["length"])
+
+    def waits(day):
+        """A player who has learned the calendar holds off buying, if the
+        next sale is close enough (`sale["horizon"]` days, or always)."""
+        if not learned_sale or flash(day):
+            return False
+        h = sale.get("horizon")
+        if h is None:
+            return True
+        st = sale.get("start", 0)
+        until = st - day if day < st else sale["every"] - (day - st) % sale["every"]
+        return until <= h
 
     def on_sale(day):
         """Chapter 25's personal discount: on days `disc["days"]` from the
@@ -296,6 +339,12 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
         for _ in range(n_sessions):
             if t >= end or quit_ts is not None:
                 break
+            if (outage is not None and outage.get("platform") in (None, p.platform)
+                    and any(a * 86400 <= t < b * 86400 for a, b in outage["windows"])):
+                log.outages.append((k, t))
+                frustration += outage.get("frustration", 0.5)
+                t += 2 * 3600                       # tries again later
+                continue
             start = t
             regen(t)
             if daily_reward is not None and t >= daily_reward["day"] * 86400 and last_claim != int(t // 86400):
@@ -343,10 +392,17 @@ def simulate_player(k: int, p: Player, lv: Levels, days: int, shift: float,
                         log.lives.append((k, t, MAX_LIVES, MAX_LIVES, "refill", None))
                         lives, life_clock = MAX_LIVES, None
                     elif rng.random() < sigmoid(p.spend - 2.9 + 0.3 * frustration
-                                                + (disc["shift"] if on_sale(day) else 0.0)):
+                                                + (disc["shift"] if on_sale(day) else 0.0)
+                                                + (0.0 if sale is None else sale["shift"] if flash(day)
+                                                   else -sale.get("wait", 0.0) if waits(day) else 0.0)):
                         pack = COIN_PACKS[0] if p.spend < 1.0 else COIN_PACKS[1] if p.spend < 2.5 else COIN_PACKS[2]
                         if on_sale(day):
                             pack = (pack[0] + "_sale", round(pack[1] * disc["usd"], 2), pack[2])
+                        if flash(day):
+                            cfg = sale.get("misconfig", {}).get(day, sale)
+                            pack = (pack[0] + "_flash", round(pack[1] * cfg.get("usd", sale["usd"]), 2),
+                                    int(round(pack[2] * cfg.get("coins", sale.get("coins", 1)))))
+                            learned_sale = True
                         log.purchases.append((k, t, pack[0], pack[1], pack[2], spent == 0.0))
                         if trace is not None:
                             trace.append({"kind": "purchase", "t": t, "usd": pack[1]})

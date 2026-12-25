@@ -13,8 +13,8 @@ Hamlet from Hunicke and Chapman 2004 and Hunicke 2005. EA's DDA from Xue
 et al. 2017 (seeds by win rate, progression graph, up to about 9% more
 engagement, revenue neutral). Ascarza, Netzer, and Runge from the Columbia
 research brief and the IJRM paper. Playtika from the CoG 2021 paper.
-Polymorph from the AIIDE 2010 paper. Train from Wikipedia's sources and
-GamesBeat (2013). Game Balance's chapter list from the publisher's page.
+Polymorph from the AIIDE 2010 paper. Train was removed (Ben, Dec 24: don't
+mention it in the book). Game Balance's chapter list from the publisher's page.
 
 Every Gem Garden number comes from code/ch20/tuning.py
 (out/ch20/tuning.json, 100,000 installs, seed 20, about 13 minutes on one
@@ -99,7 +99,10 @@ The target is a design decision, not a statistic. *Game Balance*, Ian
 Schreiber and Brenda Romero's book on the subject, treats balance as making
 a game fair while keeping it challenging. Its chapters on progression
 describe a difficulty curve as something a designer shapes for the
-experience they want.[^c20-balance] The data's job is to say where the game
+experience they want.[^c20-balance] Oscar Clark's *Playing with Balance*
+makes the same case for free-to-play. It frames progression and difficulty
+as a balance of curiosity, challenge, frustration, and satisfaction across
+weeks of play.[^c20-clark] The data's job is to say where the game
 is on that curve, what moving it will do, and what it costs.
 
 ## The Sweet Spot in Telemetry
@@ -327,17 +330,14 @@ comes back to generating levels to a target.
 ## Where Tuning Stops
 
 Data can say how hard a level is, what changing it would do, and who would
-pay for the change. It can't say what the level is for. Brenda Romero's
-board game *Train* is a well-known example. It was one of a series
-of six games, *The Mechanic is the Message*, designed to make players feel
-difficult emotions through the rules themselves. In *Train*, players load
-passengers onto trains as efficiently as they can, following rules typed
-on a typewriter, until they learn where the trains are going.[^c20-train]
-No metric would have suggested it, and no test of retention could have
-improved it. The meaning comes from the design.
+pay for the change. It can't say what the level is for. That's the
+designer's question, and it's where *Game Balance* starts: a difficulty
+curve is something a designer shapes for the experience they want, and
+data measures how far the game is from it. No metric chooses the
+experience, and no test of retention can improve on a goal nobody has set.
+The meaning comes from the design.
 
-Gem Garden is a long way from *Train*, but the division of labor is the
-same. EISBot combined strategies learned
+Gem Garden's tuning shows the same division of labor. EISBot combined strategies learned
 from replays with tactics I wrote by hand. Tuning works the same way, with
 a designer's curve and settings learned from players. The designer decides
 what the game should feel like, and the data says how far the game is from
@@ -393,12 +393,13 @@ Tuning the first ten levels to an 80% win rate with the calibrated
 simulator got the win rates close. The simulator predicted the effect on
 frustration and revenue, and it overestimated the gain in days played
 because of the one setting its fit couldn't pin down. A rule that adds
-moves after three losses helped stuck players at a cost in revenue. In both
-cases the data measured the trade-offs, and the designer chose among them.
+moves after three losses helped stuck players at a cost in revenue. In both cases the data measured the trade-offs, and the designer chose among them. The two kinds of finding here travel differently. That live win rates mislead holds in any game whose players differ in skill. The size of the revenue trade depends on how the simulated players buy, so a studio should take the method and measure the trade itself.
 
 So far, the bot that measures every level is the simple skill bot. Next, we ask what makes a bot a good playtester.
 
 [^c20-balance]: Ian Schreiber and Brenda Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781498799577 -->
+
+[^c20-clark]: Oscar Clark, *Playing with Balance: Game Economy Design*, CRC Press, 2026. <!-- https://libcat.library.tamu.edu/Record/in00005779052 -->
 
 [^c20-madden]: Ben G. Weber, Michael John, Michael Mateas, and Arnav Jhala, "Modeling Player Retention in Madden NFL 11," IAAI, 2011. <!-- https://ojs.aaai.org/index.php/AAAI/article/view/18864 -->
 
@@ -416,7 +417,6 @@ So far, the bot that measures every level is the simple skill bot. Next, we ask 
 
 [^c20-polymorph]: Martin Jennings-Teats, Gillian Smith, and Noah Wardrip-Fruin (UC Santa Cruz), "Polymorph: A Model for Dynamic Level Generation," AIIDE, 2010. <!-- https://ojs.aaai.org/index.php/AIIDE/article/view/12417 -->
 
-[^c20-train]: Brenda Romero, *Train*, 2009, from the series *The Mechanic is the Message*; see "Brenda Romero's Train Board Game Will Make You Ponder," GamesBeat, 2013. <!-- https://gamesbeat.com/brenda-romero-train-board-game-holocaust ; http://brenda.games/train -->
 
 [^c20-xue-2]: Su Xue, Meng Wu, John Kolen, Navid Aghdaie, and Kazi A. Zaman (Electronic Arts), "Dynamic Difficulty Adjustment for Maximized Engagement in Digital Games," WWW Companion, 2017. <!-- https://doi.org/10.1145/3041021.3054170 -->
 
