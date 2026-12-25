@@ -1,0 +1,192 @@
+[
+ {
+  "id": 905,
+  "version": 2,
+  "why": "Too easy (100% at 8 moves): doubled the ring, thick moss outside and single moss inside."
+ },
+ {
+  "id": 906,
+  "version": 2,
+  "why": "Too easy (94% at 8 moves): two-hit walls, a three-hit roof peak, and furniture inside."
+ },
+ {
+  "id": 907,
+  "version": 2,
+  "why": "Too easy (50% at 8 moves): eight acorns, and logs at the funnel's neck."
+ },
+ {
+  "id": 908,
+  "version": 2,
+  "why": "Too close to level 33 (a sparse board): six birds on patches of moss."
+ },
+ {
+  "id": 909,
+  "version": 2,
+  "why": "Too easy (84% at 8 moves): twice the gems to collect, and five colors."
+ },
+ {
+  "id": 910,
+  "version": 2,
+  "why": "Too close to level 912: a denser trellis on a taller board."
+ },
+ {
+  "id": 911,
+  "version": 2,
+  "why": "Too close to level 10: two rows of two-hit pods around a block of two-hit logs."
+ },
+ {
+  "id": 912,
+  "version": 2,
+  "why": "Too close to level 30: four flowers, each in a bed of moss."
+ },
+ {
+  "id": 913,
+  "version": 2,
+  "why": "Too close to level 908: weeds in all four corners of the lower board."
+ },
+ {
+  "id": 914,
+  "version": 2,
+  "why": "Too close to level 30: taller planter boxes, and a third box below."
+ },
+ {
+  "id": 905,
+  "version": 3,
+  "why": "The playtesting bot won 83% at 15 moves (median 11): rings of moss nested to the center, mostly two layers."
+ },
+ {
+  "id": 906,
+  "version": 3,
+  "why": "51% at 15 moves (median 15): a solid roof of two- and three-hit logs, and a log floor inside."
+ },
+ {
+  "id": 908,
+  "version": 3,
+  "why": "98% at 15 moves (median 6): eight birds, and thick moss to clear around them."
+ },
+ {
+  "id": 910,
+  "version": 3,
+  "why": "98% at 15 moves (median 7): full rows of vines between the trellis rows."
+ },
+ {
+  "id": 911,
+  "version": 3,
+  "why": "96% at 15 moves (median 9): three-hit pods set among two-hit stones, which only blasts and bursting pods can break."
+ },
+ {
+  "id": 912,
+  "version": 3,
+  "why": "86% at 15 moves (median 10): five flowers, each in a bed of thick moss."
+ },
+ {
+  "id": 913,
+  "version": 3,
+  "why": "100% at 15 moves (median 6): weeds down both sides of the board, ready to spread."
+ },
+ {
+  "id": 914,
+  "version": 3,
+  "why": "97% at 15 moves (median 10): logs between the boxes, and six acorns to bring down."
+ },
+ {
+  "id": 905,
+  "version": 4,
+  "why": "86% at 15 moves (median 11): the rings thickened to two layers almost everywhere, and five colors so matches come less often."
+ },
+ {
+  "id": 906,
+  "version": 4,
+  "why": "Close (42% at 17), but the win rate jumps 9 points a move at that limit: five colors, so the level runs longer and the limit can be set more finely."
+ },
+ {
+  "id": 907,
+  "version": 3,
+  "why": "Same reason as level 906: five colors for a longer level and a finer limit."
+ },
+ {
+  "id": 908,
+  "version": 4,
+  "why": "92% at 15 moves (median 9): thick moss throughout the meadow, and five colors."
+ },
+ {
+  "id": 910,
+  "version": 4,
+  "why": "77% at 15 moves (median 11): an almost solid trellis, and five colors."
+ },
+ {
+  "id": 911,
+  "version": 4,
+  "why": "44% at 17, between limits: five colors for a longer level and a finer limit."
+ },
+ {
+  "id": 912,
+  "version": 4,
+  "why": "78% at 15 moves (median 12): five colors, so the four colors each flower needs are harder to line up."
+ },
+ {
+  "id": 913,
+  "version": 4,
+  "why": "95% at 15 moves (median 8): a garden overgrown with weeds from the middle down, and five colors."
+ },
+ {
+  "id": 914,
+  "version": 4,
+  "why": "40% at 16, but 8 points a move: five colors for a longer level and a finer limit."
+ },
+ {
+  "id": 905,
+  "version": 5,
+  "why": "37% at the floor of 15 moves (median 17): one more ring row at the bottom."
+ },
+ {
+  "id": 906,
+  "version": 5,
+  "why": "44% at 27 and 36% the move before: two more logs at the cabin's foot."
+ },
+ {
+  "id": 908,
+  "version": 5,
+  "why": "45% at 16 moves (median 17): a full row of thick moss along the bottom."
+ },
+ {
+  "id": 910,
+  "version": 5,
+  "why": "36% at 17 moves: the last half row of vines taken out."
+ },
+ {
+  "id": 905,
+  "version": 6,
+  "why": "45% at 16 moves and 37% at 15 before: a second extra ring row, so the level needs a few more moves."
+ },
+ {
+  "id": 915,
+  "version": 2,
+  "why": "19% at the ceiling of 40 moves, and the greedy bot won only 9%: one-hit stone walls, so the level fits a shorter limit."
+ },
+ {
+  "id": 916,
+  "version": 2,
+  "why": "The greedy bot finished only 14 of 16 games: fewer vines, and storms every 12 moves instead of 10."
+ },
+ {
+  "id": 918,
+  "version": 2,
+  "why": "60% at 15 moves: more vines around the lower cage and along the bottom corners."
+ },
+ {
+  "id": 919,
+  "version": 2,
+  "why": "12% at the ceiling of 40 moves: two-hit pods and one-hit stones, and fewer of them."
+ },
+ {
+  "id": 918,
+  "version": 3,
+  "why": "24% at the floor of 15 moves: a row of vines joining the upper cages to the lower one."
+ },
+ {
+  "id": 919,
+  "version": 3,
+  "why": "24% at 19 and 15% at 18 in the curve: two more stones below the minefield."
+ }
+]

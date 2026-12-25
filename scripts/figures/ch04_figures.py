@@ -86,7 +86,7 @@ def architecture():
                                 (0.0, 3.95, ORANGE, "Layer 2: players, attempt by attempt")):
         ax.add_patch(Rectangle((0.0, y0), 13.3, h, fc=tint(color, 0.05), ec=tint(color, 0.35), lw=1.0))
         ax.text(0.2, y0 + h - 0.15, label, ha="left", va="top", fontsize=9.6, fontweight="bold", color=color)
-    box(ax, 0.3, 5.1, 2.8, 2.15, "Levels", "50 level files,\nthe engine at\nrules v9", AQUA)
+    box(ax, 0.3, 5.1, 2.8, 2.15, "Levels", "50 level files,\nthe engine at\nrules v10", AQUA)
     box(ax, 4.1, 5.1, 3.6, 2.15, "Skill bot", "in the engine; looks\none move ahead with\nprobability = skill", BLUE)
     box(ax, 9.3, 5.1, 3.7, 2.15, "Win-rate table", "every level at nine\nskills, 100 games\neach; stamped", BLUE)
     box(ax, 0.3, 0.35, 2.8, 2.75, "Players", "traits drawn at\ninstall, by\ncampaign", ORANGE)

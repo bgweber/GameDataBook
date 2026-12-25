@@ -79,9 +79,9 @@ campaign can scale. If an install costs $6, it should be cut back.
 The catch is time. You can't wait a year to find out what a cohort was
 worth, because by then you've spent the budget. King's CTO has described
 this decision directly. The studio sets UA spend from what it expects
-players to spend over roughly 18 to 24 months, compares predicted LTV with
-acquisition cost, and doubles down on the channels, campaigns, and partners
-where the prediction comes out ahead. The goal is to make that decision in
+players to spend over roughly 18 to 24 months, and it compares predicted
+LTV with acquisition cost. Then it doubles down on the channels,
+campaigns, and partners where the prediction comes out ahead. The goal is to make that decision in
 as short a window as possible.[^c27-steve-collins]
 
 UA isn't the only use. LTV predictions also drive:
@@ -100,14 +100,16 @@ UA isn't the only use. LTV predictions also drive:
 - **Forecasts for finance.** Aggregate predictions for a quarter or a year,
   by country or platform.
 
-For the ad tech side of this, the bidders and auctions that sell those
-installs, see *Machine Learning in Mobile AdTech*,[^c27-ben-weber] which
-covers value prediction from the buyer's side in depth.
+The ad tech side of this has a book of its own. The bidders and auctions
+that sell those installs are the subject of *Machine Learning in Mobile
+AdTech*,[^c27-ben-weber] which covers value prediction from the buyer's
+side in depth.
 
 ## Two Kinds of Value Prediction
 
 The same problem shows up on both sides of an ad auction, with different
-data.
+data. The bidder buying the install and the game that receives it each
+predict its value, from what each one can see.
 
 **In the bidder.** An ad tech company bidding on an impression predicts how
 much in-app purchase (IAP) or in-app advertising (IAA) revenue an install
@@ -122,7 +124,7 @@ overpay.
 **In the game.** A game's LTV model predicts value after install. It has
 much more to work with: the attribution events the game sends to its mobile
 measurement partner (MMP), the game's own telemetry, and any purchases in
-the first days. But it has to predict much further out, often one, two, or
+the first days. But it has to predict much further out, often one to
 three years, from only a week of data.
 
 The bidder's task is harder in one way, because it has no in-game data. The
@@ -285,7 +287,9 @@ and some features exist on one platform and not the other.
 
 ## Features
 
-The features that predict LTV fall into a few groups.
+The features that predict LTV fall into a few groups. The first four come
+from what the player does in the game, and the last from where the install
+came from.
 
 **Events.** A game-specific model can use the game's own actions, such as
 how many levels a player has attempted. A universal model needs features
@@ -343,8 +347,9 @@ against the true LTV of every device.
 
 The chapter shows only the code that carries an idea. The full pipeline,
 including data loading, plotting, and the boilerplate around training, is
-in `code/ltv/` in the repository. `python run_all.py` reproduces every
-number below, and `python figures.py` redraws the figures.
+in `code/ch27/` in the repository. `python code/ch27/ltv.py` reproduces
+every number below, and `python scripts/figures/ch27_figures.py` redraws
+the figures.
 
 ### A Year of Gem Garden's Installs
 
@@ -355,7 +360,7 @@ also plays each device's year again four more times from its day 7, with
 fresh luck, and true LTV is the average over the five runs. It's an
 expected value, not one lucky or unlucky year.
 
-The results rest on a few assumptions, set in `code/ltv/simdata.py`:
+The results rest on a few assumptions, set in `code/ch27/simdata.py`:
 
 - **Campaigns** differ only in platform and in how committed their players
   are, the simulator's intent shift. Real campaigns also differ in country
@@ -765,8 +770,8 @@ suffers for acting four days earlier.
 
 *Status: runs today on simulated Gem Garden players, about ⟪try_minutes⟫
 minutes. The chapter's numbers come from 200,000 installs (`python
-code/ltv/simdata.py`, about ⟪ref_minutes⟫ minutes on two cores, then
-`run_all.py`). Tested with the tools image (Python 3.11, LightGBM 4.7.0,
+code/ch27/simdata.py`, about ⟪ref_minutes⟫ minutes on two cores, then
+`python code/ch27/ltv.py`). Tested with the tools image (Python 3.11, LightGBM 4.7.0,
 shap 0.51.0, lifetimes 0.11.3).*
 
 :::

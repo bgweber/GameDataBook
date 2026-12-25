@@ -1,0 +1,27 @@
+{
+ "id": 905,
+ "name": "Moss Ring",
+ "tier": "medium",
+ "rows": 11,
+ "cols": 9,
+ "colors": 5,
+ "moves": 25,
+ "layout": [
+  ".........",
+  ".KKKKKKK.",
+  ".KKKKKKK.",
+  ".KKJJJKK.",
+  ".KKJ.JKK.",
+  ".KKJJJKK.",
+  ".KKKKKKK.",
+  ".KKKKKKK.",
+  ".KKKKKKK.",
+  ".........",
+  "........."
+ ],
+ "goals": [
+  {
+   "type": "clear_jelly"
+  }
+ ]
+}

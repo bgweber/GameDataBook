@@ -1,6 +1,6 @@
 # Exact versions for the book's Docker image (tools/Dockerfile), the ones the
 # book's numbers were produced with. Every chapter's Status line lists them.
-# Without Docker, sim/requirements.txt and code/ltv/requirements.txt give ranges.
+# Without Docker, sim/requirements.txt gives ranges.
 numpy==2.4.6
 pandas==3.1.2
 pyarrow==26.0.1

@@ -423,7 +423,6 @@ margin. The two-tower design adds what it lacked, a way to place
 decorations no one has bought and an integration that's a table lookup
 instead of a rewrite. Prices are where personalization should stop, and
 the law is moving to make that a requirement.
-
 The next chapter turns from what a player buys today to what a player is
 worth over a lifetime.
 

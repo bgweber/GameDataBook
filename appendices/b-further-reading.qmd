@@ -10,6 +10,10 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Russell Ovans, *Game Analytics: Retention and Monetization in Free-to-Play Mobile Games*, 2023. Core metrics in SQL, dashboards, retention and LTV curves, A/B testing, pricing, and ROAS. <!-- https://play.google.com/books/reader?id=sv5gEQAAQBAJ -->
 - Schreiber and Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
 - Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012. <!-- https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/ -->
+- Will Luton, *Free-to-Play: Making Money From Games You Give Away*, New Riders, 2013. <!-- https://www.oreilly.com/library/view/free-to-play-making-money/9780133411263/ -->
+- Charlie Czerkawski, *Game Economy Design: Metagame, Monetization and Live Operations*, CRC Press, 2024. <!-- https://www.routledge.com/Game-Economy-Design-Metagame-Monetization-and-Live-Operations/Czerkawski/p/book/9781032479927 -->
+- Oscar Clark, *Playing with Balance: Game Economy Design*, CRC Press, 2026. <!-- https://libcat.library.tamu.edu/Record/in00005779052 -->
+- Stanislav Stanković, *Game Design for Free-to-Play Live Service*, Springer, 2024. <!-- https://openlibrary.org/works/OL37927459W -->
 - Yannakakis and Togelius, *Artificial Intelligence and Games*. <!-- https://link.springer.com/book/9783031833465 -->
 - Drachen, Mirza-Babaei, and Nacke (eds.), *Games User Research*, Oxford University Press, 2018. <!-- https://www.sdu.dk/en/forskning/sdumetaverselab/books/game_user_research -->
 - John Hopson, *The Secret Science of Games*, 2023. <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
@@ -151,6 +155,10 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Gillian Smith, Mike Treanor, Jim Whitehead, and Michael Mateas, "Rhythm-Based Level Generation for 2D Platformers," FDG 2009. <!-- TODO: link; cited by Polymorph (AIIDE 2010) -->
 - Schreiber and Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
 - Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012. <!-- https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/ -->
+- Will Luton, *Free-to-Play: Making Money From Games You Give Away*, New Riders, 2013. <!-- https://www.oreilly.com/library/view/free-to-play-making-money/9780133411263/ -->
+- Charlie Czerkawski, *Game Economy Design: Metagame, Monetization and Live Operations*, CRC Press, 2024. <!-- https://www.routledge.com/Game-Economy-Design-Metagame-Monetization-and-Live-Operations/Czerkawski/p/book/9781032479927 -->
+- Oscar Clark, *Playing with Balance: Game Economy Design*, CRC Press, 2026. <!-- https://libcat.library.tamu.edu/Record/in00005779052 -->
+- Stanislav Stanković, *Game Design for Free-to-Play Live Service*, Springer, 2024. <!-- https://openlibrary.org/works/OL37927459W -->
 - Vili Lehdonvirta, "Economic Balancing and Improved Monetization Through Clever Sink Design," GDC 2014. <!-- https://gdcvault.com/play/1020524/Economic-Balancing-and-Improved-Monetization -->
 - Evan Losi (Scopely), system design for mobile free-to-play games, GDC 2018. <!-- https://gamedeveloper.com/design/video-system-design-advice-for-mobile-free-to-play-games -->
 - Ethan Levy (N3TWORK), "Building a 10 Year Game Economy," GDC 2021. <!-- https://gdcvault.com/play/1027014/Free-to-Play-Summit-Building -->
@@ -205,6 +213,12 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Amplitude, "Zynga Analytics at its Peak". <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
 - John Hopson, *The Secret Science of Games*, "Extracting Truth from the Internet". <!-- https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668 -->
 - VentureBeat, "Lessons from Zynga: data is essential, but it shouldn't rule your world". <!-- https://venturebeat.com/business/lessons-from-zynga-data-is-essential-but-it-shouldnt-rule-your-world -->
+- Charlie Czerkawski, *Game Economy Design*, CRC Press, 2024. <!-- https://www.routledge.com/Game-Economy-Design-Metagame-Monetization-and-Live-Operations/Czerkawski/p/book/9781032479927 -->
+- Stanislav Stanković, *Game Design for Free-to-Play Live Service*, Springer, 2024. <!-- https://openlibrary.org/works/OL37927459W -->
+- Ben Weber, Twitch repository, a CausalImpact analysis. <!-- https://github.com/bgweber/Twitch -->
+- Ben Weber, "Holding Effective Data Meetings," on evaluating promotions. <!-- https://www.slideshare.net/slideshow/holding-effective-data-meetings/59136348 -->
+- Mobilegamer.biz, "Supercell explains Brawl Stars' big comeback from an all-time low to 8.8x revenue." <!-- https://mobilegamer.biz/supercell-explains-brawl-stars-big-comeback-from-an-all-time-low-to-8-8x-revenue/ -->
+- Pinsent Masons, "Digital Fairness Act proposal puts video game monetisation models in focus," November 2026. <!-- https://www.pinsentmasons.com/out-law/analysis/digital-fairness-act-proposal-puts-video-game-monetisation-models-in-focus -->
 
 ## GDC Talks for Game Data Science
 

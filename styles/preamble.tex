@@ -168,7 +168,19 @@
   While every precaution has been taken in preparing this book, the author
   assumes no responsibility for errors or omissions, or for damages
   resulting from the use of the information it contains.\\[0.5em]
-  Working draft, \BookYear.\\
   A free online edition is available at
   \texttt{https://bgweber.github.io/GameDataBook/}.
 }
+
+% Crimson Text's W is the widest glyph in the font, and on tightly
+% justified lines some PDF readers (pdfium, the engine in Chrome) drop the
+% space before a word that starts with W ("inWestern"). A tiny kern after
+% an interword space keeps that space in extracted text. Text fonts only:
+% code stays monospaced.
+\XeTeXinterchartokenstate=1
+\newXeTeXintercharclass\BookWClass
+\XeTeXcharclass`\W=\BookWClass
+\makeatletter
+\XeTeXinterchartoks 4095 \BookWClass = {%
+  \ifdim\lastskip>\z@\edef\Book@fam{\f@family}\ifx\Book@fam\ttdefault\else\kern0.05em\fi\fi}
+\makeatother

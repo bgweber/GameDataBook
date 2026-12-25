@@ -1,0 +1,30 @@
+{
+ "id": 908,
+ "name": "Hummingbird Meadow",
+ "tier": "medium",
+ "rows": 10,
+ "cols": 9,
+ "colors": 4,
+ "moves": 25,
+ "layout": [
+  ".........",
+  "..H...H..",
+  ".KKJ.JKK.",
+  ".KH...HK.",
+  ".JJ.H.JJ.",
+  "H.......H",
+  "..KJJJK..",
+  "..K.H.K..",
+  "..KJJJK..",
+  "........."
+ ],
+ "goals": [
+  {
+   "type": "catch_hummingbirds",
+   "count": 8
+  },
+  {
+   "type": "clear_jelly"
+  }
+ ]
+}

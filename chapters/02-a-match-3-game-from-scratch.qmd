@@ -214,7 +214,7 @@ the last six, are super hard, with five colors instead of four.
 
 ![Gem Garden's complexity staircase. A: each level's move limit, with the super-hard levels in orange. B: the board pieces each level uses, darker where a piece first appears.](../assets/level-progression.png){#fig-level-progression fig-alt="Two charts sharing a level axis from 1 to 50. Chart A is a bar chart of move limits, between 20 and 30 moves; levels 10, 20, 30, 40, and 45 to 50 are orange, marking super-hard levels with five colors, and the rest are blue, marking hard levels with four colors. Chart B is a grid with one row per board piece and one column per level. A dark square marks where each piece first appears, forming a diagonal staircase: log at level 1, moss 2, stone 3, seed pod 4, thorny vines 5, planter box 6, acorn 8, weed 9, hummingbird 10, storm cloud 11, and flower 19. Light squares mark later levels that use a piece again; after level 11, levels mix several pieces, and logs appear most often."}
 
-The levels in this draft have had one rough tuning pass. Each takes 20 to
+The levels start with one rough tuning pass. Each takes 20 to
 30 moves, and a model of a player built from a random bot predicts that
 about two thirds of attempts are won. That model is a guess. Part IV
 replaces it with difficulty measured from play, and with levels that are

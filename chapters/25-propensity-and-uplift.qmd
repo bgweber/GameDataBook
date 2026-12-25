@@ -451,7 +451,6 @@ vendor's because it saw the game's own events, the same reason we brought
 the work in house at SOE. Every number about the offer rests on one
 assumption, how much the discount raises a player's chance of buying,
 which only a test in the game can measure.
-
 The next chapter goes from one offer to many, and asks which offer each
 player should see.
 

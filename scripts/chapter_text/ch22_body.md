@@ -309,9 +309,10 @@ docker compose run --rm try 22
 It reads the replays in `playtest/ch22/`, or uses stand-in replays if
 there are none. It prints each bot's move matching, the imitation model's,
 and setup moves a game, in about ⟪try_minutes⟫ minutes. To compare the
-bots with yourself, start the game with `docker compose up --build`, play
-the playtest islands at the end of the level menu, and save each game with
-the "Download replay" button on its results card. Put the
+bots with yourself, play the playtest islands at the end of the level
+menu, online at <https://bgweber.github.io/GameDataBook/play/?dev> or
+locally with `docker compose up --build`, and save each game with the
+"Download replay" button on its results card. Put the
 files in `playtest/ch22/` and run it again.
 
 *Status: runs today with Docker, in about ⟪try_minutes⟫ minutes in the

@@ -331,14 +331,18 @@ make the checks easy to write:
 - **Shifted scores.** The share of players with high scores should move
   slowly. A jump is a reason to hold publishing until someone looks.
 
-These are the lake's checks between layers, one layer up.
+These are the lake's checks between layers from
+@sec-governance-lineage-quality-and-privacy, one layer up. Each one stops
+a bad snapshot before a model scores it, the way a failed check keeps a bad partition out of silver.
 
 ## What the Contract Did
 
 Picking up the daily reward without anyone writing feature code was the whole point of generating features. The game changed, the
 telemetry changed with it, and the models picked up the change at their
 next retraining, with no ticket, no feature code, and no redeploy. The
-contract did the work a person used to do.
+contract did the work a person used to do. The generator reads straight
+from bronze, though, so the models see the daily reward while no gold
+table or metric does. @sec-building-a-great-data-team traces that gap to its owner.
 
 ## Frontier Methods
 
@@ -406,7 +410,6 @@ scikit-learn 1.9.1.*
 I'd build AutoModel differently today. Features come from the event contracts as SQL, 58 of them before anyone wrote one by hand, and they run wherever the data already is. A small feature store keeps them honest about time. Without it, a churn model's offline AUC of 0.983 shrank to 0.819 on the next snapshot, no better than the honest model.
 
 When the game shipped a daily reward, the generator added six features from its events, and the churn model's AUC rose from 0.757 to 0.820 with no code change. The biggest gain came from a measure the generator couldn't write on its own, days played. It's the session days that best picked out players who stay among the golden-metric candidates, and a reminder to keep a few hand-built features beside the generated ones.
-
 Next, we test whether acting on these scores, or on anything else, helps
 players and the game.
 

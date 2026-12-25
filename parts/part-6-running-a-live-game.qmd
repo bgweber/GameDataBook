@@ -1,1 +1,29 @@
 # Running a Live Game {.unnumbered}
+
+::: {.content-visible unless-format="pdf"}
+This part keeps the analytics loop running once the game is live. Parts I
+to V built the loop on a game that holds still long enough for a
+randomized test, and a live game rarely does. Every week brings events, sales,
+discounts, or content drops that change what all its players do at once. And any pipeline, config push, client release, or model can break
+without raising an error. The first chapter measures live ops. It reads
+every metric against the live ops calendar and asks what a change added
+when it couldn't be randomized. The second protects the loop from silent
+breakage. It catches a metric that moved for a reason nobody planned, and
+tells a tracking bug, a broken store, and a live ops incident apart before
+bad data reaches a decision. The last chapter connects the loop to the
+people who ship changes. A finding that never reaches a designer, a
+product manager, or the game server is only a report. So the chapter
+covers how studio and publishing data teams organize, review their work,
+and turn insights into game updates without burning out.
+:::
+
+<!-- Part VI's three jobs for the analytics loop (Ben, Dec 24): Ch 29 handles
+live-service reality (weekly events, passes, flash sales, and content drops
+shift behavior all at once and often can't be randomized; a live ops
+calendar on the dashboard and causal time-series methods measure impact).
+Ch 30 protects the loop from silent breakage (pipelines, config pushes,
+client releases, and shared models can fail without an error; anomaly
+detection and drilldowns tell a tracking bug, a broken store, or a live
+ops incident apart before bad data corrupts decisions). Ch 31 connects the
+loop to the people who ship changes (studio and publishing teams, reviews,
+insights into game updates, without burnout). -->

@@ -17,6 +17,7 @@ import "./style.css";
 
 interface LevelFile {
   id: number;
+  name?: string;
   tier: string;
   json: string;
   moves: number;
@@ -24,18 +25,22 @@ interface LevelFile {
 }
 
 const files = import.meta.glob("../../engine/levels/*.json", { eager: true, query: "?raw", import: "default" });
-/** Chapter 22's playtest islands (levels 901 to 904, engine/levels/playtest/).
- * Local and Docker builds list them after level 50; the public build leaves
- * them out. */
+/** Chapter 22's playtest islands (levels 901 to 904, engine/levels/playtest/),
+ * listed after level 50 in every build, the public one included (Ben, Dec 24). */
 const playtestFiles = import.meta.glob("../../engine/levels/playtest/*.json", { eager: true, query: "?raw", import: "default" });
+/** The epilogue's 15 tuned levels (905 to 919, engine/levels/epilogue/),
+ * written by a language model and tuned by playtesting bots, listed after
+ * the islands in every build (Ben, Dec 24). */
+const epilogueFiles = import.meta.glob("../../engine/levels/epilogue/*.json", { eager: true, query: "?raw", import: "default" });
 const LEVELS: LevelFile[] = [
   ...Object.values(files),
-  ...(import.meta.env.VITE_PUBLIC_BUILD === "1" ? [] : Object.values(playtestFiles)),
+  ...Object.values(playtestFiles),
+  ...Object.values(epilogueFiles),
 ]
   .map((raw) => {
     const json = raw as string;
     const obj = JSON.parse(json);
-    return { id: obj.id, tier: obj.tier ?? "normal", json, moves: obj.moves, goals: obj.goals };
+    return { id: obj.id, name: obj.name, tier: obj.tier ?? "normal", json, moves: obj.moves, goals: obj.goals };
   })
   .sort((a, b) => a.id - b.id);
 
@@ -76,7 +81,7 @@ function onGenerate(button: HTMLButtonElement): void {
   }, 30);
 }
 
-const TIER_NAME: Record<string, string> = { hard: "Hard", super_hard: "Super hard" };
+const TIER_NAME: Record<string, string> = { easy: "Easy", medium: "Medium", hard: "Hard", super_hard: "Super hard" };
 
 /** A small drawn coin (Windows fonts have no coin emoji). */
 const COIN = '<span class="coin-icon" aria-label="coins"></span>';
@@ -94,7 +99,8 @@ function shortGoal(g: LevelFile["goals"][number]): string {
 
 function levelLabel(l: LevelFile): string {
   if (l.id === GENERATED_ID) return `Generated level · ${l.goals.map(shortGoal).join(", ")}`;
-  if (l.id >= 900) return `Playtest island ${l.id - 900} · ${l.goals.map(shortGoal).join(", ")}`;
+  if (l.id >= 901 && l.id <= 904) return `Playtest island ${l.id - 900} · ${l.goals.map(shortGoal).join(", ")}`;
+  if (l.name) return `Level ${l.id} · ${l.name}${TIER_NAME[l.tier] ? ` · ${TIER_NAME[l.tier]}` : ""} · ${l.goals.map(shortGoal).join(", ")}`;
   const tier = TIER_NAME[l.tier] ? ` · ${TIER_NAME[l.tier]}` : "";
   return `Level ${l.id}${tier} · ${l.goals.map(shortGoal).join(", ")}`;
 }

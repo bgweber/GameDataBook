@@ -867,8 +867,8 @@ python scripts/chapter_text/build.py 22
 ```
 
 `playtest_levels.py` writes the four playtest islands (levels 901 to 904)
-from Chapter 21's island generator; the local game lists them after level
-50. `humanlike.py` reads the playtest's replays from `playtest/ch22/` (the
+from Chapter 21's island generator; the game lists them after level 50,
+online and locally. `humanlike.py` reads the playtest's replays from `playtest/ch22/` (the
 web game's "download replay" files, in the order saved), or with none
 there, or with `--standin`, plays stand-in replays with a stand-in player
 on the same 27 games. At every position it asks the engine for every legal
@@ -1023,18 +1023,18 @@ minute in the cloud.
 ## Chapter 27: Predicting LTV
 
 ```
-docker compose run --rm python code/ltv/simdata.py --part 0 &
-docker compose run --rm python code/ltv/simdata.py --part 1
-docker compose run --rm python code/ltv/simdata.py
-docker compose run --rm python code/ltv/run_all.py
-docker compose run --rm python code/ltv/figures.py
+docker compose run --rm python code/ch27/simdata.py --part 0 &
+docker compose run --rm python code/ch27/simdata.py --part 1
+docker compose run --rm python code/ch27/simdata.py
+docker compose run --rm python code/ch27/ltv.py
+docker compose run --rm python scripts/figures/ch27_figures.py
 python scripts/chapter_text/build.py 27
 ```
 
 The simulation plays 200,000 installs (seed 27) for a year each, plus four
 reruns from day 7 for the truth: about 8 minutes on two cores (492 s in
-the cloud, Dec 23), cached in `out/ltv/sim_200000_27/`. `run_all.py` takes
-about a minute. Expected (in `out/ltv/results.json`): true LTV $0.421 by
+the cloud, Dec 23), cached in `out/ch27/sim_200000_27/`. `ltv.py` takes
+about 15 seconds (Dec 23, two cores). Expected (in `out/ch27/ltv.json`, with the tables the figures and Chapter 28 read in `out/ch27/ltv/`): true LTV $0.421 by
 day 365 and $0.328 by day 30 (ratio 1.29); 10.8% of installs spend in some
 run; day-30 bias -9.5% single stage, -2.7% two stage, spend AUC 0.968;
 ratio fits (days 7 to 30/60/90/150) power 2.25/1.96/1.80/1.67, log
@@ -1054,7 +1054,7 @@ docker compose run --rm python scripts/figures/ch28_figures.py
 python scripts/chapter_text/build.py 28
 ```
 
-Needs Chapter 27's cached simulation and `out/ltv/` results; then it runs
+Needs Chapter 27's cached simulation and its results (`out/ch27/ltv.json` and `out/ch27/ltv/`); then it runs
 in seconds. Expected (in `out/ch28/ua.json`, seed 28): mean error in iOS
 value per install 14.0% from opted-in players only, 21.2% two-day revenue
 in $1 steps, 21.4% on the exponential scale, 19.3% predicted LTV on the
@@ -1066,6 +1066,104 @@ against 0.55). net_e attributed ROAS 1.167, incremental 0.642. Yield
 curves: 3 of 6 viable; weekly spend current $2,752 (profit -$709), ROAS
 rule $0, fitted $319 (profit $246), true best $369 ($285), fitted on
 attributed ROAS $713 ($153).
+
+## Chapter 29: Measuring Live Ops
+
+```
+docker compose run --rm python code/ch29/liveops.py
+docker compose run --rm python scripts/figures/ch29_figures.py
+python scripts/chapter_text/build.py 29
+```
+
+200,000 installs (seed 29, Chapter 19's real traits, installs every day
+to day 120) played four ways for the sales (no sales, double coins every
+weekend from day 40 with and without waiting, and one weekend in four),
+then a discount club (20% off from day 14, joining likelier for engaged
+players, installs from day 30), each member played with and without it at
+five settings of how far members lean in. About 9 minutes on two cores
+(562 s in the cloud, Dec 24); the sales runs are cached in
+`out/ch29/cache_200000_29.npz`. Expected (in `out/ch29/liveops.json`):
+the lost daylight saving hour holds 4.5% of a day's revenue; level
+attempts on Pacific March 8 -5.5% against a week before and after, on the
+UTC day -1.2%. Every weekend: sale days +52% against other days, the
+dashboard's credit $11,088, true +$5,106 (+6.7%; sale days +$8,450, other
+days -$3,344); with no waiting +$10,638; one weekend in four +$1,875.
+Club: 3,292 members of 10,229 eligible (32%); true lift +11% at 0.75 in
+log-odds (-20% with no leaning in, break-even between 0.5 and 0.75);
+members against non-members +77%, before and after -78%, against
+non-members' change +16%, LTV baseline +13%. `try 29` (20,000 installs)
+runs in under a minute.
+
+## Chapter 30: Red Alerts
+
+```
+docker compose run --rm python code/ch30/redalerts.py
+docker compose run --rm python scripts/figures/ch30_figures.py
+python scripts/chapter_text/build.py 30
+```
+
+150,000 installs (seed 30, Chapter 19's real traits, installs every day
+to day 91, a calendar from Monday, April 6, 2026) played twice on the same
+random numbers: a quiet quarter, and one with four incidents (Android
+build 1.4.0 crashing on level 3 for installs on days 36 to 42; the iOS app
+down on day 44 from 15:00 to 19:00 UTC; the double-coins weekend on days
+47 and 48 granting 20 times the coins; Android build 1.5.0 dropping the
+player ID from 40% of Android players' purchases on days 56 to 62, in the
+lake only). Double coins every other weekend from day 19 in both. About 2
+minutes on two cores (120 s in the cloud, Dec 24); the played quarters are
+cached in `out/ch30/cache_150000_30_<key>/`, keyed by the assumptions the
+players see. Expected (in `out/ch30/redalerts.json`): the crash hit
+6,865 installs, 23% reached level 4 on day one against
+59%; the outage lost 1,405 iOS sessions (DAU -3%); the sale granted
+28.4 million coins against 3.2 million (-3.4% revenue over two
+weeks); the lake missed 37% of Android revenue (21% of the total).
+Detectors (hours from the start to the end of the first page's last hour): daily alarms on totals, crash 120 h, outage missed, misconfigured sale 1 h, tracking bug 24 h; 12 false alarms;
+hourly bands on totals, crash missed, outage 2 h, misconfigured sale missed, tracking bug missed; 0 false alarms; by platform, crash missed, outage 2 h, misconfigured sale missed, tracking bug missed; 0 false alarms;
+calendar bands with drilldowns and checks, crash 48 h, outage 2 h, misconfigured sale 1 h, tracking bug 24 h; 1 false alarm. The change timeline
+joins the crash, sale, and tracking pages to one change each (builds 1.4.0, the sale config, 1.5.0),
+and the outage to none. The LTV model
+retrained on the lake: -30% at worst (day 61), -19% on the day of the fix,
+low until day 75 without quarantine and day 64 with it; a 42% overbid to
+hold bids. `try 30` (30,000 installs) runs in under a minute.
+
+## Chapter 31: Building a Great Data Team
+
+```
+docker compose run --rm sim --installs 5000 --out lake_ch31 --daily-reward-day 20
+docker compose run --rm python code/ch08/pipeline.py lake_ch31
+docker compose run --rm python code/ch31/trace.py lake_ch31
+python scripts/chapter_text/build.py 31
+```
+
+A 5,000-install lake (seed 4, the default) with Chapter 16's daily reward
+from day 20, built by Chapter 8's pipeline, then two events traced from
+their contracts to the metrics that read them. About two minutes, most of
+it the simulator. Expected (in `out/ch31/trace.json`): `level_end`, logged
+in `sim/gemsim/lake.py` and `server/gemserver/collector.py`,
+324,396 rows in bronze and silver, four gold tables downstream
+(daily, levels, installs, player_days), so all 10 metrics; end to end.
+`daily_reward_claimed`, logged in `sim/gemsim/lake.py`, 19,528 rows in
+bronze and silver, first on day 20, no gold table and no metric; stops
+after silver. `try 31` runs the same steps (`--events` traces your own).
+
+## Epilogue: Fifteen New Levels
+
+```
+docker compose run --rm python code/epilogue/levels.py
+docker compose run --rm python scripts/figures/epilogue_figures.py
+python scripts/chapter_text/build.py epilogue
+```
+
+Checks and tunes the 15 levels from their latest drafts in
+`code/epilogue/llm/drafts/` (briefs in `briefs.json`, revision reasons in
+`revisions.json`) and writes the passing ones to `engine/levels/epilogue/`.
+The playtesting bot is Ch 21's planner at skill 0.7 (setup on), which wins
+88.5% of the author's 27 playtest games against his 88.9%;
+200 games a level with no limit. About eight minutes. Expected (in
+`out/epilogue/levels.json`): all 15 pass; Medium (905 to 914) at 38% to
+42% for the bot, Hard (915 to 919) at 17% to 22%; 38 revisions in all.
+`try epilogue` runs the same checks with `--no-ship` (the shipped levels
+stay as they are), about eight minutes (498 s in the cloud, Dec 24).
 
 ## Scaling up
 

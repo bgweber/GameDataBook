@@ -1,0 +1,27 @@
+{
+ "id": 910,
+ "name": "Vine Trellis",
+ "tier": "medium",
+ "rows": 11,
+ "cols": 9,
+ "colors": 5,
+ "moves": 25,
+ "layout": [
+  ".........",
+  ".........",
+  "VVVVVVVVV",
+  "VV.V.V.VV",
+  "VVVVVVVVV",
+  "VV.V.V.VV",
+  "VVVVVVVVV",
+  "VV.V.V.VV",
+  "VVVVVVVVV",
+  ".........",
+  "........."
+ ],
+ "goals": [
+  {
+   "type": "break_blockers"
+  }
+ ]
+}

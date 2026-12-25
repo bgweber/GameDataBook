@@ -245,7 +245,9 @@ Pointers to the state of the art:
   something to calibrate.[^c19-tactile]
 
 @sec-playtesting-with-bots and @sec-bots-that-play-like-people improve the bots
-that the simulated players stand on.
+that the simulated players stand on. A better bot changes the pass rates
+that the simulated players build on, and the calibration in this chapter
+is the step to rerun when it does.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Fit the simulator to a hidden population and grade the fit:
@@ -278,7 +280,7 @@ the default on days played, but the experiment still decided.
 With a simulator we can trust for what it pinned down, the next question is
 what to do with it. Next, we use it to tune Gem Garden's difficulty.
 
-[^c19-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, "A Click Model." <!-- https://bgweber.github.io/AdtechBook/ -->
+[^c19-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "A Click Model." <!-- https://bgweber.github.io/AdtechBook/ -->
 
 [^c19-mcfadden]: Daniel McFadden, "A Method of Simulated Moments for Estimation of Discrete Response Models Without Numerical Integration," *Econometrica*, 1989. <!-- https://doi.org/10.2307/1913621 -->
 

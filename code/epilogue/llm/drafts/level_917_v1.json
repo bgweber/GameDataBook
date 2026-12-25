@@ -1,0 +1,30 @@
+{
+ "id": 917,
+ "name": "Overgrown Beds",
+ "tier": "hard",
+ "rows": 11,
+ "cols": 9,
+ "colors": 5,
+ "moves": 30,
+ "layout": [
+  ".........",
+  ".........",
+  ".KKK.KKK.",
+  ".KFK.KFK.",
+  ".KKK.KKK.",
+  "W.......W",
+  "WW.KKK.WW",
+  ".W.KFK.W.",
+  "...KKK...",
+  "W.......W",
+  "WW.....WW"
+ ],
+ "goals": [
+  {
+   "type": "clear_jelly"
+  },
+  {
+   "type": "break_blockers"
+  }
+ ]
+}

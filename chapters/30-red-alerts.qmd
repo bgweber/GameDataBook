@@ -1,21 +1,23 @@
 # Red Alerts {#sec-red-alerts}
 
-::: {.callout-note}
-## Coming soon
-
-This chapter is a placeholder. It takes up one question: DAU just dropped. Is it real, where is it, and what caused it?
-
-It will cover:
-
-- Forecast bands by hour, day of week, and geo
-- Automatic drilldown by platform, geo, app version, and event
-- Real drops versus tracking bugs
-- Community and support signals
-- Live ops incidents, and drops that aren't incidents
-- Scoring detectors against injected incidents
-
-It draws on the sources below.
-:::
+<!-- Sourcing (Dec 24, 2026). Ben's story: the S2S click tracking change on
+an ad tech DSP (unnamed, as in his posts), from his answers on Dec 24, "The
+ML Death Spiral and How to Get Out of It" (Dec 15, 2026), and *Machine
+Learning in Mobile AdTech*, "Building a Healthy ML Culture." The Twitch
+Five W's from "Machine Learning Incidents in AdTech" (Jan 2025). Cox's
+levels and habits from her GDC Online 2011 slides (Ben supplied the PDF),
+paraphrased. Zynga Poker's DAU alarms from Amplitude (Alicia Shiu, 2015,
+recalled by Niko Vuori). Riot's EU West outage, Roblox's return to
+service, and Bungie's GDC 2025 talk via PC Gamer, all told by the studios
+themselves and framed as teams learning. Prophet from Taylor and Letham
+(2018). Every Gem Garden number is from code/ch30/redalerts.py
+(out/ch30/redalerts.json). Check with Ben: the S2S paragraphs (his
+details, in his voice, including "the postmortem's chain of whys"); that
+Twitch postmortems used the five W's, as his 2025 post says; and the
+claim that taking coins back is "one for the game's leads, not the
+analyst." Not used in the text, kept in the planning notes: the PlayFab,
+Riot SREcon, and ArenaNet sources, the 25% click model, and the latency
+war story. -->
 
 <!-- Planning notes, kept out of the rendered book:
 
@@ -24,19 +26,301 @@ What it will cover:
 - Forecast bands by hour, day of week, and geo.
 - Automatic drilldown by platform, geo, app version, and event taxonomy.
 - Real drops versus tracking bugs: data quality signals.
+- A change timeline: every release, config push, model retrain, experiment,
+  and live ops event in one table, stamped at rollout completion, not merge.
+  Ch 29's live ops calendar is one slice of it.
 - Community and support signals.
 - Scoring detectors on precision, recall, and time to detect against injected incidents.
 - Live ops incidents: a misconfigured event or sale, and the drop after an event ends that isn't an incident.
+- Code reds: a severity scale, who makes the call to shut down or roll
+  back, player communication and compensation, and blameless postmortems
+  that end at guardrails.
+
+PART VI THEME FOR THIS CHAPTER (Ben, Dec 24): protect the loop from
+silent breakage. Pipelines, remote config pushes, client releases, and
+shared LTV models from Parts II to V can break in production without an
+error. Anomaly detection and drilldowns must tell a tracking bug, a broken
+store, and a live ops incident apart before bad data corrupts decisions.
+Build on Ch 15's anomaly detection rather than re-teaching it; Ch 15
+introduces the detector, Ch 30 runs it in production.
+
+Topic (Ben, Dec 24): "code reds" is a topic inside this chapter; the
+title stays Red Alerts.
+
+ANCHOR STORY (Ben, Dec 24): the S2S click tracking change from Ben's ad
+tech work, told in "The ML Death Spiral and How to Get Out of It" (Level
+Up Coding, Dec 15, 2026). The company stays unnamed, as in the post.
+From the post: conversion rate (IPM) dropped sharply at hour 41; no model
+shipped in that window; a click tracking change had just finished rolling
+out and dropped click IDs, so some conversions couldn't be matched to ads.
+Reverting it didn't bring performance back, because the daily retrain had
+already learned the lower conversion rates from the broken days. The
+change timeline cleared the model and pointed at the rollout. The 5 Whys
+postmortem ended at two missing guardrails: a data quarantine step in
+training and a conversion check on tracking rollouts. The death spiral
+itself (ML blamed, trust erodes, less engineering support) is a handoff
+to Ch 31.
+
+Ben's details (Dec 24): the DSP switched click claims from client calls
+to server-to-server calls. Click-to-install conversion dropped by 30%.
+Models trained daily, so for the next few days they predicted lower
+conversion rates, the DSP spent more slowly, and analysts raised overbids
+to compensate. It was first noticed by an analyst who needed approval
+for a large overbid increase: a human approval step caught what no alert
+did. The S2S change was reverted a day after the analyst raised the
+alarm. Reverting didn't fix the models, because the lossy days were
+still in the training data. After about a week, the impacted apps were
+excluded from the click and install model training sets, applied in the
+data lake (a data quarantine). It then took a few days for the models to
+stabilize and for overbids to return to their pre-incident values.
+Order of events: change, 30% conversion drop, daily retrains predict
+low, spend slows, overbids rise, analyst's approval request raises the
+alarm, revert a day later, quarantine in the lake about a week in,
+recovery a few days after that.
+
+Public telling: Ben's *Machine Learning in Mobile AdTech*, Ch 40,
+"Building a Healthy ML Culture," has this example and the 5 Whys figure;
+Ch 2b explains S2S click tracking, and Ch 3 and 22 explain overbids.
+Point readers there for the ad tech depth. No game code red of Ben's own
+(Ben, Dec 24): keep the code reds section general, with the ad tech
+example as the one first-hand story.
+
+Zynga Poker false alarm (Amplitude, "Zynga Analytics at its Peak," Alicia
+Shiu, Jun 24, 2015): automated DAU alarms fired when DAU dipped below a
+threshold; one day DAU fell sharply with no cause found and recovered in
+hours; a couple of weeks later it happened again, and after hours of
+searching someone checked soccer match times. Poker's players were mostly
+young men with wide international reach. Recalled by Niko Vuori, former
+Zynga GM; no match or country named. Use it for the drop that isn't an
+incident, and for forecast bands that know the outside calendar.
+
+Supporting stories, short:
+- The same post's latency war story: an ONNX network passed testing at
+  about 5 ms a call, then a shift in campaign mix raised candidates scored
+  per request until the service failed; the team watched service latency,
+  not per-model latency. A real model problem, the opposite case.
+- Ben's "Machine Learning Incidents in AdTech" (Jan 2025), Incident 3:
+  a daily retrain produced a model that predicted 25% for every
+  impression (AUC 0.5); p50 and p99 of predicted click rate converged in
+  Datadog; bad runs about 2% of the time; fixes were validation
+  thresholds, comparing outputs with the prior run, a p50 alert, and
+  automated rollback. Lesson: alert on the shape of outputs. Incident 6
+  (feedback feature drift, no spike) and the feature parity checker
+  (Incidents 7 and 8) are optional asides.
+- Twitch's Five W's postmortems (from the same 2025 post) for the
+  postmortem section.
+
+CODE REDS SECTION, sources (all told by the studios themselves; frame
+them as teams learning, never as blame):
+- Opens with Crystin Cox, "Live Game Disasters: How to Prepare for the
+  Worst Before It Happens" (GDC Online 2011, Nexon America; Ben supplied
+  the slides). Her five-level scale, from everyday disasters (spam bots,
+  phishing) through full blown (server-crashing bugs, hacking), serious
+  (account takeovers, major exploits), and major (economic meltdown,
+  server hacks, source code leaks) to total catastrophe (account database
+  breach). Closing habits: monitor, communicate, know who will make the
+  decision, and compensation. Paraphrase and credit; no copied table.
+  Present it as a lasting framework, not a current example. Security
+  items get one sentence as the top of the scale; they are security
+  work, not data work.
+- Framing insight: every level on Cox's scale is visible to players; the
+  S2S tracking change isn't on it at all. Players saw nothing, and the
+  damage went into the model. Classic disasters announce themselves; data
+  incidents don't, and that's what the alerts are for.
+- Riot, "Keeping Legacy Software Alive: A Case Study": EU West down just
+  over five hours on Jan 22, 2021, from a hardware failure in a
+  non-critical database; in a flood of alerts, the failed-database alert
+  went unnoticed for about an hour. Lesson: alert noise, so score false
+  alarms. Riot's "Incident Report: Recent Outages in Europe & Brazil"
+  adds that the first sign was a drastic drop in League games starting.
+- Roblox, "Return to Service 10/28 to 10/31 2021": 73 hours; monitoring
+  relied on the affected systems (Consul). Lesson: watch the game from
+  outside the game.
+- Bungie, Alan Blaine, "Rescuing a Playerbase from the Doldrums" (GDC
+  2025, via PC Gamer): a retention strike team shipped a character
+  corruption bug, about a day's takedown and a character database
+  rollback; test symptoms weren't taken seriously enough; Blaine owns it
+  and calls the team's work a success. A live ops change that breaks the
+  loop, and a rollback decision.
+- Sources only: PlayFab, James Gwertzman, "Epic Fails in LiveOps" (Jan
+  2017, venue unconfirmed; a customer health check looked like a DDoS and
+  the quarantine took down that customer's game); Riot, "Measuring
+  Availability the Player Focused Way" (SREcon); ArenaNet, "Inside
+  ArenaNet: Live Game Outage Analysis" (July 2021). Skipped: the Pokemon
+  GO launch (capacity) and vendor case studies.
+
+Simulator scope (Ben, Dec 23: "do b"): real behavioral incidents, in the
+simulator, scored against the incident log. Three kinds: Chapter 12's
+`crash` option (a client build crashes on some levels), a misconfigured
+sale (Chapter 29's `economy["sale"]` with a wrong `usd` or `coins`), and
+the new `outage` option (Dec 23, off by default, base output identical by
+hash: sessions that start inside a window, optionally on one platform, are
+lost with no events, logged in `log.outages`, and raise frustration). An
+event ending is the drop a good detector must not flag.
+
+Option A (Ben, Dec 24: yes): add one tracking bug
+on a broken copy of the lake, no simulator change: a release drops a
+field so some purchases can't be matched to sessions or offers. Revenue
+looks like it fell while players spent the same. Then retrain Ch 27's
+LTV model on the broken days and show it learning the wrong answer after
+the fix: the S2S story's Gem Garden twin. Also point back to Ch 8's
+messy lake and Ch 10's quality checks.
 
 Try it on Gem Garden:
 
-Run the incident scenarios, build a detector, and score it against the ground-truth incident log.
+Run the incident scenarios, build a detector, and score it against the
+ground-truth incident log. The detector flags a drop, the change timeline
+narrows the suspects, and the drilldown confirms the cause. Readers also
+assign each incident a level on the severity scale.
 -->
 
-## Sources
+<!-- BODY: generated from scripts/chapter_text/ch30_body.md by
+scripts/chapter_text/build.py 30 from out/ch30/redalerts.json. Edit the
+template, not the text below. -->
 
-Sources this chapter will draw on, starting with my own earlier work:
+This chapter is about the moment a number drops and nobody planned it. DAU is down, or revenue, or a model's predictions. The chapter asks three questions in order: is the drop real, where is it, and what caused it? Then it asks a fourth, which is what to do about it, the part of the job that studios call a code red. Gem Garden plays a quarter with four incidents: a crash, an outage, a misconfigured sale, and a tracking bug. The simulator plays the same players through a quiet quarter too, so every incident's true cost is known. Four detectors are scored against the incident log, from a daily alarm to forecast bands that know the live ops calendar. The chapter ends with the tracking bug's second act, when a model retrained on broken data keeps making bad calls after the bug is fixed.
 
-- Machine Learning Incidents in AdTech <!-- https://medium.com/p/e3f48d858054 -->
-- Amplitude, "Zynga Analytics at its Peak". DAU alarms, and drops during soccer matches. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
-<!-- Book-wide source (see the preface), cite in the text only: [John Hopson, *The Secret Science of Games*, "Extracting Truth from the Internet"](https://www.barnesandnoble.com/w/the-secret-science-of-games-john-hopson/1143299668). -->
+## Disasters That Announce Themselves
+
+Crystin Cox, a live game producer at Nexon America, gave a GDC Online talk in 2011 on preparing for live game disasters.[^c30-cox] She sorted them into five levels. At the bottom are everyday problems like spam bots in chat and phishing sites. Above them come server-crashing bugs and hacks, then account takeovers and major exploits, then an in-game economy that melts down or servers that get hacked. At the top is a breach of the account database. Her advice for every level came down to four habits: monitor, communicate, know who will make the decision, and plan the compensation before you need it.
+
+Every disaster on her scale is one that players can see. The game crashes, chat fills with spam, or prices make no sense. Players report these within minutes, on forums and in support tickets, whether or not the studio's monitoring catches them. The incidents that do the most damage to a data team are the ones players never see, because the game works and only the data is wrong.
+
+One incident of that kind from my own work was at an ad tech company, on a demand-side platform that bought ads for mobile games.[^c30-adtech] We switched how the platform reported clicks, from calls made by the player's device to server-to-server calls. After the switch, the conversion rate from click to install dropped by 30%. Nothing errored. The models retrained every day, so for the next few days they learned the lower rates and predicted fewer installs per click. The platform bid less and spent more slowly, and the analysts who managed campaigns raised manual overbids to make up the difference. No alert caught it. An analyst did, when a large overbid increase needed approval.
+
+We reverted the change a day after the analyst raised the alarm, but reverting didn't fix the models. The broken days were still in the training data, and every retrain learned from them again. About a week in, we excluded the affected apps from the click and install models' training sets, in the data lake. It took a few more days for the models to settle and for the overbids to come back down to where they started. The postmortem's chain of whys ended at two missing guardrails: a quarantine step for bad data before training, and a check on conversion rates whenever tracking changes roll out.[^c30-spiral]
+
+That story has the shape of this chapter. A change broke the data without breaking the product. The drop looked like the model's fault, because predictions are where the damage showed. The fix needed two steps, undoing the change and then cleaning up what the models had learned from it.
+
+## Gem Garden's Bad Quarter
+
+Gem Garden runs for 13 weeks of a calendar that starts on Monday, April 6, 2026, with installs every day. Every other weekend, the live ops calendar runs Chapter 29's double-coins sale. Each player is played twice on the same random numbers, once in a quiet quarter and once in a quarter with four incidents. The four incidents, and what each one really cost, are in @tbl-redalerts-incidents.
+
+| Incident | What broke | What it cost |
+|---|---|---|
+| Crash | Android build 1.4.0, installed on days 36 to 42, crashes on starting level 3 70% of the time | 6,865 installs hit; 23% reached level 4 on day one, against 59%; first-week revenue $1,224, against $2,276 |
+| Outage | The iOS app won't load on day 44, 15:00 to 19:00 UTC | 1,405 sessions lost; that day's DAU fell 3% |
+| Misconfigured sale | The double-coins weekend on days 47 and 48 grants 20 times the coins, not 2 | 28.4 million coins granted, against 3.2 million; $505 less revenue over two weeks (3.4%) |
+| Tracking bug | Android build 1.5.0 drops the player ID from purchase events, days 56 to 62 | Nothing for players; the lake misses 37% of Android's revenue and 21% of the total |
+
+: Gem Garden's four incidents, and their true cost from the same players in a quiet quarter. Simulated data, 150,000 installs. {#tbl-redalerts-incidents}
+
+The incidents differ in who can see them. Players feel the crash and the outage right away. The misconfigured sale feels like a gift, and players won't report it. Nobody outside the data team can see the tracking bug, because players spend exactly what they would have, and only the data lake loses track of it. The incidents also differ in how much they move the totals. The crash stopped most of the new Android players it hit, but on its worst day, DAU was within 1.4% of the quiet quarter's, since new installs are a small share of who plays on any day. The outage took iOS players away for four hours and moved the day's DAU by 3%.
+
+## Is It Real?
+
+The first alert most games build is a daily one. A job compares yesterday's DAU or revenue with the same day a week before and pages someone if it fell too far. Zynga Poker had alarms like this, on DAU below a threshold. One day DAU fell sharply for a few hours, and nobody could find a cause before it recovered. A couple of weeks later it happened again. After hours of searching, someone checked the times of soccer matches, which lined up with both drops. Poker's players were mostly young men around the world, and a big match pulled them away from the tables.[^c30-zynga] The alarm was right that DAU fell, and wrong that anything was broken.
+
+Gem Garden's version pages when DAU or the lake's revenue falls below 85% of the same day the week before. Over the quarter, it paged 12 times when nothing was wrong, and 11 of those came in the week before a sale or just after one. It never saw the outage. It paged at the end of the tracking bug's first day, because the lake's revenue fell, but a page that says revenue fell is the start of the question, not the answer. Its other pages inside an incident's window came from the revenue dips the calendar produces every month, so they caught those incidents by luck. Comparing a day with one week earlier also mixes up the live ops calendar. With a sale every other weekend, the week before a sale is always quieter than the week after one, because players who have learned the calendar wait for it.
+
+A better detector forecasts each metric hour by hour and pages when it falls outside a band around the forecast. Gem Garden's forecast for an hour is the median of the same hour one, two, and three weeks earlier, scaled by how much the game has grown since. The band comes from how far the last two weeks strayed from their forecasts, measured robustly so that one bad hour doesn't widen it. An hour outside the band is replaced by its forecast in the history the detector learns from. Otherwise an incident comes back a week later as a false alarm, since next week's forecast would expect the outage again. A page needs two hours in a row outside the band, which filters out most of the noise in hours with few players.
+
+![iOS sessions by hour around the outage on day 44, against the forecast and the same players in a quiet quarter. The shaded band is the four hours the iOS app wouldn't load.](../assets/redalerts-outage.png){#fig-redalerts-outage width="100%" fig-alt="Line chart of iOS sessions by hour from day 42 to day 45, with a daily cycle. The live line follows the dashed forecast and the gray quiet-quarter line, except for four shaded hours on day 44 where it falls to zero, followed by a spike above the forecast as players come back."}
+
+Every hourly detector paged on the outage within two hours, on iOS sessions and level attempts (@fig-redalerts-outage). The daily alarm never did, since four hours without iOS players moved the day's DAU by only 3%. After the outage ends, sessions spike above the forecast as the players who couldn't get in try again. That rebound is one more reason to keep flagged hours out of the history.
+
+That was all the hourly bands caught, on totals or by platform. They raised no false alarms, unlike the daily alarm. But the crash touched only new Android installs, the sale left sessions and attempts alone, and hourly revenue on one platform is too noisy for a band to see the tracking bug's drop. Bands on totals and on each platform find big, sudden breaks. They miss the incidents that move a small group of players or move nothing that players do.
+
+For the disasters players can see, players are a detector too. Support tickets, forum threads, store reviews, and posts on social media all spike when the game breaks, often before any metric does. They also say what broke, in the players' own words. Counting them by hour, with a band like the one on sessions, turns them into one more source of pages. Gem Garden's simulated players don't write tickets, so this chapter can't score that detector. It also can't see the incidents that matter most to a data team, since players never notice a tracking bug.
+
+## Where Is It, and What Caused It?
+
+The best detector Gem Garden has adds three things. The first is the calendar. The detector forecasts each hour from the same hour two and four weeks back, the same point in the last two sale cycles, so a sale weekend is compared with the last sale weekend and the waiting week with the last waiting week. The second is a drilldown. Every metric is split by platform, and the new-install funnel from @sec-funnels-and-the-first-time-user-experience is split by platform too. The third is a set of checks that know the game. These are rules that compare one record of the game with another, where a gap means something is broken, not that players changed. Two of them matter here. One compares the coins each sale purchase granted with what the catalog says it should grant. The other checks the lake's revenue against the receipts from the store.
+@tbl-redalerts-detectors scores all four detectors against the incident log.
+
+| Detector | Crash | Outage | Misconfigured sale | Tracking bug | False alarms |
+|---|---|---|---|---|---|
+| Daily alarms on totals | 120 hours | Missed | 1 hour | 24 hours | 12 |
+| Hourly bands on totals | Missed | 2 hours | Missed | Missed | 0 |
+| Hourly bands by platform | Missed | 2 hours | Missed | Missed | 0 |
+| Calendar bands, drilldowns, and checks | 48 hours | 2 hours | 1 hour | 24 hours | 1 |
+
+: Hours from each incident's start to the first page, and pages that matched no incident, for four detectors over the quarter from day 28. Simulated data, 150,000 installs. {#tbl-redalerts-detectors}
+
+The last detector caught all four. The Android funnel caught the crash in 48 hours, since a day's installs need a day to play before the funnel can be read. The bands caught the outage, the coins check caught the sale within its first hour, and the receipts check caught the tracking bug in 24 hours. It paged 1 time when nothing was wrong, on a dip in the iOS funnel.
+
+The checks that know the game do the most work, and they're the cheapest to build. A coin pack that grants ten times its coins is wrong on the first purchase, before revenue has had time to move. Gem Garden's sale granted 28.4 million coins instead of 3.2 million. The revenue it cost over the next two weeks, $505 or 3.4%, was too small and too spread out for any band to notice, though the coins stay in players' wallets long after. The lake and the receipts should agree to within a percent or two, so a gap of more is a data incident by definition. When the lake's revenue drops and the receipts don't, the drop isn't real, and the right response is to fix the pipeline, not to change the game. Gem Garden reconciles the two once a day, the way many studios check the lake against the stores' daily sales reports. So the check can't page until a day is over, the same as the daily alarm. A studio that records each receipt as its server validates it could run the same check every hour.
+
+![Android revenue by day in the data lake and in the store's receipts, around the tracking bug. The shaded band is build 1.5.0's week, when purchase events lost the player ID.](../assets/redalerts-tracking.png){#fig-redalerts-tracking width="100%" fig-alt="Line chart of Android revenue by day from day 42 to day 76. The lake line and the receipts line are the same except in the shaded week, where the lake line falls about 37% below the receipts and then rejoins them."}
+
+During the bug's week, the lake counted 37% less Android revenue than the store's receipts, and 21% less in total (@fig-redalerts-tracking). The receipts check paged at the end of the first day, 24 hours in, and it said which kind of incident this was. The daily alarm paged at the same time, but it read the drop as players spending less.
+
+The drilldown answers where, and the change timeline answers what. A change timeline is one table of every change to the game, each stamped with when it finished rolling out, not when someone merged it. It covers client releases, server deploys, remote config pushes, model retrains, experiments, and live ops events. Chapter 29's live ops calendar is one part of it. On the ad tech platform, the timeline showed that no model had shipped in the window before the drop, and that a tracking change had just finished rolling out. That turned the question from what the model did to what else changed.[^c30-spiral] Rollouts take time, sometimes up to a day to reach every server, so a merge time can put a change on the wrong side of a drop.
+
+The timeline can be one table, in the same shape as Chapter 29's live ops calendar (@tbl-liveops-calendar), with a row per change and a column for each thing a page needs to join on. @tbl-redalerts-timeline is Gem Garden's for the quarter, apart from the daily model retrains and the sale weekends, which are logged in tables of their own.
+
+| Rolled out (UTC) | Kind | Platform | Change |
+|---|---|---|---|
+| Day 36, May 12, 00:00 | Client release | Android | Build 1.4.0 in the store |
+| Day 43, May 19, 00:00 | Client release | Android | Build 1.4.1 fixes the level 3 crash |
+| Day 46, May 22, 18:00 | Remote config | All | Sale config for the weekend of day 47 |
+| Day 56, June 1, 00:00 | Client release | Android | Build 1.5.0 in the store |
+| Day 59, June 4, 10:00 | Server deploy | All | Matchmaking service update |
+| Day 63, June 8, 00:00 | Client release | Android | Build 1.5.1 restores the player ID |
+| Day 64, June 9, 09:00 | Data | Android | Days 56 to 62 quarantined from training |
+
+: Gem Garden's change timeline for the quarter, one row per change, stamped when it finished rolling out. Simulated data; the changes and their hours are assumptions in the chapter's code. {#tbl-redalerts-timeline}
+
+Joining a page to the timeline is one query: list the changes that finished rolling out in the two days before the page, on the page's platform or on all of them. The crash's page waits a day for the funnel, so its query looks back three. For three of Gem Garden's four incidents, the query returns exactly one row: build 1.4.0 for the crash, the sale config for the sale, and build 1.5.0 for the tracking bug. The matchmaking deploy never comes up, because no page followed it. For the outage, the query returns nothing, and that's an answer too. When nothing in the game changed, the cause is outside it, in the servers or the network, and the page goes to the people who run them.
+
+## When the Data Is Wrong, the Models Learn It
+
+Gem Garden's tracking bug has a second act, the same one as my ad tech story. Chapter 27's LTV model feeds Chapter 28's bids, and it retrains often. Gem Garden's version is small. Every day, a model trained on the cohorts whose first week has ended predicts each new install's first-week revenue from their first two days. It learns from the lake, the same data the dashboards read.
+
+![The LTV model's prediction for new installs, retrained every day on the lake, against the same model trained on correct data. The shaded band is the tracking bug's week. One line keeps the broken days in its training data, and the other leaves them out from day 64 on.](../assets/redalerts-ltv.png){#fig-redalerts-ltv width="100%" fig-alt="Line chart of the model's prediction against the same model on correct data, from day 28 to day 90. Both lines sit at zero until the shaded week, where they fall to about -30%. After the week, the quarantined line returns to zero within a couple of days, while the other stays a few percent low until about day 75."}
+
+While the bug ran, the model's predictions fell as much as 30% below what the same model predicted on correct data, partly because new installs' first two days were missing purchases too (@fig-redalerts-ltv). On the day the bug was fixed, the model was still 19% low, because it had learned from the broken week. Left alone, it stayed low until day 75, about 5% low on average, until the broken cohorts aged out of its training window. With the broken days quarantined from day 64, it was back from day 65.
+
+If bids follow the model, as they do in @sec-user-acquisition-and-attribution, a prediction 30% low buys fewer installs at the right price. Holding the old bids would have taken a manual overbid of 42%, the same move the analysts made on the ad tech platform. Overbids like that are hard to remove once they're in place, and they hide the problem from the next person who looks.
+
+The fix is the two guardrails from the postmortem. The first is a quarantine step. Any day an incident touched is marked in the lake, and the training jobs leave it out until someone clears it. The second is a check on every tracking change before it reaches all players. Roll it out to a share of players, and compare purchases per session, or conversions per click, with the players still on the old build.
+
+## Code Reds
+
+A code red is the name many studios use for an incident serious enough to pull people off their work until it's fixed. The data team's part in one is to say how bad it is, where, and since when, fast enough that the people deciding can act on it.
+
+Cox's levels are a good start for saying how bad. Each level should come with a decision about who gets paged and who decides. A crash on one phone model is a problem for the client team in the morning. An economy problem like Gem Garden's sale needs a decision within the hour, on whether to end the sale, take back the extra coins, or let players keep them. For an economy meltdown, Cox's advice was to be ready to shut down, to keep talking to players, and to roll back the database if it came to that. Taking coins back from players who did nothing wrong is a choice to make carefully, and it's one for the game's leads, not the analyst.
+
+Big studios publish postmortems of their worst incidents, and three of them have lessons for the data team. When a League of Legends shard in Western Europe went down for just over five hours in January 2021, the cause was a hardware failure in a database that served minor features. The alert for that database fired, but it sat in a flood of alerts from everything that failed after it, and nobody noticed it for about an hour.[^c30-riot] A detector that pages too often teaches people to skim, which is why @tbl-redalerts-detectors counts false alarms. Roblox's 73-hour outage in October 2021 was harder to diagnose because the monitoring depended on the same system that had failed.[^c30-roblox] Watch the game from outside the game, with at least one check that doesn't share the infrastructure it watches. At GDC 2025, Destiny 2's principal designer Alan Blaine described how a team formed to win back players shipped a character corruption bug. It led to a takedown of about a day and a rollback of the character database. A test pass had shown symptoms of the bug, and the team hadn't taken them seriously enough.[^c30-bungie] A live ops change can break the game as surely as a code change, so it belongs on the change timeline too.
+
+Someone has to be holding the pager when a page fires. Most studios put the people who own the alerts on an on-call rotation, a week at a time, with a written runbook for each alert that says what to check first and who to call. A rotation is only as good as its alerts. An alert that fires every week for nothing gets muted, and then it's silent the night it matters. That's why the false alarms in @tbl-redalerts-detectors aren't a detail: a daily alarm with 12 false pages a quarter would wear down whoever carries it.
+
+After the code red comes the postmortem. At Twitch, we wrote postmortems around the five W's.[^c30-incidents] They ask what went wrong, when and where it happened, who was involved, and why. The why matters most. Keep asking why until the answer is something the team can fix, not someone to blame. "The model got worse" is the first why, not the last. For the data team, every postmortem should also add a row to the incident log. That log is the ground truth the detectors are scored against, and a detector that would have missed the last incident is the next thing to build.
+
+## Frontier Methods
+
+Gem Garden's forecasts are simple on purpose. Production systems go further in four directions.
+
+- **Learned forecasts.** Models such as Prophet fit the trend, the weekly and daily cycles, and holidays together.[^c30-prophet] They replace the median of past weeks. The calendar's events can enter them as known effects, so a sale is forecast, not excused.
+- **Automatic drilldowns.** The system searches every combination of platform, country, build, and campaign for the slice that explains most of a drop. It pages with that slice in the message, instead of the few splits someone thought of ahead of time.
+- **Scoring against injected incidents.** Teams that take alerting seriously break things on purpose, in a test environment or a copy of the lake, and score the detectors on how fast they catch each kind. That's what this chapter's simulator does.
+- **Triage by agents.** Language model agents can read the change timeline, run the drilldowns, and draft the first page of the postmortem. They're only as good as the timeline and the checks they can call, which is also why Gem Garden's best detector was the one that knew the game.
+
+::: {.callout-tip title="Try it on Gem Garden"}
+Run this chapter's analysis on 30,000 simulated installs:
+
+```bash
+docker compose run --rm try 30
+```
+
+With a fifth of the installs, hourly purchases and revenue are sparse, and the bands by platform page more often. See which detectors still catch every incident without crying wolf. Then change one assumption at a time in `code/ch30/redalerts.py`. Shorten the outage to one hour, and see which detectors still catch it. Lower `TRACK_SHARE` until the receipts check is the only one that notices the tracking bug. Move `QUARANTINE_DAY` later, and watch the LTV model stay wrong for longer.
+
+*Status: runs today on simulated Gem Garden players, in under a minute. Tested with the tools image (Python 3.11, scikit-learn 1.9.1).*
+
+:::
+
+## Conclusion
+
+Most of what breaks in a live game isn't a disaster players can see. It's a change that quietly breaks the data, and the alerts that matter most are the ones that can tell those changes apart from what players did. On Gem Garden, a daily alarm on totals raised 12 false alarms, most of them from the live ops calendar, and didn't see the outage the day it happened. Hourly forecast bands caught the outage within two hours and missed everything subtler. The detector that caught all four combined bands that knew the live ops calendar, drilldowns by platform, and checks that compare one record of the game with another. The worst incident was the one with no player symptoms at all. A tracking bug made the lake's revenue fall, a model retrained on it kept predicting low after the fix, and only a quarantine of the broken days brought it back. When a code red does come, say how bad it is, where, and since when. Afterward, add it to the incident log, so the next detector is scored against it.
+
+Alerts and postmortems only work if someone owns them, and they're only as good as the team's habits. The next chapter is about that team: how to build a data team that a live game can trust, how to share the on-call load so it doesn't burn people out, and what keeps the trust from wearing away.
+
+[^c30-cox]: Crystin Cox (Nexon America), "Live Game Disasters: How to Prepare for the Worst Before It Happens," GDC Online 2011. <!-- https://gdcvault.com/play/1015044/Live-Game-Disasters-How-to -->
+[^c30-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "Building a Healthy ML Culture," which tells this incident with the full chain of whys. <!-- https://bgweber.github.io/AdtechBook/ -->
+[^c30-spiral]: Ben Weber, "The ML Death Spiral and How to Get Out of It," Level Up Coding, December 15, 2026. <!-- https://levelup.gitconnected.com/the-ml-death-spiral-and-how-to-get-out-of-it-ec0dc182f077 -->
+[^c30-zynga]: Alicia Shiu, "Zynga Analytics at its Peak," Amplitude, June 24, 2015, recalled by Niko Vuori, a former Zynga general manager. <!-- https://amplitude.com/blog/zynga-analytics-at-its-peak -->
+[^c30-riot]: Brian Bossé (Riot Games), "Keeping Legacy Software Alive: A Case Study." <!-- https://technology.riotgames.com/node/119 -->
+[^c30-roblox]: Daniel Sturman (Roblox), "Roblox Return to Service 10/28-10/31 2021," January 2022. <!-- https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021 -->
+[^c30-bungie]: Alan Blaine (Bungie), "Rescuing a Playerbase from the Doldrums," GDC 2025, as reported by PC Gamer. <!-- https://pcgamer.com/games/fps/we-made-one-big-mistake-destiny-2-developer-reveals-how-a-small-team-dedicated-to-player-retention-led-to-a-20-hour-server-outage-and-character-rollback -->
+[^c30-incidents]: Ben Weber, "Machine Learning Incidents in AdTech," TDS Archive, January 29, 2025. <!-- https://medium.com/data-science/machine-learning-incidents-in-adtech-e3f48d858054 -->
+[^c30-prophet]: Sean J. Taylor and Benjamin Letham, "Forecasting at Scale," *The American Statistician* 72(1), 2018. <!-- https://doi.org/10.1080/00031305.2017.1380080 -->

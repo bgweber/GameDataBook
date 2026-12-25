@@ -70,6 +70,15 @@ them.[^c24-balance] Ernest Adams and Joris Dormans's Machinations diagrams
 draw an economy as flows between pools, so a designer can see a faucet
 outrunning a sink before any code exists.[^c24-machinations]
 
+Newer books carry the same craft into free-to-play. Will Luton's
+*Free-to-Play* explains virtual currencies and the pinch points where
+supply runs short and demand appears.[^c24-luton] Charlie Czerkawski is an
+economy and monetization designer whose work includes *Shadowgun Legends*.
+His *Game Economy Design* covers the metagame, monetization, and live
+operations.[^c24-czerkawski] Oscar Clark's *Playing with Balance* adds
+sustainability and ethical design, and argues that short-term exploitative
+tactics undermine long-term loyalty.[^c24-clark]
+
 ⟪tbl_economy⟫
 
 @tbl-economy-gem-garden lists Gem Garden's economy as built. Its prices are the web game's placeholders. A
@@ -222,8 +231,7 @@ a player. That's cannibalization measured
 against the truth, which a real game can only estimate with an
 experiment. The result rests on the assumed value of a view and on how
 often players choose an ad over a refill. ⟪ad_breakeven_sentence⟫ What an impression is worth is set by the
-other side of the market, the ad networks and bidders that the
-*Machine Learning in Mobile AdTech* book covers.[^c24-adtech]
+other side of the market, the ad networks and bidders that my book *Machine Learning in Mobile AdTech* covers.[^c24-adtech]
 
 ## Events and Passes
 
@@ -248,6 +256,12 @@ this chapter measured. They would track where players' progress piles up
 or runs short, which milestones players stall at, and whether the pass
 takes revenue from the store or adds to it. @sec-live-ops covers
 running events as live operations.
+
+## Veterans and Social Economies
+
+Gem Garden's coins already pile up over a player's first 30 days, and the game has only 50 levels. A game that runs for years has players hundreds of levels in, who have mastered the mechanics and win most levels on the first try. Each win pays, few attempts need a refill, and their balances grow with nothing to spend them on. That's inflation inside one player's account, and a sale or a gift of coins means little to a player who already has more than they can spend. One answer is a sink aimed at veterans, such as cosmetics, collections, entry to harder events, or boosters that matter only on the hardest levels. Another is a faucet that pays in event progress rather than in the shared currency. The test is the one this chapter used. Track balances by how far players have progressed, not only by days since install, and watch for the group whose balance only climbs.
+
+Social systems tie different players' economies together. Many match-3 games let players send lives to friends or ask their team for them, and team chests pay out when a group reaches a goal together. A gifted life is a faucet for the player who receives it and usually costs the sender nothing, so a refill price set for solo players overstates what a player on an active team needs to pay. Experiments change too. If treated players gift to players in the control group, the control group's economy moves as well. That's the problem of players who interact from @sec-experiments, and the fix is the same, assigning whole teams together instead of single players. Gem Garden's simulated players don't interact, so these effects have to be measured in a game that has them.
 
 ## Rules on Virtual Currencies
 
@@ -319,9 +333,7 @@ lives from coins. On the simulator's players, tying lives to coins earned
 more and kept fewer players, and its retention swung with every price
 change. ⟪grind_conclusion⟫ Gem Garden's own coins pile up, because first wins pay
 faster than refills drain. The out-of-moves offer is the sink that soaks
-them up, and it turns near misses into revenue. Every one of these
-predictions rests on how the simulated players buy, which only a test in
-the game can confirm.
+them up, and it turns near misses into revenue. Every one of these predictions rests on how the simulated players buy, which only a test in the game can confirm. The methods don't rest on it. Tracking sources and sinks, testing a price before it ships, and reading retention beside revenue work in any economy, whatever its players turn out to do.
 
 That ends Part IV, which tuned the game's difficulty, levels, and economy
 with data. Part V turns to the players who pay.
@@ -336,8 +348,14 @@ with data. Part V turns to the players who pay.
 [^c24-lehdonvirta]: Vili Lehdonvirta (Oxford Internet Institute), "Economic Balancing and Improved Monetization Through Clever Sink Design," GDC Free to Play Design and Business Summit, 2014. <!-- https://gdcvault.com/play/1020524/Economic-Balancing-and-Improved-Monetization ; slides: https://fr2.slideshare.net/vlehdonv/economic-balancing-and-improved-monetization-through-clever-sink-design-gdc-2014-f2p-summit -->
 [^c24-balance]: Ian Schreiber and Brenda Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
 [^c24-machinations]: Ernest Adams and Joris Dormans, *Game Mechanics: Advanced Game Design*, New Riders, 2012. <!-- https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/ -->
+
+[^c24-luton]: Will Luton, *Free-to-Play: Making Money From Games You Give Away*, New Riders, 2013. <!-- https://www.oreilly.com/library/view/free-to-play-making-money/9780133411263/ -->
+
+[^c24-czerkawski]: Charlie Czerkawski, *Game Economy Design: Metagame, Monetization and Live Operations*, CRC Press, 2024. <!-- https://www.routledge.com/Game-Economy-Design-Metagame-Monetization-and-Live-Operations/Czerkawski/p/book/9781032479927 -->
+
+[^c24-clark]: Oscar Clark, *Playing with Balance: Game Economy Design*, CRC Press, 2026. <!-- https://libcat.library.tamu.edu/Record/in00005779052 -->
 [^c24-naavik]: Harshal Karvande, "Puzzle Games Go Super," Naavik, March 10, 2024. <!-- https://naavik.co/digest/puzzle-games-go-super/ -->
-[^c24-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*. <!-- https://bgweber.github.io/AdtechBook/ -->
+[^c24-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026. <!-- https://bgweber.github.io/AdtechBook/ -->
 [^c24-zynga]: Zynga Inc., Form 10-K for 2019, "Small Giant Games Acquisition," 2020. <!-- https://www.sec.gov/Archives/edgar/data/1439404/000156459020007803/znga-10k_20191231.htm -->
 [^c24-giants]: Small Giant Games, "What Is the Giants Pass?," Empires & Puzzles help center. <!-- https://smallgiantgames.helpshift.com/hc/en/4-empires-puzzles/faq/1072-what-is-the-giants-pass/?l=en -->
 [^c24-valor]: Small Giant Games, "Giant Passes Are Coming to the E&P Store!," Empires & Puzzles news, June 29, 2023. <!-- https://www.empiresandpuzzles.com/news/giant-pass-ep-store -->

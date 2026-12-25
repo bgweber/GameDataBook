@@ -330,7 +330,8 @@ The dashboard can only show what the lake has. One thing it can't show
 is why a number moved because of something outside the data: a sale, an
 event, a feature launch, or a store featuring. A spike from an event
 read as growth leads to bad decisions, so live ops calendars belong on
-the dashboard as annotations. @sec-live-ops builds that calendar.
+the dashboard as annotations. @sec-live-ops sets out that calendar as a
+table and reads revenue against it.
 
 ## Operational Metrics
 
@@ -432,15 +433,15 @@ change a definition in `code/ch09/metrics.py` and run it again. The
 dashboard, the table by country, and the checks all change with it.
 
 *Status: the metrics, checks, and dashboard work today on the
-simulator's events; `WALKTHROUGH.md` has the scripts one by one. The live
-ops calendar for annotations comes with @sec-live-ops. Tested with the
+simulator's events; `WALKTHROUGH.md` has the scripts one by one. Gem Garden's
+dashboard doesn't draw the live ops calendar yet; @sec-live-ops describes
+the table it would read. Tested with the
 tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
 ## Conclusion
 
 A game's core metrics are only useful if every report computes them the same way, so Gem Garden defines them once, as code, and the dashboard, notebooks, and alerts all read the same definitions.
-
 The golden metric comes first, because it's the number every turn of the analytics loop is judged by. Zynga counted an action, Twitch a view that lasted, and EA days of play. On the simulator, session days in the first week picked out the players who stayed better than any count of play, and revenue barely beat chance. Gem Garden still uses level attempts as its golden metric, because designers can act on it, and reads it next to session days and the win rate.
 
 The standard metrics, DAU, MAU, retention, ARPDAU, conversion, and ARPPU, each hide decisions about what counts as active, whose day, installs or people, and gross or net. The user walk explains why DAU moved. Dashboard tools come and go, and I've used most of them. What lasts are the definitions, and queries anyone can see. The operational dashboards that keep the game running are a separate system, owned by engineering.
@@ -474,7 +475,7 @@ right, and how a player's data is deleted from every layer.
 
 [^c09-viz]: Weber, "10 Years of Data Science Visualizations." <!-- https://medium.com/data-science/10-years-of-data-science-visualizations-af1dd8e443a7 -->
 
-[^c09-adtech]: Ben G Weber, *Machine Learning in Mobile AdTech*, Chapter 5, "Starting from Scratch," and Chapter 9, "A Click Model." <!-- https://github.com/bgweber/AdtechBook -->
+[^c09-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, Chapter 5, "Starting from Scratch," and Chapter 9, "A Click Model." <!-- https://github.com/bgweber/AdtechBook -->
 
 [^c09-accelbyte]: AccelByte, "Game Health Dashboards," AccelByte Gaming Services documentation. <!-- https://docs.accelbyte.io/gaming-services/services/utilities/grafana-cloud-observability/game-health-dashboards -->
 

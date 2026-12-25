@@ -1,0 +1,32 @@
+{
+ "id": 916,
+ "name": "Storm Orchard",
+ "tier": "hard",
+ "rows": 10,
+ "cols": 9,
+ "colors": 5,
+ "moves": 30,
+ "layout": [
+  "A.A...A.A",
+  ".........",
+  ".V..S..V.",
+  "VV.....VV",
+  ".........",
+  ".V.V.V.V.",
+  "VV.....VV",
+  ".........",
+  "V.V.V.V.V",
+  "........."
+ ],
+ "goals": [
+  {
+   "type": "break_blockers"
+  },
+  {
+   "type": "collect_acorns",
+   "count": 6
+  }
+ ],
+ "storm_moves": 12,
+ "acorn_drops": 2
+}

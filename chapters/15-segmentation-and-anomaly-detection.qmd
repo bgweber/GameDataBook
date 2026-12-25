@@ -251,8 +251,10 @@ three kinds, after the run, and labels them:
 - **Tampered clients** report a win on the first attempt at every level
   they actually had to retry. The losses they hid never reach the server.
 
-That's 0.6% of players, few enough that any detector is looking for
-needles in a haystack.
+That's 600 of 100,000 players, or 0.6%, few enough that any detector is
+looking for needles in a haystack. A detector that flags 1% of players is
+wrong about at least 4 in every 10 it flags, even if it catches every
+cheater.
 
 ## An Autoencoder for the Odd Ones Out
 

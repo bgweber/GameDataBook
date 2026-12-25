@@ -1,9 +1,9 @@
-"""Fill Chapter 27's template from out/ltv/results.json.
+"""Fill Chapter 27's template from out/ch27/ltv.json.
 
-    python scripts/chapter_text/fill27.py out/ltv/results.json scripts/chapter_text/ch27_body.md [try_minutes] [try_installs]
+    python scripts/chapter_text/fill27.py out/ch27/ltv.json scripts/chapter_text/ch27_body.md [try_minutes] [try_installs]
 
-The reference run: python code/ltv/simdata.py (200,000 installs), then
-python code/ltv/run_all.py and python code/ltv/figures.py.
+The reference run: python code/ch27/simdata.py (200,000 installs), then
+python code/ch27/ltv.py and python scripts/figures/ch27_figures.py.
 """
 import json
 import re
@@ -14,7 +14,7 @@ t = open(sys.argv[2], encoding="utf-8").read()
 try_min = sys.argv[3] if len(sys.argv) > 3 else "two"
 try_installs = sys.argv[4] if len(sys.argv) > 4 else "20,000"
 
-sys.path.insert(0, "code/ltv")
+sys.path.insert(0, "code/ch27")
 import simdata  # noqa: E402  (campaign costs and shares are assumptions, kept there)
 
 
