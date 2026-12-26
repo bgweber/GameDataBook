@@ -54,12 +54,11 @@ from sklearn.model_selection import cross_val_predict
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sim"))
-sys.path.insert(0, str(ROOT / "code" / "ch19"))
 sys.path.insert(0, str(ROOT / "code" / "ch20"))
 from gemsim.__main__ import HERE, load_levels  # noqa: E402
 from gemsim.play import Log, simulate_player  # noqa: E402
 from gemsim.players import make_players  # noqa: E402
-import calibrate as C  # noqa: E402
+from gemsim import populations as C  # noqa: E402  (Chapter 19's hidden players)
 
 OUT = ROOT / "out" / "ch25"
 DAYS, INSTALL_DAYS, SEED = 70, 30, 25

@@ -360,7 +360,7 @@ also plays each device's year again four more times from its day 7, with
 fresh luck, and true LTV is the average over the five runs. It's an
 expected value, not one lucky or unlucky year.
 
-The results rest on a few assumptions, set in `code/ch27/simdata.py`:
+The results rest on a few assumptions, set in `sim/gemsim/yearly.py`:
 
 - **Campaigns** differ only in platform and in how committed their players
   are, the simulator's intent shift. Real campaigns also differ in country

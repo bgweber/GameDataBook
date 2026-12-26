@@ -7,8 +7,10 @@
 Every Gem Garden number in the book comes from this simulator, so the book
 names one version of it, SIM_VERSION, and sim/LOCK.json records what that
 version is made of: the simulator's code, its measured win-rate tables,
-the engine the players play on, the shipped levels, and the pinned Python
-packages, whose random streams and numerics the results also depend on.
+the engine the players play on, the shipped levels, every other level the
+game and the book use (engine/levels/, the playtest islands and the
+epilogue's levels included), and the pinned Python packages, whose random
+streams and numerics the results also depend on.
 If any of them changes, the simulator is no longer the one the book's
 numbers came from. That's allowed (the Try it exercises invite it), but a
 change meant to stay gets a new version with --bump, and the book's
@@ -44,6 +46,8 @@ def parts() -> dict:
         "win_rate_tables": _hash(list((ROOT / "sim" / "data").glob("*"))),
         "engine": fingerprint(ROOT / "engine"),
         "levels": _hash(list((ROOT / "engine" / "levels").glob("level_0*.json"))),
+        "game_levels": _hash([f for f in (ROOT / "engine" / "levels").rglob("*")
+                              if f.is_file() and "__pycache__" not in f.parts]),
         "python_packages": _hash([ROOT / "tools" / "requirements.txt"]),
     }
 

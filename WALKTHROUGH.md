@@ -33,8 +33,7 @@ rebuild the tools image after changing the engine or the requirements, run `dock
 
 Every Gem Garden number in the book comes from one locked version of the
 simulator, 1.0, recorded in `sim/LOCK.json`: hashes of the simulator's
-code, its win-rate tables, the engine, the shipped levels, and the pinned
-Python packages. `docker compose run --rm python -m sim.gemsim.lock` says
+code, its win-rate tables, the engine, the shipped levels, every other level in `engine/levels/` (the playtest islands and the epilogue's levels included), and the pinned Python packages. `docker compose run --rm python -m sim.gemsim.lock` says
 whether yours matches, and `try` prints a note when it doesn't. Changing
 the simulator is fine, and several exercises ask you to; your results then
 won't match the book's. A change meant to stay gets a new version
@@ -373,19 +372,13 @@ docker compose run --rm python code/ch04/churn.py lake
 ```
 
 Expected event counts (seed 4, so they match exactly): 5,000 installs and
-attributions, 580,070 heartbeats, 317,461 level starts and ends, 149,420
-lives changes, 223,254 coin changes, 267 purchases, and 3,127 replays, with
-a calibration `gap_points` of 0.86.
+attributions, 601,231 heartbeats, 324,396 level starts and ends, 160,627 lives changes, 221,943 coin changes, 366 purchases, and 3,147 replays, with a calibration `gap_points` of -0.63.
 
 Expected from `churn.py` (also in `out/ch04/results.json`): 3,484 installs
-with seven days of data; 81.2% gone by day 7 against 64.9% truly quit; an
-AUC of 0.686 for logistic regression and 0.612 for boosted trees. With this
+with seven days of data; 81.7% gone by day 7 against 65.1% truly quit; an AUC of 0.673 for logistic regression and 0.625 for boosted trees. With this
 few installs, the boosted trees overfit and fall behind; at 100,000 they
 pull ahead (see Scaling up). The output also lists an oracle model, which
-sees the hidden player traits instead of events. Here its AUC is 0.684,
-just below the events model's 0.696 against true quits, because the test
-set holds only 1,045 installs. At 100,000 installs the oracle leads clearly,
-at 0.746.
+sees the hidden player traits instead of events. Here its AUC is 0.700 against true quits, ahead of the events models' 0.674 and 0.638, though with only 1,045 installs in the test set the gap is noisy. At 100,000 installs the oracle leads clearly, at 0.747.
 
 The chapter's other scripts read the same lake, each in seconds except the
 bot speed test and the sweet-spot sweep, which runs its own simulations
@@ -433,8 +426,7 @@ docker compose run --rm python code/ch05/attempt_summary.py lake
 docker compose run --rm python code/ch05/example_event.py lake
 ```
 
-Expected: 3,127 attempts replayed; wins make 29.6 power-ups on average and
-losses 17.6, and 68% of wins set off a combo against 34% of losses. The
+Expected: 3,147 attempts replayed; wins make 29.6 power-ups on average and losses 17.5, and 68% of wins set off a combo against 34% of losses. The
 example event is a different attempt from the chapter's, which comes from
 the 100,000-install run.
 
@@ -448,9 +440,7 @@ docker compose run --rm sim --identity --installs 5000 --out lake_identity
 docker compose run --rm python code/ch06/identity_metrics.py lake_identity
 ```
 
-Expected: 5,000 people with 6,455 install IDs; day-30 retention of 2.9%
-counted by install, 5.2% by resolved player, and 5.9% by true person; no
-false merges; 17% of people signed in, with 54% of revenue. Results are in
+Expected: 5,000 people with 6,458 install IDs; day-30 retention of 3.3% counted by install, 5.6% by resolved player, and 6.6% by true person; no false merges; 18% of people signed in, with 52% of revenue. Results are in
 `out/ch06/identity.json`.
 
 Turn up the reinstall, browser, and storage-reset rates and measure again:
@@ -513,10 +503,7 @@ docker compose run --rm python code/ch08/pipeline.py lake
 ```
 
 Expected: every event's bronze and silver counts equal (the simulator
-sends no duplicates); 62,205 sessions and 317,461 attempts in silver; no
-client events landing after their day; and 5,000 of 5,000 installs,
-317,461 of 317,461 attempts, 0 installs with a different count of levels
-cleared, and $1,625.33 of $1,625.33 revenue. Results are in
+sends no duplicates); 63,583 sessions and 324,396 attempts in silver; no client events landing after their day; and 5,000 of 5,000 installs, 324,396 of 324,396 attempts, 0 installs with a different count of levels cleared, and $2,170.34 of $2,170.34 revenue. Results are in
 `out/ch08/pipeline_lake.json`, and the tables in `lake/silver/` and
 `lake/gold/`.
 
@@ -528,11 +515,7 @@ docker compose run --rm python code/ch08/mess.py lake lake_messy
 docker compose run --rm python code/ch08/pipeline.py lake_messy
 ```
 
-Expected: 2,462 of 62,446 client sessions sent late, a median of 5.8
-hours; bronze has more rows than silver for the four client events
-(heartbeat 585,776 against 580,070); 1.65% of client events land after
-their day, and DAU closed at midnight is short by 0.74% on average and
-1.80% at most. The offline share, delays, and retry rate are constants at
+Expected: 2,511 of 63,860 client sessions sent late, a median of 5.8 hours; bronze has more rows than silver for the four client events (heartbeat 607,140 against 601,231); 1.58% of client events land after their day, and DAU closed at midnight is short by 0.75% on average and 1.57% at most. The offline share, delays, and retry rate are constants at
 the top of `mess.py`.
 
 To explore the layers by hand, open a Python prompt
@@ -813,7 +796,7 @@ python scripts/figures/ch19_figures.py
 ```
 
 `calibrate.py` draws a hidden "real" population of 100,000 installs with
-six trait settings changed (`REAL` in the script; `make_players` in
+six trait settings changed (`REAL` in `sim/gemsim/populations.py`; `make_players` in
 `sim/gemsim/players.py` now takes `traits=` and `campaigns=`, and its
 defaults draw exactly as before), fits the six settings to twelve telemetry
 statistics with 72 design runs of 5,000 players and a quadratic emulator,
@@ -894,7 +877,7 @@ python scripts/figures/ch22_figures.py
 python scripts/chapter_text/build.py 22
 ```
 
-`playtest_levels.py` writes the four playtest islands (levels 901 to 904)
+`playtest_levels.py` writes the four playtest islands (levels 51 to 54)
 from Chapter 21's island generator; the game lists them after level 50,
 online and locally. `humanlike.py` reads the playtest's replays from `playtest/ch22/` (the
 web game's "download replay" files, in the order saved), or with none
@@ -1185,8 +1168,8 @@ Checks and tunes the 15 levels from their latest drafts in
 The playtesting bot is Ch 21's planner at skill 0.7 (setup on), which wins
 88.5% of the author's 27 playtest games against his 88.9%;
 200 games a level with no limit. About eight minutes. Expected (in
-`out/epilogue/levels.json`): all 15 pass; Medium (905 to 914) at 38% to
-42% for the bot, Hard (915 to 919) at 17% to 22%; 38 revisions in all.
+`out/epilogue/levels.json`): all 15 pass; Medium (55 to 64) at 38% to
+42% for the bot, Hard (65 to 69) at 17% to 22%; 38 revisions in all.
 `try epilogue` runs the same checks with `--no-ship` (the shipped levels stay as they are), 15 to 20 minutes on a laptop.
 
 ## Scaling up
@@ -1205,30 +1188,14 @@ longer. To reproduce them, raise the sizes:
 | 10 | the Chapter 6 command, then the Chapter 10 scripts on `lake_identity` | a few minutes after the simulation | 2.5 GB more |
 | 11 | after Chapter 8, `scale.py lake`, `dbt_run.py lake_messy --replay-days 3`, and `schema_change.py lake_messy` | about 12 minutes | 3.5 GB more |
 
-Then run the same scripts as above. With 100,000 installs, expect 11,358,639
-heartbeats, 6,203,507 level starts and ends, 6,389 purchases, 62,229
-replays, and a calibration `gap_points` of 0.79; from `churn.py`, 70,317
-installs with seven days of data and AUCs of 0.675 for logistic regression
-and 0.689 for boosted trees; and from `attempt_summary.py`, 62,229 attempts,
-with wins making 29.5 power-ups and losses 17.5. With 30,000 people, expect
-38,813 install IDs and day-30 retention of 2.6% by install, 4.9% by resolved
-player, and 5.8% by true person. From Chapter 10's scripts on the same
-run, expect 19 of 20 checks to pass, with 16,679 gameplay events after a
-withdrawal; 145 payers with no client install event ($1,242.00 of
-$10,163.06); 300 deletion requests resolving to 367 installs; 165 replay
-rows found after the rebuild; 25 of 392 installs missed; and 816 levels
-and 43.9% of attempts failing the check against a 40-level dictionary.
+Then run the same scripts as above. With 100,000 installs, expect 11,685,594 heartbeats, 6,303,977 level starts and ends, 7,359 purchases, 63,235 replays, and a calibration `gap_points` of 0.75; from `churn.py`, 70,317 installs with seven days of data and AUCs of 0.682 for logistic regression and 0.692 for boosted trees; and from `attempt_summary.py`, 63,235 attempts, with wins making 29.5 power-ups and losses 17.2. With 30,000 people, expect 38,991 install IDs and day-30 retention of 2.8% by install, 5.1% by resolved player, and 6.0% by true person. From Chapter 10's scripts on the same
+run, expect 19 of 20 checks to pass, with 18,297 gameplay events after a withdrawal; 149 payers with no client install event ($1,095.95 of $11,705.36); 300 deletion requests resolving to 372 installs; 194 replay rows found after the rebuild; 35 of 407 installs missed; and 1,201 levels and 44.1% of attempts failing the check against a 40-level dictionary.
 From Chapter 11's scripts on the 100,000-install lake and its messy copy,
-expect 53.6 events, 29.5 KB of JSON, and 4.7 KB of Parquet per active
-player-day, a busiest minute 1.78 times the average, and 93 GB of bronze
-read over 61 days by full rebuilds against 10.9 GB with a 3-day window;
+expect 54.0 events, 29.8 KB of JSON, and 4.7 KB of Parquet per active player-day, a busiest minute 1.63 times the average, and 95 GB of bronze read over 61 days by full rebuilds against 11.1 GB with a 3-day window;
 then 14 models and 76 tests passing on every run, every table matching
 the scripts, arrivals reaching back up to 12 event dates, 14 days, no
 table changed by a rerun, and 26 lineage edges in both graphs. From
-`schema_change.py lake_ref_messy`, expect `hints_shown` on 826,849
-attempts in silver, a win rate after February 19 of 33.8% ignoring the
-version and 66.7% reading by version, and 252,320 rows outside the
-contract.
+`schema_change.py lake_ref_messy`, expect `hints_shown` on 855,104 attempts in silver, a win rate after February 19 of 32.6% ignoring the version and 65.1% reading by version, and 258,268 rows outside the contract.
 
 The simulator runs on one core, so time grows with the number of installs.
 Anything in between works too, and the shape of every result holds well

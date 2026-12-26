@@ -24,7 +24,7 @@ it is a setting you can change.
 with nothing to install.
 
 **Status:** a first draft of the whole book: Chapters 1 to 31 and the
-epilogue, which builds 15 new levels for the game (905 to 919). Read the draft at
+epilogue, which builds 15 new levels for the game (55 to 69). Read the draft at
 <https://bgweber.github.io/GameDataBook/>, or see [OUTLINE.md](OUTLINE.md)
 for the plan.
 

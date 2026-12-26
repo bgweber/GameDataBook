@@ -25,10 +25,10 @@ interface LevelFile {
 }
 
 const files = import.meta.glob("../../engine/levels/*.json", { eager: true, query: "?raw", import: "default" });
-/** Chapter 22's playtest islands (levels 901 to 904, engine/levels/playtest/),
+/** Chapter 22's playtest islands (levels 51 to 54, engine/levels/playtest/),
  * listed after level 50 in every build, the public one included (Ben, Dec 24). */
 const playtestFiles = import.meta.glob("../../engine/levels/playtest/*.json", { eager: true, query: "?raw", import: "default" });
-/** The epilogue's 15 tuned levels (905 to 919, engine/levels/epilogue/),
+/** The epilogue's 15 tuned levels (55 to 69, engine/levels/epilogue/),
  * written by a language model and tuned by playtesting bots, listed after
  * the islands in every build (Ben, Dec 24). */
 const epilogueFiles = import.meta.glob("../../engine/levels/epilogue/*.json", { eager: true, query: "?raw", import: "default" });
@@ -99,8 +99,6 @@ function shortGoal(g: LevelFile["goals"][number]): string {
 
 function levelLabel(l: LevelFile): string {
   if (l.id === GENERATED_ID) return `Generated level · ${l.goals.map(shortGoal).join(", ")}`;
-  if (l.id >= 901 && l.id <= 904) return `Playtest island ${l.id - 900} · ${l.goals.map(shortGoal).join(", ")}`;
-  if (l.name) return `Level ${l.id} · ${l.name}${TIER_NAME[l.tier] ? ` · ${TIER_NAME[l.tier]}` : ""} · ${l.goals.map(shortGoal).join(", ")}`;
   const tier = TIER_NAME[l.tier] ? ` · ${TIER_NAME[l.tier]}` : "";
   return `Level ${l.id}${tier} · ${l.goals.map(shortGoal).join(", ")}`;
 }
@@ -883,7 +881,7 @@ let bannerTimer: number | undefined;
 function levelIntro(): void {
   const lv = LEVELS[levelIndex];
   banner(
-    `<div class="banner-title">${lv.id === GENERATED_ID ? "Generated level" : lv.id >= 900 ? `Playtest island ${lv.id - 900}` : `Level ${lv.id}`}</div><ul class="result-goals">${goalCards()}</ul>`,
+    `<div class="banner-title">${lv.id === GENERATED_ID ? "Generated level" : `Level ${lv.id}`}</div><ul class="result-goals">${goalCards()}</ul>`,
     "intro",
     1500,
   );

@@ -3253,9 +3253,34 @@ Ben will write launch posts with Claude later. Ideas saved for them:
   `tools/requirements.txt`. `python -m sim.gemsim.lock --check` fails on
   any change; CI runs it before rendering, and `try` prints a note. To
   change the simulator for good: make the change, `--bump` the version,
-  regenerate every affected number and figure. Next: regenerate the
-  book's numbers on 1.0, then add "simulator version 1.0" to the copyright
-  page (not before: until the regeneration, not every number is from it).
+    regenerate every affected number and figure. Dec 24 port, still 1.0
+  (nothing was published on it): the hidden population (`PARAMS`, `REAL`,
+  `traits()`) moved from `code/ch19/calibrate.py` to
+  `sim/gemsim/populations.py`, and Chapter 27's year-long simulator from
+  `code/ch27/simdata.py` to `sim/gemsim/yearly.py` (`simdata.py` is now a
+  shim with the same names and commands). Ch 20 and 23 to 30 import the
+  population from the simulator. Checks: the ported code gives
+  byte-identical tables (5,000 devices, and the full 200,000-device year
+  against the old cache), and Ch 30's 150,000 installs give identical
+  players and the same printed numbers (its revenue sums differ in the
+  16th digit, from parallel addition). Chapter-level truth assumptions
+  (Ch 12, 13, 25, 28, 29, 30) stay in the chapters, where the Try its edit
+  them; the code lock covers them. The web client and the game server are
+  reader exercises and stay unlocked (Ben, Dec 24). The game is locked too
+  (Ben, Dec 26): the lock's `game_levels` part hashes every file under
+  `engine/levels/`, the playtest islands and epilogue levels included.
+  Before locking, the 19 levels after 50 were renumbered with no gaps
+  (Ben, Dec 26): islands 901 to 904 are now 51 to 54, and the epilogue's
+  905 to 919 are 55 to 69 (files, replays in `playtest/ch22/`, LLM drafts,
+  code, and text). The web game labels every level "Level N". Ch 22 seeds
+  its bot draws with the level ID, so it was rerun and rebuilt (small
+  shifts, such as greedy's island win rate 94% to 86%); the epilogue's
+  rerun matched exactly. `out/` is gitignored, so reference results live
+  on each machine only; the regeneration remakes all of them. The book's
+  numbers were regenerated on 1.0 (Dec 25 to 26), and the copyright page
+  now says "version 1.0 of the player simulator and version 10 of the
+  game's rules" (Dec 26).
+
 
 - **Try it pass (Dec 24) and what the simulator lock must pick up.** Every
   Try it from Ch 1 to 31 and the epilogue was run (Ch 1 to 5 on Ben's
@@ -3268,12 +3293,21 @@ Ben will write launch posts with Claude later. Ideas saved for them:
   Ch 27 crashed at 20,000 installs (bootstrap sizes above the test set are
   skipped; the 100,000 run is unchanged), and Ch 28 printed raw debug
   output (now a summary). Times were rescaled to Ben's laptop, which runs
-  about 2.2 times slower than the cloud workspace. For the regeneration
-  after the lock: chapter body numbers made before rules v10 and the
-  bot's combo setting are stale, for example Ch 7's and Ch 9's $1,625.33
-  and 267 purchases (the try runs now give $2,170.34 and 366), and every
-  template chapter without its `out/chNN/` reference results (17 to 26)
-  needs its reference run redone before `build.py` can rebuild it.
+  about 2.2 times slower than the cloud workspace. The regeneration after the
+  lock is done (Dec 25 to 26, in the cloud). Ch 4 to 11 were made before
+  rules v10 and the combo setting, so their data figures, tables, text
+  numbers, and alt text were redone from new reference runs (`lake_ref`
+  seed 4, `lake_ref_messy`, the 30,000-person `lake_identity`, and the
+  5,000-install `lake` for Ch 7 and the WALKTHROUGH). The chapter notes
+  below keep the numbers of their day; the chapters are the current ones.
+  Ch 12 to 31 and the epilogue were rerun one at a time and matched the
+  book, except Ch 23's button levels (win rate 13% to 16%, loop vs button
+  +7.9 to +7.6 days and -$0.76 to -$0.81; a clean rerun agreed) and one
+  Ch 13 table cell (level 30 "No game reason" 40% to 39%), both fixed.
+  Ch 31's trace moved lake.py line numbers by one (the RULES_VERSION
+  import); the book names only files.
+
+
 
 
 - **Zynga and the iOS conversion value (Dec 16).** Ben's story of how

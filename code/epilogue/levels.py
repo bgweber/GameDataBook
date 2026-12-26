@@ -1,4 +1,4 @@
-"""The epilogue: 15 new levels, 905 to 919, written by a language model and
+"""The epilogue: 15 new levels, 55 to 69, written by a language model and
 tuned with the methods of this book by automated playtesting.
 
     python code/epilogue/levels.py                 # every tier with drafts
@@ -55,7 +55,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 LLM = ROOT / "code" / "epilogue" / "llm"
 SHIP = ROOT / "engine" / "levels" / "epilogue"
 OUT = ROOT / "out" / "epilogue"
-TIERS = {"medium": (range(905, 915), 0.40), "hard": (range(915, 920), 0.20)}   # Ben, Dec 24
+TIERS = {"medium": (range(55, 65), 0.40), "hard": (range(65, 70), 0.20)}   # Ben, Dec 24
 GAMES = 200          # playtesting-bot games per level, with no limit
 SKILL, SETUP = 0.7, 1.0   # the planner at the author's playtest win rate (88.5% to his 88.9%)
 TOL = 0.03           # within 3 points of the target, Chapter 20's quality check
@@ -69,7 +69,7 @@ MECHANICS = {"J": "moss", "K": "moss", "1": "log", "2": "log", "3": "log", "4": 
 
 
 def latest(level_id: int) -> tuple[int, dict] | None:
-    vs = sorted((int(m.group(1)), f) for f in LLM.glob(f"drafts/level_{level_id}_v*.json")
+    vs = sorted((int(m.group(1)), f) for f in LLM.glob(f"drafts/level_{level_id:03d}_v*.json")
                 if (m := re.search(r"_v(\d+)\.json$", f.name)))
     if not vs:
         return None
@@ -168,8 +168,8 @@ def calibration(games=20):
     and the playtesting bot's on the same levels and game seeds."""
     reps = [json.loads(f.read_text()) for f in sorted((ROOT / "playtest" / "ch22").glob("*.json"))]
     def level(i):
-        d = ROOT / "engine" / "levels" / ("playtest" if i > 900 else "")
-        return json.loads((d / (f"level_{i}.json" if i > 900 else f"level_{i:03d}.json")).read_text())
+        d = ROOT / "engine" / "levels" / ("playtest" if 51 <= i <= 54 else "")
+        return json.loads((d / f"level_{i:03d}.json").read_text())
     won, bot = [], []
     for r in reps:
         L = level(r["level"])
@@ -258,7 +258,7 @@ def main():
                 rows[str(i)] = row
                 if not a.no_ship:
                     SHIP.mkdir(parents=True, exist_ok=True)
-                    (SHIP / f"level_{i}.json").write_text(json.dumps(T, indent=1) + "\n")
+                    (SHIP / f"level_{i:03d}.json").write_text(json.dumps(T, indent=1) + "\n")
             for i in ids:
                 r = rows.get(str(i))
                 if r:

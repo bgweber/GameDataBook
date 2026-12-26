@@ -27,7 +27,7 @@ CELL, HOLE = "#e3f1dc", "#5a4632"
 GEM = ["#e0453a", "#2f6fd6", "#2e9d4a", "#e8b923", "#8a4fc7", "#f08a2b"]
 PLATE = {"log": "#a8743f", "stone": "#9a9a9a", "planter": "#c9a26b", "seed_pod": "#7fae55",
          "flower": "#f1e4c8", "weed": "#5c8f3a"}
-PICKS = [905, 906, 912, 915, 916, 918]
+PICKS = [55, 56, 62, 65, 66, 68]
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10.0})
 
 
@@ -87,7 +87,7 @@ def board(ax, L):
 def main():
     fig, axes = plt.subplots(2, 3, figsize=(6.6, 6.4))
     for ax, i in zip(axes.flat, PICKS):
-        L = json.loads((ROOT / "engine" / "levels" / "epilogue" / f"level_{i}.json").read_text())
+        L = json.loads((ROOT / "engine" / "levels" / "epilogue" / f"level_{i:03d}.json").read_text())
         r = R["levels"][str(i)]
         board(ax, L)
         ax.text(-0.5, L["rows"] - 0.25,

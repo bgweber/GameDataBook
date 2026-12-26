@@ -2,7 +2,7 @@
 
 <!-- Sourcing (Dec 24, 2026). Ben's idea: build new levels with the book's
 methods as its last output (Ben, Dec 24: ten at 40%, which he named
-Medium, 905 to 914, and five at 20%, Hard, 915 to 919; revise and tune as
+Medium, 55 to 64, and five at 20%, Hard, 65 to 69; revise and tune as
 much as it takes; a figure of a few boards; no timeline; no Train).
 Claude wrote every level from a brief in its working session (drafts and
 revision reasons in code/epilogue/llm/); no ProMP and no generate.rs. The
@@ -71,7 +71,7 @@ This book began with an AI that played a game. EISBot learned StarCraft strategi
 
 ## Fifteen New Levels
 
-The request was simple to state. Gem Garden needed ten Medium levels and five Hard ones, numbered 905 to 919, after the four playtest islands from @sec-bots-that-play-like-people. A player like me should win about 40% of attempts on a Medium level and 20% on a Hard one. Each level should feel different from the others, not like another random board.
+The request was simple to state. Gem Garden needed ten Medium levels and five Hard ones, numbered 55 to 69, after the four playtest islands from @sec-bots-that-play-like-people. A player like me should win about 40% of attempts on a Medium level and 20% on a Hard one. Each level should feel different from the others, not like another random board.
 
 Every step came from a chapter of this book:
 
@@ -87,24 +87,24 @@ All 15 levels passed every check. The tables below list them.
 
 | Medium | Name | Moves | Playtesting bot | Typical player |
 |---|---|---|---|---|
-| 905 | Moss Ring | 17 | 40% | 5% |
-| 906 | Log Cabin | 28 | 42% | 5% |
-| 907 | Acorn Funnel | 35 | 40% | 5% |
-| 908 | Hummingbird Meadow | 16 | 42% | 3% |
-| 909 | Heart of Gems | 22 | 42% | 11% |
-| 910 | Vine Trellis | 18 | 41% | 6% |
-| 911 | Pod Fuse | 30 | 38% | 2% |
-| 912 | Twin Flowers | 19 | 40% | 2% |
-| 913 | Weed Corners | 17 | 40% | 3% |
-| 914 | Planter Pair | 31 | 40% | 3% |
+| 55 | Moss Ring | 17 | 40% | 5% |
+| 56 | Log Cabin | 28 | 42% | 5% |
+| 57 | Acorn Funnel | 35 | 40% | 5% |
+| 58 | Hummingbird Meadow | 16 | 42% | 3% |
+| 59 | Heart of Gems | 22 | 42% | 11% |
+| 60 | Vine Trellis | 18 | 41% | 6% |
+| 61 | Pod Fuse | 30 | 38% | 2% |
+| 62 | Twin Flowers | 19 | 40% | 2% |
+| 63 | Weed Corners | 17 | 40% | 3% |
+| 64 | Planter Pair | 31 | 40% | 3% |
 
 | Hard | Name | Moves | Playtesting bot | Typical player |
 |---|---|---|---|---|
-| 915 | Stone Fortress | 18 | 17% | 2% |
-| 916 | Storm Orchard | 16 | 20% | 0% |
-| 917 | Overgrown Beds | 15 | 20% | 2% |
-| 918 | Bird Cage | 15 | 22% | 2% |
-| 919 | Pod Minefield | 19 | 20% | 0% |
+| 65 | Stone Fortress | 18 | 17% | 2% |
+| 66 | Storm Orchard | 16 | 20% | 0% |
+| 67 | Overgrown Beds | 15 | 20% | 2% |
+| 68 | Bird Cage | 15 | 22% | 2% |
+| 69 | Pod Minefield | 19 | 20% | 0% |
 
 Most levels needed several rounds. The model's first drafts were far too easy, and the bot won most of them in 15 moves or fewer. Each failed check went back to the model with the numbers, and it revised the level: thicker moss, more obstacles, a fifth gem color, or a few more vines. Short levels caused a second problem. When a level takes only 15 moves, one more move can raise the win rate by 9 points, and the target falls between two limits. The fix was to make those levels longer, so each move counts for less. In all, the 15 levels took 38 revisions, and every version and the reason for each change are in the repository.
 
@@ -155,7 +155,7 @@ Play the new levels in the browser:
 docker compose up --build
 ```
 
-Then open `http://localhost:8080/?level=905`, or pick any of levels 905 to 919 from the list. To check and tune them again from the drafts, which takes about 15 to 20 minutes:
+Then open `http://localhost:8080/?level=55`, or pick any of levels 55 to 69 from the list. To check and tune them again from the drafts, which takes about 15 to 20 minutes:
 
 ```bash
 docker compose run --rm try epilogue

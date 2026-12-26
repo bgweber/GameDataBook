@@ -283,9 +283,9 @@ difference after that comes from the new levels. Both sets are first
 measured exactly, 100 games a skill at their own limits, as the shipped
 levels were.
 
-![Win rates of the hidden players on levels 51 to 70, for the design loop's levels and the "Generate level" button's, against the target curve. Simulated data, 100,000 installs over 70 days.](../assets/design-loop-levels.png){#fig-design-loop-levels fig-alt="A line chart of win rate from 0% to 100% against level, from 51 to 70. A dashed target line runs nearly flat near 72%, dipping on every fifth level. The design loop's levels, in blue, stay near it, from 47% to 83%. The button's levels, in orange, sit far below, from 1% to 46%. Open blue circles mark the loop's predictions, close to its results."}
+![Win rates of the hidden players on levels 51 to 70, for the design loop's levels and the "Generate level" button's, against the target curve. Simulated data, 100,000 installs over 70 days.](../assets/design-loop-levels.png){#fig-design-loop-levels fig-alt="A line chart of win rate from 0% to 100% against level, from 51 to 70. A dashed target line runs nearly flat near 72%, dipping on every fifth level. The design loop's levels, in blue, stay near it, from 47% to 83%. The button's levels, in orange, sit far below, from 9% to 57%. Open blue circles mark the loop's predictions, close to its results."}
 
-@fig-design-loop-levels shows the result. The button's levels are far harder for the hidden players than the target. They won 1% to 46% of their attempts, though the greedy bot wins about 60% of each at its limit. The greedy
+@fig-design-loop-levels shows the result. The button's levels are far harder for the hidden players than the target. They won 9% to 57% of their attempts, though the greedy bot wins about 60% of each at its limit. The greedy
 bot plays far better than most players, so a limit set for it is a limit
 set for nobody who plays. The design loop's levels follow the curve. They missed it by 3.5 points on average, and fourteen of the 20 came within 5 points. @fig-generated-loop
 shows eight of them, including the two super-hard levels and one of the
@@ -301,18 +301,18 @@ players did after reaching level 51, in the two runs.
 
 | After reaching level 51 | Button | Design loop |
 |---|---|---|
-| Win rate on levels 51 to 70 | 13% | 68% |
-| Cleared level 70 | 0% | 78% |
-| Days played after reaching 51 | 2.0 | 9.9 |
+| Win rate on levels 51 to 70 | 16% | 68% |
+| Cleared level 70 | 2% | 78% |
+| Days played after reaching 51 | 2.3 | 9.9 |
 | Still playing in the last week | 0% | 3% |
-| Quit from frustration | 89% | 17% |
-| Quit from boredom | 0% | 17% |
-| Revenue a player after reaching 51 | $1.62 | $0.87 |
+| Quit from frustration | 86% | 17% |
+| Quit from boredom | 1% | 17% |
+| Revenue a player after reaching 51 | $1.68 | $0.87 |
 
 : What the 19,857 hidden players who reached level 51 did next, with each set of new levels. Simulated data, 100,000 installs over 70 days. {#tbl-design-loop-players}
 
-With the loop's levels, these players played 7.9 more days after reaching level 51 (standard error 0.1), and far fewer quit from frustration. Revenue moves the other way, $0.76 less a player (standard error $0.05). In this simulator, as in Chapter 20, frustrated players buy refills, and harder levels sell more of them. A studio that chose the button's levels for that revenue would be trading players' time for it. The calibrated simulator predicted
-the comparison before any hidden player saw a level. It predicted +8.4 days after reaching level 51 against the +7.9 the hidden players showed, and -$0.70 of revenue against -$0.76.
+With the loop's levels, these players played 7.6 more days after reaching level 51 (standard error 0.1), and far fewer quit from frustration. Revenue moves the other way, $0.81 less a player (standard error $0.05). In this simulator, as in Chapter 20, frustrated players buy refills, and harder levels sell more of them. A studio that chose the button's levels for that revenue would be trading players' time for it. The calibrated simulator predicted
+the comparison before any hidden player saw a level. It predicted +8.0 days after reaching level 51 against the +7.6 the hidden players showed, and -$0.78 of revenue against -$0.81.
 
 ## Levels from a Language Model
 
@@ -478,7 +478,7 @@ do more of the work.
 A level generator is only as good as the test behind it. Gem Garden's
 generator builds a level in passes, as ProMP did, and the button's test
 makes every level playable for a bot. On the hidden players, the button's
-levels missed the target curve by 46 points on average, and the design
+levels missed the target curve by 44 points on average, and the design
 loop's levels by 3.5 points. The loop chains Part IV's pieces in order of cost. The
 evaluation function is a cheap filter, the bots check playability, and the
 calibrated players set the move limit. The quality check comes last. Its predictions held because the calibrated players matched the hidden ones where it mattered. A language model wrote levels that loaded, followed the rules, and played, but it couldn't aim them at these players, because the difficulty that matters is measured on players.

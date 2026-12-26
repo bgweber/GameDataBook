@@ -70,7 +70,7 @@ for p in ("sim", "code/ch18", "code/ch19", "code/ch20"):
 from gemsim.__main__ import HERE, load_levels  # noqa: E402
 from gemsim.play import Log, goal_amount, simulate_player  # noqa: E402
 from gemsim.players import make_players  # noqa: E402
-import calibrate as C  # noqa: E402
+from gemsim import populations as C  # noqa: E402  (Chapter 19's hidden players)
 import evaluation as E  # noqa: E402
 import tuning as T  # noqa: E402
 

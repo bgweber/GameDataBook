@@ -232,11 +232,7 @@ reinstalls without signing in keeps their progress, as if the platform's
 cloud save restored it. A real game might start them over, and then a
 returning player would play like a new one, not just carry a new ID.
 
-With those rules, the 30,000 people in the run ended up with 38,813 install
-IDs, 1.29 per person. Of the extra installs, 6,925 came from reinstalls,
-1,755 from browsers, and 133 from cleared browsers. In all, 20% of people
-had more than one install, 18% signed in at some point, and 90% allowed
-analytics.
+With those rules, the 30,000 people in the run ended up with 38,991 install IDs, 1.30 per person. Of the extra installs, 7,122 came from reinstalls, 1,749 from browsers, and 120 from cleared browsers. In all, 21% of people had more than one install, 18% signed in at some point, and 90% allowed analytics.
 
 ## The Identity Map
 
@@ -265,7 +261,7 @@ IDs as nodes, each rule as an edge, and give every component one player
 key. @fig-identity-map shows one person from the run whose three installs
 end up as one player that way.
 
-![One person's three install IDs, joined into one player by the identity map. The first install and the browser are joined because both signed in to the same account; the later reinstall never signed in, and is joined because the MMP recognized the device.](../assets/identity-map.png){#fig-identity-map fig-alt="A timeline of one simulated person's sessions, in three rows. Phone, first install: a run of sessions, with a sign-in marker. Browser: sessions starting at the same time, with a sign-in marker, joined to the same player through the account. Phone, after a reinstall: later sessions with no sign-in, joined to the same player because the MMP saw the same device ID. Each row ends with the same player key."}
+![One person's three install IDs, joined into one player by the identity map. The first install and the browser are joined because both signed in to the same account; the later reinstall never signed in, and is joined because the MMP recognized the device.](../assets/identity-map.png){#fig-identity-map fig-alt="A timeline of one simulated person's sessions, in three rows. Phone, first install: a run of sessions from about day 25 to day 47, with a sign-in marker. Browser: sessions from about day 33, with a sign-in marker, joined to the same player through the account. Phone, after a reinstall: a single session on day 50 with no sign-in, joined to the same player because the MMP saw the same device ID. Each row ends with the same player key."}
 
 The second rule deserves care. An advertising ID is for advertising, and
 platform rules limit what else it can be used for. Using the MMP's device
@@ -289,16 +285,15 @@ the error to fear most, since it blends two people's behavior.
 
 | Counted by | Players | Versus true persons | People split in two or more |
 |---|--:|--:|--:|
-| Install ID | 38,813 | +29.4% | 20.4% |
-| Account only | 36,342 | +21.1% | 15.2% |
-| Account and MMP device | 32,201 | +7.3% | 5.3% |
+| Install ID | 38,991 | +30.0% | 20.9% |
+| Account only | 36,536 | +21.8% | 15.5% |
+| Account and MMP device | 32,365 | +7.9% | 5.6% |
 | True persons | 30,000 | | |
 
 : How many players the identity map finds, graded against the truth. {#tbl-id-map-grade tbl-colwidths="[30,18,24,28]"}
 
 The account rule alone joins every browser and cleared browser, because the
-simulator's browser players all sign in, but only 19% of reinstalls. The
-MMP rule joins another 53%. The remaining 28% stay unresolved. They're
+simulator's browser players all sign in, but only 18% of reinstalls. The MMP rule joins another 52%. The remaining 29% stay unresolved. They're
 players who reinstalled without signing in on a device whose advertising ID
 the MMP couldn't see. They count as new players, and nothing in the events
 can say otherwise.
@@ -314,15 +309,13 @@ finds more new players, lower retention, and less revenue per player.
 
 | Counted by | New players | D1 | D7 | D30 | Daily active | Revenue per player |
 |---|--:|--:|--:|--:|--:|--:|
-| Install ID | 31,206 | 38.0% | 16.4% | 2.6% | 1,923 | $0.26 |
-| Resolved player | 27,762 | 36.7% | 18.5% | 4.9% | 1,861 | $0.32 |
-| True person | 26,994 | 36.2% | 19.0% | 5.8% | 1,859 | $0.34 |
+| Install ID | 31,188 | 38.0% | 16.6% | 2.8% | 1,980 | $0.30 |
+| Resolved player | 27,800 | 36.8% | 18.5% | 5.1% | 1,918 | $0.36 |
+| True person | 26,965 | 36.1% | 19.2% | 6.0% | 1,915 | $0.39 |
 
 : Player metrics at three levels, from players who allowed analytics. New players are those first seen with at least 30 days of data after them, and daily active players are averaged from day 30. {#tbl-id-levels tbl-colwidths="[22,13,9,9,9,15,23]"}
 
-@tbl-id-levels has the numbers. Counted by install, D30 retention is 2.6%,
-against 5.8% for the people behind those installs, and the identity map
-brings it back to 4.9%. D1 is the exception, slightly higher by install,
+@tbl-id-levels has the numbers. Counted by install, D30 retention is 2.8%, against 6.0% for the people behind those installs, and the identity map brings it back to 5.1%. D1 is the exception, slightly higher by install,
 because a reinstall usually means a returning player, who is more likely
 than a new one to play again the next day. Daily active players barely
 move, by 3%, because a person rarely uses two installs on the same day;
@@ -340,19 +333,14 @@ see. @fig-identity-coverage compares two partial views with the simulator's
 truth: gameplay events, which only come from players who allowed analytics,
 and signed-in accounts.
 
-![How much of the simulator's truth two kinds of data can see: gameplay events, sent only by players who allowed analytics, and signed-in accounts. Signed-in players are a small share of people but a large share of revenue.](../assets/identity-coverage.png){#fig-identity-coverage fig-alt="Grouped horizontal bar chart with three rows: people, days played, and revenue. For gameplay events from players who allowed analytics, the bars are high for people and days played and somewhat lower for revenue. For signed-in accounts, the bars are low for people and days played but much higher for revenue."}
+![How much of the simulator's truth two kinds of data can see: gameplay events, sent only by players who allowed analytics, and signed-in accounts. Signed-in players are a small share of people but a large share of revenue.](../assets/identity-coverage.png){#fig-identity-coverage fig-alt="Grouped horizontal bar chart with three rows: people, days played, and revenue. For gameplay events from players who allowed analytics, the bars are high and about equal for people, days played, and revenue. For signed-in accounts, the bars are low for people and days played but much higher for revenue."}
 
-Gameplay events cover 90% of people, 90% of the days they played, and 88%
-of revenue. The shares are close, but the missing players aren't a random
-sample. Every one of them is in the EU or the UK, and they spend a little
-more than average. Purchases are still recorded for everyone, since they're
+Gameplay events cover 90% of people, 90% of the days they played, and 91% of revenue. The shares are close, but the missing players aren't a random sample. Every one of them is in the EU or the UK, and they spend a little less than average. Purchases are still recorded for everyone, since they're
 needed to run the game, so revenue itself is complete; what's missing is
 the behavior that explains it. A churn model trained on gameplay events learns nothing about the players who declined, and all of them live in one region.
 
 Signed-in accounts show the opposite skew. Only 18% of people signed in,
-but they account for 25% of the days played and 62% of revenue, because the
-players who sign in are the engaged ones and the payers, and 61% of payers
-signed in. Metrics computed only from accounts, which is tempting because
+but they account for 26% of the days played and 61% of revenue, because the players who sign in are the engaged ones and the payers, and 60% of payers signed in. Metrics computed only from accounts, which is tempting because
 accounts are the cleanest identity, describe the best players, not the
 typical one.
 
@@ -476,7 +464,7 @@ browser ID changes, and the account stays.
 
 "Who is a player" has more than one answer. A game sees install IDs and, for players who sign in, account IDs, and each survives different things: reinstalls, new devices, cleared browsers, and players' privacy choices. Apple, Google, and browsers have narrowed what a game can learn without asking. The identity that lasts is the one players give you by signing in.
 
-An identity map ties installs to players with deterministic rules and keeps events as they were sent. On the simulator, it brought D30 retention from 2.6% back to 4.9%, against a true 5.8%, without a single false merge. The rest of the gap is players nothing in the events can link. The other views a game has of its players, through consent and through accounts, each see a skewed part of them, so every metric should say which part it sees. That's the first limit on the record step of the analytics loop: a game can only analyze the players it can see.
+An identity map ties installs to players with deterministic rules and keeps events as they were sent. On the simulator, it brought D30 retention from 2.8% back to 5.1%, against a true 6.0%, without a single false merge. The rest of the gap is players nothing in the events can link. The other views a game has of its players, through consent and through accounts, each see a skewed part of them, so every metric should say which part it sees. That's the first limit on the record step of the analytics loop: a game can only analyze the players it can see.
 
 Zynga's two data sets taught me the last lesson. Joining sources works only when they share an ID, so the best time to choose your join keys is before the first event.
 

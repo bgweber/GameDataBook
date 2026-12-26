@@ -15,7 +15,7 @@ Validation advice is from AlgoLift's published posts. The UA decision rule
 is from King's CTO (UXDX 2023). Vungle acquired AlgoLift (Oct 2020) and
 merged with Liftoff (Aug 2021, closed that fall).
 
-Data: Gem Garden's simulator (code/ch27/simdata.py), 200,000 installs over
+Data: Gem Garden's simulator (sim/gemsim/yearly.py), 200,000 installs over
 150 days from 12 paid campaigns and organic, each played for a year, true
 LTV the mean of five runs (the studio's and four reruns from day 7). Costs
 per install are assumptions set after a first run. -->
@@ -386,7 +386,7 @@ also plays each device's year again four more times from its day 7, with
 fresh luck, and true LTV is the average over the five runs. It's an
 expected value, not one lucky or unlucky year.
 
-The results rest on a few assumptions, set in `code/ch27/simdata.py`:
+The results rest on a few assumptions, set in `sim/gemsim/yearly.py`:
 
 - **Campaigns** differ only in platform and in how committed their players
   are, the simulator's intent shift. Real campaigns also differ in country

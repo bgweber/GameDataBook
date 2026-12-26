@@ -192,7 +192,7 @@ simulator tells it exactly, because it knows why each player quit.
 | 3 | 10.0% | 62% | 43% | 5% | 0% | 95% |
 | 4 | 10.4% | 52% | 53% | 11% | 0% | 89% |
 | 10 | 3.9% | 48% | 55% | 31% | 9% | 60% |
-| 30 | 3.3% | 41% | 66% | 45% | 16% | 40% |
+| 30 | 3.3% | 41% | 66% | 45% | 16% | 39% |
 | 49 | 4.1% | 35% | 83% | 66% | 4% | 30% |
 
 : Where Gem Garden's players quit and why. The first four columns are telemetry: the share of players who reached each level and quit there, its win rate, and how often the quitter's last attempt was a loss. The last three are the truth, the reasons the simulator recorded, standing in for what interviews would find. Simulated data, 100,000 installs. {#tbl-mm-dropoff}

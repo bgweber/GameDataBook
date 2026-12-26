@@ -33,7 +33,7 @@ SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "out" / "ch27" 
 ART = SRC.parent / SRC.stem          # the tables ltv.py writes beside its results
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, INK2, GRID, TRUTH = "#1f1f1f", "#6b6b6b", "#e6e6e6", "#1f1f1f"
-NOTE = "Simulated Gem Garden players; assumptions in code/ch27/simdata.py"
+NOTE = "Simulated Gem Garden players; assumptions in sim/gemsim/yearly.py"
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 10.0, "axes.edgecolor": INK2,
     "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,

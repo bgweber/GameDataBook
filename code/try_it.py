@@ -1045,6 +1045,8 @@ def check_sim_lock() -> None:
     """Say so, once, if the simulator isn't the version the book's numbers came from."""
     sys.path.insert(0, str(ROOT))
     from sim.gemsim import lock
+    if not lock.LOCK.exists():
+        return
     diff = lock.changed()
     if diff:
         print(f"Note: the simulator differs from version {lock.locked()['sim_version']}, the one the book's "

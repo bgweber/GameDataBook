@@ -23,7 +23,7 @@ Planning notes kept from the outline (Dec 22):
   with human replays (skill and style, as in Zhao et al.), not rank
   agreement on levels.
 - Ben's playtest (agreed Dec 22): 27 games. Playtest island 1 (Ch 21's
-  sample island, level 901) 8 times; islands 2 to 4 (levels 902 to 904,
+  sample island, level 51) 8 times; islands 2 to 4 (levels 52 to 54,
   on levels 24, 9, and 40) 3 times each; levels 1 to 10 once each. Play
   naturally, a new board each time, every game to the end, in order, and
   save each with "download replay". The islands are in
@@ -236,8 +236,8 @@ most ladder players.
 
 Win rates show how far from typical. On the islands the person won
 14 of 17 games, or 82%. On the same boards the greedy
-bot won 94% and the planner 92%, while the typical player won
-13%, or 38% with the planner. The person also won all 10 of
+bot won 86% and the planner 96%, while the typical player won
+15%, or 42% with the planner. The person also won all 10 of
 levels 1 to 10, where the typical player wins 60%. So this player wins almost as often as the greedy bot and several times as often as the typical player the simulator uses.
 
 ## Which Bot Plays Like a Person?
@@ -252,10 +252,10 @@ three 63% of the time. The typical player matches only
 question answered on Gem Garden. Weakening a bot with random moves lowers its win rate, but it
 doesn't make its moves any more like a person's.
 
-![How often each bot would have played the person's move, at every position of the playtest's replays. Dark bars count the bot's first choice; light bars count the person's move among the bot's top three, for bots that rank every move. One person's replays; simulated levels.](../assets/humanlike-match.png){#fig-humanlike-match fig-alt="Horizontal bar chart with a bar for each of eight bots: random 7%, the typical player 12%, greedy 30% (63% in its top three), greedy with combos 29%, greedy with the planner 31%, greedy with combos and the planner 28%, search 15% (42% in its top three), and the imitation model 30% (58% in its top three)."}
+![How often each bot would have played the person's move, at every position of the playtest's replays. Dark bars count the bot's first choice; light bars count the person's move among the bot's top three, for bots that rank every move. One person's replays; simulated levels.](../assets/humanlike-match.png){#fig-humanlike-match fig-alt="Horizontal bar chart with a bar for each of eight bots: random 7%, the typical player 12%, greedy 30% (63% in its top three), greedy with combos 29%, greedy with the planner 29%, greedy with combos and the planner 27%, search 15% (43% in its top three), and the imitation model 31% (58% in its top three)."}
 
 The planners move the greedy bot little. With the power-up
-planner it matches 31%, and with the combo planner 29%. A planner
+planner it matches 29%, and with the combo planner 29%. A planner
 helps only at the positions where the person also planned, and costs
 matches where the person took the plain move instead. The search bot, the strongest player on the ladder, matches 15%. It finds strong moves by looking a few moves ahead, and most of them aren't the move a person picks from the board in front of them.
 
@@ -322,17 +322,17 @@ that reached 4 goal cells.
 @fig-humanlike-setup counts setup moves a game. On the islands, the person
 makes 0.9 a game. The greedy bot makes 0.5, all of them
 by luck, since it never plans one. With the planner it makes
-1.1. On levels 1 to 10 everyone makes fewer, 0.2 a
+1.0. On levels 1 to 10 everyone makes fewer, 0.2 a
 game for the person and 0.3 for the planner, because most of
 their goals sit next to gems.
 
-![Setup moves a game on the playtest islands and on levels 1 to 10, counted by one detector for the person and for each bot on the same levels and boards. The greedy bot's setup moves are accidents; the planner's are deliberate. One person's replays; simulated levels.](../assets/humanlike-setup.png){#fig-humanlike-setup fig-alt="Grouped bar chart of setup moves a game. On the playtest islands the person makes 0.9, greedy 0.5, greedy with the planner 1.1, the typical player 0.6, and the typical player with the planner 2.1. On levels 1 to 10 the person makes 0.2, greedy 0.1, and greedy with the planner 0.3."}
+![Setup moves a game on the playtest islands and on levels 1 to 10, counted by one detector for the person and for each bot on the same levels and boards. The greedy bot's setup moves are accidents; the planner's are deliberate. One person's replays; simulated levels.](../assets/humanlike-setup.png){#fig-humanlike-setup fig-alt="Grouped bar chart of setup moves a game. On the playtest islands the person makes 0.9, greedy 0.5, greedy with the planner 1.0, the typical player 0.4, and the typical player with the planner 1.7. On levels 1 to 10 the person makes 0.2, greedy 0.1, and greedy with the planner 0.3."}
 
 The bot ladder left one setting open, how often players set up power-ups,
 and showed that it moves the typical player's island win rate from 8% to
 15%. The playtest gives a first reading. The person's setup moves on the
-islands are 45% of what the typical player makes with the
-planner on every move, so a planner setting near 0.4 would match
+islands are 55% of what the typical player makes with the
+planner on every move, so a planner setting near 0.6 would match
 this player. Over the eight plays of the sample island, the person made
 1.2 setup moves a game in the first four and 0.5 in
 the last four. Setting up fell as the island became familiar, though eight games are too few to call that learning.
@@ -360,10 +360,10 @@ whether it's a tap. The model learns one weight per feature, the weights
 that make the person's moves most likely. It's EISBot's idea in a small
 form, choosing moves from what a person did in similar situations.
 
-Scored by leaving out one game at a time, the model matches 30% of
-the person's moves, and 58% are in its top three. That's no more than the best hand-written bot, greedy + planner, at 31%.
-Its weights say what it learned. The largest weight, 3.38, is on how far a move's score falls below the best move's, so the person seldom played a move that did much less for the goals than the best one. The
-weight on setup reach is -0.31 against 0.37 on the reach of a
+Scored by leaving out one game at a time, the model matches 31% of
+the person's moves, and 58% are in its top three. That's more than the best hand-written bot, the greedy bot, at 30%.
+Its weights say what it learned. The largest weight, 3.34, is on how far a move's score falls below the best move's, so the person seldom played a move that did much less for the goals than the best one. The
+weight on setup reach is -0.37 against 0.31 on the reach of a
 power-up made now.
 
 The model has the limits of its data. It learned one player's habits from
@@ -458,9 +458,9 @@ files in `playtest/ch22/` and run it again.
 
 A bot that wins, or ranks levels well, can still play nothing like a
 person, and move matching on replays measures the difference. On Gem
-Garden's playtest, the best hand-written bot matches 31% of the
+Garden's playtest, the best hand-written bot matches 30% of the
 person's moves. A random weakening, the typical player's, matches only
-12%. An imitation model learned from the replays matches 30%.
+12%. An imitation model learned from the replays matches 31%.
 The setting the bot ladder left open, how often a player sets up a power-up,
 can now be read from replays, though one expert gives an upper bound and
 not a population's rate.
