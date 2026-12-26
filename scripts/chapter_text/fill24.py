@@ -84,7 +84,7 @@ v["srv_rev"] = dusd(srv["revenue_30"], 3)
 v["srv_rev_se"] = f"${srv['revenue_30_se']:.3f}"
 v["srv_w5"] = pts(srv["week5"])
 small = abs(srv["revenue_30"]) < 2 * srv["revenue_30_se"] and abs(srv["week5"]) < 2 * srv["week5_se"]
-v["srv_sentence"] = ("Neither change is larger than the noise, so the shortcut did little harm in the earlier "
+v["srv_sentence"] = ("Neither change is larger than the noise, so the shortcut had little effect on the earlier "
                      "chapters." if small else
                      "That's more than the noise, so earlier chapters' revenue numbers carry the shortcut.")
 
@@ -115,9 +115,12 @@ if rev_moved:
     v["grind_sentence"] = (f"Paying for replays changed 30-day revenue by {grind_list([dusd(d, 3) for d in rev])} "
                            f"a player at {coins_txt} coins a win, out of {usd(base['revenue_30'])}.")
 else:
-    v["grind_sentence"] = (f"Paying for replays didn't move 30-day revenue. The changes, "
-                           f"{grind_list([dusd(d, 3) for d in rev])} a player at {coins_txt} coins a win, were all "
-                           f"within two standard errors (about ${max(rse):.3f}).")
+    v["grind_sentence"] = (f"Paying for replays didn't move 30-day revenue. "
+                           + (f"The change was {dusd(rev[0], 3)} a player at each of the three payouts, "
+                              if len({dusd(d, 3) for d in rev}) == 1 else
+                              f"The changes were {grind_list([dusd(d, 3) for d in rev])} a player at {coins_txt} "
+                              "coins a win, all ")
+                           + f"within two standard errors (about ${max(rse):.3f}).")
 shares = [g["replays"]["share_of_plays"] for g in G]
 falling = all(a > b for a, b in zip(shares, shares[1:]))
 v["grind_share_sentence"] = (f"Replays took {pc(shares[0], 1)} of all level attempts at {G[0]['coins']} coins a win"
@@ -127,8 +130,8 @@ top = [g["change"]["revenue_30_top_spend"] for g in G]
 if all(t < 0 for t in top):
     v["grind_top_sentence"] = (
         f"Among the tenth of players most willing to pay, 30-day revenue changed by "
-        f"{grind_list([dusd(t, 2) for t in top])} a player, out of {usd(base['revenue_30_top_spend'])}. That's the "
-        "*Destiny* lesson in numbers, since an easy grind gives the players who would have paid a reason not to.")
+        f"{grind_list([dusd(t, 2) for t in top])} a player, out of {usd(base['revenue_30_top_spend'])}. This is "
+        "similar to what happened with *Destiny*, since an easy grind gives players a reason not to pay.")
 else:
     v["grind_top_sentence"] = (
         f"Even among the tenth of players most willing to pay, 30-day revenue changed by "
@@ -136,10 +139,10 @@ else:
         f"{usd(base['revenue_30_top_spend'])}, with no consistent direction. A replay paid at most "
         f"{G[-1]['coins']} coins against a {REFILL_COINS}-coin refill, so grinding seldom kept a player away "
         "from the store. A game whose players buy to skip a grind, as *Ascend*'s were "
-        "meant to, would need that choice in its player model before a simulator could answer the *Destiny* question.")
+        "meant to, would need to add that choice to its player model before testing this in a simulator.")
 w5 = [g["change"]["week5"] for g in G]
 c0 = G[0]["change"]
-v["grind_w5_sentence"] = (f"Retention moved more than revenue. Week-5 retention changed by "
+v["grind_w5_sentence"] = (f"Retention changed more than revenue did. Week-5 retention changed by "
                           f"{grind_list([pts(w) for w in w5])} points at {coins_txt} coins a win. At "
                           f"{G[0]['coins']} coins, quits from frustration changed by {pts(c0['quit_frustration'])} "
                           f"points and quits from boredom by {pts(c0['quit_boredom'])}.")
@@ -217,12 +220,12 @@ iap = dc["revenue_30"]
 total = iap + D["ad_revenue_30"]
 v["ad_lead"] = ("The ad cost more than it earned." if total < 0 else "The ad earned more than it cost in purchases.")
 v["ad_iap_sentence"] = (f"Purchase revenue fell by {usd(-iap, 3)} a player, because a player who watched an ad "
-                        "for a life didn't need to refill." if iap < 0 else
+                        "for a life didn't need to buy a refill." if iap < 0 else
                         f"Purchase revenue changed by {dusd(iap, 3)} a player.")
 v["ad_top"] = dusd(dc["revenue_30_top_spend"], 2)
 if iap < 0 and D["ads_30"] > 0:
     be = -iap / D["ads_30"] * 1000
-    v["ad_breakeven_sentence"] = (f"Each view would have to be worth about ${be:.0f} a thousand for the ad to break "
+    v["ad_breakeven_sentence"] = (f"A thousand views would need to be worth about ${be:.0f} for the ad to break "
                                   "even.")
 else:
     v["ad_breakeven_sentence"] = ""

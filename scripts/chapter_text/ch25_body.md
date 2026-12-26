@@ -1,123 +1,37 @@
-Part V turns the analytics loop toward the players who pay, and its first
-question is who should get an offer. This chapter separates two models
-that are easy to confuse. A propensity model predicts who will do
-something, such as buy. An uplift model predicts whose behavior an offer
-will change. It starts with how we brought this work in house at Sony
-Online Entertainment, first for new subscribers and then for renewals.
-Then it rebuilds those steps on Gem Garden's paying players over three
-quarters, with a personal discount in place of a subscription offer. The
-steps are a purchase model, then a random sample, then an uplift model. The simulator
-knows what each player would have done without the offer, so every
-targeting rule is graded on the revenue it really added. It ends with the public
-cases, and with when a propensity score is all a team needs.
+In Part V, we'll use the analytics loop to focus on the players who pay, and the first question is who should get an offer. This chapter covers two types of models that are easy to confuse. A propensity model predicts who will do something, such as buy, while an uplift model predicts whose behavior an offer will change.
 
-At Sony Online Entertainment, we could give players subscription
-discounts, and we used them for two jobs. One was turning free players
-into new subscribers, and the other was keeping subscribers from letting
-their membership lapse. Our baseline for both was Sonamine, a vendor of
-predictive scores for games. SOE's player relationship team had
-segmented players by payer status, membership, engagement, and Sonamine's
-scores for who would convert or buy again soon.[^c25-soe] We built a
-first-purchase conversion model in house and tested it against
-Sonamine's, mostly by backtesting and comparing AUC. Ours was slightly
-more accurate, and it cost nothing in vendor fees, so we brought the work
-in house. Nick Lim, Sonamine's CEO, said that wasn't surprising. We had
-built a model for one job, new subscribers in our games, while Sonamine
-had to serve many clients and couldn't give each model the same
-attention. Zynga's LTV model came in house in a similar way, a story
-@sec-predicting-ltv tells.
+We'll start with how we brought this work in house at Sony Online Entertainment, first for new subscribers and then for renewals. We'll then follow the same steps for Gem Garden's paying players over three quarters, with a personal discount in place of a subscription offer. The steps are a purchase model, then a random sample, then an uplift model. The simulator knows what each player would have done without the offer, so we can evaluate every targeting rule on the revenue that it really added. The chapter ends with public case studies, and with when a propensity score is all that a team needs.
 
-Renewals were harder. We wanted to offer the discount to subscribers who
-would lapse without it, and no one else. That's an uplift question, and
-we couldn't build an uplift model at first, because a model of how
-players respond to an offer needs data on players who got the offer. So
-we started with a churn model. Each month, the subscribers most likely to
-lapse got the discount, with a random holdout that didn't. It helped, but
-we couldn't scale it up without knowing whether we were giving discounts
-to players who would have renewed at full price. Once we had a record of
-who was shown the offer and who took it, we trained a response model on
-it. Collecting enough of that data took time. The final targeting
-combined the two models, the chance of lapsing and the chance of
-responding, with a threshold on each.[^c25-dcuo]
+In @sec-retention-and-churn, I introduced the models that we used to target subscription discounts at Sony Online Entertainment. We used the discounts for two purposes. One was turning free players into new subscribers, and the other was keeping subscribers from letting their membership lapse. Our baseline for both was Sonamine, a vendor of predictive scores for games. SOE's player relationship team had segmented players by payer status, membership, engagement, and Sonamine's scores for who would convert or buy again soon.[^c25-soe]
+
+We built a first-purchase conversion model in house and tested it against Sonamine's, mostly by backtesting and comparing AUC. Ours was slightly more accurate, and it cost nothing in vendor fees, so we brought the work in house. Nick Lim, Sonamine's CEO, said that this wasn't surprising. We had built a model for one job, new subscribers in our games, while Sonamine had to serve many clients and couldn't give each model the same attention. Zynga's LTV model came in house in a similar way, which I'll cover in @sec-predicting-ltv.
+
+Renewals were harder. We wanted to offer the discount only to subscribers who would lapse without it. This is an uplift question, and we couldn't build an uplift model at first, because a model of how players respond to an offer needs data on players who got the offer. We started with a churn model instead. Each month, the subscribers most likely to lapse got the discount, with a random holdout that didn't. It helped, but we couldn't scale it up without knowing whether we were giving discounts to players who would have renewed at full price. Once we had a record of who was shown the offer and who took it, we trained a response model on it, and collecting enough of this data took time. The final targeting combined the two models, the chance of lapsing and the chance of responding, with a threshold on each.[^c25-dcuo]
 
 ## Propensity and Uplift
 
-A propensity model predicts an outcome, such as whether a player will buy
-in the next month. An uplift model predicts the difference an action
-makes to that outcome, the player's chance of buying with the offer minus
-their chance without it. Nicholas Radcliffe and Patrick Surry named the
-four kinds of customers that difference sorts people into.[^c25-radcliffe]
-Sure things buy either way, so an offer to them only gives away margin.
-Persuadables buy because of the offer, and they're the ones worth
-targeting. Lost causes don't buy either way. Sleeping dogs buy less, or
-leave, because of the offer.
+A propensity model predicts an outcome, such as whether a player will buy in the next month. An uplift model predicts how much an action changes that outcome, which is the player's chance of buying with the offer minus their chance without it. Nicholas Radcliffe and Patrick Surry named the four groups of customers that you get from this difference.[^c25-radcliffe] Sure things buy either way, so an offer to them only gives away margin. Persuadables buy because of the offer, and they're the ones to target. Lost causes don't buy either way, and sleeping dogs buy less, or leave, because of the offer.
 
-A propensity model can't tell these groups apart. The players most
-likely to buy anyway are mostly sure things, and the players least likely
-to buy are mostly lost causes. An offer aimed at either end of a score
-for buying anyway lands mostly on players it can't help. Uplift needs a counterfactual
-for every player, what they would have done without the offer, and that's
-never observed for a real player. A studio estimates it from a randomized
-holdout. The simulator can play each player both ways.
+A propensity model can't separate these groups. The players most likely to buy are mostly sure things, and the players least likely to buy are mostly lost causes, so if you use this score to target an offer, then most of the offers will go to players that it can't help. To measure uplift, you need to know what every player would have done without the offer, which you can never observe for a real player. A studio can estimate it from a randomized holdout, and with the simulator, we can play each player both ways.
 
-@sec-player-features-at-portfolio-scale built Zynga's AutoModel, which
-published propensity scores for churn, first purchase, and repeat
-purchase across the portfolio. Those scores were inputs, not decisions.
-A propensity score is the right target when the cost of acting falls on
-the players who would have acted anyway, such as ads shown to the players
-least likely to buy. It's the wrong target when the action is a gift,
-such as a discount, and most of its value goes to sure things.
+In @sec-player-features-at-portfolio-scale, we covered Zynga's AutoModel, which published propensity scores for churn, first purchase, and repeat purchase across the portfolio, and the games decided how to use them. A propensity score works well when an action has little cost for the players who would have acted anyway, such as showing more ads to the players least likely to buy. It doesn't work well when the action is a gift, such as a discount, because most of the value goes to sure things.
 
 ## Buy or Build
 
-Gem Garden's version of the first test pits two first-purchase models
-against each other. The vendor's model sees what a third-party analytics
-SDK sees in any game, sessions, days played, minutes, platform, country,
-and whether the install came from paid acquisition. The in-house model
-adds the game's own events, its levels, wins and losses, times out of
-lives, refills, and coins. Both use the same learner, so the only
-difference is the features. Each predicts whether a player who hasn't
-paid by day 3 will make a first purchase by day 30, from their first
-three days. As at SOE, the test is a backtest. Each model trains on the
-installs before a week and predicts the installs of that week, for ⟪fp_weeks⟫.
+We'll recreate the first test from SOE by comparing two first-purchase models for Gem Garden. The vendor's model uses what a third-party analytics SDK sees in any game, which is sessions, days played, minutes, platform, country, and whether the install came from paid acquisition. The in-house model adds the game's own events, including its levels, wins and losses, times out of lives, refills, and coins. Both use the same learner, so the only difference is the features. Each model predicts whether a player who hasn't paid by day 3 will make a first purchase by day 30, from their first three days. As we did at SOE, we'll use a backtest. Each model trains on the installs before a week and predicts the installs of that week, for ⟪fp_weeks⟫.
 
-⟪fp_sentence⟫ ⟪fp_lift_sentence⟫ The vendor's features aren't
-worthless, since a player who plays more is more likely to pay in any
-game. What they miss is the part of the decision that belongs to this
-game, a player running out of lives on a level they keep losing.
-⟪fp_numbers_sentence⟫
+⟪fp_sentence⟫ ⟪fp_lift_sentence⟫ The vendor's features are still useful, since a player who plays more is more likely to pay in any game. However, they can't see what's specific to this game, such as a player running out of lives on a level that they keep losing. ⟪fp_numbers_sentence⟫
 
-That gap is Nick's point in numbers. A vendor builds one model for many
-games and can only use what every game sends. A studio can build a model
-for one decision in one game, and it can retrain it the week the game
-changes. Buying still makes sense in two cases. A vendor's model is a
-good baseline for the first in-house model, and a studio without a data
-team gets more from a vendor's score than from none.
+This matches what Nick told us at SOE. A vendor builds one model for many games and can only use what every game sends, while a studio can build a model for one decision in one game, and retrain it the week that the game changes. There are still two cases where I'd recommend buying. A vendor's model is a good baseline for the first in-house model, and if a studio doesn't have a data team, then it's better to have a vendor's score than no score.
 
 ## Gem Garden's Payers
 
-The renewal half of the story needs a group like SOE's subscribers. Gem
-Garden has no subscription, so the chapter uses its paying players. A
-payer here is a player who bought coins in their first two weeks and still
-played in the second week, ⟪payers⟫ players out of ⟪installs⟫ installs. Their
-version of a lapsed subscription is a month without another purchase.
-Without an offer, ⟪lapse_rate⟫ of them didn't buy again in the four weeks
-after day 14.
+To recreate the renewals work, we need a group of players that's similar to SOE's subscribers. Gem Garden has no subscription, so we'll use its paying players. A payer here is a player who bought coins in their first two weeks and still played in the second week, ⟪payers⟫ players out of ⟪installs⟫ installs. In place of a lapsed subscription, we'll look for a month without another purchase. Without an offer, ⟪lapse_rate⟫ of them didn't buy again in the four weeks after day 14.
 
-The offer is a personal discount, built in the simulator only. For two
-weeks from day 14, any coin pack the player buys after running out of
-lives costs ⟪discount_off⟫ less, and the chance that they buy one rises. That
-rise is the assumption the whole chapter rests on, and no telemetry can
-pin it down, because Gem Garden has never run the offer. The chapter uses
-a log-odds shift of ⟪main_shift⟫ and reports ⟪shift_list⟫ beside it.
+The offer is a personal discount, and it's only in the simulator. For two weeks from day 14, any coin pack that the player buys after running out of lives costs ⟪discount_off⟫ less, and the chance that they buy one rises. How much it rises is the most important assumption in this chapter, and we can't calibrate it from telemetry, because Gem Garden has never run the offer. We'll use a log-odds shift of ⟪main_shift⟫ and also report results for ⟪shift_list⟫.
 
-Every payer is played twice from day 14, once with the offer and once
-without, on the same random numbers (the paired runs from
-@sec-retention-and-churn). The difference in revenue over the next four
-weeks is that player's uplift. A single pair is noisy, so each payer's
-expected uplift is the average over ⟪reps⟫ pairs, each with fresh luck after day
-14. The code is in `code/ch25/propensity.py`, and the excerpts in this
-chapter are trimmed to the lines that carry an idea:
+We play every payer twice from day 14, once with the offer and once without, on the same random numbers, using the paired runs from @sec-retention-and-churn. The difference in revenue over the next four weeks is that player's uplift. A single pair is noisy, so each payer's expected uplift is the average over ⟪reps⟫ pairs, each with new random numbers after day 14. The code is in `code/ch25/propensity.py`, and the listings in this chapter only show the most important lines:
+
 
 ```python
 offer = dict(SERVER, discount={"days": WINDOW, "usd": PRICE,
@@ -132,44 +46,21 @@ for rep in range(REPS):
 true_uplift = np.mean(ups, axis=0)
 ```
 
-A studio never has this column. It sees one of the two runs for each
-player, never both, and everything that follows is an attempt to estimate
-from one run what this loop measures directly. @tbl-propensity-groups sorts the payers by what their first pair did.
-⟪groups_sentence⟫
+A studio would never have this column. It only sees one of the two runs for each player, so the rest of the chapter is about how to estimate this value from one run. @tbl-propensity-groups sorts the payers by what their first pair did. ⟪groups_sentence⟫
 
 ⟪tbl_groups⟫
 
-Offered to every payer, the discount changed revenue by ⟪all_uplift⟫ a payer
-over four weeks (standard error ⟪all_uplift_se⟫). ⟪spend_sentence⟫ ⟪shift_sentence⟫
-The question for the rest of the chapter is whether targeting can find
-the payers the offer helps.
+When we offered the discount to every payer, it changed revenue by ⟪all_uplift⟫ a payer over four weeks (standard error ⟪all_uplift_se⟫). ⟪spend_sentence⟫ ⟪shift_sentence⟫ For the rest of the chapter, we'll look at whether targeting can find the payers that the offer helps.
 
 ## Three Quarters
 
-Building the targeting took three steps, and each step waited on data
-from the one before (@fig-propensity-stages). In the first quarter, a
-purchase model picks who gets the offer, with a holdout. In the second,
-the offer goes to a random half of all payers, which logs how every kind
-of payer responds. In the third, an uplift model trained on that random
-sample picks who gets the offer. Gem Garden's payers are split into three
-quarters by install day, about ⟪q_payers⟫ payers each. The simulator
-compresses a quarter into ten days of installs to keep the run small. A
-studio waits a quarter or more for each step, because response data
-takes that long to collect, as it did for us at SOE.
+We'll build the targeting in three steps, and each step needs data from the one before (@fig-propensity-stages). In the first quarter, a purchase model picks who gets the offer, with a holdout. In the second, the offer goes to a random half of all payers, which logs how every kind of payer responds. In the third, an uplift model trained on that random sample picks who gets the offer. We split Gem Garden's payers into three quarters by install day, about ⟪q_payers⟫ payers each. The simulator compresses a quarter into ten days of installs to keep the run small. A studio would need a quarter or more for each step, because it takes this long to collect response data, as it did for us at SOE.
 
 ![The three quarters of Gem Garden's offer targeting. Each quarter's offers are the training data for the next.](../assets/propensity-stages.png){#fig-propensity-stages fig-alt="Diagram of three boxes joined by arrows. Quarter one: a purchase model predicts who buys without an offer, and the 30% least likely get the offer with a fifth held out. Quarter two: a random half of all payers get the offer, and who got it, who bought, and what they spent are logged. Quarter three: an uplift model learns the offer's effect from both halves, the top payers get the offer, and a random holdout measures it."}
 
 ## Quarter One: A Purchase Model
 
-The first rule is the one we started with at SOE. A purchase model,
-boosted trees on the game's own features, predicts which payers will buy
-again in the next four weeks without an offer. It has no offer data to
-learn from, only the payers' natural behavior, and it ranks them with an
-AUC of ⟪q1_auc⟫. The ⟪q1_targeted⟫ payers least likely to buy, the bottom
-⟪target_share⟫, are chosen for the offer. A random ⟪holdout_share⟫ of them are
-held out. The holdout is the only fair comparison, because payers who
-didn't qualify differ from the targeted ones in every way the model
-measured.
+The first rule is the same one that we started with at SOE. A purchase model, boosted trees on the game's own features, predicts which payers will buy again in the next four weeks without an offer. It has no offer data to learn from, only the payers' natural behavior, and it ranks them with an AUC of ⟪q1_auc⟫. We choose the ⟪q1_targeted⟫ payers least likely to buy, the bottom ⟪target_share⟫, for the offer, and hold out a random ⟪holdout_share⟫ of them. We need this holdout because payers who didn't qualify are different from the targeted ones in every way that the model measured, so we can't use them for a fair comparison.
 
 ```python
 q1["p_buy"] = 1 - cross_val_predict(
@@ -181,8 +72,7 @@ q1["held"] = q1.targeted & (rng.random(len(q1)) < HOLDOUT)
 q1["offered"] = q1.targeted & ~q1.held
 ```
 
-The estimate a studio can make is a difference in means between the
-offered and held-out payers, with its standard error:
+A studio can then estimate the effect as the difference in means between the offered and held-out payers, with its standard error:
 
 ```python
 def estimate(frame, offered, held, cap=None):
@@ -194,42 +84,19 @@ def estimate(frame, offered, held, cap=None):
     return y1.mean() - y0.mean(), se
 ```
 
-⟪q1_sentence⟫ The purchase model found the right players, and the offer
-still did little for them. Without the offer, ⟪q1_lapse⟫ of the targeted
-payers didn't buy again, and only ⟪q1_sure⟫ were sure things. The reason is
-where Gem Garden's offer meets a player. The discount applies to a coin
-pack bought after running out of lives, so it reaches only payers who
-keep playing, and the payers least likely to buy are mostly the ones who
-stop. At SOE, renewal offers went out by email and in the game, so they
-reached subscribers at the moment they decided whether to renew. This is
-where we stood at SOE after the first step, with a holdout too small to
-settle the question and no way to scale the offer up without knowing
-whether it gave discounts away.
+⟪q1_sentence⟫ The purchase model found players who weren't going to buy again, but the offer didn't do much for them. Without the offer, ⟪q1_lapse⟫ of the targeted payers didn't buy again, and only ⟪q1_sure⟫ were sure things. The reason is that the discount applies to a coin pack bought after running out of lives, so it only reaches payers who keep playing, and the payers least likely to buy are mostly the ones who stop.
+
+At SOE, renewal offers went out by email and in the game, so they reached subscribers at the moment when they decided whether to renew. Even so, we were in a similar position after our first step. We had a holdout that was too small to settle the question, and no way to scale up the offer without knowing whether we were giving discounts away.
 
 ## Quarter Two: A Random Sample
 
-The second quarter trades some revenue for data. Every payer has an even
-chance of getting the offer whatever their scores, so ⟪q2_offered⟫ payers
-got it and ⟪q2_held⟫ didn't. A random sample does two jobs. It measures the
-offer's average effect on all payers without bias, and it logs how every
-kind of payer responds, including the ones a purchase model would never
-pick. A targeted offer can only teach about the players it targets.
+In the second quarter, we give up some revenue in order to collect data. Every payer has an even chance of getting the offer whatever their scores, so ⟪q2_offered⟫ payers got it and ⟪q2_held⟫ didn't. This random sample measures the offer's average effect on all payers without bias. It also logs how every kind of payer responds, including the ones that a purchase model would never pick. If we had kept using a targeted offer, then we could only have learned about the players that it targets.
 
-⟪q2_sentence⟫ Among the offered half, ⟪q2_sale⟫ bought a coin pack on the
-discount, and that record is what the next quarter's models learn from.
+⟪q2_sentence⟫ Among the offered half, ⟪q2_sale⟫ bought a coin pack on the discount, and we'll use this record to train the next quarter's models.
 
 ## Quarter Three: The Uplift Model
 
-An uplift model predicts the difference the offer makes for each payer.
-The simplest version, the two-model approach (also called a T-learner),
-fits one model to each half of the random sample, as
-@fig-uplift-model-stages shows.[^c25-kunzel] The with-offer model learns
-four weeks' spend from the offered half. The without-offer model learns
-it from the held-out half. For a new payer, both models predict, and the
-difference is the predicted uplift. Revenue is capped at ⟪cap⟫ before
-training, so a handful of big spenders don't decide what the models learn.
-The random sample is what makes this work, because the two halves differ
-only by the offer.
+An uplift model predicts the difference that the offer makes for each payer. The simplest version is the two-model approach (also called a T-learner), which fits one model to each half of the random sample, as @fig-uplift-model-stages shows.[^c25-kunzel] The with-offer model learns four weeks' spend from the offered half, and the without-offer model learns it from the held-out half. For a new payer, both models predict, and the difference is the predicted uplift. We cap revenue at ⟪cap⟫ before training, so that a handful of big spenders don't decide what the models learn. This approach works because the two halves of the random sample differ only by the offer.
 
 ```python
 def uplift_model(offered, held):
@@ -242,30 +109,36 @@ def uplift_model(offered, held):
 
 ![The two-model uplift model. Each half of quarter two's random sample trains its own model of four weeks' spend, and a quarter-three payer's predicted uplift is the difference between the two predictions.](../assets/uplift-model-stages.png){#fig-uplift-model-stages fig-alt="Diagram. Quarter two's random sample at the top splits into an offered half and a held-out half. The offered half trains a with-offer model of four weeks' spend, and the held-out half trains a without-offer model from the same features. Arrows from both models lead to a box at the bottom, predicted uplift, the with-offer spend minus the without-offer spend for each quarter-three payer."}
 
-Each of the two models carries its own error, and the uplift is a small
-difference between two larger predictions. ⟪curve_sentence⟫ A studio
-that saw only the first result would ship the model, and the refits say
-most of that result was luck. ⟪response_sentence⟫ The response model is the
-with-offer half of the uplift model, with a cleaner label, whether the
-payer bought on the discount, in place of noisy spend. At this sample
-size, the without-offer half added more noise than signal.
+Each of the two models has its own error, and the uplift is a small difference between two larger predictions. ⟪curve_sentence⟫ If a studio only saw the first result, then it would ship the model, but the other runs show that most of that result was luck. ⟪response_sentence⟫ 
+
+To get these ranges, we refit both models on different random halves of the same data. The loop below draws a new sample and a new split each time, and scores both models on quarter three's payers:
+
+```python
+for d in range(DRAWS):
+    rr = np.random.default_rng([SEED, 11, d])
+    sub = q2[rr.random(len(q2)) < frac]
+    tt = rr.random(len(sub)) < 0.5
+    vals.append(float(q3.true_uplift.values[np.argsort(
+        -uplift_model(sub[tt], sub[~tt]))[:nt]].mean()))
+    rs = learner().fit(sub.loc[tt, cols], sub.loc[tt, "sale"])
+    rs = rs.predict_proba(q3[cols])[:, 1]
+    resp_vals.append(float(
+        q3.true_uplift.values[np.argsort(-rs)[:nt]].mean()))
+```
+
+A studio can't use the true uplift for this, but it can still refit a model on different samples and check how much the list of targeted players changes. If the list is very different each time, then the model hasn't learned much, no matter how good one result looks.
+
+The response model is similar to the with-offer half of the uplift model, but it uses a cleaner label, which is whether the payer bought on the discount instead of how much they spent. With this much data, the without-offer half added more noise than signal.
 
 ![Expected uplift a targeted payer in quarter three for the uplift and response models, each refit on ten random halves of quarter two's sample at three sizes. Points are the means, and bars run from the lowest refit to the highest. Simulated data, ⟪installs⟫ installs.](../assets/uplift-refits.png){#fig-uplift-refits fig-alt="Line chart with error bars at three training sizes, 1,229, 2,458, and 4,916 payers. The response model stays near 25 cents a targeted payer, with ranges above zero. The uplift model stays near zero, with ranges on both sides of zero."}
 
-⟪decile_sentence⟫ A score is only as good as the order it puts payers in,
-and only the response model put the payers the offer helps at the top.
+⟪decile_sentence⟫ @fig-propensity-deciles shows all three rankings, and only the response model was able to rank the payers that the offer helps at the top.
 
 ![Expected uplift from the discount over four weeks, in dollars a payer, by tenth of quarter three's payers ranked by the purchase model, the response model, and the uplift model. Simulated data, ⟪installs⟫ installs, ⟪q3⟫ payers in quarter three.](../assets/propensity-deciles.png){#fig-propensity-deciles fig-alt="Three bar charts of expected uplift in dollars by decile from 1 to 10. Ranked by the purchase model, the bars are small and close to zero. Ranked by the response model, the bars are near zero until the top decile, which is the tallest bar. Ranked by the uplift model, the bars go up and down with no clear trend."}
 
 ## Grading the Rules
 
-@tbl-propensity-rules grades each targeting rule on quarter three's payers
-by the expected revenue it added. SOE's design, two stages, offers the
-discount to payers below quarter one's purchase cutoff whose response
-score is above the median among quarter two's payers below it. That's
-⟪two_n⟫ payers, ⟪two_share⟫ of the quarter. The rules that rank by one score
-take the same number of payers, except the purchase model's own rule,
-which takes every payer below the cutoff.
+@tbl-propensity-rules compares the targeting rules on quarter three's payers by the expected revenue that each one added. The two-stage design that we used at SOE offers the discount to payers below quarter one's purchase cutoff whose response score is above the median among quarter two's payers below it. This selects ⟪two_n⟫ payers, ⟪two_share⟫ of the quarter. The rules that rank by one score take the same number of payers, except for the purchase model's own rule, which takes every payer below the cutoff.
 
 ```python
 # who buys again without an offer, from payers never offered it
@@ -280,48 +153,23 @@ two = (q3.p_buy <= cut) & (q3.response >= rcut)
 
 ⟪tbl_rules⟫
 
-⟪rules_sentence⟫ ⟪holdout_sentence⟫ With effects this small, a holdout of a
-hundred payers can't tell a rule that works from one that doesn't, and
-sizing it is the same calculation as sizing any experiment.
+⟪rules_sentence⟫ @fig-propensity-rules compares them.
+
+⟪holdout_sentence⟫ With effects this small, a holdout of a hundred payers isn't large enough to tell a rule that works from one that doesn't. You can use the sample size calculation from @sec-experiments to find out how many you need.
 
 ![Expected revenue the discount added in quarter three, in dollars a targeted payer, for each targeting rule. Error bars are one standard error. Simulated data, ⟪installs⟫ installs.](../assets/propensity-rules.png){#fig-propensity-rules fig-alt="Horizontal bar chart of incremental revenue a targeted payer for seven rules: every payer, a random group, the least likely to buy, the most likely to buy, two stages, the uplift model, and the response model. The response model and the uplift model are highest, with wide error bars, and the purchase model's rule and two stages are near zero."}
 
-The random sample is the step to keep. It costs a quarter of discounts
-given at random, and it buys an unbiased estimate, training data for every
-later model, and a fair test for each new one. Running a smaller random
-sample every quarter grows the uplift model's training data, and it keeps
-a holdout that every rule can be graded against.
+If you only keep one of these steps, I'd recommend the random sample. It costs a quarter of discounts given at random, but you get an unbiased estimate, training data for every later model, and a fair test for each new one. You can then run a smaller random sample every quarter, which adds to the uplift model's training data and gives you a holdout for evaluating every rule.
 
 ## What Others Found
 
-The public record tells the same story from the other side. Wooga
-predicted churn among the high-value players of two casual games, then
-tested free in-game currency on the players the model flagged. Contacting
-players just before their predicted churn made the message more
-effective, but the free currency didn't change churn or spending.[^c25-wooga]
-An accurate churn model found the right players, and the offer gave them
-nothing they wanted. At GDC 2017, Steve Palley described how Pixelberry
-Studios tried to fix in-game messages driven by predictive models, and how
-what finally worked was uplift modeling.[^c25-pixelberry] Sifa and
-colleagues predicted whether, and how often, players of a free-to-play
-game would buy, the propensity half of the problem.[^c25-sifa]
+Other studios have published similar results. Wooga predicted churn among the high-value players of two casual games, then tested free in-game currency on the players that the model flagged. Contacting players just before their predicted churn made the message more effective, but the free currency didn't change churn or spending.[^c25-wooga] The churn model was accurate, but this wasn't enough to make the offer work. At GDC 2017, Steve Palley described how Pixelberry Studios tried to fix in-game messages driven by predictive models, and how what finally worked was uplift modeling.[^c25-pixelberry] Sifa and colleagues focused on propensity, and predicted whether, and how often, players of a free-to-play game would buy.[^c25-sifa]
 
 ## Frontier Methods
 
-- **Uplift on revenue.** Most uplift models predict whether a player
-  converts. Revenue is the outcome that matters for an offer, and most of
-  it is zeros. Gubela, Lessmann, and Jaroszewicz model revenue uplift in
-  two stages, whether a customer buys and how much, a design close to SOE's
-  own.[^c25-gubela]
-- **Many offers at once.** A game rarely has one offer. Wei and colleagues
-  estimate each player's response to several bonuses at once, on more than
-  one outcome, and deploy the model on their gaming
-  platform.[^c25-mtmt] Choosing among offers for each player is the
-  subject of @sec-recommendations-and-personalized-offers.
-- **When a propensity score is enough.** If an action costs the players
-  it reaches nothing they would have done anyway, such as a message or an
-  ad shown to players unlikely to buy, propensity is the right target and
-  the simplest. A holdout still says whether it worked.
+- **Uplift on revenue.** Most uplift models predict whether a player converts. For an offer, you care more about revenue, and most of the values are zeros. Gubela, Lessmann, and Jaroszewicz model revenue uplift in two stages, whether a customer buys and how much, which is close to the design that we used at SOE.[^c25-gubela]
+- **Many offers at once.** Most games have more than one offer. Wei and colleagues estimate each player's response to several bonuses at once, on more than one outcome, and deploy the model on their gaming platform.[^c25-mtmt] We'll look at choosing between offers for each player in @sec-recommendations-and-personalized-offers.
+- **When a propensity score is enough.** Some actions cost very little when they reach the wrong player, such as a message, or an ad shown to players who are unlikely to buy. In these cases, a propensity score is the simplest approach that works. You should still use a holdout to find out whether it worked.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Run the chapter's targeting on a smaller population:
@@ -341,22 +189,9 @@ effect at the top of `code/ch25/propensity.py`.
 
 ## Conclusion
 
-A propensity model says who will buy, and an offer pays only for the
-players it changes. On Gem Garden's payers, the discount given to everyone
-lost money, mostly on the biggest spenders, who bought anyway at a
-discount. Targeting by lapse risk, the first step we took at SOE, found
-players the offer couldn't reach, because Gem Garden's discount only meets
-players who keep playing. A random sample of payers measured the offer
-without bias and logged the data every later model needs. The uplift
-model trained on it was the right idea with too little data, and its
-results swung from one random sample to the next, while a response model
-from the same sample was steadier. The in-house first-purchase model beat the
-vendor's because it saw the game's own events, the same reason we brought
-the work in house at SOE. Every number about the offer rests on one
-assumption, how much the discount raises a player's chance of buying,
-which only a test in the game can measure.
-The next chapter goes from one offer to many, and asks which offer each
-player should see.
+A propensity model tells you who will buy, but an offer only makes money on the players that it changes. When we gave the discount to all of Gem Garden's payers, it lost money, mostly on the biggest spenders, who would have bought anyway. Targeting by lapse risk, which was our first step at SOE, found players that the offer couldn't reach, because Gem Garden's discount only applies to players who keep playing. A random sample of payers gave us an unbiased measure of the offer and the training data for the later models. The uplift model trained on it needed more data, and its results changed from one random sample to the next, while a response model from the same sample was steadier.
+
+We also found that the in-house first-purchase model beat the vendor's because it used the game's own events, which is why we brought this work in house at SOE. All of the numbers for the offer depend on how much the discount raises a player's chance of buying, and you'd need to run a test in the game to measure this. The next chapter goes from one offer to many, and covers how to choose which one each player should see.
 
 [^c25-soe]: Lisa Nicklin (Sony Online Entertainment) and Nick Lim (Sonamine), "How Sony Online Entertainment Optimizes Player Relationship Management (PRM) with Predictive Analytics," GDC, 2012. <!-- https://www.slideshare.net/sonamine/gdc-2012-how-sony-online-entertainment-optimizes-player-relationship-management-prm-with-predictive-analytics ; https://gdcvault.com/play/1016555 -->
 [^c25-dcuo]: Ben Weber, "Game Analytics & Machine Learning," guest lecture, UC Santa Cruz CMPM 146 (slides), on membership conversion and uplift in DC Universe Online. <!-- https://www.slideshare.net/slideshow/game-analytics-machine-learning/59126255 -->

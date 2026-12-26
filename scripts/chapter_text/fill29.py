@@ -80,20 +80,22 @@ ratio = W["dashboard_incremental"] / W["true_incremental"]
 check(ratio > 1.5, "the dashboard overstates the weekly sale")
 v["sales_sentence"] = (
     f"The weekend sale looks like a hit, with sale days {pc(W['dashboard_lift'])} above the other days. "
-    f"Credit the sale with that gap on each of its {W['sale_days']} days and it earned {usd(W['dashboard_incremental'])}. "
-    f"It really added {usd(W['true_incremental'])}, {pc(W['true_change'], 1)} more revenue than no sales at all. "
-    f"Sale days really did earn {usd(W['on_sale_days'])} more, but the other days earned "
+    f"If you credit the sale with that gap on each of its {W['sale_days']} days, then it earned {usd(W['dashboard_incremental'])}. "
+    f"However, it only added {usd(W['true_incremental'])}, {pc(W['true_change'], 1)} more revenue than no sales at all. "
+    f"Sale days did earn {usd(W['on_sale_days'])} more, but the other days earned "
     f"{usd(-W['other_days'])} less.")
 check(N["true_incremental"] > 1.5 * W["true_incremental"], "waiting costs the weekly sale much of its gain")
 v["wait_sentence"] = (
     f"Without the waiting, the same sale would have added {usd(N['true_incremental'])}, about "
-    f"{N['true_incremental'] / W['true_incremental']:.0f} times as much. Players who learn the calendar "
-    "cost the sale half its gain, and the dashboard can't see it, since the other days it compares against "
-    "are the ones that fell.")
+    + ("twice" if round(N['true_incremental'] / W['true_incremental']) == 2 else
+       f"{N['true_incremental'] / W['true_incremental']:.0f} times") +
+    " as much. Players who learn the calendar "
+    "cost the sale half its gain. We can't see this on the dashboard, because it uses the other days for its comparison, "
+    "and these are the days that fell.")
 check(M["true_incremental"] < W["true_incremental"] and M["other_days"] > W["other_days"],
       "the rarer sale adds less but costs the other days less")
 v["monthly_sentence"] = (
-    f"A sale one weekend in four added {usd(M['true_incremental'])}, less in total. But its other days lost "
+    f"A sale one weekend in four added {usd(M['true_incremental'])}, less in total. However, its other days lost "
     f"only {usd(-M['other_days'])}, since players rarely have a sale within a week to wait for.")
 v["alt_sales"] = (
     "Grouped bars for three sale schedules. For every weekend, the dashboard's credit is about "
@@ -112,7 +114,7 @@ v["club_join_sentence"] = (
 check(C["true_lift"] > 0, "the club pays for itself at the main setting")
 v["club_truth_sentence"] = (
     f"With the club, members spent {pc(C['true_lift'])} more over the eight weeks after joining than the same "
-    f"players would have without it. That's the truth, and only the simulator knows it.")
+    f"players would have without it. We only know this because of the simulator.")
 
 
 def crow(name, x):
@@ -125,19 +127,19 @@ v["club_rows"] = "\n".join([crow("Members against non-members", C["naive"]),
                             f"| Truth | {spc(C['true_lift'])} | |"])
 check(C["naive"] > C["true_lift"] + 0.3, "the naive comparison overstates")
 v["club_naive_sentence"] = (
-    f"Comparing members with non-members says the club raised spending by {pc(C['naive'])}. Most of that is "
-    "who joined, since members were the more engaged players before the discount applied.")
+    f"Comparing members with non-members says the club raised spending by {pc(C['naive'])}. Most of this is "
+    "because of who joined, since members were the more engaged players before the discount applied.")
 check(C["pre_post"] < -0.4, "the plain before-and-after comparison understates")
 v["club_prepost_sentence"] = (
-    f"Comparing members with themselves goes wrong the other way, {spc(C['pre_post'])}. A player's first two "
+    f"Comparing members with themselves has the opposite problem, {spc(C['pre_post'])}. A player's first two "
     "weeks are their most active, and spending falls as players age, discount or not. Measuring members' change "
     f"against non-members' change fixes most of that, at {spc(C['did'])}.")
 check(abs(C["ltv"] - C["true_lift"]) < 0.06, "the LTV baseline lands near the truth")
 v["club_ltv_sentence"] = (
     "The LTV baseline comes closest. A model trained on installs from before the club launched predicts what "
     f"each member would have spent from their first two weeks, and members beat it by {pc(C['ltv'])}, against a "
-    f"true {pc(C['true_lift'])}. That's the method I used at EA, and it works for the same reason here: the "
-    "baseline is built from players who never had the choice, so joining can't bias it.")
+    f"true {pc(C['true_lift'])}. This is the method that I used at EA, and it works here for the same reason. The "
+    "baseline is built from players who never had the choice, so it isn't biased by who joined.")
 ls = C["lift_by_shift"]
 sh = sorted(ls, key=float)
 check(ls["0.0"] < -0.15, "with no leaning in, the club loses about the discount")

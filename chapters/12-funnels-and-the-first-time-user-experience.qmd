@@ -1,116 +1,36 @@
 # Funnels and the First-Time User Experience {#sec-funnels-and-the-first-time-user-experience}
 
-<!-- Sourcing for this draft (Dec 18, 2026): the Sunset Overdrive story is
-Ben's (Dec 18): not a launch title but a release window; Insomniac designed
-for telemetry from the start, with tracking in the vertical slice; the Xbox
-One telemetry pipeline gave good coverage into a warehouse Ben could query;
-the vertical slice centered on an arena encounter; playtests showed players
-not using traversal in the ways the designers intended, and telemetry
-confirmed it; the data confirmed what the designers expected, and the full
-game opened with constrained areas, simple traversal first, then chains;
-playtest builds logged the x, y, z of each jump, bounce, and grind start,
-plus a heartbeat every few seconds, disabled or heavily sampled at release;
-paths of individual players against the designers' intent, unlike Ryse's
-heatmap; interactions used, not areas reached. Public sources: Drew
-Murray's Jet Grind Radio and Tony Hawk quote (GameRevolution), Murray's
-2015 tweet on Microsoft's user research labs (Wccftech), Liz England's GDC
-2015 slides, and reviews of the opening. Fable II's trail from 2008
-coverage; Hopson's "Fable's Golden Path" chapter is about the trail
-(Ben, Dec 18, from the book); his line is quoted from Paolo Gambardella's
-review. Every Gem Garden number comes from code/ch12/ftue.py
-(out/ch12/ftue.json), with assumptions stated in the script and the text:
-the bug, the phone models (made up), and how players learn to combine
-power-ups. -->
+Part III covers the analyze step of the analytics loop, and we'll start with a player's first week in the game. In this chapter, we'll build a funnel of Gem Garden's first week and split it to find a bug that the overall funnel hides. We'll then look at what new players learn, which a funnel can't tell us. To answer this, we'll need a playtest's detailed telemetry, individual players' paths, and the truth about who learned.
 
-Part III is the analyze step of the analytics loop, and it starts where players start. This chapter builds a funnel of Gem Garden's first week and splits it to find a bug that the overall funnel hides. Then it asks the question a funnel can't answer, what new players learn. Answering it takes a playtest's detailed telemetry, individual players' paths, and the truth about who learned.
+New players make up their minds quickly. In the first session they learn what the game asks of them, try it a few times, and either come back or don't. In Gem Garden's simulated first week, four of every five installs aren't playing on day 7, and a studio has the most control over this during the first minutes. This is why the first questions about a new game are usually where new players drop off, and why.
 
-A new player decides quickly. In the first session they learn what the
-game asks of them, try it a few times, and either come back or don't. In
-Gem Garden's simulated first week, four of every five installs are gone by
-day 7, and the first minutes are where a studio has the most control over
-that. So the first questions about a new game are where new players drop
-off, and why.
-
-On *Sunset Overdrive*, Insomniac's open-world game for Xbox One, I worked
-with the Microsoft Studios user research team on a version of the second
-question. The game asked players to move in new ways, grinding on rails,
-bouncing off cars and awnings, and running along walls, and to keep moving
-while they fought. The vertical slice dropped players into an arena, and
-our playtests showed they weren't using traversal the way the designers
-intended. Telemetry built into the game from the start confirmed it. The
-designers had expected this, and the data let them act on it. The full
-game opened with tighter spaces that taught simple moves first and chains
-of moves later. I tell the full story later in this chapter, because it changed what I think a first-time experience should be measured by.
-
-
+I worked on a version of the second question on *Sunset Overdrive*, Insomniac's open-world game for Xbox One, with the Microsoft Studios user research team. The game asked players to move in new ways, grinding on rails, bouncing off cars and awnings, and running along walls, and to keep moving while they fought. The vertical slice dropped players into an arena, and our playtests showed that they weren't using traversal the way that the designers intended. Telemetry that was built into the game from the start confirmed this. The designers had expected this result, and the data allowed them to act on it. The full game opened with tighter spaces that taught simple moves first and chains of moves later. I'll go into more detail on this later in the chapter, because it changed how I think a first-time experience should be measured.
 
 ## Funnels
 
-A funnel is a list of steps a player should take in order, with the share
-of players who reach each one. The steps are the moments the design cares
-about: finishing the first level, reaching the first hard one, coming back
-the next day. A funnel turns "where do new players drop off?" into
-numbers, one per step, and the biggest drops are where to look first.
+A funnel is a list of steps that a player should take in order, with the share of players who reach each one. The steps are the moments that the design cares about, such as finishing the first level, reaching the first hard one, or coming back the next day. A funnel is useful because it shows where new players drop off, with one number per step, and the steps with the biggest drops are a good place to start looking.
 
-Gem Garden's first-week funnel uses only what the released game logs: installs, level starts and ends, and the sessions
-the pipeline builds from heartbeats. @fig-ftue-funnel shows it for the
-reference run of 100,000 installs. Almost every player wins level 1
-(96.5%), 78.2% win level 3, and 47.9% win level 10 in their first week.
-Only 36.3% come back the day after they install, its D1 retention, and 19.6% play on day 7.
+Gem Garden's first-week funnel uses only what the released game logs, which is installs, level starts and ends, and the sessions that the pipeline builds from heartbeats. @fig-ftue-funnel shows it for the reference run of 100,000 installs. Almost every player wins level 1 (96.5%), 78.2% win level 3, and 47.9% win level 10 in their first week. Only 36.3% come back the day after they install, which is D1 retention, and 19.6% play on day 7.
 
 ![Gem Garden's first-week funnel, the share of installs reaching each step within a week of installing. Simulated data, 100,000 installs.](../assets/ftue-funnel.png){#fig-ftue-funnel fig-alt="A horizontal bar chart with nine steps from top to bottom: installed 100%, won level 1 97%, won level 2 89%, started level 3 84%, won level 3 78%, won level 5 63%, won level 10 48%, came back on day 1 36%, played on day 7 20%. A note reads simulated data, 100,000 installs."}
 
-Two things about this funnel are typical. First, not all of its steps
-happen in order. A player can win level 10 before coming back on day 1,
-or come back without winning level 10. A funnel that mixes progress steps
-with return steps is still useful, but the drop between two steps isn't
-always a share of the same players. Second, the biggest drops aren't
-necessarily where the design is weakest. Many players leave in the first
-session whatever happens in it, and @sec-mixed-methods shows that most of
-Gem Garden's quits on the first levels have no cause in the game at all.
-A funnel says where players stop, but not why.
+There are two things to keep in mind when reading this type of funnel. The first is that the steps don't all happen in order. A player can win level 10 before coming back on day 1, or come back without winning level 10. It's still useful to mix progress steps with return steps, but the drop between two steps isn't always a share of the same players. The second is that the biggest drops aren't necessarily where the design is weakest. Many players leave in the first session whatever happens in it, and we'll see in @sec-mixed-methods that most of Gem Garden's quits on the first levels have no cause in the game at all. A funnel can show where players stop, but it can't show why.
 
 ## Splitting the Funnel
 
-The first thing to do with a funnel is split it: by build, platform,
-device, country, and install day. A problem that affects one group can
-vanish in the total.
-Gem Garden's reference run has one. From install day 14, the simulator
-ships build 1.1.0, and on one Android phone model (phone C, one of four
-made-up models), starting level 3 crashes the game 70% of the time. The
-crash ends the session, the player gets a little more frustrated, and
-nothing else is logged. It's a stand-in for the kind of bug that one
-build brings to one device, the way a graphics driver or a memory limit
-can.
+The first thing to do with a funnel is split it by build, platform, device, country, and install day. A problem that affects one group may not be visible in the total. We added one of these problems to Gem Garden's reference run. From install day 14, the simulator ships build 1.1.0, and on one Android phone model (phone C, one of four made-up models), starting level 3 crashes the game 70% of the time. The crash ends the session, the player gets a little more frustrated, and nothing else is logged. This represents the kind of bug that one build brings to one device, such as a problem with a graphics driver or a memory limit.
 
-In the overall funnel, the bug barely shows. The share winning level 3 is
-78.2% for everyone and 76.1% on Android, a gap that could be anything.
-@fig-ftue-split splits one step, winning level 3 among the players who
-started it, by build and phone. Every group is at about 95%, except
-build 1.1.0 on phone C, at 55%.
+It's hard to see this bug in the overall funnel. The share winning level 3 is 78.2% for everyone and 76.1% on Android, and there could be many reasons for a gap of this size. @fig-ftue-split splits one step, winning level 3 among the players who started it, by build and phone. Every group is at about 95%, except build 1.1.0 on phone C, at 55%.
 
 ![The level 3 step split by build and phone: the share who won level 3, of those who started it. Simulated data; the phone models are made up.](../assets/ftue-split.png){#fig-ftue-split fig-alt="A horizontal bar chart with ten groups, five phones on build 1.0.0 and five on build 1.1.0. Every bar is about 95 percent except build 1.1.0 on phone C, in orange, at 55 percent, labeled the bug, 6,462 players."}
 
-Telemetry can say more than that, because of a rule in the `level_start`
-contract: every start should have exactly one end, and a start without an
-end is an abandoned attempt, such as a closed tab or a crash. Of the
-16,925 level 3 starts on build 1.1.0 and phone C, 70% have no end. In every
-other group, none do. That's specific enough to send to engineering with
-the build, the phone, and the level.
+We can learn more from the telemetry by using a rule in the `level_start` contract. Every start should have exactly one end, so a start without an end is an abandoned attempt, such as a closed tab or a crash. Of the 16,925 level 3 starts on build 1.1.0 and phone C, 70% have no end, and in every other group, none do. This is specific enough to send to engineering, with the build, the phone, and the level.
 
-The simulator also knows what the bug cost, because it can run the same
-6,462 players again without it. With the bug, 46.7% of them won level 3
-in their first week, against 80.4% without it. They played 5.95 days on
-average instead of 6.53, 17.4% played on day 7 instead of 19.0%, and they
-spent $996 instead of $1,549. A crash on one phone in one build cost about
-a third of those players' revenue, and the overall funnel moved by two
-points.
+With the simulator, we can also measure what the bug cost, by running the same 6,462 players again without it. With the bug, 46.7% of them won level 3 in their first week, against 80.4% without it. They played 5.95 days on average instead of 6.53, 17.4% played on day 7 instead of 19.0%, and they spent $996 instead of $1,549. A crash on one phone in one build cost about a third of these players' revenue, while the overall funnel only moved by two points.
 
-Splitting is the first habit of exploratory analysis on game data, and
-there are a few more that catch problems early:
+In addition to splitting, there are a few other steps that I'd recommend when exploring a new dataset from a game, because they catch problems early:
 
-- **Count before you compute rates.** A step with few players can swing a
-  lot. Look at how many players each step and group has.
+- **Count before you compute rates.** The rate for a step with few players can swing a lot, so look at how many players each step and group has.
 - **Compare builds.** A new build that changes a step's rate should
   explain why. If nothing in its notes does, look for a bug.
 - **Check events that should come in pairs.** Starts without ends,
@@ -122,199 +42,53 @@ there are a few more that catch problems early:
 
 ## Progress or Learning
 
-A funnel measures progress, how far players got. On *Sunset Overdrive*,
-progress wasn't the question.
-*Sunset Overdrive* came out in October 2014, developed by Insomniac Games
-and published by Microsoft Studios.[^c12-so] Its traversal took after
-skating games. Game director Drew Murray said the designer who pushed for
-it was a big fan of *Jet Grind Radio*, Sega's 2000 Dreamcast game about
-inline skaters, and that he and creative director Marcus Smith were big
-fans of *Tony Hawk*.[^c12-murray-jgr][^c12-jsr] It wasn't a launch title
-like *Ryse*, but it had a release window to meet. Unlike Crytek on *Ryse*,
-Insomniac designed for telemetry from the start. They wanted to show that
-their approach to traversal worked for players, and tracking events were
-in the vertical slice early. The game also had the new Xbox One telemetry
-pipeline, where one stream of events feeds both the platform and the game's analytics, so we had
-good coverage of what players did, in a data warehouse where I could work
-with it.
+A funnel measures progress, which is how far players got. On *Sunset Overdrive*, this wasn't what we needed to know. *Sunset Overdrive* came out in October 2014, developed by Insomniac Games and published by Microsoft Studios.[^c12-so] Its traversal took after skating games. Game director Drew Murray said that the designer who pushed for it was a big fan of *Jet Grind Radio*, Sega's 2000 Dreamcast game about inline skaters, and that he and creative director Marcus Smith were big fans of *Tony Hawk*.[^c12-murray-jgr][^c12-jsr] It wasn't a launch title like *Ryse*, but it had a release window to meet. Unlike Crytek on *Ryse*, Insomniac designed for telemetry from the start. They wanted to show that their approach to traversal worked for players, and tracking events were in the vertical slice early. The game also had the new Xbox One telemetry pipeline, where one stream of events feeds both the platform and the game's analytics. This meant that we had good coverage of what players did, in a data warehouse where I could work with it.
 
-The playtest builds logged far more than a released game would. Every
-jump, bounce, and start of a grind was an event with its x, y, and z
-position, and a heartbeat every few seconds gave the position in between,
-so we could stitch each player's path together. That telemetry was for
-playtests, and the released game turned it off or sampled it heavily.
+The playtest builds logged far more than a released game would. Every jump, bounce, and start of a grind was an event with its x, y, and z position, and a heartbeat every few seconds gave the position in between, so we could stitch each player's path together. This telemetry was only for playtests, and the released game turned it off or sampled it heavily.
 
-The vertical slice was built around an arena encounter, which showed off
-many mechanics quickly in an open space. Playtests found that players
-weren't using traversal in as many ways as the designers intended, and
-the telemetry backed that up with data, early. It wasn't a matter of
-fixing a broken design. The data confirmed a problem the designers had
-expected. Building toward the full game, they made the early areas more
-constrained, showcased simple traversal first and more complex moves
-later, and made it easier to discover how the basics worked and how moves
-chain together to get somewhere. Reviews of the finished game describe
-that opening, which introduces the movement system in stages and then
-teaches combat that blends bouncing and grinding with
-shooting.[^c12-trusted] Murray later wrote that Microsoft's user
-research labs were incredible.[^c12-murray-ur]
+The vertical slice was built around an arena encounter, which showed off many mechanics quickly in an open space. We found in the playtests that players weren't using traversal in as many ways as the designers intended, and the telemetry provided early data to support this. Since the designers had already expected this problem, the data gave them confidence in what to change. Building toward the full game, they made the early areas more constrained, showcased simple traversal first and more complex moves later, and made it easier to discover how the basics worked and how moves chain together to get somewhere. Reviews of the finished game describe this opening, which introduces the movement system in stages and then teaches combat that blends bouncing and grinding with shooting.[^c12-trusted] Murray later wrote that Microsoft's user research labs were incredible.[^c12-murray-ur]
 
-The measure mattered as much as the data. Players who didn't chain moves
-together might never reach some parts of the city, but in an open world,
-nobody has to explore everything. A threshold like "reached area X" would
-have counted a player who skipped an area as a failure. So we measured the
-interactions players used, which moves and which chains, rather than how
-far they got. Insomniac's Liz England made a related point about open
-worlds at GDC. In a linear game, the designer knows where the player is in
-the story, which tutorials they've seen, and what combat they've faced. In
-*Sunset Overdrive*, the one thing the designers could count on knowing was
-that the player had completed the tutorial.[^c12-england] That made the
-tutorial the last stretch the designers controlled, and the one to get
-right.
+The way that we measured this was also important. Players who didn't chain moves together might never reach some parts of the city, but in an open world, nobody has to explore everything. If we had used a threshold like "reached area X", then we would have counted a player who skipped an area as a failure. Instead, we measured which moves and which chains of moves players used. Insomniac's Liz England made a related point about open worlds at GDC. In a linear game, the designer knows where the player is in the story, which tutorials they've seen, and what combat they've faced. In *Sunset Overdrive*, the one thing that the designers could count on knowing was that the player had completed the tutorial.[^c12-england] This made it especially important to get the tutorial right.
 
-It's also a different ending from *Ryse*'s in @sec-mixed-methods. On
-*Ryse*, the data argued against what the team believed, and a heatmap
-made the case. On *Sunset Overdrive*, the data confirmed what the
-designers believed and gave them the confidence to add constraint early.
-Both kinds of ending are useful, because an analyst's job is to measure, and the measurement
-doesn't take sides.
+The outcome was different from *Ryse*, which I'll cover in @sec-mixed-methods. On *Ryse*, the data went against what the team believed, and we used a heatmap to make the case. On *Sunset Overdrive*, the data confirmed what the designers believed and gave them the confidence to add constraint early. Both of these results were useful to the game team, and in both cases our role was to provide the measurement.
 
 ## What New Players Learn in Gem Garden
 
-Gem Garden has its own version of the traversal problem. Matching three
-gems is easy, and most readers of this book won't need it explained. The
-skill that separates good players is combining power-ups: swapping two of them together for a much bigger blast.
-Getting two power-ups side by side often takes moves that do nothing for
-the level's goals, matches made only to bring one power-up next to
-another. A player who never learns that can win the early levels anyway, then stall on the hard ones.
+Gem Garden has a skill that's similar to traversal. Matching three gems is easy, and most readers of this book won't need it explained. The skill that separates good players is combining power-ups, which means swapping two of them together for a much bigger blast. To get two power-ups side by side, you often need to make moves that do nothing for the level's goals and only bring one power-up next to another. A player who never learns this can still win the early levels, but may stall on the hard ones.
 
-The simulator models learning to combine with three assumptions, stated
-here because every number below depends on them. A player who has
-learned plays like the engine's bot planning combos on 20% of moves:
-combining two power-ups that sit side by side, or else making the setup
-move that brings two closer. That raises the bot's average win rate across
-levels and skills from 69.7% to 77.6%, and most for weaker players (from
-51.7% to 65.7% at skill 0.2). Of new players, 30% never learn. The rest
-each have a chance, attempt by attempt, of it clicking, set so that half
-of them have learned by about attempt 40, with a lot of variation between
-players.
+We model this in the simulator with three assumptions, and every number below depends on them. The first is that a player who has learned plays like the engine's bot planning combos on 20% of moves. On these moves, the bot combines two power-ups that are side by side, or makes the setup move that brings two closer. This raises the bot's average win rate across levels and skills from 69.7% to 77.6%, with the largest gains for weaker players (from 51.7% to 65.7% at skill 0.2). The second is that 30% of new players never learn. The third is that the rest have a chance of learning on each attempt, set so that half of them have learned by about attempt 40, with a lot of variation between players.
 
-In the reference run, 27.7% of players learned to combine before they
-stopped playing, 29.9% never would have, and 42.5% quit before they got
-there. The players who learned cleared 74.8 levels on average, against
-35.8 for players who never learned. That comparison is misleading,
-because learning takes attempts, and players who learn are players who
-kept playing. The simulator can run the same players with no one learning
-at all. For the players who learned, learning added 5.1 levels, 74.8
-against 69.7. It cut their quits from frustration from 16.1% to 8.4%, and
-raised their quits from boredom from 16.7% to 25.2%, because once levels
-got easier, more of them were won on the first try. In this simulator,
-learning to combine changes why players leave more than how long they
-stay. The naive comparison put the difference at 39 levels, against a real difference of 5.
+In the reference run, 27.7% of players learned to combine before they stopped playing, 29.8% never would have, and 42.5% quit before they got there. The players who learned cleared 74.8 levels on average, against 35.8 for players who never learned. However, this comparison is misleading, because learning takes attempts, so the players who learned are also the players who kept playing. The simulator lets us run the same players with no one learning at all. For the players who learned, learning added 5.1 levels, 74.8 against 69.7. It cut their quits from frustration from 16.1% to 8.4%, and raised their quits from boredom from 16.7% to 25.2%, because once levels got easier, they won more of them on the first try. In this simulator, learning to combine has a bigger effect on why players leave than on how long they stay. The naive comparison put the difference at 39 levels, when the real difference was 5.
 
-None of this shows in the released game's telemetry. A `level_end` event
-records the result, the moves used, and the goals left, not whether the
-player combined power-ups. The funnel can show that new players stall on
-level 10, but not that some of them stall because they never learned the
-game's most important skill.
+We can't see any of this in the released game's telemetry. A `level_end` event records the result, the moves used, and the goals left, but doesn't say whether the player planned their combos. This means that the funnel can show that new players stall on level 10, but it can't show that some of them stall because they never learned the game's most important skill.
 
 ## Paths, Not Only Aggregates
 
-To see what new players learn, Gem Garden needs what *Sunset Overdrive*
-had: a playtest build with detailed telemetry. The simulator's slow speed plays an attempt move by move with the engine's
-bot, and for this chapter it also counts the power-ups each attempt made,
-fired, and combined. The playtest group is 400 new players who install on
-the same day and play for a week, every attempt played on the engine.
-Like people in a real playtest, they play for the time they signed up for
-and don't quit. That gave 26,099 attempts, about 50 per player.
+To see what new players learn, we need the same thing that we had on *Sunset Overdrive*, which is a playtest build with detailed telemetry. The simulator's slow speed plays an attempt move by move with the engine's bot, and for this chapter it also counts the power-ups that each attempt made, fired, and combined. The playtest group is 400 new players who install on the same day and play for a week, with every attempt played on the engine. Like people in a real playtest, they play for the time that they signed up for and don't quit. This resulted in 26,099 attempts, with a median of 50 per player.
 
-The obvious measure is a threshold: has the player combined two power-ups
-yet? Panel 1 of @fig-ftue-learning shows why it fails. By their third
-attempt, 90.5% of players had combined at least once, and by the end of
-the week 99.8% had. Yet only 1.8% had learned to plan combos by their
-first attempt, and 39.6% by their 40th. Combos happen by accident. When
-two power-ups land side by side, a player looking for the best move takes
-the combo whether or not they set it up. A threshold says everyone has
-learned, the way "reached area X" would have said too much or too little
-about traversal.
+The most obvious measure is a threshold for whether the player has combined two power-ups yet. Panel 1 of @fig-ftue-learning shows why this doesn't work. By their third attempt, 90.5% of players had combined at least once, and by the end of the week 99.8% had. However, only 1.8% had learned to plan combos by their first attempt, and 39.6% by their 40th. The reason is that combos happen by accident. When two power-ups land side by side, a player who's looking for the best move takes the combo whether or not they set it up. A threshold would tell us that everyone has learned, and it would have been just as misleading for traversal in *Sunset Overdrive*.
 
 ![What playtest telemetry says about combining power-ups. 1, the share of players who have combined at least once by each attempt, against the share who truly learned to plan combos. 2, combos per attempt, ten attempts at a time, for players who learned during the playtest and players who didn't. Simulated playtest, 400 players.](../assets/ftue-learning.png){#fig-ftue-learning fig-alt="Two panels stacked. Panel 1, a line chart over attempts 1 to 40: the share who have combined at least once rises from 60 percent at attempt 1 to 100 percent by attempt 15, while the share who truly learned rises from 2 percent to 40 percent at attempt 40. Panel 2, combos per attempt in windows of ten attempts from 1 to 60: players who learned rise from 0.89 to about 1.6 or 1.7, and players who didn't stay between 0.75 and 1.0."}
 
-A rate works better. Players combined 0.85 times per attempt before they
-learned and 1.59 times after. Panel 2 shows the rate attempt by attempt for
-both groups: the players who learned during the playtest pull away, and the
-players who didn't stay near the accidental rate. Each player's own rate
-over their last ten attempts picks out the learners with an AUC of 0.846.
-A simple cut, one combo per attempt or more, flags 226 players, of whom
-60% truly learned, and finds 84% of the players who did. That's the
-*Sunset Overdrive* measure in Gem Garden's terms: how often players use the
-skill, not whether they ever touched it.
+A rate works better. Players combined 0.85 times per attempt before they learned and 1.59 times after. Panel 2 shows the rate attempt by attempt for both groups. The rate increases for the players who learned during the playtest, and stays near the accidental rate for the players who didn't. Each player's own rate over their last ten attempts picks out the learners with an AUC of 0.846. A simple cut, one combo per attempt or more, flags 226 players, of whom 60% truly learned, and finds 84% of the players who did. This is the same kind of measure that we used on *Sunset Overdrive*, where we looked at how often players used a skill instead of whether they had ever used it.
 
-Rates still average over players. The paths of individual players show
-what the averages hide. @fig-ftue-paths follows three players from the
-playtest through their first 30 attempts. The first was stuck on level
-3 for six attempts, combining nothing, learned to combine at attempt 6,
-and from then on combined one to four times in most attempts, reaching
-level 20. The second learned much later, at attempt 22, after two long
-stalls, on level 3 and on level 10, and reached level 15. The third player never learned to combine. They are a strong player who won almost every attempt, and they
-combined once or twice in most attempts anyway, because a strong player
-finds the combos that land in front of them. That player reached level
-28, further than either learner. Their combo rate looks like learning,
-and it's the kind of player the cut of one combo per attempt flags by
-mistake. A path shows what a rate can't: that this player doesn't need
-the skill yet, and will on harder levels.
+A rate still averages over many attempts, and it's useful to look at the paths of individual players to see what the averages hide. @fig-ftue-paths follows three players from the playtest through their first 30 attempts. The first was stuck on level 3 for six attempts, combining nothing, and learned to combine at attempt 6. From then on, they combined one to four times in most attempts and reached level 20. The second learned much later, at attempt 22, after two long stalls, on level 3 and on level 10, and reached level 15. The third player never learned to combine. They're a strong player who won almost every attempt, and they still combined once or twice in most attempts, because a strong player finds the combos that land in front of them. This player reached level 28, further than either learner. Their combo rate looks like learning, and the cut of one combo per attempt would flag them by mistake. By looking at the path, we can see that they don't need the skill yet, although they will on harder levels.
 
 ![Three playtest players' first 30 attempts. Each mark is one attempt, filled if won, larger with more combos. The orange line marks the attempt where the simulator says the player learned to combine. Simulated playtest.](../assets/ftue-paths.png){#fig-ftue-paths fig-alt="Three rows of marks over attempts 1 to 30. Learned early: unfilled marks with no combos on level 3 for attempts 3 to 8, an orange line at attempt 6, then mostly filled, larger marks, reaching level 20. Learned late: many small unfilled marks on level 3 and level 10, an orange line at attempt 22, then larger marks, reaching level 15. Never learned: almost every mark filled, with one or two combos in most attempts, reaching level 28."}
 
-That's the difference between the *Ryse* heatmap in @sec-mixed-methods and the *Sunset Overdrive* paths in this chapter. A heatmap, like a funnel, adds players
-up, and it's the right tool for "where?" Paths keep players apart, and
-they answer "how?" A level with a big drop in the funnel, looked at
-through a few dozen players' paths, usually shows what the drop is made
-of: players who never learned a skill, players who hit a bug, or players
-who were leaving anyway.
+This is also the difference between the heatmap from *Ryse* that I'll show in @sec-mixed-methods and the *Sunset Overdrive* paths in this chapter. A heatmap, like a funnel, adds players together, and it works well for finding where a problem is. Paths keep players separate, which makes them better for finding out how it happened. If a level has a big drop in the funnel, looking at a few dozen players' paths will usually show whether it comes from players who never learned a skill, players who hit a bug, or players who were leaving anyway.
 
 ## The Golden Path
 
-Designers have a name for the route a new player should take through the
-first minutes: the golden path. *Fable II* made it literal. Lionhead
-replaced the mini-map with a glowing trail on the ground that led to the
-next objective, which Peter Molyneux called the breadcrumb trail. Players
-who wanted the story could follow it, and players who wanted to explore
-could leave it, and the trail would update.[^c12-fable-gr] At GDC in 2008,
-Molyneux added that the dog's job was to try to lead the player off
-it.[^c12-fable-engadget] John Hopson, a longtime games user researcher, gives
-a chapter of *The Secret Science of Games* to Fable's trail, and put the
-principle this way: "A good tutorial or hint system is one
-that guides the player as completely as they need, while offering them
-the opportunity to turn away from the path."[^c12-hopson]
+Designers call the route that a new player should take through the first minutes the golden path. *Fable II* made this literal. Lionhead replaced the mini-map with a glowing trail on the ground that led to the next objective, which Peter Molyneux called the breadcrumb trail. Players who wanted the story could follow it, and players who wanted to explore could leave it, and the trail would update.[^c12-fable-gr] At GDC in 2008, Molyneux added that the dog's job was to try to lead the player off it.[^c12-fable-engadget] John Hopson, a longtime games user researcher, has a chapter in *The Secret Science of Games* on Fable's trail, and describes the principle this way: "A good tutorial or hint system is one that guides the player as completely as they need, while offering them the opportunity to turn away from the path."[^c12-hopson]
 
-Gem Garden's golden path is simple: the next-level button, and a hint that
-shows a matching move after six seconds without one. Neither teaches
-combining power-ups, and the funnel can't say whether it should. The
-playtest can, by counting how often players combine before and after a
-change. Whether a tutorial is worth building depends on the game. In a
-study of more than 45,000 players across three games, tutorials raised
-play time by as much as 29% in the most complex game and made no
-significant difference in the two simpler ones, whose mechanics players
-could discover by experimenting.[^c12-andersen] Matching three is
-discoverable. Setting up a combo may not be.
+Gem Garden's golden path is simple, with a next-level button and a hint that shows a matching move after six seconds without one. Neither of these teaches players how to combine power-ups, and we can't tell from the funnel whether they should. With a playtest, we could count how often players combine before and after a change. Whether it's worth building a tutorial depends on the game. In a study of more than 45,000 players across three games, tutorials raised play time by as much as 29% in the most complex game. They made no significant difference in the two simpler ones, whose mechanics players could discover by experimenting.[^c12-andersen] Players can discover how to match three gems without any help, but this may not be the case for setting up a combo.
 
 ## Frontier Methods
 
-The funnel and the playtest rate in this chapter are a baseline, and a
-good one when the question is "where?" and "how often?" When the question
-is whether players learn a skill, a playtest with detailed telemetry and a
-rate per player is usually enough. The heavier methods below earn their
-place with many skills to track, or with paths too varied to read by
-hand:
+The funnel and the playtest rate in this chapter are a good baseline for finding where players stop and how often they use a skill. When you want to know whether players learned a skill, a playtest with detailed telemetry and a rate per player is usually enough. The methods below take more work, and are worth considering when there are many skills to track, or when the paths are too varied to read by hand:
 
-- **Clustering paths.** Instead of reading paths one at a time, cluster
-  them by how similar they are, and read a few paths from each cluster.
-  Campbell, Tremblay, and Verbrugge compared similarity measures for
-  clustering player paths,[^c12-campbell] and Bauckhage and colleagues
-  partitioned game maps by where players go and how they move between
-  areas, as a step beyond heatmaps.[^c12-bauckhage] For Gem Garden, a path
-  is a sequence of attempts, and clusters would separate learners,
-  accidental combiners, and players stuck on one level.
+- **Clustering paths.** Instead of reading paths one at a time, you can cluster them by how similar they are, and read a few paths from each cluster. Campbell, Tremblay, and Verbrugge compared similarity measures for clustering player paths,[^c12-campbell] and Bauckhage and colleagues partitioned game maps by where players go and how they move between areas, as a step beyond heatmaps.[^c12-bauckhage] For Gem Garden, a path is a sequence of attempts, and clusters would separate learners, accidental combiners, and players stuck on one level.
 - **Sequence analysis and player journeys.** Process mining and
   interactive journey maps show the order of players' actions, not just
   their counts. Teng and colleagues co-designed such a tool with game
@@ -358,12 +132,9 @@ level 3 wins is as clear as in the chapter.
 
 ## Conclusion
 
-A funnel is usually the first analysis a new game gets, and it says where players stop, not why. Gem Garden's first-week funnel, built from release telemetry, had its biggest drops where many players were leaving anyway. Splitting it by build and phone found a crash on level 3 that the total hid, and the contract's rule that every start has an end showed what it was.
+A funnel is usually the first analysis that a new game gets, and it tells you where players stop. Gem Garden's first-week funnel, built from release telemetry, had its biggest drops where many players were leaving anyway. When we split it by build and phone, we found a crash on level 3 that we couldn't see in the total, and we used the contract's rule that every start has an end to show what caused it.
 
-*Sunset Overdrive* asked a different question, whether new players learn what the game needs them to, and we measured it by the interactions players used, not by how far they got. In a Gem Garden playtest, almost every player combined power-ups by accident, so a threshold said everyone had learned. A rate per player picked out the ones who actually had.
-Next, we put
-telemetry together with surveys and playtests, and see what each kind of
-evidence adds to the others.
+On *Sunset Overdrive*, we needed to know whether new players were learning what the game needed them to, and we measured this using the interactions that players used instead of how far they got. The same approach worked for Gem Garden. Almost every player in the playtest combined power-ups by accident, so a threshold told us that everyone had learned, while a rate per player picked out the ones who actually had. In the next chapter, we'll combine telemetry with surveys and playtests, and see what we can learn from each one.
 
 [^c12-so]: Wikipedia, "Sunset Overdrive." <!-- https://en.wikipedia.org/wiki/Sunset_Overdrive -->
 [^c12-murray-jgr]: GameRevolution, "Interview: Sunset Overdrive's Drew Murray and Ted Price Talk Traversal and Game Design," 2014. <!-- https://www.gamerevolution.com/?p=9181 -->

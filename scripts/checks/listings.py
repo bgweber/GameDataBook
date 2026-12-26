@@ -22,7 +22,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LANGS = {"python": {".py"}, "sql": {".sql", ".py"}, "yaml": {".yml", ".yaml", ".py"},
          "rust": {".rs"}}
-SOURCES = ["code", "sim", "server", "engine/python", "engine/core/src", "events", "tools",
+SOURCES = ["code", "sim", "server", "engine/python", "engine/core/src", "engine/core/tests", "events", "tools",
            "scripts/figures"]
 SKIP = {"node_modules", "target", "__pycache__", ".git", "dist"}
 THRESHOLD = 0.75

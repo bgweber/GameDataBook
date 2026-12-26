@@ -1,118 +1,28 @@
 # Economy Design {#sec-economy-design}
 
-<!-- Sourcing for this draft (Dec 22, 2026). Every Gem Garden number comes
-from code/ch24/economy.py (out/ch24/economy.json, seed 24): Chapter 19's
-hidden players (REAL traits), 100,000 installs over 30 days, followed for
-70 days, every outcome over a player's first 30 days. The simulator's
-economy option (sim/gemsim/play.py) is off by default; base output was
-hash-checked unchanged. Ben's Ascend story (Dec 22): he was on the user
-research team at Microsoft Studios while XBLA tried free-to-play (Happy
-Wars, World of Tanks Xbox 360 Edition, Ascend); his role was analyst,
-pulling the data that showed players' items all falling apart so they
-could no longer progress; Souls was the one currency (earned by kills,
-bought with money, spent on upgrades and repairs); durability was the big
-dial; an easy grind undermines purchases (the Destiny loot cave);
-playtests, a staged rollout, and a wider launch, with the game's analytics
-and the MS Studios analytics team; the developers used research's
-feedback; perpetual beta, never fully released, "couldn't get the right
-feel for the economy balance." Excluded (Ben): Zynga's Markov-chain
-economy simulation and DCUO. Rewarded ads, events, and passes are
-discussed or simulated only, not added to the web game; extra moves are in
-the simulator only. fill24.py words some sentences from the results;
-reread them after a rerun. -->
-
-<!-- Planning notes, kept out of the rendered book:
-
-- Left for later: start boosters in the web game and store (from Ch 14);
-  hammers as a sink the simulated players use; Ch 15's personas as the
-  segments for an economy readout.
-- Flash sales were in the outline; no checked source, so left out (ask Ben).
--->
-
 <!-- BODY: generated from scripts/chapter_text/ch24_body.md by
 scripts/chapter_text/build.py 24 from out/ch24/economy.json. Edit the
 template, not the text below. -->
 
-This chapter designs Gem Garden's economy and tests it on the simulator. It starts with sources and sinks, the designer's vocabulary for where currency comes from and where it goes. Then it runs Gem Garden's economy, coins and lives, on the hidden players and finds where players hoard coins or run dry. Three experiments follow, each one a design choice a studio faces. The first pays coins for replaying beaten levels, the second ties lives to coins in a single currency, and the third adds the out-of-moves offer that difficulty tuning set aside. The chapter ends with rewarded ads, event passes, and the rules that now govern in-game currencies.
+A free-to-play game needs an economy that gives players a reason to spend without pushing them away. In this chapter, we'll design Gem Garden's economy and test it on the simulator. We'll start with sources and sinks, which describe where currency comes from and where it goes, and then run Gem Garden's economy on the hidden players to find where they hoard coins or run out. We'll then run three experiments, each one a design decision that a studio may need to make. The first pays coins for replaying beaten levels, the second ties lives to coins in a single currency, and the third adds the out-of-moves offer that we left out when tuning difficulty. We'll finish with rewarded ads, event passes, and the rules that now govern in-game currencies.
 
-When I joined the user research team at Microsoft Studios, Xbox Live Arcade
-was starting to experiment with free-to-play games. The portfolio included
-*Happy Wars*, *World of Tanks: Xbox 360 Edition*, and *Ascend: Hand of
-Kul*, an action RPG from Signal Studios.[^c24-ascend] *Ascend* launched on
-Xbox 360 in September 2013 as a free beta. The team had telemetry early,
-with some of the tracking gaps of the Xbox 360 platform. The game went
-through playtests, a staged rollout, and then a wider launch, with
-support from the game's own analytics and from the Microsoft Studios
-analytics team.
+When I joined the user research team at Microsoft Studios, Xbox Live Arcade was starting to experiment with free-to-play games. The portfolio included *Happy Wars*, *World of Tanks: Xbox 360 Edition*, and *Ascend: Hand of Kul*, an action RPG from Signal Studios.[^c24-ascend] *Ascend* launched on Xbox 360 in September 2013 as a free beta. The team had telemetry early, with some of the tracking gaps of the Xbox 360 platform. The game went through playtests, a staged rollout, and then a wider launch, with support from the game's own analytics and from the Microsoft Studios analytics team.
 
-*Ascend* had one currency, called Souls. Players earned Souls by defeating
-enemies, or bought them with real money, and spent them to upgrade and
-repair their weapons and armor. That made item durability the biggest dial
-in the economy. Make items too brittle, and players' weapons fall apart,
-they get frustrated, and they quit early. Make them too durable, and
-players can grind enemies for Souls without ever needing to pay. My job
-was analysis. I pulled the data that showed players hitting the first
-problem, at a point where all of their items were falling apart and they
-could no longer progress. Reviewers saw the same thing. One review found
-the repairs irritatingly frequent, sell prices low, and the reviewer's own
-hero left almost without armor after running out of Souls.[^c24-asylum]
+*Ascend* had one currency, called Souls. Players earned Souls by defeating enemies, or bought them with real money, and spent them to upgrade and repair their weapons and armor. This meant that item durability had the biggest impact on the economy. If items are too brittle, players' weapons fall apart, they get frustrated, and they quit early. If they're too durable, players can grind enemies for Souls without ever needing to pay. My role was analysis. I pulled the data that showed players hitting the first problem, at a point where all of their items were falling apart and they could no longer progress. Reviewers ran into this too. One review found the repairs irritatingly frequent, sell prices low, and the reviewer's own hero left almost without armor after running out of Souls.[^c24-asylum]
 
-A single currency had a second weakness. If players found an exploit, or
-simply an easy place to grind, buying Souls would lose its point. *Destiny*
-had a famous case in 2014, when players found a cave with endlessly
-spawning enemies and shot into it for hours to farm loot. Bungie closed
-the cave within weeks and raised loot drops across the
-game.[^c24-lootcave] Developers move the faucets too. Signal's patch notes
-for the PC version raised the Souls that controlled sites paid each hour
-from 10 to 100.[^c24-patch]
+There's another problem with having a single currency, which is that if players find an exploit, or an easy place to grind, then there's no reason to buy the currency. *Destiny* had a famous case of this in 2014, when players found a cave with endlessly spawning enemies and shot into it for hours to farm loot. Bungie closed the cave within weeks and raised loot drops across the game.[^c24-lootcave] Developers can also change how much currency players earn. Signal's patch notes for the PC version raised the Souls that controlled sites paid each hour from 10 to 100.[^c24-patch]
 
-*Ascend* closed off the easy grind through durability. Weapons wore down
-in every fight, so the classic strategy of farming weaker enemies didn't
-work, because an axe fell apart against easy enemies too. *Dark Souls*
-also wears weapons down and teaches players to manage it through play.
-*Ascend* wanted paying to be the way out. The developers used the feedback
-from our research and slowed how fast items wore down. They had designed
-one encounter as a difficulty check and a moment to sell Souls, but the
-data showed it was mostly a point where players quit. *Ascend* stayed in
-beta on Xbox 360, because the team never found a balance that would allow
-a full release. Microsoft closed the Xbox 360 version in November 2014, a
-little over a year after launch.[^c24-close]
+*Ascend* used durability to prevent easy grinding. Weapons wore down in every fight, so the classic strategy of farming weaker enemies didn't work, because an axe fell apart against easy enemies too. *Dark Souls* also wears weapons down, and teaches players to manage it through play, while in *Ascend* the solution was meant to be paying. The developers used the feedback from our research and slowed how fast items wore down. They had designed one encounter as a difficulty check and a moment to sell Souls, but the data showed that it was mostly a point where players quit. *Ascend* stayed in beta on Xbox 360, because the team never found a balance that would allow a full release. Microsoft closed the Xbox 360 version in November 2014, a little over a year after launch.[^c24-close]
 
-Most free-to-play games now split their currencies so that each dial moves
-one thing. Gem Garden is built that way, with lives and coins. Lives come
-back on a timer, and coins come from wins and the store. This chapter
-tests that design against the alternative *Ascend* used, on players whose
-true willingness to pay the simulator knows.
+Most free-to-play games now use more than one currency, so that a designer can change one part of the economy without affecting the others. Gem Garden is built this way, with lives and coins. Lives come back on a timer, and coins come from wins and the store. In this chapter, we'll compare this design with the one that *Ascend* used, on players whose true willingness to pay the simulator knows.
 
 ## Sources and Sinks
 
-A game economy has four parts. Currencies are what players hold.
-Faucets, also called sources, put currency in, and sinks take it out.
-Converters turn one resource into another, such as a store that turns real
-money into coins.[^c24-unity] The designer's job is to pace the faucets
-and sinks so that players always have something to earn and something
-worth spending on. Most free-to-play games use at least two
-separate currencies.[^c24-unity-2]
+A game economy has four parts. Currencies are what players hold, faucets (also called sources) put currency in, and sinks take it out. Converters turn one resource into another, such as a store that turns real money into coins.[^c24-unity] The designer's job is to pace the faucets and sinks so that players always have something to earn and something worth spending on. Most free-to-play games use at least two separate currencies.[^c24-unity-2]
 
-Sinks are where designers have the most choice and the least intuition.
-Vili Lehdonvirta's talk at GDC 2014 sorted six currency sinks and eleven
-item sinks by how easy each is to adjust and how willingly players accept
-it.[^c24-lehdonvirta] Items that wear out, as *Ascend*'s did, rate poorly
-on acceptance, because players notice and resent every repair. *Game Balance*, by
-Ian Schreiber and Brenda Romero, gives the designer's toolkit for this
-work, with cost curves, economic systems, and the spreadsheets that model
-them.[^c24-balance] Ernest Adams and Joris Dormans's Machinations diagrams
-draw an economy as flows between pools, so a designer can see a faucet
-outrunning a sink before any code exists.[^c24-machinations]
+Sinks are usually the harder part to design. Vili Lehdonvirta's talk at GDC 2014 sorted six currency sinks and eleven item sinks by how easy each is to adjust and how willingly players accept it.[^c24-lehdonvirta] Items that wear out, as *Ascend*'s did, rate poorly on acceptance, because players notice and resent every repair. *Game Balance*, by Ian Schreiber and Brenda Romero, covers the tools that designers use for this work, with cost curves, economic systems, and the spreadsheets that model them.[^c24-balance] Ernest Adams and Joris Dormans's Machinations diagrams draw an economy as flows between pools, so that a designer can see a faucet outrunning a sink before there's any code.[^c24-machinations]
 
-Newer books carry the same craft into free-to-play. Will Luton's
-*Free-to-Play* explains virtual currencies and the pinch points where
-supply runs short and demand appears.[^c24-luton] Charlie Czerkawski is an
-economy and monetization designer whose work includes *Shadowgun Legends*.
-His *Game Economy Design* covers the metagame, monetization, and live
-operations.[^c24-czerkawski] Oscar Clark's *Playing with Balance* adds
-sustainability and ethical design, and argues that short-term exploitative
-tactics undermine long-term loyalty.[^c24-clark]
+There are also newer books that focus on free-to-play. Will Luton's *Free-to-Play* explains virtual currencies and the pinch points where supply runs short and demand appears.[^c24-luton] Charlie Czerkawski is an economy and monetization designer whose work includes *Shadowgun Legends*, and his *Game Economy Design* covers the metagame, monetization, and live operations.[^c24-czerkawski] Oscar Clark's *Playing with Balance* adds sustainability and ethical design, and argues that short-term exploitative tactics undermine long-term loyalty.[^c24-clark]
 
 ::: {.content-visible unless-format="pdf"}
 
@@ -148,38 +58,17 @@ Three hammers & Sink & 600 coins (not bought by the simulated players) \\
 \end{table}
 ```
 
-@tbl-economy-gem-garden lists Gem Garden's economy as built. Its prices are the web game's placeholders. A
-spreadsheet can check its pacing. A player who wins one new level a session
-earns 50 coins on a normal level, so a 500-coin refill costs about
-10 first wins. What a spreadsheet can't say is how many players lose
-enough to need a refill, and when. Lehdonvirta's talk models a sink
-in a spreadsheet, which is the right first step. The simulator goes one
-step further, because its players lose levels at the
-rates the bot measured and quit when frustrated or bored.
+@tbl-economy-gem-garden lists Gem Garden's economy, using the web game's placeholder prices. We can use a spreadsheet to check its pacing. For example, a player who wins one new level a session earns 50 coins on a normal level, so a 500-coin refill costs about 10 first wins. However, a spreadsheet can't tell us how many players lose enough to need a refill, or when. Lehdonvirta's talk models a sink in a spreadsheet, and I'd recommend starting there. The simulator can then answer these additional questions, because its players lose levels at the rates that the bot measured, and quit when they're frustrated or bored.
 
 ## Gem Garden's Economy in the Simulator
 
-The experiments in this chapter use the hidden players, 100,000 installs over 30 days, followed for
-70 days. Every run uses the same players and the same seeds, so each
-change is compared on the same people, and every number is over a player's
-first 30 days.
+For the experiments in this chapter, we'll use the hidden players, with 100,000 installs over 30 days, followed for 70 days. Every run uses the same players and the same seeds, so that we can compare each change on the same people, and every number is over a player's first 30 days.
 
-One fix comes first. Building the game server found that the simulator gives lives back only at the start of a session, while the game server gives
-them back whenever the timer says so. For an economy chapter that
-difference could matter, since running out of lives is the moment a player
-decides whether to pay. The simulator's new `economy` option can follow the
-server's clock. On the same players, the shortcut changed 30-day revenue by
--$0.005 a player (standard error $0.004), and week-5 retention by 0.0
-points. Neither change is larger than the noise, so the shortcut did little harm in the earlier chapters. Every run that follows uses the server's clock.
+We need to make one fix first. When we built the game server, we found that the simulator gives lives back only at the start of a session, while the game server gives them back whenever the timer says so. This could matter for an economy, since running out of lives is the moment when a player decides whether to pay. The simulator now has an `economy` option that can follow the server's clock. On the same players, the shortcut changed 30-day revenue by -$0.005 a player (standard error $0.004), and week-5 retention by 0.0 points. Neither change is larger than the noise, so the shortcut had little effect on the earlier chapters. Every run below uses the server's clock.
 
-The first finding is that Gem Garden's coins pile up. Over their first 30
-days, players earned 2,646 coins each on average from first wins and
-bought 266 more, while refills took out 191. Refills are the only
-sink the simulated players use, since they don't buy hammers, and refills
-don't keep up. @fig-economy-coins
+The first thing that we found is that players accumulate far more coins than they spend. Over their first 30 days, players earned 2,646 coins each on average from first wins and bought 266 more, while refills took out 191. Refills are the only sink that the simulated players use, since they don't buy hammers, and refills don't keep up.
 
-Sources and sinks come straight from the coin ledger, the rows that
-become `coins_changed` events, summed by reason, in `code/ch24/economy.py`:
+We can calculate sources and sinks directly from the coin ledger, which has the rows that become `coins_changed` events. The listing below sums them by reason, in `code/ch24/economy.py`:
 
 ```python
 sinks = (co[(co.d < HORIZON) & (co.delta < 0)]
@@ -188,93 +77,54 @@ faucets = (co[(co.d < HORIZON) & (co.delta > 0)]
            .groupby("reason").delta.sum())
 ```
 
-A studio can run the same two lines on its own ledger. If the faucets
-outrun the sinks for players who are still playing, balances grow, and
-coins lose their pull.
-follows the coin balances of players still playing in their fourth week.
-On day 28, half of those players held more than 6,320 coins, enough for
-12 refills. Among players who never paid, only 0.4% held less than
-one refill's worth.
+A studio can run the same two lines on its own ledger. If the faucets outrun the sinks for players who are still playing, then balances grow, and players have less reason to want more coins. @fig-economy-coins follows the coin balances of players still playing in their fourth week. On day 28, half of those players held more than 6,320 coins, enough for 12 refills. Among players who never paid, only 0.4% held less than one refill's worth.
 
 ![Median coin balance of players still playing in their fourth week, at the end of days 1, 7, 14, and 28 since install, with and without the out-of-moves offer. The dashed line is the price of a refill. Simulated data, 100,000 installs.](../assets/economy-coins.png){#fig-economy-coins fig-alt="Line chart of median coin balance against day since install, at days 1, 7, 14, and 28. As built, the median climbs from about 680 on day 1 to 6,320 on day 28, far above the dashed refill price of 500. With the out-of-moves offer the median stays near 1,040 by day 28."}
 
-A hoard like this one is the economy telling the designer that a sink is
-missing. A player who can always afford a refill never meets the store,
-and a free first win pays the same whether the player has 300 coins or
-30,000. The simulated players never buy hammers, the other sink, and I
-never used one in my playtests either. A player reaches for a hammer when
-close to a level's goals, which makes it a step toward spending, and a
-sink the simulator could add. The out-of-moves offer later in this
-chapter is the sink that match-3 games use, and @fig-economy-coins shows it
-soaking up the hoard.
+When balances grow like this, it usually means that the economy needs another sink. A player who can always afford a refill has no reason to visit the store, and a first win pays the same whether the player has 300 coins or 30,000. The simulated players never buy hammers, the other sink, and I never used one in my playtests either. A player is most likely to use a hammer when they're close to a level's goals, so it could be a first step toward spending, and we could add it to the simulator. Most match-3 games use an out-of-moves offer as a sink, which we'll test later in this chapter, and @fig-economy-coins shows how much lower balances are with this offer.
 
 ## Grinding Against Buying
 
-*Ascend* paid Souls for every kill but wore weapons down in every fight,
-so grinding cost about as much as it earned. Gem Garden pays coins only
-for a level's first win. The first experiment pays coins for wins on levels already
-beaten too, at 10, 25, and 50 coins a win. A player who has lost the current level
-twice and can't afford a refill then replays the beaten level they're most
-likely to win, instead of trying again.
+*Ascend* paid Souls for every kill but wore weapons down in every fight, so grinding cost about as much as it earned. Gem Garden pays coins only for a level's first win. In the first experiment, we'll also pay coins for wins on levels that a player has already beaten, at 10, 25, and 50 coins a win. If a player has lost the current level twice and can't afford a refill, then they'll replay the beaten level that they're most likely to win, instead of trying again.
 
-Paying for replays didn't move 30-day revenue. The changes, +$0.005, +$0.005, and +$0.005 a player at 10, 25, and 50 coins a win, were all within two standard errors (about $0.011). Replays took 7.9% of all level attempts at 10 coins a win, and less at higher payouts, because each replay paid enough to end the grind sooner. The simulator knows each player's willingness to pay.
-Even among the tenth of players most willing to pay, 30-day revenue changed by -$0.08, $0.00, and +$0.01 a player at the three payouts, out of $2.46, with no consistent direction. A replay paid at most 50 coins against a 500-coin refill, so grinding seldom kept a player away from the store. A game whose players buy to skip a grind, as *Ascend*'s were meant to, would need that choice in its player model before a simulator could answer the *Destiny* question.
+Paying for replays didn't move 30-day revenue. The change was +$0.005 a player at each of the three payouts, within two standard errors (about $0.011). Replays took 7.9% of all level attempts at 10 coins a win, and less at higher payouts, because each replay paid enough to end the grind sooner. The simulator knows each player's willingness to pay.
+Even among the tenth of players most willing to pay, 30-day revenue changed by -$0.08, $0.00, and +$0.01 a player at the three payouts, out of $2.46, with no consistent direction. A replay paid at most 50 coins against a 500-coin refill, so grinding seldom kept a player away from the store. A game whose players buy to skip a grind, as *Ascend*'s were meant to, would need to add that choice to its player model before testing this in a simulator.
 
-Retention moved more than revenue. Week-5 retention changed by -2.4, -1.4, and -0.8 points at 10, 25, and 50 coins a win. At 10 coins, quits from frustration changed by +6.3 points and quits from boredom by -0.2. The replays weren't easy for the players who needed
-them. A player grinds when stuck and short of coins, and those players won
-only 55% of their replays, even on the beaten level they were likeliest
-to win. In the simulator a lost replay costs a life and adds frustration
-like any loss, and a won one counts as an easy win for boredom. Both are
-assumptions about how players feel, and calibration couldn't pin boredom tolerance down from telemetry. A studio would measure
-the effect with an experiment, on players who can grind.
+Retention changed more than revenue did. Week-5 retention changed by -2.4, -1.4, and -0.8 points at 10, 25, and 50 coins a win. At 10 coins, quits from frustration changed by +6.3 points and quits from boredom by -0.2. The replays weren't easy for the players who needed them. A player grinds when they're stuck and short of coins, and these players won only 55% of their replays, even on the beaten level that they were most likely to win. In the simulator, a lost replay costs a life and adds frustration like any loss, and a win counts as an easy win for boredom. Both of these are assumptions about how players feel, and we weren't able to calibrate boredom tolerance from telemetry. A studio would need to run an experiment to measure this effect.
 
 ## One Currency or Two
 
-*Ascend* bought repairs with the same Souls that bought everything else.
-In Gem Garden the closest version takes away the life timer, so lives come
-back only by paying coins. The second experiment runs Gem Garden both ways
-at refill prices of 250, 500, and 1,000 coins.
+In *Ascend*, players bought repairs with the same Souls that bought everything else. The closest version of this in Gem Garden is to remove the life timer, so that lives come back only by paying coins. In the second experiment, we'll run Gem Garden both ways at refill prices of 250, 500, and 1,000 coins.
 
 ![Revenue and week-5 retention over a player's first 30 days at three refill prices, with lives on a 30-minute timer (two currencies) and with lives that come back only by paying coins (one currency). Simulated data, 100,000 installs in each run.](../assets/economy-currencies.png){#fig-economy-currencies fig-alt="Two line charts against the refill price of 250, 500, and 1,000 coins. On the left, revenue per player: with the timer it stays near $0.48, and with coins only it is several times higher, rising with price. On the right, week-5 retention: with the timer it is flat near 11.3%, and with coins only it falls as the price rises."}
 
-@fig-economy-currencies shows the trade. With one currency, revenue was
-4.7 times as high at a 500-coin refill, because a player out of
-lives and coins has no way forward but the store. Retention paid for it.
-Week-5 retention fell from 11.3% to 8.7%, and 68% of installs quit
-after playing on three days or fewer, against 64% with the timer. The
-second difference is the one a designer feels. With the timer, moving the
-refill price from 250 to 1,000 coins moved week-5 retention by
-0.1 points. With one currency, the same change moved it by 2.3. A
-single currency puts every price on the path of every player, so each
-change to it is a change to retention. Two currencies let the designer
-price the store without moving the game.
+@fig-economy-currencies shows the results. With one currency, revenue was 4.7 times as high at a 500-coin refill, because a player who is out of lives and coins can only continue by going to the store. However, retention was much lower. Week-5 retention fell from 11.3% to 8.7%, and 68% of installs quit after playing on three days or fewer, against 64% with the timer.
 
-The revenue side of this result rests on how the simulator's players buy.
-A player out of lives and unable to refill buys a coin pack with a chance
-that rises with willingness to pay and frustration, and otherwise stops
-for the session. With no timer, that player meets the same choice every
-session until they pay or quit. The simulator doesn't model what *Ascend*'s
-reviews describe, players who feel shaken down and leave a bad review, so
-it likely overstates what one currency earns over a longer horizon.
+It also becomes harder to change prices. With the timer, moving the refill price from 250 to 1,000 coins moved week-5 retention by 0.1 points. With one currency, the same change moved it by 2.3. When there's only one currency, every player runs into every price, so any change to a price is also a change to retention. With two currencies, a designer can set prices in the store without having as much of an effect on the rest of the game.
+
+The only difference between the two versions is how lives come back. In `sim/gemsim/play.py`, the one-currency version leaves this function before it adds any lives:
+
+```python
+def regen(now: float) -> None:
+    nonlocal lives, life_clock
+    if regen_mode == "none":
+        return
+    if lives < MAX_LIVES and life_clock is not None:
+        back = int((now - life_clock) // LIFE_SECONDS)
+        if back > 0:
+            gained = min(back, MAX_LIVES - lives)
+            lives += gained
+```
+
+The revenue results depend on how the simulator's players buy. A player who is out of lives and unable to refill buys a coin pack with a chance that rises with willingness to pay and frustration, and otherwise stops for the session. Without a timer, this player gets the same choice every session until they pay or quit. We don't model what *Ascend*'s reviews describe, where players feel that they're being pushed to pay and leave a bad review, so the simulator likely overestimates what one currency would earn over a longer period.
 
 ## The Out-of-Moves Offer
 
-Difficulty tuning found that harder levels earned more in the simulator, and noted that the genre's main source of revenue was missing.
-Games like Royal Match earn most of their money on the screen that
-appears when a player runs out of moves, which offers a few more moves for
-coins.[^c24-naavik] I've heard a purchase made at that moment called a
-desperate buy, and it's highly effective. The simulator now has that offer, in the simulator only,
-not in the web game. After running out of moves, a player is offered 5
-more moves for 300 coins. They take it with a chance that rises as the
-goals left shrink. A player without enough coins may buy a coin pack first,
-with a chance that depends on willingness to pay, frustration, and how
-close they came. Whether the extra moves win comes from the bot's tables
-at 5 more moves, scaled by how close the player was.
+In @sec-tuning-difficulty, we found that harder levels earned more in the simulator, but the genre's main source of revenue was missing. Games like Royal Match earn most of their money on the screen that appears when a player runs out of moves, which offers a few more moves for coins.[^c24-naavik] I've heard a purchase made at that moment called a desperate buy, and it's highly effective.
 
-The offer is a few lines of `simulate_player()`, in
-`sim/gemsim/play.py`, on the branch where an attempt runs out of moves.
-`close` is the share of the goals done, and `pack_shift` is the setting
-for the desperate buy:
+We've now added this offer to the simulator, but not to the web game. After running out of moves, a player is offered 5 more moves for 300 coins. They take it with a chance that rises as the goals left shrink. A player without enough coins may buy a coin pack first, with a chance that depends on willingness to pay, frustration, and how close they came. Whether the extra moves win comes from the bot's tables at 5 more moves, scaled by how close the player was.
+
+The offer is a few lines of `simulate_player()`, in `sim/gemsim/play.py`, in the branch where an attempt runs out of moves. `close` is the share of the goals done, and `pack_shift` is the setting for the desperate buy:
 
 ```python
 if extra is not None:
@@ -330,121 +180,45 @@ Three quarters to 90\% & 400,219 & 46\% \\
 \end{table}
 ```
 
-Players took the offer at 50% of the attempts that ran out of moves, and
-46% of the offers they took ended in a win. @tbl-economy-offer shows why
-the offer works the way designers describe it. The closer a player came,
-the more often they bought, and the more often the moves were enough.
-Revenue over the first 30 days rose from $0.48 to $1.07 a player, and the
-share of players who paid anything rose from 5.6% to 12.4%. Week-5 retention changed by -0.8 points. Boredom quits changed by +5.0 points and frustration quits by -3.5, because a level won on the first try with bought moves counts as an easy win in the simulator's boredom model.
+Players took the offer at 50% of the attempts that ran out of moves, and 46% of the offers that they took ended in a win. @tbl-economy-offer shows why this type of offer works. The closer a player was to winning, the more often they bought, and the more often the moves were enough. Revenue over the first 30 days rose from $0.48 to $1.07 a player, and the share of players who paid anything rose from 5.6% to 12.4%. Week-5 retention changed by -0.8 points. Boredom quits changed by +5.0 points and frustration quits by -3.5, because a level won on the first try with bought moves counts as an easy win in the simulator's boredom model.
 
-How much the offer earns rests on one setting. It's how often a player who
-is short of coins makes a desperate buy, a coin pack to keep going, and no telemetry from Gem
-Garden can calibrate it, because the game has never shown the offer. At
-the settings on either side of the one used here, 30-day revenue was
-$0.80 and $1.48 a player. The offer earns more than the refill at every
-setting tried, but the amount is a guess until a test in the game
-measures it. That test is cheap, because the offer is a config change.
+How much the offer earns depends on one setting, which is how often a player who is short of coins buys a coin pack to keep going. We can't calibrate this using Gem Garden's telemetry, because the game has never shown the offer. At the settings on either side of the one that we used, 30-day revenue was $0.80 and $1.48 a player. The offer earns more than the refill at every setting that we tried, but you'd need to test it in the game to find out how much more. This would be an easy test to run, because the offer is a config change.
 
-The offer also changes what difficulty is worth. @fig-economy-offer reruns the move-limit experiment from difficulty tuning, with every level played at 6 fewer, 3
-fewer, the designed, 3 more, or 6 more moves, with and without the offer.
-Without it, revenue at the hardest limits came from refills. With it,
-the group with 6 fewer moves earned $2.52 a player, against $1.07 at the designed limits and $1.19 at the same limits without the offer. Every group earned more with the offer than without it. Week-5 retention in that hardest group was 6.0% with the offer and 4.5% without it, because bought moves turned some losses into wins. The designer's trade between money and
-players' patience doesn't go away with the offer. Every near miss is now a
-sale, so a harder limit earns more from the players who keep playing.
+The offer also changes the relationship between difficulty and revenue. @fig-economy-offer repeats the move-limit experiment from @sec-tuning-difficulty, with every level played at 6 fewer, 3 fewer, the designed, 3 more, or 6 more moves, with and without the offer. Without it, revenue at the hardest limits came from refills. With it, the group with 6 fewer moves earned $2.52 a player, against $1.07 at the designed limits and $1.19 at the same limits without the offer. Every group earned more with the offer than without it. Week-5 retention in that hardest group was 6.0% with the offer and 4.5% without it, because bought moves turned some losses into wins. The designer still has to decide between revenue and retention. Every near miss is now a chance to make a sale, so a harder limit earns more from the players who keep playing.
 
 ![Revenue and week-5 retention over a player's first 30 days for five groups that played every level with a different move limit, with and without the out-of-moves offer. Error bars are one standard error. Simulated data, 100,000 installs in each run.](../assets/economy-offer.png){#fig-economy-offer fig-alt="Two charts against the move limit offset from 6 fewer to 6 more moves. On the left, revenue per player with the offer is far above revenue without it, and highest at the hardest limits. On the right, week-5 retention is lowest at 6 fewer moves in both runs."}
 
 ## Rewarded Ads
 
-Many match-3 games also pay players for watching an ad, with a life, a few
-moves, or a booster. Gem Garden's playable game has no ads. The simulator
-can test one anyway. Out of lives, a player watches a rewarded ad for one
-life with chance 0.5, up to 5 a day, and each view earns the game $0.01,
-an assumed $10 for a thousand views.
+Many match-3 games also reward players for watching an ad, with a life, a few moves, or a booster. Gem Garden's playable game has no ads, but we can still test one in the simulator. When a player is out of lives, they watch a rewarded ad for one life with chance 0.5, up to 5 a day, and each view earns the game $0.01, which assumes $10 for a thousand views.
 
-The ad cost more than it earned. Players watched 0.41 ads each over their first 30 days, worth
-$0.0041 a player. Purchase revenue fell by $0.163 a player, because a player who watched an ad for a life didn't need to refill. The simulator can say whose purchases moved.
-Among the tenth of players most willing to pay, revenue changed by -$0.91
-a player. That's cannibalization measured
-against the truth, which a real game can only estimate with an
-experiment. The result rests on the assumed value of a view and on how
-often players choose an ad over a refill. Each view would have to be worth about $401 a thousand for the ad to break even. What an impression is worth is set by the
-other side of the market, the ad networks and bidders that my book *Machine Learning in Mobile AdTech* covers.[^c24-adtech]
+The ad cost more than it earned. Players watched 0.41 ads each over their first 30 days, worth $0.0041 a player. Purchase revenue fell by $0.163 a player, because a player who watched an ad for a life didn't need to buy a refill. We can also use the simulator to see whose purchases changed. Among the tenth of players most willing to pay, revenue changed by -$0.91 a player. This effect is called cannibalization, and in a real game you'd need to run an experiment to estimate it. The result depends on the value of a view and on how often players choose an ad over a refill, and both of these are assumptions. A thousand views would need to be worth about $401 for the ad to break even. The value of an impression is set by the ad networks and bidders on the other side of the market, which I cover in my book *Machine Learning in Mobile AdTech*.[^c24-adtech]
 
 ## Events and Passes
 
-Gem Garden has no live events and no season pass, but most long-running
-free-to-play games do, and both are pieces of the economy. *Empires &
-Puzzles*, a match-3 RPG from Small Giant, which Zynga bought in
-2019,[^c24-zynga] runs events with a path of milestones. The one tied to the Giants Pass
-runs 28 days with 30 milestones, and each milestone has free rewards. The
-pass is a purchase that adds premium rewards on top of the free
-ones.[^c24-giants] The game later sold its Valor and Giants passes in its
-own web store too.[^c24-valor] Events earn heavily in games like this one.
-While I was at Zynga, *Empires & Puzzles* had a $1 million day during an
-event.
-<!-- Ben's account (Dec 22). No public source found for the $1 million
-day; Sensor Tower's October 2019 post gives $507 million lifetime. -->
+Gem Garden has no live events and no season pass, but most long-running free-to-play games do, and both are part of the economy. *Empires & Puzzles*, a match-3 RPG from Small Giant, which Zynga bought in 2019,[^c24-zynga] runs events with a path of milestones. The one tied to the Giants Pass runs 28 days with 30 milestones, and each milestone has free rewards. The pass is a purchase that adds premium rewards on top of the free ones.[^c24-giants] The game later sold its Valor and Giants passes in its own web store too.[^c24-valor] Events can be a large share of revenue for games like this one. While I was at Zynga, *Empires & Puzzles* had a $1 million day during an event.
 
-In the terms of this chapter, a pass is a faucet the player buys. Progress
-along a path works like a currency of its own, earned in the event and
-spent on milestones. When that progress resets at the event's end, the
-end is a sink too. A team running an event would measure the same things
-this chapter measured. They would track where players' progress piles up
-or runs short, which milestones players stall at, and whether the pass
-takes revenue from the store or adds to it. @sec-live-ops covers
-running events as live operations.
+In terms of sources and sinks, a pass is a faucet that the player buys. Progress along a path works like a separate currency, which players earn in the event and spend on milestones. When this progress resets at the event's end, it's also a sink. If you're running an event, you can measure the same things that we've measured in this chapter. For example, you can track where players' progress accumulates or runs short, which milestones players stall at, and whether the pass takes revenue from the store or adds to it. We'll cover running events in @sec-live-ops.
 
 ## Veterans and Social Economies
 
-Gem Garden's coins already pile up over a player's first 30 days, and the game has only 50 levels. A game that runs for years has players hundreds of levels in, who have mastered the mechanics and win most levels on the first try. Each win pays, few attempts need a refill, and their balances grow with nothing to spend them on. That's inflation inside one player's account, and a sale or a gift of coins means little to a player who already has more than they can spend. One answer is a sink aimed at veterans, such as cosmetics, collections, entry to harder events, or boosters that matter only on the hardest levels. Another is a faucet that pays in event progress rather than in the shared currency. The test is the one this chapter used. Track balances by how far players have progressed, not only by days since install, and watch for the group whose balance only climbs.
+Gem Garden's players already accumulate coins over their first 30 days, and the game has only 50 levels. A game that runs for years has players who are hundreds of levels in, who have mastered the mechanics and win most levels on the first try. Each win pays, few attempts need a refill, and they have nothing to spend their coins on. This is a form of inflation inside one player's account, and a sale or a gift of coins isn't worth much to a player who already has more than they can spend.
 
-Social systems tie different players' economies together. Many match-3 games let players send lives to friends or ask their team for them, and team chests pay out when a group reaches a goal together. A gifted life is a faucet for the player who receives it and usually costs the sender nothing, so a refill price set for solo players overstates what a player on an active team needs to pay. Experiments change too. If treated players gift to players in the control group, the control group's economy moves as well. That's the problem of players who interact from @sec-experiments, and the fix is the same, assigning whole teams together instead of single players. Gem Garden's simulated players don't interact, so these effects have to be measured in a game that has them.
+One option is to add a sink for these players, such as cosmetics, collections, entry to harder events, or boosters that matter only on the hardest levels. Another is a faucet that pays in event progress instead of the shared currency. To find out whether you have this problem, I'd recommend tracking balances by how far players have progressed, in addition to days since install, and looking for a group whose balance only goes up.
+
+Social features connect the economies of different players. Many match-3 games let players send lives to friends or ask their team for them, and team chests pay out when a group reaches a goal together. A gifted life is a faucet for the player who receives it and usually costs the sender nothing, so a refill price that works for solo players will be too high for a player on an active team. It's also harder to run experiments. If treated players send gifts to players in the control group, then the control group's economy changes as well. We covered this problem in @sec-experiments, and you can handle it the same way, by assigning whole teams together instead of single players. Gem Garden's simulated players don't interact, so you'd need a game with these features to measure the effects.
 
 ## Rules on Virtual Currencies
 
-The design advice above meets consumer law, and that law is changing.
-Statutes date fast, so this section is dated December 2026. In March 2025
-the EU's Consumer Protection Cooperation Network, the national consumer
-authorities working with the European Commission, published key principles
-on in-game virtual currencies.[^c24-cpc] They ask for clear prices and
-information before purchase, no practices that hide what digital content
-costs, respect for the right of withdrawal, and care for vulnerable
-players such as children. They also discourage using several virtual
-currencies in one game, or making players exchange one for
-another.[^c24-reedsmith] The principles cover currencies bought with real
-money, not ones that can only be earned in play.[^c24-linklaters] So the
-split this chapter recommends, an earned currency apart from a paid one,
-fits them. Several paid currencies don't.
+Economy design also has to follow consumer law, and these laws are changing, so this section is dated December 2026. In March 2025, the EU's Consumer Protection Cooperation Network, the national consumer authorities working with the European Commission, published key principles on in-game virtual currencies.[^c24-cpc] They ask for clear prices and information before purchase, no practices that hide what digital content costs, respect for the right of withdrawal, and care for vulnerable players such as children. They also discourage using several virtual currencies in one game, or making players exchange one for another.[^c24-reedsmith] The principles cover currencies bought with real money, and don't cover ones that can only be earned in play.[^c24-linklaters] This means that the split that I'd recommend, with an earned currency apart from a paid one, is consistent with these principles, but having several paid currencies isn't.
 
-In September 2026 the network opened coordinated action against the
-companies behind nine games, including *Candy Crush Saga*. In November the
-Commission published its proposal for a Digital Fairness Act, which would
-require a game to show the real-money value of an item priced in a paid
-virtual currency.[^c24-pinsent] For games aimed at minors, paid virtual
-currencies would be off by default until a parent turns them
-on.[^c24-lewissilkin] The proposal goes next to the European Parliament and
-the Council, and its details may change. For Gem Garden, whose coins are
-sold for money and earned in play, the practical step is the same either
-way. A store that shows what each item costs in money is simple to build,
-and the server already knows the price of every coin a player bought.
+As we covered in @sec-governance-lineage-quality-and-privacy, the network opened coordinated action against the companies behind nine games in September 2026, and the Commission published its proposal for a Digital Fairness Act in November. The act would require a game to show the real-money value of an item priced in a paid virtual currency.[^c24-pinsent] For games aimed at minors, paid virtual currencies would be off by default until a parent turns them on.[^c24-lewissilkin] The proposal goes next to the European Parliament and the Council, and its details may change. Gem Garden's coins are both sold for money and earned in play, so I'd recommend preparing for this by showing what each item costs in money. This is simple to build, because the server already knows the price of every coin that a player bought.
 
 ## Frontier Methods
 
-- **Pricing the grind.** Lundy, Raman, Fu, and Leyton-Brown model games
-  whose players wait or grind and are offered a skip for money, and derive
-  how a designer should price the skip.[^c24-lundy] Gem Garden's life timer
-  and refill are that structure. A simulator like this one is a way to
-  check such a model against players who don't follow it.
-- **Personalized economies.** Ascarza, Netzer, and Runge's field experiment varied difficulty by player and
-  measured both retention and revenue.[^c24-ascarza] The same design applies
-  to offers. @sec-recommendations-and-personalized-offers covers choosing
-  which offer a player sees, and why the book personalizes offers, not
-  prices.
-- **When a spreadsheet is enough.** For checking the pacing of faucets and
-  sinks, a spreadsheet or a Machinations diagram answers in minutes. A
-  simulator earns its place when the question is how players respond, such
-  as who grinds, who pays, and who quits.
+- **Pricing the grind.** Lundy, Raman, Fu, and Leyton-Brown model games whose players wait or grind and are offered a skip for money, and derive how a designer should price the skip.[^c24-lundy] Gem Garden's life timer and refill have this same structure. You could use a simulator like this one to check this type of model against players who don't follow it.
+- **Personalized economies.** Ascarza, Netzer, and Runge's field experiment varied difficulty by player and measured both retention and revenue.[^c24-ascarza] You can use the same design for offers. In @sec-recommendations-and-personalized-offers, we'll cover how to choose which offer a player sees, and why we personalize offers and not prices.
+- **When a spreadsheet is enough.** For checking the pacing of faucets and sinks, a spreadsheet or a Machinations diagram will give you an answer in minutes. A simulator is worth the additional work when the question is how players respond, such as who grinds, who pays, and who quits.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Run the economy experiments on a smaller population:
@@ -463,17 +237,11 @@ coins, and run it again.
 
 ## Conclusion
 
-An economy is a set of dials, and a good design gives each dial one job. Changing one is a turn of the analytics loop like any other, with a question about where coins go, a record of balances, an analysis, and a change worth testing before it ships.
-*Ascend* had one currency, so durability, the store, and late-game income
-all moved the same balance, and the team never found the right one. Gem Garden splits
-lives from coins. On the simulator's players, tying lives to coins earned
-more and kept fewer players, and its retention swung with every price
-change. Paying coins for grinding didn't change revenue here, and it cost retention, because the players who needed coins lost many of their replays. Gem Garden's own coins pile up, because first wins pay
-faster than refills drain. The out-of-moves offer is the sink that soaks
-them up, and it turns near misses into revenue. Every one of these predictions rests on how the simulated players buy, which only a test in the game can confirm. The methods don't rest on it. Tracking sources and sinks, testing a price before it ships, and reading retention beside revenue work in any economy, whatever its players turn out to do.
+What I learned from *Ascend* is that it's hard to balance an economy when everything depends on one currency. Durability, the store, and late-game income all changed the same balance, and the team never found the right one. Gem Garden splits lives from coins. When we tied them together on the simulator's players, the game earned more and kept fewer players, and its retention changed with every price. Paying coins for grinding didn't change revenue here, and it cost retention, because the players who needed coins lost many of their replays.
 
-That ends Part IV, which tuned the game's difficulty, levels, and economy
-with data. Part V turns to the players who pay.
+We also found that Gem Garden's players accumulate coins, because first wins pay faster than refills drain. The out-of-moves offer is a sink that brings these balances down, and it turns near misses into revenue. Every one of these predictions depends on how the simulated players buy, and you'd need to test them in the game to confirm them. However, you can use the same methods for any economy, which are tracking sources and sinks, testing a price before it ships, and looking at retention alongside revenue.
+
+This completes Part IV, where we used data to tune the game's difficulty, levels, and economy. In Part V, we'll focus on the players who pay.
 
 [^c24-ascend]: Wikipedia, "Ascend: Hand of Kul." <!-- https://en.wikipedia.org/wiki/Ascend:_Hand_of_Kul ; Xbox Live Arcade Sept 25, 2013; beta; never saw full release; delisted Aug 18, 2014; servers closed Nov 18, 2014 -->
 [^c24-asylum]: Matt Gander, "Ascend: Hand of Kul – Review," Games Asylum, 2013. <!-- https://www.gamesasylum.com/2013/10/08/ascend-hand-of-kul-review/ -->

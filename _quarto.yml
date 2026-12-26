@@ -89,10 +89,12 @@ book:
 lang: en
 
 # Wraps standalone display equations in a shaded box (gray in print,
-# tinted in the web edition), and lets long inline code break in print.
+# tinted in the web edition), lets long inline code break in print, and
+# keeps the last two words of a paragraph on one line in print.
 filters:
   - filters/formula-box.lua
   - filters/code-breaks.lua
+  - filters/no-runts.lua
 
 format:
   # --- Free web edition (GitHub Pages) ---------------------------------

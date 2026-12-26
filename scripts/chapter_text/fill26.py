@@ -92,7 +92,7 @@ v["tbl_offline"] = table(
     ["l", "r", "r", "r", "r", "r"], rows)
 best_off = max(names, key=lambda kn: O[kn[0]]["at_4"])
 v["offline_sentence"] = (
-    f"By the usual measure, the three are close. {best_off[1]} found {pc(O[best_off[0]]['at_4'])} of the held-out "
+    f"Based on this measure, the three are close. {best_off[1]} found {pc(O[best_off[0]]['at_4'])} of the held-out "
     f"purchases in its top 4, top sellers {pc(O['top']['at_4'])}, and the two-tower model "
     f"{pc(O['tower']['at_4'])}, which put it last.")
 check(O["tower"]["at_4"] < O["top"]["at_4"], "offline, the two-tower model trails top sellers")
@@ -100,7 +100,7 @@ v["exposure_sentence"] = (
     f"For the eight logged weeks, the store filled the \"For you\" slots with top sellers, and "
     f"{pc(T['slot_share'])} of purchases came from those slots.")
 v["pages_sentence"] = (
-    f"Counting only purchases players found on theme pages, the two-tower model put "
+    f"If we only count purchases that players found on theme pages, the two-tower model put "
     f"{pc(P['tower']['at_4'])} in its top 4 and collaborative filtering {pc(P['cf']['at_4'])}. Top sellers put "
     f"{pc(P['top']['at_4'])} there, because a theme page never repeated what the slots already showed.")
 check(P["tower"]["at_4"] > P["cf"]["at_4"] > P["top"]["at_4"], "pages recall orders tower > cf > top")
@@ -128,7 +128,7 @@ v["tbl_online"] = table(
     ["l", "r", "r", "r", "r", "r", "r", "r"], rows)
 tr, tw, cf, top = ON["tower_rank"], ON["tower"], ON["cf"], ON["top"]
 v["online_sentence"] = (
-    f"Live, the order reversed. Top sellers added {dusd(top['inc_revenue_per_visitor'])} a visiting player over "
+    f"In the live test, the order is reversed. Top sellers added {dusd(top['inc_revenue_per_visitor'])} a visiting player over "
     f"four weeks, collaborative filtering {dusd(cf['inc_revenue_per_visitor'])}, the two-tower model "
     f"{dusd(tw['inc_revenue_per_visitor'])}, and the two-tower model with ranking "
     f"{dusd(tr['inc_revenue_per_visitor'])}. With ranking, the two-tower model added "
@@ -140,7 +140,7 @@ check(tr["inc_revenue_per_visitor"] >= tw["inc_revenue_per_visitor"] > cf["inc_r
       > top["inc_revenue_per_visitor"] > 0, "live order: ranked >= tower > cf > top > 0")
 v["anyway_sentence"] = (
     f"Top sellers also sold the most to players who would have bought anyway. Of its slot purchases, "
-    f"{pc(top['slot_bought_anyway'] / top['slot_purchases'])} were decorations the same "
+    f"{pc(top['slot_bought_anyway'] / top['slot_purchases'])} were decorations that the same "
     "player bought in the store without slots, against "
     f"{pc(tr['slot_bought_anyway'] / tr['slot_purchases'])} for the ranked two-tower model.")
 check(top["slot_bought_anyway"] / top["slot_purchases"] > tr["slot_bought_anyway"] / tr["slot_purchases"],

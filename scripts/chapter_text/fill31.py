@@ -50,13 +50,13 @@ rows = [
 v = {"installs": f"{R['installs']:,}", "reward_day": str(D["first_day"]), "try_minutes": try_min,
      "trace_rows": "\n".join(f"| {a} | {b} | {c} |" for a, b, c in rows)}
 v["trace_sentence"] = (
-    f"Level ends run the whole way. The simulator and the game server's collector both log them, and "
+    f"Level ends make it through every step. The simulator and the game server's collector both log them, and "
     f"all {L['bronze_rows']:,} reach silver. Four gold tables are built from them, including "
-    f"`player_days`, which all {R['metrics_total']} of Chapter 9's metrics read. The daily reward stops "
-    f"halfway. Its contract exists, the simulator logs it, and all {D['bronze_rows']:,} claims reach "
-    "silver, but no gold table reads them. No metric, dashboard, or alert can see how many players "
-    "claim the reward. Chapter 16's features read the event straight from bronze, outside the pipeline "
-    "whose lineage Chapter 10 drew, so the churn model can see the reward while no report can.")
+    f"`player_days`, which all {R['metrics_total']} of the metrics in @sec-core-metrics-and-the-dashboard read. The daily reward stops "
+    f"partway. Its contract exists, the simulator logs it, and all {D['bronze_rows']:,} claims reach "
+    "silver, but no gold table reads them. This means that no metric, dashboard, or alert can see how many players "
+    "claim the reward. The features in @sec-player-features-at-portfolio-scale read the event straight from bronze, "
+    "outside of the pipeline, so the churn model can see the reward but no report can.")
 check(any(e for e in R["events"]), "trace has events")
 out = re.sub(r"⟪([a-z0-9_]+)⟫", lambda m: v[m.group(1)], t)
 assert "⟪" not in out, re.findall(r"⟪[^⟫]+⟫", out)

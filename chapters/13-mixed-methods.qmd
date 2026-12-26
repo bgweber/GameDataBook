@@ -1,91 +1,30 @@
 # Mixed Methods {#sec-mixed-methods}
 
-<!-- Sourcing for this draft: the Ryse story is Ben's (Dec 18): Crytek's
-launch deadline, user research feedback alone not enough, Microsoft test
-engineers helping get the telemetry hooks in, the heatmap that got the
-spike fixed. Release facts from public sources (Crytek developer,
-Microsoft Studios publisher, Xbox One launch on November 22, 2013, an
-Xbox One launch title from May 2013). The console versus mobile shift and
-the Twitch science team are from Ben's experience, as is attending the
-2015 Gaming Analytics Summit (Ben, Dec 15). Hopson's book is described
-from its publisher's summary and published reviews and interviews (AIPT,
-Deconstructor of Fun, The Information Society); Ben can add specifics from
-the book. The Halo 3 sniper rifle story (Ben, Dec 19: "go all in on the halo
-sniper rifle tuning") is from the GDC Vault overview, David Sirlin's
-write-up of the talk, and Alexx Kay's session notes. The survey and
-the drop-off analysis come from code/ch13/research.py on simulated
-players (out/ch13/research.json); the survey's answers and who responds
-are assumptions stated in the script and the text. The segment profile is
-still stand-in data from scripts/figures/ch13_figures.py. -->
+Telemetry and user research are often handled by separate teams, but you can learn more about a game by using them together. In this chapter, we'll cover what telemetry can't tell you, the research toolkit, and an example where a heatmap convinced a team that hadn't been convinced by a written report. We'll then apply both approaches to Gem Garden, correct a survey for the players who choose to answer it, and look at segments built from both kinds of evidence.
 
-This chapter puts telemetry and user research side by side. It covers what telemetry can't tell you, the research toolkit, and how a heatmap can move a team that a written report can't. Then it runs the loop between research and analytics on Gem Garden, corrects a survey for the players who choose to answer it, and looks at segments built from both kinds of evidence.
+In the months before the Xbox One launched, I worked with the user research team at Microsoft Studios on *Ryse: Son of Rome*, which Crytek was finishing as a launch title. Our playtests found a difficulty spike, and the researchers reported it, but the report wasn't enough to get a change from a team that was racing a launch date. We then made a map of where players died, using telemetry that we had rushed into the build, and this was enough. I'll go into more detail later in this chapter, because it's the clearest case that I've seen of research and data working together.
 
-In the months before the Xbox One launched, I worked with the user
-research team at Microsoft Studios on *Ryse: Son of Rome*, which Crytek
-was finishing as a launch title. Our playtests found a difficulty spike,
-and the researchers reported it. The report didn't move a team racing a
-launch date. A map of where players died, from telemetry we had rushed
-into the build, did. The research found the problem, and the data made it
-impossible to ignore. I tell the full story later in this chapter, because
-it's the clearest case I've seen of the two working together.
+I also found that this wasn't a common topic in the field. In 2015, I went to the Gaming Analytics Summit, the main industry meeting for game analytics leads at the time. There were many talks on big data and A/B testing, but not many on why players behave as they do. Jonathan Knopf, a user researcher who was also there, noticed the same thing in his recap of the summit. The talks that he singled out were the ones that put analytics, user research, and design in the same room.[^c13-jonathan-knopf]
 
-It's also a case the field mostly didn't talk about. In 2015, I went to the
-Gaming Analytics Summit, the main industry meeting for game analytics
-leads at the time. The talks were heavy on big data and
-A/B testing and light on why players behave as they do. Jonathan Knopf, a
-user researcher who was also there, noticed the same thing in his recap of
-the summit. The talks he singled out were the ones that put analytics, user
-research, and design in the same room.[^c13-jonathan-knopf]
-
-Telemetry tells you what players did,
-at a scale no lab can match. It can't tell you what they were trying to do,
-what they understood, or how they felt about it. Those questions belong to
-user research: playtests, interviews, and surveys. The two fields grew up
-separately, often in separate teams, but they answer different halves of
-the same question, and a game needs both.
+Telemetry tells you what players did, at a scale that no lab can match. However, it can't tell you what they were trying to do, what they understood, or how they felt about it. These are the types of questions that user research answers, using playtests, interviews, and surveys. The two fields grew up separately, often in separate teams, but a game needs both of them.
 
 ## What Telemetry Can't Tell You
 
-Telemetry records behavior. It can show that 40% of players quit during
-level 12, that they used a booster on their third attempt, or that they
-never opened the store. Telemetry can't show why they did it. A player who quits might be
-stuck, bored, confused by a mechanic, interrupted by a phone call, or
-simply done for the day, and each of those calls for a different fix.
+Telemetry records behavior. It can show that 40% of players quit during level 12, that they used a booster on their third attempt, or that they never opened the store. What it can't show is why they did it. A player who quits might be stuck, bored, confused by a mechanic, interrupted by a phone call, or done for the day, and each of these calls for a different fix.
 
-Numbers can also mislead without context. In a talk on *Hearthstone* and
-*Overwatch*, a Blizzard analyst showed how a game's rules and its players'
-goals can turn a straightforward-looking metric into the wrong
-conclusion.[^c13-aleksandar-mirkovic] A card that appears in many winning
-decks may not be strong. It may just be cheap, so it shows up everywhere. A
-hero with a low win rate may be one that players pick when they're already
-losing. The analyst has to know the game to read the data.
+Numbers can also be misleading without context. In a talk on *Hearthstone* and *Overwatch*, a Blizzard analyst showed how a game's rules and its players' goals can turn a straightforward-looking metric into the wrong conclusion.[^c13-aleksandar-mirkovic] For example, a card that appears in many winning decks may not be strong, and may show up everywhere because it's cheap. A hero with a low win rate may be one that players pick when they're already losing. You need to know the game in order to interpret this type of data.
 
-Asking players directly has limits too. What players say and what they do
-often differ, and people are poor at reporting the reasons for their own
-behavior. John Hopson, who led research on *Halo*, *Destiny*, and *World of
-Warcraft*, makes the point that asking players whether a game is fun isn't
-very useful.[^c13-john-hopson] They'll answer, but the answer doesn't tell
-a designer what to change.
+There are also limits to asking players directly. What players say and what they do are often different, and people aren't good at reporting the reasons for their own behavior. John Hopson, who led research on *Halo*, *Destiny*, and *World of Warcraft*, makes the point that asking players whether a game is fun isn't very useful.[^c13-john-hopson] They'll give you an answer, but it doesn't tell a designer what to change.
 
-Neither telemetry nor what players say is enough alone. Telemetry has scale and honesty about
-behavior, and research has the why. Mixed methods means using them
-together, on purpose.
+Because of these limits, it's best to use the two together, which is called mixed methods. Telemetry provides scale and an accurate record of behavior, and research provides the reasons.
 
 ## The Research Toolkit
 
-Research methods fall along two lines (@fig-research-methods-map). The
-first is what they measure: what players do, which is behavioral, or what
-they say, which is attitudinal. The second is how they measure it:
-qualitatively, with a few players observed closely to learn why and how to
-fix a problem, or quantitatively, with many players counted to learn how
-many and how much.[^c13-christian-rohrer]
+Research methods can be described along two dimensions (@fig-research-methods-map). The first is what they measure, which is either what players do, called behavioral, or what they say, called attitudinal. The second is how they measure it. Qualitative methods observe a few players closely to learn why and how to fix a problem, while quantitative methods count many players to learn how many and how much.[^c13-christian-rohrer]
 
 ![Where common games research methods sit, by what they measure (behavior or attitudes) and how (qualitative or quantitative). Data science's usual tools cluster in one corner. Adapted from the Nielsen Norman Group's landscape of user research methods.](../assets/research-methods-map.png){#fig-research-methods-map fig-alt="Scatter of eleven research methods on two axes. The horizontal axis runs from qualitative (why, and how to fix it) on the left to quantitative (how many, how much) on the right. The vertical axis runs from attitudinal (what players say) at the bottom to behavioral (what players do) at the top. In the behavioral and quantitative corner, marked as data science's usual tools, are telemetry and dashboards and A/B tests, with lab playtests with telemetry near the center. The other methods, marked as user research's usual tools, are playtests with observation and think-aloud sessions on the behavioral and qualitative side, eye tracking and biometrics in the middle at the top, interviews, focus groups, and diary studies on the attitudinal and qualitative side, and in-game surveys and reviews and support tickets on the attitudinal and quantitative side."}
 
-Data science lives in one corner of that map: telemetry, dashboards, and
-experiments, which are behavioral and quantitative. User research covers
-the rest. None of its methods replaces telemetry, and each answers a
-different question:
+Data science mostly uses methods from one corner of this map, which are telemetry, dashboards, and experiments. These are behavioral and quantitative, and user research covers the rest. None of the methods below replace telemetry, and each one answers a different type of question:
 
 - **Playtests** put players in front of the game, usually in a lab, while
   researchers watch. They show where players get stuck, what they miss, and
@@ -105,52 +44,19 @@ different question:
 
 ## Show, Don't Tell
 
-*Ryse: Son of Rome* was developed by Crytek and published by Microsoft
-Studios, and it shipped with the Xbox One on November 22,
-2013.[^c13-ryse] It had become an Xbox One launch title only that May,
-after starting life as an Xbox 360 game.[^c13-ryse-history] A launch title
-has one date it can't miss, the day the console goes on sale, and Crytek
-had the rightful goal of finishing the game by then. I was an analyst with
-the user research team at Microsoft Studios, and our playtests were how
-Microsoft learned what players would make of the game before it shipped.
+*Ryse: Son of Rome* was developed by Crytek and published by Microsoft Studios, and it shipped with the Xbox One on November 22, 2013.[^c13-ryse] It had become an Xbox One launch title only that May, after starting life as an Xbox 360 game.[^c13-ryse-history] The date for a launch title is set by the day that the console goes on sale, and Crytek was right to be focused on finishing the game by then. I was an analyst with the user research team at Microsoft Studios, and our playtests were how Microsoft learned what players would think of the game before it shipped.
 
-In those playtests, players hit a difficulty spike on one level. They were
-struggling, and they were frustrated. Our user researcher reported it, but
-with the deadline close, a written finding from a lab session wasn't
-enough on its own to get the team to react. Every change late in a project
-costs time and risk, and a report that players found a level hard is easy
-to weigh against everything else that has to ship.
+In these playtests, players hit a difficulty spike on one level. They were struggling, and they were frustrated. Our user researcher reported it, but with the deadline close, a written finding from a lab session wasn't enough to get the team to react. Every change that you make late in a project costs time and adds risk, and there were many other tasks competing with a report that players found a level hard.
 
-So we needed evidence that was harder to set aside, and that meant telemetry, which the build barely had. With Crytek
-focused on finishing the game, Microsoft's test engineers helped move
-things along and got the telemetry hooks into the build in time, including
-where each player died. In the playtests that followed, we
-drew those deaths on a map of each level, and the spike was concentrated
-in one encounter. @fig-death-heatmap shows the idea, on an illustrative
-level rather than the real one. Once the map was in the researcher's
-report, the team saw the problem at once and took precious time before
-launch to ease the spike.
+We needed stronger evidence, which meant telemetry, and the build had very little of it. With Crytek focused on finishing the game, Microsoft's test engineers helped move things along and got the telemetry hooks into the build in time, including where each player died. In the playtests that followed, we drew these deaths on a map of each level, and found that the spike was concentrated in one encounter. @fig-death-heatmap shows the idea, using an illustrative level instead of the real one. Once the map was in the researcher's report, the team saw the problem right away and took precious time before launch to ease the spike.
 
 ![The kind of heatmap that made a difficulty spike impossible to miss: player deaths on one level, concentrated in a single encounter. Illustrative layout and data, not from *Ryse*.](../assets/death-heatmap.png){#fig-death-heatmap fig-alt="Top-down map of a level with three rooms of the same size from left to right, Start, Courtyard, and Arena encounter, joined by corridors and followed by a small Exit room. A heatmap of player deaths is drawn over the floor. A few faint deaths are scattered through the start room, the courtyard, and the corridors. Three tight, dark clusters sit together in the upper right of the arena, which is labeled as holding 90 percent of all deaths."}
 
-Three lessons came out of it. First, showing beats telling. The
-researcher's report was right the first time, but a sentence about
-frustration is easy to discount under a deadline, and a map with all the
-red in one room is not. Hopson's book has a whole theme on this, on how to
-give feedback to designers that they'll actually listen
-to.[^c13-hopson-feedback] Second, instrument the game early. We got the
-heatmap only because engineers who weren't on the game's team made time
-to add the hooks, and the evidence is cheapest when it's already there
-when a team needs convincing. Third, the developer's priorities were
-right. Crytek's job was to ship a finished game on launch day, and the
-research team's job was to make the case for a change strongly enough to
-be worth the time it cost. Behavioral data from the lab, which players'
-own accounts can't match, is what made that case.
+There are three things that I learned from this project. The first is that it's better to show a problem than to describe it. The researcher's report was right the first time, but it's easy to discount a sentence about frustration when you're under a deadline, and much harder to discount a map with all of the red in one room. Hopson's book has a whole theme on how to give feedback to designers that they'll actually listen to.[^c13-hopson-feedback] The second is to instrument the game early. We only got the heatmap because engineers who weren't on the game's team made time to add the hooks. The third is that the developer had the right priorities. Crytek's job was to ship a finished game on launch day, and our job on the research team was to show that a change was worth the time that it would cost. Behavioral data from the lab allowed us to do this in a way that players' own accounts couldn't.
 
 ## Triangulation
 
-The *Ryse* story follows a pattern worth making explicit. Each method does
-the part it's good at:
+What we did on *Ryse* follows a general pattern, where you use each method for the part that it's good at:
 
 1. **Telemetry finds where, and how big.** It shows which level, which
    encounter, and how many players, across everyone who plays.
@@ -160,30 +66,13 @@ the part it's good at:
 4. **An experiment confirms it.** An A/B test (@sec-experiments) measures
    whether the fix helped, on the same metric that found the problem.
 
-Gem Garden's level 12 follows the same loop, from the question about attempts to the test of three more moves. The data shows that
-level 12 takes far more attempts than the levels around it. A few playtests
-would show whether players fail because the goal is unclear, because a blocker is too strong, or because the board gives them too few matches. Each
-of those leads to a different fix. Adding two moves is only the right one
-if the problem is moves. @sec-experiments runs that kind of test on Gem
-Garden's level 12, with three more moves, and measures it where the
-problem showed up, in attempts on the level.
+We can apply the same steps to Gem Garden's level 12. The data shows that level 12 takes far more attempts than the levels around it. A few playtests would show whether players fail because the goal is unclear, because a blocker is too strong, or because the board gives them too few matches. Each of these leads to a different fix, and adding two moves is only the right one if the problem is the number of moves. In @sec-experiments, we'll run this kind of test on level 12, with three more moves, and measure it using attempts on the level, which is where the problem showed up.
 
-The loop also runs the other way. Research often finds a problem first, in
-a playtest of five people, and telemetry then measures how common it is
-across a million. The loop works equally well in either direction. What matters is that each kind
-of evidence is checked against the other.
+You can also start from the other direction. Research often finds a problem first, in a playtest of five people, and telemetry then measures how common it is across a million. Either order works, as long as you check each kind of evidence against the other.
 
 ### Triangulation on Gem Garden
 
-Gem Garden can run the loop with an answer key. Telemetry gives the where.
-For every level, it counts the players who reached the level and quit on
-it, and @tbl-mm-dropoff lists the levels with the biggest drop-offs among
-the 100,000 simulated installs, and three later ones for contrast. A team
-reading only telemetry would start at the top. Levels 3 and 4 lose about
-one player in ten who reaches them, and level 4 is hard, with a win rate of
-52%.
-The why is what interviews or an exit survey would tell us, and here the
-simulator tells it exactly, because it knows why each player quit.
+With Gem Garden, we can go through these steps and then check the answer. Telemetry tells us where players quit. For every level, it counts the players who reached the level and quit on it, and @tbl-mm-dropoff lists the levels with the biggest drop-offs among the 100,000 simulated installs, along with three later ones for contrast. A team that only had telemetry would start at the top of this table. Levels 3 and 4 lose about one player in ten who reaches them, and level 4 is hard, with a win rate of 52%. A real team would need interviews or an exit survey to find out why, but the simulator knows why each player quit.
 
 | Level | Quit there | Win rate | Last attempt lost | Frustrated | Bored | No game reason |
 |---|---|---|---|---|---|---|
@@ -197,264 +86,92 @@ simulator tells it exactly, because it knows why each player quit.
 
 : Where Gem Garden's players quit and why. The first four columns are telemetry: the share of players who reached each level and quit there, its win rate, and how often the quitter's last attempt was a loss. The last three are the truth, the reasons the simulator recorded, standing in for what interviews would find. Simulated data, 100,000 installs. {#tbl-mm-dropoff}
 
-The biggest drop-offs aren't about the levels. Of the players who quit on
-levels 1 to 4, 89% to 96% left for no reason the game caused. In the
-simulator, that's the background chance of leaving after any session,
-highest in a player's first one, so they would have left wherever they
-were. Level 4 isn't
-the problem it looks like. The levels where the game itself drives players
-away are later ones with smaller drop-offs: 31% of quitters on level 10,
-45% on level 30, and 66% on level 49 quit from frustration.
+It turns out that the biggest drop-offs aren't caused by the levels. Of the players who quit on levels 1 to 4, 89% to 96% left for no reason that the game caused. In the simulator, this is the background chance of leaving after any session, which is highest in a player's first one, so they would have left wherever they were. The levels where the game itself drives players away are later ones with smaller drop-offs, where 31% of quitters on level 10, 45% on level 30, and 66% on level 49 quit from frustration.
 
-Telemetry had a clue, once someone knew what to look for. A frustrated
-quitter almost always quits after a loss, 93% of the time in the
-simulation, while a player with no game reason quits after a loss about
-as often as anyone loses, 37%. On level 49, 83% of quitters had just
-lost, far more than the level's loss rate of 65%. On level 1, 48% had,
-close to its loss rate. The research didn't replace the telemetry. It
-said which telemetry to look at the next time a level loses players.
+There was a clue to this in the telemetry, but you'd need to know what to look for. A frustrated quitter almost always quits after a loss, 93% of the time in the simulation, while a player with no game reason quits after a loss about as often as anyone loses, 37%. On level 49, 83% of quitters had just lost, far more than the level's loss rate of 65%. On level 1, 48% had, which is close to its loss rate. In this case, the research tells us which telemetry to look at the next time that a level loses players.
 
 ## Research Before Analytics
 
-Mixing telemetry with research has a longer history than game analytics
-itself. At Microsoft Game Studios, the TRUE system (Tracking Real-Time User
-Experience) logged gameplay events in the playtest lab, linked them to
-video of each session, and popped up short questions at moments that
-mattered, so researchers could see what a player did, watch it happen, and
-know how they felt about it.[^c13-kim-gunn] It's the foundation of mixed
-methods in games, and it was built for the *Halo* era. Valve framed designs
-as hypotheses and playtests as experiments, and matched each question to
-the method that could answer it, from statistics to surveys to
-physiology.[^c13-mike-ambinder] Since 2010, the games user research
-community has met at the #gamesUR summit, where combining analytics with
-research has been a recurring theme. I presented work there with Michael
-John of EA on mining *Madden* telemetry.[^c13-madden]
+Games were combining telemetry with research before game analytics was a field. At Microsoft Game Studios, the TRUE system (Tracking Real-Time User Experience) logged gameplay events in the playtest lab, linked them to video of each session, and popped up short questions at key moments. This allowed researchers to see what a player did, watch it happen, and know how they felt about it.[^c13-kim-gunn] It was built for the *Halo* era, and many of the methods in this chapter can be traced back to it. Valve framed designs as hypotheses and playtests as experiments, and matched each question to the method that could answer it, from statistics to surveys to physiology.[^c13-mike-ambinder] Since 2010, the games user research community has met at the #gamesUR summit, where combining analytics with research has been a recurring theme. I presented work there with Michael John of EA on mining *Madden* telemetry.[^c13-madden]
 
-Hopson's book is the best account of how this research works inside a
-studio. One of its points is that user research isn't itself science. It
-uses findings from psychology the way a therapist does, without running
-experiments on the patient.[^c13-aipt-review] He describes the craft as
-knowing when to be scientific and when to be
-"science-ish."[^c13-deconstructor-of] A quick, rough answer in time for a
-decision is often worth more than a rigorous one after it. He also argues
-that realism is a useful default for lab sessions. In testing the Xbox
-karaoke game *Lips*, researchers found that one part of the real karaoke
-experience couldn't be left out of the lab: alcohol.[^c13-joshua-d]
+Hopson's book is the best account that I've found of how this research works inside a studio. One of its points is that user research isn't itself science. It uses findings from psychology the way that a therapist does, without running experiments on the patient.[^c13-aipt-review] He describes the craft as knowing when to be scientific and when to be "science-ish."[^c13-deconstructor-of] For example, a quick, rough answer in time for a decision is often more useful than a rigorous one that arrives after it. He also argues that realism is a useful default for lab sessions. In testing the Xbox karaoke game *Lips*, researchers found that one part of the real karaoke experience couldn't be left out of the lab, which was alcohol.[^c13-joshua-d]
 
 ## Keeping Humans in the Loop
 
-This book leans hard on data. It builds a simulator so every method can be
-checked against the truth, and it tunes difficulty with bots. The best
-account I know of what that leaves out is an hour-long GDC talk about one
-number.
+Most of this book is about using data. We built a simulator so that we can check every method against the truth, and in Part IV we'll tune difficulty with bots. There are limits to this approach, and the best example that I know of is an hour-long GDC talk about changing one number.
 
-*Halo 3*'s multiplayer is balanced across more than 1,000 objects, more
-than 40 of them unique weapons. The sniper rifle alone has more than 200
-fields, and one of them sets the minimum time between shots. For *Halo 3*,
-Bungie changed it from 0.5 seconds to 0.7, less than a hundred-thousandth
-of the game's data. Jaime Griesemer, who balanced the multiplayer, spent
-a whole GDC talk in 2010 explaining why.[^c13-jaime-griesemer]
+*Halo 3*'s multiplayer is balanced across more than 1,000 objects, more than 40 of them unique weapons. The sniper rifle alone has more than 200 fields, and one of them sets the minimum time between shots. For *Halo 3*, Bungie changed it from 0.5 seconds to 0.7, less than a hundred-thousandth of the game's data. Jaime Griesemer, who balanced the multiplayer, gave a whole GDC talk in 2010 explaining why.[^c13-jaime-griesemer]
 
-The sniper rifle has a clear role. It's the best weapon at long range, a
-headshot kills in one hit, and it has a zoom so the player feels like a
-sniper. In playtests, Griesemer watched the testers he called Optimizers,
-players who always pick whatever wins, take the sniper rifle into close
-fights. They skipped the scope and fired body shots while jumping around,
-and with only half a second between shots, a target had little chance to
-get away.[^c13-sirlin] Counters didn't work either, because the rifle
-killed too fast for anyone to reach cover. The weapon was winning outside
-its role.[^c13-griesemer-notes]
+The sniper rifle has a clear role. It's the best weapon at long range, a headshot kills in one hit, and it has a zoom so that the player feels like a sniper. In playtests, Griesemer watched the testers that he called Optimizers, players who always pick whatever wins, take the sniper rifle into close fights. They skipped the scope and fired body shots while jumping around, and with only half a second between shots, a target had little chance to get away.[^c13-sirlin] Counters didn't work either, because the rifle killed too fast for anyone to reach cover. The weapon was winning outside of its role.[^c13-griesemer-notes]
 
-The obvious fixes failed for reasons a metric wouldn't show. Range and
-lethality were what made it a sniper rifle, so weakening them was off the
-table. A smaller magazine or less ammunition would lower the weapon's
-damage over time, but the player on the receiving end would feel it
-exactly the same, and fixing an average that nobody perceives fixes
-nothing. Many options balanced on paper but didn't feel like a sniper
-rifle should feel. The one that did was the time between shots. At 0.7
-seconds, the rhythm of firing while zoomed in at range felt more like
-sniping, and spraying shots at close range stopped working. It was also a
-change big enough to notice. Griesemer's rule was never to change a value
-by less than 10%, because smaller changes get lost in the
-noise.[^c13-kay2]
+The obvious fixes didn't work, for reasons that you wouldn't see in a metric. Range and lethality are what make it a sniper rifle, so he couldn't weaken those. A smaller magazine or less ammunition would lower the weapon's damage over time, but it would feel exactly the same to the player being shot at. Many options balanced on paper but didn't feel right for a sniper rifle. The one that did was the time between shots. At 0.7 seconds, the rhythm of firing while zoomed in at range felt more like sniping, and spraying shots at close range stopped working. It was also a big enough change for players to notice. Griesemer's rule was never to change a value by less than 10%, because smaller changes get lost in the noise.[^c13-kay2]
 
-He judged it the way he judged everything, by watching people play. He
-used different kinds of playtesters for different jobs: Optimizers to
-expose what was broken, players who stuck to one style however weak it
-was, and competitive players. He didn't tell testers what had changed. He
-watched how badly players died and whether fights were close, and he took
-a mix of strategies among the testers as a sign of good balance. Sirlin,
-writing up the talk, summed up the approach as balance by intuition and
-playtesting, not by mathematical modeling.[^c13-sirlin2]
+He evaluated the change by watching people play. He used different kinds of playtesters for different jobs, including Optimizers to expose what was broken, players who stuck to one style however weak it was, and competitive players. He didn't tell testers what had changed. He watched how badly players died and whether fights were close, and he took a mix of strategies among the testers as a sign of good balance. Sirlin, writing up the talk, summed up the approach as balance by intuition and playtesting, not by mathematical modeling.[^c13-sirlin2]
 
-Data still has a place in that story. A table of kills by weapon and
-distance would have shown the sniper rifle winning close fights, the way a
-heatmap showed the spike in *Ryse*, and a test could have measured whether
-the change moved it. Measuring a problem, showing it, and testing the fix is the loop this chapter describes. But
-the question that mattered, whether the rifle felt like a sniper rifle,
-was answered by experienced designers with the controller in their hands.
-Griesemer's 10% rule is a design rule with a statistical reason, the same
-one @sec-experiments finds in Gem Garden's level 12 test. A change too
-small to see is too small for players to feel and too small for a test to
-measure. The case for mixed methods isn't only that research adds the
-why. It's that some of the most important judgments in a game are human
-ones, and the data's job is to inform them, not replace them.
+There are places where data would have helped here. A table of kills by weapon and distance would have shown the sniper rifle winning close fights, the same way that the heatmap showed the spike in *Ryse*, and a test could have measured whether the change fixed this. However, the main question was whether the rifle felt like a sniper rifle, and it took experienced designers with the controller in their hands to answer this. Griesemer's 10% rule also has a statistical reason behind it, which we'll run into with Gem Garden's level 12 test in @sec-experiments. If a change is too small for players to feel, it's usually too small for a test to measure. Some of the most important decisions in a game depend on human judgment, and in these cases I think that the role of data is to inform the people who are making the decision.
 
 ## Surveys and the People Who Answer Them
 
-Surveys are the research method closest to data science, and the one where
-data science can help most. An in-game survey can reach thousands of
-players in a day. Its weakness is who answers.
+Surveys are the research method that's closest to data science, and the one where data science can help the most. An in-game survey can reach thousands of players in a day, but the players who answer aren't a random sample.
 
-Gem Garden's simulated players take a two-question survey on day 7 after
-install, if they play that day: how much they're enjoying the game, from 1
-to 5, and whether the levels are too hard, about right, or too easy. The
-answers are assumptions, and the simulator makes them from the same hidden
-state that decides who quits. A player's enjoyment falls with their
-frustration and their boredom, each measured against that player's own
-limit, and their difficulty answer says which of the two is larger, with
-15% answering at random. Who answers is an assumption too. Players who
-played more days see the survey more often, the survey opens after a win
-so players who win more see it more, and happier players are more willing
-to answer. Of the 19,862 players shown the survey, 15% answered.
+To show this, Gem Garden's simulated players take a two-question survey on day 7 after install, if they play that day. It asks how much they're enjoying the game, from 1 to 5, and whether the levels are too hard, about right, or too easy. The answers are assumptions, and the simulator makes them from the same hidden state that decides who quits. A player's enjoyment falls with their frustration and their boredom, each measured against that player's own limit, and their difficulty answer says which of the two is larger, with 15% answering at random. We also made assumptions about who answers. Players who played more days see the survey more often, players who win more see it more because it opens after a win, and happier players are more willing to answer. Of the 19,862 players shown the survey, 15% answered.
 
-@fig-survey-bias shows the result. Players who played on all seven days of
-their first week answered at 28%, and players who played on one day at 4%.
-The survey's raw results are wrong in two different ways. It says 29% of
-players find the levels too hard, when the truth is 38%, because
-struggling players win less and see the survey less. And it says the
-average enjoyment is 3.60, when the truth is 3.38, because happier players
-answer more.
+@fig-survey-bias shows the result. Players who played on all seven days of their first week answered at 28%, and players who played on one day at 4%. There are two problems with the survey's raw results. The first is that it says 29% of players find the levels too hard, when the truth is 38%, because struggling players win less and see the survey less. The second is that it says the average enjoyment is 3.60, when the truth is 3.38, because happier players answer more.
 
 ![Gem Garden's day-7 survey, on simulated players. 1, the share who answered, by days played in the first week. 2 and 3, two results among everyone shown the survey (the truth), among those who answered, weighted by a model of who answers, and with a doubly robust estimate.](../assets/survey-bias.png){#fig-survey-bias fig-alt="Three panels stacked. Panel 1, a bar chart of the percentage who answered by days played in the first week, from 1 to 7: 4, 5, 8, 10, 15, 21, and 28 percent. Panel 2, the average enjoyment rating: truth 3.38, survey answers 3.60, weighted by telemetry 3.61, doubly robust 3.61. Panel 3, the share saying the levels are too hard: truth 37.9 percent, survey answers 29.0 percent, weighted by telemetry 38.1 percent, doubly robust 37.9 percent. A note reads simulated data, 100,000 installs, 19,862 shown the survey."}
 
-Telemetry fixes part of this, because the game knows something about every
-player, not only the ones who answered. The correction has two steps:
+We can fix part of this with telemetry, because the game knows something about every player, including the ones who didn't answer. The correction has two steps:
 
 1. **Model who answers.** Fit a model that predicts whether a player
    responds from what the game knows about them: days played, win rate,
    levels cleared, purchases, and everything else from their first week.
-2. **Weight the answers.** Weight each response by one over its predicted
-   probability of responding. A player who was unlikely to answer, but did,
-   stands in for many who didn't.
+2. **Weight the answers.** Weight each response by one over its predicted probability of responding. If a player was unlikely to answer but did, then their response gets a large weight, because it represents many players who didn't.
 
-This is inverse probability weighting. It moves the share saying "too
-hard" from 29.0% to 38.1%, against a truth of 37.9%, because the reason
-those players were missing, their low win rate, is in the telemetry. It
-does nothing for the enjoyment rating, 3.61 against a truth of 3.38,
-because the reason those players were missing is their enjoyment itself,
-which no telemetry records. A doubly robust estimate, which adds a model
-of the answer to the weights, lands in the same places, 37.9% and 3.61.
-The correction fixes the bias telemetry can see, and only that. Knowing
-which kind of bias a question has is part of designing the survey.
+Both steps only take a few lines. This is the main part of `estimates()` in `code/ch13/research.py`, where `X` has the first-week features and `a` marks the players who answered:
 
-Linking survey answers to telemetry has a second payoff. Once an answer is
-tied to a player, it can be compared with what that player did. Players who
-said the levels were too hard had won 63% of their first-week attempts,
-and players who said too easy had won 78%, so the answers match the
-behavior. Two weeks later, 17% of the "too hard" players had quit from
-frustration, against 5% of the "too easy" ones, and 29% of the "too easy"
-players had quit from boredom, against 9%. The enjoyment rating predicted
-much less. Players who answered 5 were only somewhat less likely to quit
-in the next two weeks than players who answered 2, 54% against 66%,
-because one number blends two opposite complaints. A question that asks
-which way a game is wrong is worth more than one that asks how much the
-player likes it.
+```python
+resp = make_pipeline(StandardScaler(),
+                     LogisticRegression(max_iter=2000)).fit(X, a)
+pr = resp.predict_proba(X)[:, 1]
+weighted = np.average(y[a], weights=1 / pr[a])
+```
+
+This approach is called inverse probability weighting. It moves the share saying "too hard" from 29.0% to 38.1%, against a truth of 37.9%. This works because the reason that those players were missing, their low win rate, is in the telemetry. It doesn't help with the enjoyment rating, which is 3.61 against a truth of 3.38. In this case, the reason that players were missing is their enjoyment itself, which no telemetry records. A doubly robust estimate, which adds a model of the answer to the weights, gives similar results, 37.9% and 3.61. This means that the correction only fixes bias that's visible in telemetry, and it's useful to think about which kind of bias a question has when designing a survey.
+
+There's another benefit to linking survey answers to telemetry, which is that you can compare a player's answer with what they did. Players who said the levels were too hard had won 63% of their first-week attempts, and players who said too easy had won 78%, so the answers match the behavior. Two weeks later, 17% of the "too hard" players had quit from frustration, against 5% of the "too easy" ones, and 29% of the "too easy" players had quit from boredom, against 9%. The enjoyment rating was much less predictive. Players who answered 5 were only somewhat less likely to quit in the next two weeks than players who answered 2, 54% against 66%, because one number combines two opposite complaints. Based on this, I'd rather ask players what's wrong with a game than how much they like it.
 
 ## Segmentation as a Mixed-Methods Product
 
-Player segments are one of the most common products of a data team, and one
-of the most commonly ignored. A clustering model can split players into
-groups (@sec-segmentation-and-anomaly-detection), but a segment called
-"cluster 3" doesn't help a designer, and a segment nobody believes doesn't
-get used.
+Player segments are one of the most common outputs of a data team, and they often go unused. A clustering model can split players into groups (@sec-segmentation-and-anomaly-detection), but a segment called "cluster 3" doesn't help a designer, and nobody will use a segment that they don't believe in.
 
-Hopson's approach at Blizzard, presented at #gamesUR, built segments for
-*Halo*, *Destiny*, and *Overwatch* from three sources: machine learning on
-telemetry to find the groups, surveys to measure their attitudes and
-motivations, and interviews to understand them well enough to name
-them.[^c13-john-hopson-2] The focus was on making the segments usable by
-design teams: a name, a description, and a few things each group wants,
-grounded in real players. That's what turns a model's output into something
-a team designs for.
+Hopson's approach at Blizzard, presented at #gamesUR, built segments for *Halo*, *Destiny*, and *Overwatch* from three sources. He used machine learning on telemetry to find the groups, surveys to measure their attitudes and motivations, and interviews to understand them well enough to name them.[^c13-john-hopson-2] The focus was on making the segments usable by design teams. Each one had a name, a description, and a few things that the group wants, based on real players, which gives a design team something that they can work with.
 
-@fig-segment-profile shows the kind of profile that comes out of this, on
-stand-in data. The segments are found by clustering telemetry, so every
-player gets one. The motivation columns come from the survey, linked to
-telemetry by player ID, so they only cover players who answered. The names
-come from reading both halves together. A designer can see that
-completionists play many levels and lose often, that competitors spend and
-check the leaderboard, and that almost half of players are relaxed puzzlers
-who sit below average on everything, which is why they're easy to forget.
+@fig-segment-profile shows the kind of profile that comes out of this, using stand-in data. The segments come from clustering telemetry, so every player gets one. The motivation columns come from the survey, linked to telemetry by player ID, so they only cover players who answered. The names come from looking at both of these together. A designer can see that completionists play many levels and lose often, and that competitors spend and check the leaderboard. Almost half of players are relaxed puzzlers who are below average on everything, which makes them easy to overlook.
 
 ![A segment profile: four segments found by clustering telemetry, with each segment's average on telemetry features and on survey motivations, as standard deviations from all players. Stand-in data.](../assets/segment-profile.png){#fig-segment-profile fig-alt="Heatmap with four rows, one per player segment, and eleven columns. Seven columns on the left are telemetry features found by clustering: sessions a day, levels a day, win rate, boosters a level, spend over 30 days, friend invites, and leaderboard views. Four columns on the right are survey motivations: challenge, completion, social, and competition. Cells are colored blue below average and orange above, with values in standard deviations. Relaxed puzzlers, 48 percent of players, are below average on everything. Completionists, 21 percent, play many levels a day and score high on completion, with a low win rate. Social players, 18 percent, are highest on friend invites and the social motivation. Competitors, 12 percent, are highest on spend, boosters, leaderboard views, and the challenge and competition motivations."}
 
-Player archetypes come at segmentation from the other direction. Instead of
-clustering behavior and then asking players about it, they start from why
-people play. Richard Bartle's four player types, drawn from MUD players in
-1996, were the first widely used set.[^c13-richard-bartle] Nick Yee later
-tested motivations with surveys of online game players,[^c13-nick-yee] and
-at Quantic Foundry he and Nicolas Ducheneaut built the Gamer Motivation
-Profile, a short survey that scores players on 12 motivations. They found
-the motivations with factor analysis on survey data from over 140,000
-gamers and grouped them into six pairs and three larger
-clusters.[^c13-nick-yee-2] Their later segment reports place games like
-*Candy Crush Saga* together with *Solitaire* and *The Sims*, a useful
-reminder of who plays match-3 games.
+Player archetypes start from the opposite direction. Instead of clustering behavior and then asking players about it, they start from why people play. Richard Bartle's four player types, drawn from MUD players in 1996, were the first widely used set.[^c13-richard-bartle] Nick Yee later tested motivations with surveys of online game players,[^c13-nick-yee] and at Quantic Foundry he and Nicolas Ducheneaut built the Gamer Motivation Profile, a short survey that scores players on 12 motivations. They found the motivations with factor analysis on survey data from over 140,000 gamers and grouped them into six pairs and three larger clusters.[^c13-nick-yee-2] Their later segment reports place games like *Candy Crush Saga* together with *Solitaire* and *The Sims*, which is a useful reminder of who plays match-3 games.
 
-A motivation model gives a team names and a shared vocabulary for its
-players. It doesn't tell you how big each group is in your game. Quantic
-Foundry's respondents chose to take the survey, like the in-game survey
-respondents earlier in this chapter, so the shares in a published model
-describe the people who answered. To size archetypes in your own game, link
-a short motivation survey to telemetry, reweight the answers as in the
-survey section, and check that each group behaves the way its name says it
-should.
+A motivation model gives a team names and a shared vocabulary for its players, but it doesn't tell you how big each group is in your game. Quantic Foundry's respondents chose to take the survey, so the shares in a published model describe the people who answered, just like our in-game survey. To size archetypes in your own game, link a short motivation survey to telemetry, reweight the answers as we did above, and check that each group behaves the way that its name suggests.
 
 ## Research and Data Teams
 
-How the two disciplines are organized depends on the kind of game.
-On console, user research has been a dedicated function, and at Microsoft
-Studios it was an important one. Console teams had to tune and balance a
-game before launch. Title updates were less common, and there was no soft
-launch in a few small markets to learn from real players first. Lab
-playtests were the main way to find problems while they could still be
-fixed.
+How these two disciplines are organized depends on the kind of game. On console, user research has been a dedicated function, and at Microsoft Studios it was an important one. Console teams had to tune and balance a game before launch, since title updates were less common, and there was no soft launch in a few small markets to learn from real players first. Lab playtests were the main way to find problems while there was still time to fix them.
 
-Mobile studios can work differently, because a live game can be changed
-every week and tested on real players. In my experience, mobile studios
-tend to invest more in consumer insights teams than in dedicated user
-research. Consumer insights focuses on the market and the audience: who the
-players are, what they want, and how the game is positioned. Much of the
-hands-on usability work has moved to UX designers and product managers
-rather than a dedicated research team.
+Mobile studios can work differently, because a live game can be changed every week and tested on real players. In my experience, mobile studios tend to invest more in consumer insights teams than in dedicated user research. Consumer insights focuses on the market and the audience, which includes who the players are, what they want, and how the game is positioned. Much of the hands-on usability work has moved to UX designers and product managers instead of a dedicated research team.
 
-Where the teams sit also shapes what they produce. At Twitch, the science
-team was a mix of user researchers and data scientists. Its focus was on
-reports and analyses of user behavior, shaped by Amazon's culture of
-six-page written narratives, but it was hard to turn those reports into
-changes in the product. Eventually the data scientists were split off into
-applied scientist roles, embedded in engineering teams, so that they could
-ship the models they built rather than describe them.[^c13-ben-weber] The
-user researchers kept doing what research does best, finding out why.
+The type of work that a team produces also depends on where it sits. At Twitch, the science team was a mix of user researchers and data scientists. Its focus was on reports and analyses of user behavior, shaped by Amazon's culture of six-page written narratives, but it was hard to turn those reports into changes in the product. Eventually the data scientists were split off into applied scientist roles, embedded in engineering teams, so that they could ship the models that they built.[^c13-ben-weber] The user researchers continued to focus on understanding why users behaved the way that they did.
 
-A few practices help, whatever the structure, and
-@sec-building-a-great-data-team covers how findings like these get
-from a report into the game:
+There are a few practices that I'd recommend for any structure, and @sec-building-a-great-data-team covers how to get findings like these from a report into the game:
 
-- **Agree on who owns which questions.** "How many" and "how much" are
-  data science's. "Why" and "what were they trying to do" are research's.
-  Most interesting questions need both, so plan them together.
-- **Share the raw material, not only the conclusions.** Researchers should
-  be able to query telemetry for their playtest sessions, and data
-  scientists should watch playtests. An hour behind the glass changes how
-  you read a dashboard.
+- **Agree on who owns which questions.** Data science usually answers "how many" and "how much", while research answers "why" and "what were they trying to do". Most interesting questions need both, so plan them together.
+- **Share the raw material in addition to the conclusions.** Researchers should be able to query telemetry for their playtest sessions, and data scientists should watch playtests. Spending an hour watching players in the lab will change how you read a dashboard.
 - **Put both kinds of evidence in the same report.** A finding backed by a
   heatmap and a quote is harder to dismiss than either alone.
 
 ## Frontier Methods
 
-Pointers to the state of the art:
+There are a few newer methods for working with research data at scale:
 
 - **Language models for open text.** Players write reviews, survey
   answers, and support tickets by the thousand, more than a researcher can
@@ -506,13 +223,13 @@ replay from the side panel, and compare your notes with what they did.
 
 ## Conclusion
 
-Telemetry shows what players do, at scale, but not why, and without context it can mislead. The methods work best together. Telemetry finds where and how big, research explains why, and an experiment confirms the fix. Sometimes the deciding step is how the evidence is shown. On *Ryse*, a heatmap moved a team that a written report couldn't.
+Telemetry shows what players do at scale, but it doesn't show why, and it can be misleading without context. We get the best results from using both methods, where telemetry finds where a problem is and how big it is, research explains why, and an experiment confirms the fix. How you present the evidence also makes a difference. On *Ryse*, a heatmap convinced the team to make a change after a written report hadn't.
 
-On Gem Garden, the biggest drop-offs turned out to be players leaving for reasons outside the game, and the levels that really drove players away were later ones. Surveys need telemetry too, because respondents aren't a random sample. Weighting fixed the bias telemetry could see, the share saying the levels were too hard, and not the bias it couldn't, how much players enjoyed the game.
+On Gem Garden, the biggest drop-offs were from players leaving for reasons outside the game, and the levels that drove players away were later ones. We also found that surveys need telemetry, because respondents aren't a random sample. Weighting fixed the bias that we could see in telemetry, which was the share saying the levels were too hard, but it couldn't fix the bias in how much players enjoyed the game.
 
-Some judgments stay human. Griesemer tuned the sniper rifle by watching people play, and the data's job was to inform that call, not make it. Segments follow the same rule. They get used when they're built from telemetry, grounded in research, and named for the designers who use them.
+Some decisions also depend on human judgment. Griesemer tuned the sniper rifle by watching people play, and data could have informed that decision but couldn't have made it. Player segments are similar, since teams are more likely to use them when they're built from telemetry, based on research, and named for the designers who will use them.
 
-Research explains why players leave, and telemetry shows when. Measuring the when, retention and churn, comes next.
+Research helps us understand why players leave. In the next chapter, we'll focus on when they leave, using telemetry to measure and predict retention and churn.
 
 [^c13-ryse]: Wikipedia, "Ryse: Son of Rome." <!-- https://en.wikipedia.org/wiki/Ryse:_Son_of_Rome -->
 [^c13-ryse-history]: Pure Xbox, "Ryse: Son of Rome - The Story Behind This Classic Xbox One Launch Title." <!-- https://purexbox.com/features/ryse-son-of-rome-the-story-behind-this-classic-xbox-one-launch-title -->

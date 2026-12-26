@@ -90,8 +90,8 @@ check(not di["outage"]["caught"], "the daily alarm misses the outage")
 v["daily_sentence"] = (
     f"Over the quarter, it paged {d['false_alarms']} times when nothing was wrong, and {d['false_alarms_calendar']} "
     "of those came in the week before a sale or just after one. It never saw the outage. It paged at the end of "
-    "the tracking bug's first day, because the lake's revenue fell, but a page that says revenue fell is the start "
-    "of the question, not the answer. Its other pages inside an incident's window came from the revenue dips the "
+    "the tracking bug's first day, because the lake's revenue fell, but this page doesn't tell you "
+    "why. Its other pages inside an incident's window came from the revenue dips the "
     "calendar produces every month, so they caught those incidents by luck.")
 v["daily_false"] = str(d["false_alarms"])
 for k in ("hourly_total", "hourly_platform", "calendar_and_checks"):
@@ -99,19 +99,19 @@ for k in ("hourly_total", "hourly_platform", "calendar_and_checks"):
           f"{k} catches the outage within an hour")
 v["outage_sentence"] = (
     "Every hourly detector paged on the outage within two hours, on iOS sessions and level attempts "
-    f"(@fig-redalerts-outage). The daily alarm never did, since four hours without iOS players moved the day's "
+    f"(@fig-redalerts-outage). The daily alarm missed it, since four hours without iOS players moved the day's "
     f"DAU by only {pc(abs(C['outage_dau_change']))}.")
 for k in ("hourly_total", "hourly_platform"):
     for i in ("crash", "misconfigured sale", "tracking bug"):
         check(not Dt[k]["incidents"][i]["caught"], f"{k} misses the {i}")
 check(Dt["hourly_total"]["false_alarms"] <= 2 and Dt["hourly_platform"]["false_alarms"] <= 2, "the bands are quiet")
 v["bands_sentence"] = (
-    "That was all the hourly bands caught, on totals or by platform. "
+    "This is the only incident that the hourly bands caught, on totals or by platform. "
     + ("They raised no false alarms, unlike the daily alarm. "
        if Dt['hourly_total']['false_alarms'] + Dt['hourly_platform']['false_alarms'] == 0 else
        f"They paged {Dt['hourly_total']['false_alarms'] + Dt['hourly_platform']['false_alarms']} times between "
        "them when nothing was wrong, far fewer than the daily alarm. ")
-    + "But the crash touched only new Android installs, the sale left "
+    + "However, the crash touched only new Android installs, the sale left "
     "sessions and attempts alone, and hourly revenue on one platform is too noisy for a band to see the tracking "
     "bug's drop.")
 b = Dt["calendar_and_checks"]
@@ -122,10 +122,10 @@ check("funnel android" in bi["crash"]["by"] and "coins per dollar" in bi["miscon
       and "receipts android" in bi["tracking bug"]["by"], "each check catches its incident")
 v["best_sentence"] = (
     f"The last detector caught all four. The Android funnel caught the crash in {bi['crash']['hours'] + 1:.0f} hours, "
-    "since a day's installs need a day to play before the funnel can be read. The bands caught the outage, the "
+    "since a day's installs need a day to play before we can use the funnel. The bands caught the outage, the "
     f"coins check caught the sale within its first hour, and the receipts check caught the tracking bug in "
-    f"{bi['tracking bug']['hours'] + 1:.0f} hours. It paged {b['false_alarms']} time"
-    f"{'' if b['false_alarms'] == 1 else 's'} when nothing was wrong"
+    f"{bi['tracking bug']['hours'] + 1:.0f} hours. It paged "
+    f"{'once' if b['false_alarms'] == 1 else str(b['false_alarms']) + ' times'} when nothing was wrong"
     + (", on a dip in the iOS funnel." if b["false_alarms"] == 1 else "."))
 v["misconfig_sentence"] = (
     f"Gem Garden's sale granted {C['misconfig_coins'] / 1e6:.1f} million coins instead of "
@@ -135,7 +135,7 @@ v["misconfig_sentence"] = (
 v["tracking_sentence"] = (
     f"During the bug's week, the lake counted {pc(C['track_android_drop'])} less Android revenue than the store's "
     f"receipts, and {pc(C['track_total_drop'])} less in total (@fig-redalerts-tracking). The receipts check paged "
-    f"at the end of the first day, {bi['tracking bug']['hours'] + 1:.0f} hours in, and it said which kind of incident "
+    f"at the end of the first day, {bi['tracking bug']['hours'] + 1:.0f} hours in, and it also showed which kind of incident "
     "this was. The daily alarm paged at the same time, but it read the drop as players spending less.")
 check(abs(bi["tracking bug"]["hours"] - di["tracking bug"]["hours"]) < 1, "both page at the end of the first day")
 v["alt_outage"] = (
@@ -163,13 +163,13 @@ check(len(J["tracking bug"]) == 1 and "1.5.0" in J["tracking bug"][0], "the trac
 check(J["outage"] == [], "the outage joins to nothing")
 check(not any("Matchmaking" in x for xs in J.values() for x in xs), "the decoy deploy joins to nothing")
 v["join_sentence"] = (
-    "Joining a page to the timeline is one query: list the changes that finished rolling out in the two days "
+    "You can join a page to the timeline with one query, which lists the changes that finished rolling out in the two days "
     "before the page, on the page's platform or on all of them. The crash's page waits a day for the funnel, so "
     "its query looks back three. For three of Gem Garden's four incidents, the query returns exactly one row: "
     "build 1.4.0 for the crash, the sale config for the sale, and build 1.5.0 for the tracking bug. The "
     "matchmaking deploy never comes up, because no page followed it. For the outage, the query returns nothing, "
-    "and that's an answer too. When nothing in the game changed, the cause is outside it, in the servers or the "
-    "network, and the page goes to the people who run them.")
+    "which is also useful. When nothing in the game changed, the cause is usually in the servers or the "
+    "network, and you can send the page to the people who run them.")
 
 # --- The model ------------------------------------------------------------------------
 check(L["min_ratio"] < 0.8, "the model falls well below during the bug")
@@ -181,9 +181,9 @@ v["ltv_sentence"] = (
     f"While the bug ran, the model's predictions fell as much as {pc(1 - L['min_ratio'])} below what the same "
     "model predicted on correct data, partly because new installs' first two days were missing purchases too "
     f"(@fig-redalerts-ltv). On the day the bug was fixed, the model was still {pc(1 - L['ratio_at_fix'])} low, "
-    "because it had learned from the broken week. Left alone, it stayed low until day "
-    f"{L['last_low_day']}, about {pc(-L['after_fix_mean'])} low on average, until the broken cohorts aged out of "
-    f"its training window. With the broken days quarantined from day {A['quarantine_day']}, it was back from "
+    "because it had learned from the broken week. If we don't do anything, it stays low until day "
+    f"{L['last_low_day']}, about {pc(-L['after_fix_mean'])} low on average, when the broken cohorts age out of "
+    f"its training window. If we quarantine the broken days from day {A['quarantine_day']}, it's back to normal from "
     f"day {L['last_low_day_quarantined'] + 1}.")
 v["alt_ltv"] = (
     "Line chart of the model's prediction against the same model on correct data, from day 28 to day 90. Both "

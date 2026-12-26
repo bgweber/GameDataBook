@@ -55,7 +55,7 @@ v = {"passed": str(len(L)), "medium_n": "ten", "hard_n": "five", "first": str(L[
      "author_won": str(C["author_won"]), "author_games": str(C["games"]), "skill": f"{R['playtester']['skill']:g}",
      "bot_cal": f"{100 * C['bot_win']:.1f}%", "games": str(R["games"]), "revisions": str(R["revisions"]),
      "medium_rows": rows_of(med), "hard_rows": rows_of(hard), "try_minutes": try_min,
-     "typical_sentence": (f"Chapter 21's typical bot, which stands in for a casual player, wins between "
+     "typical_sentence": (f"The typical bot from @sec-playtesting-with-bots, which represents a casual player, wins between "
                           f"{pc(min(typ))} and {pc(max(typ))} of its games at the same limits.")}
 v["alt_levels"] = (
     "Six small game boards in two rows of three, each labeled with its number, name, tier, move limit, and "

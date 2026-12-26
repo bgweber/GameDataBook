@@ -1,97 +1,22 @@
 # Calibrating the Simulator {#sec-calibrating-the-simulator}
 
-<!-- Sourcing for this draft (Dec 20, 2026). The opening is Ben's account
-from Dec 20: p_spend at a DSP (kept general, no company named),
-calibration curves with predictions bucketed into 20 groups as in his ad
-tech book's click model chapter, fraud (installs with no session data,
-likely bots, new bots keep coming online), catchy creatives that don't
-match the gameplay (more installs, lower payer conversion, the model off
-until it sees enough of that creative), and champion and challenger A/B
-tests to decide trust (Ch 17). EISBot's goal-driven autonomy is cited
-from Weber, Mateas, and Jhala, AIIDE 2010. Every Gem Garden number comes
-from code/ch19/calibrate.py (out/ch19/calibrate.json: a hidden real
-population of 100,000 installs, 72 design runs of 5,000, check runs of
-100,000, booster pairs of 20,000); the body is filled from
-scripts/chapter_text/ch19_body.md by scripts/chapter_text/build.py 19. Figures from
-scripts/figures/ch19_figures.py. -->
-
-<!-- Planning notes, kept out of the rendered book:
-
-- Drafted Dec 20. Ben's plan (Dec 20): open with the DSP p_spend
-  calibration story, with the 20-bucket calibration curves, bots, and
-  creatives, and use champion and challenger as the final test of trust.
-  EISBot gets a sentence or two here (the goal-driven autonomy
-  expectation loop); the full EISBot story goes to Ch 22. Fraud and
-  creatives in detail belong to Ch 28, and p_spend and LTV modeling to
-  Ch 27.
-- Scope (Ben, Dec 20): this chapter fits the simulated population's trait
-  distributions by matching telemetry statistics (the hidden traits can't
-  be compared directly). Not the game rules (the simulator plays the real
-  engine) and not how the bot plays (Ch 21 and 22).
-- Open for Ben: the Zynga side of LTV modeling (how LTV predictions were
-  checked against what cohorts spent, or a time a model drifted); whether
-  EISBot's pro-trained models misread amateur ladder play.
-- Dropped (Ben, Dec 20): the particle model, too tactics focused.
-- Results (reference run): the default simulator is off by up to 31% on
-  revenue per install; calibrated, all twelve statistics within about 4%,
-  typical gap 23.8 to 0.9 standard errors. Five of six settings recovered;
-  boredom tolerance fit at 10.3 against a real 8.0, tangled with skill and
-  early quitting. The first-day p_spend model is calibrated on real
-  players whether trained on the default or calibrated simulator (it
-  conditions on behavior); the new creative breaks it (predicted 3.8%,
-  actual 1.7%). Start booster, days played: default -0.24, calibrated
-  +0.07, real 0.00; with boredom at its real value, +0.03.
-- Possible scaling figure (Ben's Dataflow note in CLAUDE.md): the design
-  runs are the obvious place to scale out; still noted for Ch 21 or 23.
-
-Sources kept from the outline: Roohi et al. 2020 and 2021 (Aalto and
-Rovio), Kristensen, Valdivia, and Burelli 2020 (Tactile).
--->
-
 <!-- BODY: generated from scripts/chapter_text/ch19_body.md by
 scripts/chapter_text/build.py 19. Edit the template, not the text below,
 then rebuild; everything above this note is edited here directly. -->
 
-This chapter fits the traits of Gem Garden's simulated players to a population's telemetry and grades the fit against traits we hid. Then it asks three questions a studio would ask of a calibrated model. Do its predictions hold up on real players? What happens when the population shifts? Does it predict an experiment before the experiment runs?
+A simulator is only useful for making decisions if its players behave like the real ones. In this chapter, we'll fit the traits of Gem Garden's simulated players to a population's telemetry, and compare the fit with traits that we hid. We'll then look at three questions that a studio would have about a calibrated model. Do its predictions hold up on real players? What happens when the population shifts? Does it predict an experiment before the experiment runs?
 
-Every bid a mobile DSP makes depends on a prediction of what an install is
-worth. For a game advertiser, most of that worth comes from the few installs
-that turn into paying players, so one of the most important models at a DSP
-I worked on was p_spend, the chance that an install would go on to spend
-money in the advertiser's game. A p_spend model that ranks installs well
-but predicts the wrong rates still overpays or underbids on every
-impression, so the check we relied on was calibration. As in my ad tech
-book's click model chapter, we bucketed the predictions into 20 groups of
-equal size and compared each group's average prediction with the share of
-installs in it that actually paid.[^c19-adtech]
+Every bid that a mobile DSP makes depends on a prediction of what an install is worth. For a game advertiser, most of this comes from the few installs that turn into paying players, so one of the most important models at a DSP that I worked on was p_spend, the chance that an install would go on to spend money in the advertiser's game. A p_spend model that ranks installs well but predicts the wrong rates will still overpay or underbid on every impression, so we relied on calibration to check it. As in my ad tech book's click model chapter, we bucketed the predictions into 20 groups of equal size and compared each group's average prediction with the share of installs in it that paid.[^c19-adtech]
 
-Two things knocked that curve off the diagonal again and again. The first
-was fraud. Some campaigns drove installs with no session data at all,
-which was likely bot activity, and those installs never paid. The model
-eventually learned which devices looked like bots, but new bots kept coming
-online and kept throwing off our traffic buying. The second was a change in
-who was installing. A common practice is to run catchy ad creatives that get
-attention but don't match the game's actual play. A creative like that can
-drive more installs and fewer payers, and it threw the model off until it had
-seen enough installs from that creative to learn the difference.
+There were two problems that kept throwing off our calibration. The first was fraud. Some campaigns drove installs with no session data at all, which was likely bot activity, and those installs never paid. The model eventually learned which devices looked like bots, but new bots kept coming online and disrupting our traffic buying. The second was a change in who was installing. A common practice is to run catchy ad creatives that get attention but don't match the game's actual play. This type of creative can drive more installs and fewer payers, and it threw the model off until it had seen enough installs from that creative to learn the difference.
 
-Both problems are the same problem. A model is calibrated for the
-population it was fit to, and when the population changes, the calibration
-goes with it. To decide whether a new model could be trusted, we didn't
-argue about its offline metrics. We ran it as a challenger against the champion in an A/B test.
+Both of these happen for the same reason, which is that a model is calibrated for the population that it was fit to. When the population changes, the model may not be calibrated anymore. To decide whether we could trust a new model, we ran it as a challenger against the champion in an A/B test, instead of relying on its offline metrics.
 
-Gem Garden's simulator needs the same discipline. The simulator gave its players traits for skill, patience, boredom, habits, and willingness to pay.
-Each trait's distribution there is an assumption chosen to look plausible.
-Every analysis in this book has been graded against a simulator whose
-players might not resemble anyone's. Calibration is what makes the simulation approach in this book more than a convenient fiction.
+We need to do the same type of check for Gem Garden's simulator. When we built it, we gave the players traits for skill, patience, boredom, habits, and willingness to pay, and the distribution of each trait is an assumption that we chose to look plausible. So far, we've compared every analysis in this book with a simulator whose players might not resemble anyone's. If you want to use this approach for your own game, then you'll need to calibrate the simulator to your players.
 
 ## A Population to Fit
 
-Gem Garden has no real players, so the chapter makes some. A "real"
-population of 100,000 installs is drawn from the same simulator with six
-trait settings changed from their defaults, and those settings stay hidden
-until the end of the chapter. Everything the fit gets to see is telemetry,
-statistics a studio could compute from its own events. The fit matches twelve of them, each measured over a player's first 30 days:
+Gem Garden has no real players, so we'll need to make some. We draw a "real" population of 100,000 installs from the same simulator, with six trait settings changed from their defaults, and hide those settings until the end of the chapter. The fit only gets to see telemetry, which means statistics that a studio could compute from its own events. The fit matches twelve of them, each measured over a player's first 30 days:
 
 - **Retention:** the share who play on day 1, day 7, and day 30, the
   average number of days played, and the share who play a single session
@@ -100,33 +25,15 @@ statistics a studio could compute from its own events. The fit matches twelve of
   11 to 20, and 21 to 30, and the number of levels cleared.
 - **Spending:** the share of installs who pay, and revenue per install.
 
-The fit adjusts six settings that these statistics might pin down. Three set the average starting skill and the median patience and boredom tolerance. The other three shift each player's chance of playing on a given day, willingness to pay, and chance of leaving after the first session. The simulator's defaults miss
-the real population on every statistic (@fig-calibration-fit). Players
-in the default simulator clear 20% more levels than the real
-players do, come back on day 1 22% more often, and bring in 31%
-less revenue per install.
+The fit adjusts six settings that we might be able to learn from these statistics. Three set the average starting skill and the median patience and boredom tolerance. The other three shift each player's chance of playing on a given day, willingness to pay, and chance of leaving after the first session. The simulator's defaults don't match the real population on any of the statistics (@fig-calibration-fit). Players in the default simulator clear 20% more levels than the real players do, come back on day 1 22% more often, and bring in 31% less revenue per install.
 
 ## Fitting by Simulated Moments
 
-A simulator doesn't have a likelihood that can be maximized the way a
-regression does. What it can do is produce telemetry for any settings, so
-the fit compares statistics instead. Choose settings, simulate a
-population, compute the same statistics from its events, and measure how
-far they are from the real ones. Economists call this the method of
-simulated moments.[^c19-mcfadden]
+With a regression, you can maximize a likelihood, but a simulator doesn't have one. However, it can produce telemetry for any settings, so we can compare statistics instead. We choose settings, simulate a population, compute the same statistics from its events, and measure how far they are from the real ones. Economists call this the method of simulated moments.[^c19-mcfadden]
 
-Searching settings one simulation at a time would be slow, so the fit uses
-an emulator, a cheap model of the simulator itself.[^c19-kennedy] First it runs the simulator 48 times, at settings spread across the range of each trait, with 5,000 players in each run. Then it fits a quadratic model of each statistic in the six settings. Least squares then finds the settings whose
-emulated statistics come closest to the real ones, with each statistic
-weighted by how precisely it's measured. A second round of 24
-runs, packed around that answer, refines it. In all, the fit takes
-72 simulations, and a final run of 100,000 players at the
-answer checks it.
+It would be slow to search the settings one simulation at a time, so we'll use an emulator, which is a simple model of the simulator itself.[^c19-kennedy] The first step is to run the simulator 48 times, at settings spread across the range of each trait, with 5,000 players in each run. We then fit a quadratic model of each statistic in the six settings, and use least squares to find the settings whose emulated statistics are closest to the real ones, with each statistic weighted by how precisely it's measured. A second round of 24 runs, close to that answer, refines it. In all, the fit takes 72 simulations, and a final run of 100,000 players at the answer checks it.
 
-The emulator and the fit are a few lines of NumPy and SciPy in
-`code/ch19/calibrate.py`. The emulator is a quadratic in each setting,
-with no cross terms, fit by least squares to the design runs. The fit
-weights each statistic's gap by one over its standard error:
+The emulator and the fit are a few lines of NumPy and SciPy in `code/ch19/calibrate.py`. The emulator is a quadratic in each setting, with no cross terms, fit by least squares to the runs. The fit weights each statistic's gap by one over its standard error:
 
 ```python
 def quad(X, lo, hi):
@@ -149,92 +56,41 @@ def fit(target, se, X, Y, lo, hi, start):
     return res.x, em
 ```
 
-Each design run simulates 5,000 players, and the emulator answers in
-microseconds, so the search can try thousands of settings for the cost
-of a few dozen runs.
+Each of these runs simulates 5,000 players, while the emulator answers in microseconds, so the search can try thousands of settings for the cost of a few dozen runs. @fig-calibration-fit shows the results.
 
 ![Daily retention for the real players, the default simulator, and the calibrated one, and each telemetry statistic's gap from the real value before and after calibration. Simulated data, 100,000 installs in each population.](../assets/calibration-fit.png){#fig-calibration-fit fig-alt="On the left, three retention curves over days 1 to 29. The default simulator's curve sits above the real players' dashed curve, and the calibrated curve lies on top of it. On the right, horizontal bars for twelve statistics. The default simulator's orange bars reach up to 31% away from the real value, and the calibrated blue bars are close to zero."}
 
-The calibrated simulator matches the real players closely. Its retention
-curve lies on top of theirs, and 9 of the twelve statistics are
-within 1% of the real values. The largest gap left is revenue per install,
--3.9%, which is also the noisiest statistic, since a few big spenders
-move it. Measured in standard errors of the real population's statistics,
-the typical gap fell from 23.8 for the default simulator to 0.9
-after the fit, which is about what sampling noise alone would produce.
+The calibrated simulator is a close match for the real players. The two retention curves are on top of each other, and 9 of the twelve statistics are within 1% of the real values. The largest remaining gap is revenue per install, -3.9%, which is also the noisiest statistic, since a few big spenders move it. Measured in standard errors of the real population's statistics, the typical gap fell from 23.8 for the default simulator to 0.9 after the fit, which is about what we'd expect from sampling noise alone.
 
 ## What the Fit Can't Tell Apart
 
-Matching the telemetry isn't the same as finding the traits. Different
-mixes of traits can produce the same behavior, and the only way to know
-how well a fit recovered them is to have the answer, which is why the
-real population's settings were hidden (@fig-calibration-recovery).
+A simulator can match the telemetry and still have the wrong traits, because different mixes of traits can produce the same behavior. This is why we hid the real population's settings, so that we can check how well the fit recovered them (@fig-calibration-recovery).
 
 ![Each of the six fitted settings with two standard errors, against the simulator's default and the hidden real value, on the range the search covered. Simulated data.](../assets/calibration-recovery.png){#fig-calibration-recovery fig-alt="Six rows, one per setting. For five of them, the blue fitted point and its short interval sit on or next to the black diamond for the real value, away from the orange default square. For boredom tolerance, the interval is wide and the fit sits well to the right of the real value."}
 
-Five of the six settings came back close to the truth. The average skill
-was fit at 0.187 against a real 0.190, the shift in
-willingness to pay at 0.33 against 0.30, and the shift in
-leaving after one session at 0.046 against 0.050, each within its
-standard error or close to it. Boredom tolerance is the exception. The fit
-put its median at 10.3 wins against a real 8.0, with a
-standard error of 3.4, and the emulator shows why. Its estimate is
-tangled with average skill, with a correlation of -0.68, and
-with leaving after one session, at -0.63. Players who are bored
-by easy wins, players who are good enough to win easily, and players who
-leave early for no reason in the game all look alike in these statistics.
-Nothing in a studio's telemetry records why a player left.
+Five of the six settings came back close to the truth. The average skill was fit at 0.187 against a real 0.190, the shift in willingness to pay at 0.33 against 0.30, and the shift in leaving after one session at 0.046 against 0.050, each within its standard error or close to it. Boredom tolerance is the exception. The fit put its median at 10.3 wins against a real 8.0, with a standard error of 3.4.
 
-That limit matters more than the good news. A calibrated simulator can be
-trusted for what its fit pinned down, and an analysis that depends on a
-setting the fit couldn't pin down, like an experiment aimed at bored
-players, needs evidence from somewhere else, and user research is the usual source. Surveys and playtests can say why players leave, which is
-exactly what telemetry can't.
+We can use the emulator to see why. The estimate for boredom is tangled with average skill, with a correlation of -0.68, and with leaving after one session, at -0.63. A player who is bored by easy wins, a player who is good enough to win easily, and a player who leaves early for no reason in the game all look alike in these statistics. A studio's telemetry doesn't record why a player left, so it would run into the same problem.
+
+It's important to know about this limit before using a calibrated simulator. You can trust it for the settings that the fit was able to recover. If an analysis depends on one of the other settings, such as an experiment aimed at bored players, then you'll need evidence from somewhere else. This is usually user research, because surveys and playtests can tell you why players leave.
 
 ## Calibration Curves
 
-The calibrated simulator is meant to be useful for something, so the next
-test is a model. The chapter trains a first-day p_spend model, a logistic
-regression on each player's first day of play, on simulated players, and
-scores the real players with it. @fig-calibration-pspend shows its
-calibration curve in 20 buckets, the same check we ran at the DSP.
+The next step is to use the calibrated simulator for something, so we'll train a model with it. We train a first-day p_spend model, a logistic regression on each player's first day of play, on simulated players, and use it to score the real players. @fig-calibration-pspend shows its calibration curve in 20 buckets, which is the same check that we ran at the DSP.
 
 ![Calibration curves for a first-day payer model trained on the calibrated simulator: on the real players, and a month later, when a new creative brings in 30% of installs. Each point is one of 20 equal buckets of the predictions, or one of 5 for the new creative's installs, since few of them pay. The dashed line is perfect calibration. Simulated data.](../assets/calibration-pspend.png){#fig-calibration-pspend fig-alt="Two log-scale plots of actual against predicted share who pay. On the left, the points for the real players follow the dashed diagonal. On the right, installs from earlier campaigns still follow the diagonal, while installs from the new creative sit below it, paying less than predicted in every bucket."}
 
-The model trained on the calibrated simulator is well calibrated on the
-real players, off by 0.24 points on average across the buckets.
-So is the model trained on the uncalibrated default, at 0.22. The
-reason is in what the model predicts from. It predicts paying
-from a player's first day of play, and the relationship between first-day
-play and paying is the same in both populations, even though the default
-simulator's players pay less overall. A model of behavior given behavior
-can survive a population whose traits it doesn't know.
+The model trained on the calibrated simulator is well calibrated on the real players, off by 0.24 points on average across the buckets. The model trained on the uncalibrated default also does well, at 0.22. This is because the model predicts paying from a player's first day of play, and the relationship between the two is the same in both populations, even though the default simulator's players pay less overall. A model that uses behavior to predict behavior may still work when a population's traits change.
 
-What it can't survive is a change in that relationship, and that's the
-mismatched creative. A month later, a new campaign brings in
-30% of installs, and its players play their first day much like
-everyone else's but are less committed, with D7 retention of 5.1%
-against 15.3% for the other campaigns. The model, trained before the
-campaign existed, predicts that 3.8% of the new installs will pay.
-Only 1.7% do. For the earlier campaigns, it still predicts 5.5%
-against an actual 5.7%. A bidder using this model would pay twice
-what the new creative's installs are worth until the model had seen enough
-of them to learn the difference, which is the problem we had at the DSP.
+It won't work if the relationship itself changes, which is what happens with a creative that doesn't match the game. A month later, a new campaign brings in 30% of installs. Its players play their first day much like everyone else's, but are less committed, with D7 retention of 5.1% against 15.3% for the other campaigns. The model, trained before the campaign existed, predicts that 3.8% of the new installs will pay, but only 1.7% do. For the earlier campaigns, it still predicts 5.5% against an actual 5.7%. A bidder using this model would pay twice what the new creative's installs are worth until the model had seen enough of them to learn the difference, which is the problem that we had at the DSP.
 
-Fraud is the extreme version. A bot install has no first day of play at
-all, and new bots arrive faster than any model learns them.
-@sec-user-acquisition-and-attribution covers fraud and creatives as
-problems of traffic quality. For calibration, the lesson is to watch the
-curve by campaign and by creative, not only overall, because a new
-segment can be badly off while the total still looks fine. When I built
-EISBot, its goal-driven autonomy loop did a version of this for a game of
-StarCraft, watching for expectations the game had violated and changing
-its plan when it saw one.[^c19-gda] Calibrated models in production need the same habit. Populations change with every campaign and release, so refit the simulator on a schedule, and whenever a calibration curve drifts.
+Fraud is a more extreme case. A bot install has no first day of play at all, and new bots arrive faster than any model learns them. We'll cover fraud and creatives as traffic quality problems in @sec-user-acquisition-and-attribution. For calibration, I'd recommend watching the curve by campaign and by creative in addition to the overall curve, because a new segment can be far off while the total still looks fine.
+
+When I built EISBot, its goal-driven autonomy loop did a version of this for a game of StarCraft. It watched for expectations that the game had violated, and changed its plan when it found one.[^c19-gda] Calibrated models in production need a similar check. Populations change with every campaign and release, so you should refit the simulator on a schedule, and whenever a calibration curve drifts.
 
 ## Predicting an Experiment
 
-The strongest test of a calibrated simulator is to predict an experiment
-before it runs. The start booster, tested as an experiment in Part III, put power-ups on the board from day 7 to day 21 after install. Here, each simulator predicts the booster's effect, and a test on the real players measures it. Each comparison uses 20,000 players in matched pairs, one run with the booster and one without.
+The best way to test a calibrated simulator is to have it predict an experiment before the experiment runs. We'll use the start booster from @sec-experiments, which put power-ups on the board on days 7 to 20 after install. Each simulator predicts the booster's effect, and a test on the real players measures it. Each comparison uses 20,000 players in matched pairs, one run with the booster and one without.
 
 | Effect of the start booster, days 0 to 29 | Default simulator | Calibrated simulator | Real players |
 |:--|--:|--:|--:|
@@ -243,41 +99,19 @@ before it runs. The start booster, tested as an experiment in Part III, put powe
 
 : The start booster's effect over each player's first 30 days, predicted by the default and calibrated simulators and measured on the real players, with standard errors. Simulated data, 20,000 players in each pair of runs. {#tbl-calibration-booster}
 
-Both simulators get the revenue roughly right (@tbl-calibration-booster).
-The booster costs about $0.08 per install, because players who
-get free power-ups need fewer of the ones they'd buy. On days played, the
-default simulator predicts a loss of 0.24 days per install, a
-result that could have killed the feature. The real players lost almost
-nothing, and the calibrated simulator's prediction of +0.07 (±0.02) is much
-closer, though it's still off by more than its standard error. Part of the
-miss traces back to boredom, the setting the fit couldn't pin down.
-The booster helps frustrated players and hurts bored ones, and the fit overestimated boredom tolerance. With
-boredom tolerance set to its real value and everything else left as
-fitted, the calibrated simulator's prediction falls to +0.03. A simulator can't replace the
-experiment. A calibrated one is a better place to decide which experiments
-are worth running, and a challenger to it still has to win an A/B test,
-just as our p_spend models did.
+Both simulators get the revenue roughly right (@tbl-calibration-booster). The booster costs about $0.08 per install, because players who get free power-ups need fewer of the ones that they'd buy. On days played, the default simulator predicts a loss of 0.24 days per install, which could have been enough for a team to cancel the feature. The real players lost almost nothing. The calibrated simulator's prediction of +0.07 (±0.02) is much closer, though it's still off by more than its standard error.
+
+Part of this error comes from boredom, which was the setting that we couldn't recover. The booster helps frustrated players and hurts bored ones, and the fit overestimated boredom tolerance. If we set boredom tolerance to its real value and leave everything else as fitted, the calibrated simulator's prediction falls to +0.03. I wouldn't use a simulator to replace the experiment, but a calibrated one can help you decide which experiments are worth running.
 
 ## Frontier Methods
 
-Calibrating a simulator is an old problem in science and engineering, and
-the newer methods are making it practical for simulators like this one.
-Pointers to the state of the art:
+Calibrating a simulator is an old problem in science and engineering, and newer methods are making it practical for simulators like this one. Here are some pointers to the state of the art:
 
-- **Simulation-based inference.** Neural networks trained on simulator runs
-  estimate the full posterior over settings, not just a best fit, so
-  confounded settings like boredom show up as wide, correlated
-  distributions.[^c19-sbi]
+- **Simulation-based inference.** Neural networks trained on simulator runs estimate the full posterior over settings instead of a single best fit, so confounded settings like boredom show up as wide, correlated distributions.[^c19-sbi]
 - **AI players in a simulated population.** Rovio and Aalto University used deep reinforcement learning agents to estimate each level's difficulty in *Angry Birds Dream Blast*. A simulated population of players with skill, persistence, and boredom turned those estimates into pass and churn rates, which makes it the closest published work to Gem Garden's simulator.[^c19-roohi]
-- **Best runs, not average runs.** Tactile Games found that an agent's best
-  few runs predict player completion rates in *Lily's Garden* better than
-  its average, a reminder that the mapping from bot to player is itself
-  something to calibrate.[^c19-tactile]
+- **Best runs instead of average runs.** Tactile Games found that an agent's best few runs predict player completion rates in *Lily's Garden* better than its average. This means that you may also need to calibrate how a bot's results map to a player's.[^c19-tactile]
 
-@sec-playtesting-with-bots and @sec-bots-that-play-like-people improve the bots
-that the simulated players stand on. A better bot changes the pass rates
-that the simulated players build on, and the calibration in this chapter
-is the step to rerun when it does.
+We'll improve the bots that the simulated players use in @sec-playtesting-with-bots and @sec-bots-that-play-like-people. A better bot changes the simulator's pass rates, so you'd need to rerun the calibration in this chapter after making that change.
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Fit the simulator to a hidden population and grade the fit:
@@ -293,18 +127,11 @@ from `STATS`, and see which settings the fit can still recover.
 
 ## Conclusion
 
-A simulator is a model, and its traits are settings to fit, not facts to assume. Calibration is what lets the refine step of the analytics loop trust a prediction before a change ships. Fitting them by simulated moments brought Gem Garden's simulator from a typical gap of 23.8 standard errors to 0.9, and an emulator kept the search cheap. At that gap, the simulator's retention, play, and spending match the real population's.
+The traits in a simulator are settings that you can fit to data, and calibrating them is what allows us to trust a prediction before a change ships. We used simulated moments to bring Gem Garden's simulator from a typical gap of 23.8 standard errors to 0.9, and an emulator made the search fast enough to be practical. With a gap this small, the simulator's retention, play, and spending match the real population's.
 
-The fit recovered five of the six hidden settings, and the one it missed,
-boredom tolerance, is the one the telemetry can't separate from skill and
-early quitting. A model of paying trained on the calibrated simulator was
-calibrated on the real players, and it broke the way p_spend models do,
-when a new creative changed who was installing. The calibrated simulator
-predicted the start booster's cost to revenue and came much closer than
-the default on days played, but the experiment still decided.
+The fit recovered five of the six hidden settings. The one that it missed was boredom tolerance, because we can't separate it from skill and early quitting using telemetry. A model of paying trained on the calibrated simulator was calibrated on the real players, but it broke when a new creative changed who was installing, which is the same way that our p_spend models broke. The calibrated simulator predicted the start booster's cost to revenue, and came much closer than the default on days played, but we still needed the experiment to get the right answer.
 
-With a simulator we can trust for what it pinned down, the next question is
-what to do with it. Next, we use it to tune Gem Garden's difficulty.
+Now that we have a simulator that we can trust for most of its settings, we can use it to improve the game. We'll start with Gem Garden's difficulty.
 
 [^c19-adtech]: Ben Weber, *Machine Learning in Mobile AdTech*, 2026, "A Click Model." <!-- https://bgweber.github.io/AdtechBook/ -->
 
