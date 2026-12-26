@@ -95,7 +95,7 @@ how often it sets up power-ups (`setup`), and the value the planner puts on
 each goal piece a power-up reaches (`HIT`). Changing them changes the
 bots' verdicts on levels, which is Chapter 21's subject.
 
-**The hidden population** (`REAL` in `code/ch19/calibrate.py`): the
+**The hidden population** (`REAL` in `sim/gemsim/populations.py`): the
 settings a class tries to recover by calibration, and that Chapter 20
 tunes the game for. Changing them gives a class a new population to fit.
 

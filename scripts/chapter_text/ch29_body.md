@@ -110,9 +110,6 @@ says. Move the sale to one weekend in four and see how much of the gain
 survives. Set `CLUB_SHIFT` to zero, the cannibalization concern, and see
 which estimates notice that the club now loses money.
 
-*Status: runs today on simulated Gem Garden players, in under a minute.
-Tested with the tools image (Python 3.11, scikit-learn 1.9.1).*
-
 :::
 
 ## Conclusion

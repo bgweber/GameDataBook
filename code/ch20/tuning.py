@@ -43,11 +43,10 @@ import pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sim"))
-sys.path.insert(0, str(ROOT / "code" / "ch19"))
 from gemsim.__main__ import HERE, check_stamp, load_levels  # noqa: E402
 from gemsim.play import Log, simulate_player  # noqa: E402
 from gemsim.players import make_players  # noqa: E402
-import calibrate as C  # noqa: E402
+from gemsim import populations as C  # noqa: E402  (Chapter 19's hidden players)
 
 OUT = ROOT / "out" / "ch20"
 DAYS, INSTALL_DAYS, SEED = 70, 30, 20

@@ -102,9 +102,9 @@ simulator says were still playing 30 days after installing, about 12% of
 them. The score is the area under the ROC curve (AUC), where 0.5 is
 chance and 1.0 is perfect (@fig-golden-candidates).
 
-![Candidate golden metrics for Gem Garden, each measured over an install's first week, scored by how well it picks out players the simulator says were still playing 30 days after installing. Session days, a measure of habit, does best; revenue barely beats chance. 100,000 simulated installs.](../assets/golden-candidates.png){#fig-golden-candidates fig-alt="A horizontal bar chart of AUC, from 0.5 to 0.76, for six candidates measured over an install's first week. Session days, in orange, scores 0.723; sessions 0.710; minutes played 0.694; level attempts, in blue, 0.690; levels cleared 0.674; and revenue 0.506, barely above chance."}
+![Candidate golden metrics for Gem Garden, each measured over an install's first week, scored by how well it picks out players the simulator says were still playing 30 days after installing. Session days, a measure of habit, does best; revenue barely beats chance. 100,000 simulated installs.](../assets/golden-candidates.png){#fig-golden-candidates fig-alt="A horizontal bar chart of AUC, from 0.5 to 0.76, for six candidates measured over an install's first week. Session days, in orange, scores 0.725; sessions 0.713; minutes played 0.697; level attempts, in blue, 0.694; levels cleared 0.682; and revenue 0.506, barely above chance."}
 
-Session days does best, at 0.723. Counts of play (sessions, minutes, and
+Session days does best, at 0.725. Counts of play (sessions, minutes, and
 level attempts) come next, between 0.69 and 0.71, and levels cleared does
 slightly worse, because a skilled player clears levels quickly whether or
 not they're hooked. Revenue is close to chance at 0.506. Most players
@@ -138,13 +138,13 @@ and the values are from day 30 of the reference run, its last day of installs.
 
 | Metric | Definition | Day 30 |
 |---|---|---|
-| DAU | Installs that played that day (UTC) | 16,984 |
+| DAU | Installs that played that day (UTC) | 17,257 |
 | MAU | Installs that played in the 30 days ending that day | 100,000 |
 | DAU/MAU | DAU over MAU, often called stickiness | 0.17 |
-| ARPDAU | Net revenue per daily active player | $0.043 |
-| Payer conversion | Players who paid that day, as a share of DAU | 1.02% |
-| ARPPU | Net revenue per paying player that day | $4.17 |
-| Golden metric | Level attempts per DAU | 10.8 |
+| ARPDAU | Net revenue per daily active player | $0.048 |
+| Payer conversion | Players who paid that day, as a share of DAU | 1.19% |
+| ARPPU | Net revenue per paying player that day | $3.99 |
+| Golden metric | Level attempts per DAU | 10.9 |
 
 : Gem Garden's core daily metrics, on day 30 of the reference simulation. MAU equals all 100,000 installs because every install so far played within the last 30 days. {#tbl-core-metrics tbl-colwidths="[20,58,22]"}
 
@@ -161,7 +161,7 @@ Each definition hides a decision:
 - **Installs or people.** These metrics count install IDs. A player with
   two devices counts twice, and a reinstall looks like a new player.
   The identity map measured the difference. Counted by install ID, D30
-  retention was 2.6%, against 5.8% for the people behind those installs.
+  retention was 2.8%, against 6.0% for the people behind those installs.
 - **Gross or net.** ARPDAU and ARPPU here use net revenue: what players
   paid, less the store's share. The store fee is an assumption, 30% in
   Gem Garden's code, and it's one constant to change. Net here is before
@@ -173,8 +173,7 @@ Each definition hides a decision:
 Retention is defined by install cohort, not by day. Day-N retention is
 the share of a day's installs that played exactly N days later, so D1
 retention for Monday's installs is measured on Tuesday. Pooled over every
-cohort with 30 days of data, Gem Garden's retention is 35.5%, 18.9%, and
-5.7% on Android at D1, D7, and D30, and 38.1%, 20.9%, and 6.1% on iOS.
+cohort with 30 days of data, Gem Garden's retention is 35.2%, 19.1%, and 5.9% on Android at D1, D7, and D30, and 38.0%, 21.1%, and 6.4% on iOS.
 @sec-retention-and-churn models it.
 
 ## The User Walk
@@ -195,12 +194,9 @@ is yesterday's, minus lapsed players, plus new and reactivated ones. The
 walk always adds up, which makes it a good check on the pipeline
 (@fig-user-walk).
 
-![The user walk on the reference simulation. A: day 30's DAU from the day before's, step by step. B: DAU by kind of player every day; after the last day of installs, new players stop and DAU falls back on returning and reactivated players.](../assets/user-walk.png){#fig-user-walk fig-alt="Two panels. Panel A is a waterfall chart: DAU the day before was 17,009; 7,237 lapsed, shown as an orange drop; 3,003 new players and 4,209 reactivated players, shown as green and blue rises; DAU on Feb 3 is 16,984. The title notes 9,772 players played both days. Panel B is a stacked area chart of DAU over the 60 days of the simulation, split into returning (gray), reactivated (blue), and new (green). DAU rises to about 17,000 by day 30, with new players on top each day; a dashed line marks the last day of new installs at day 30, after which the new layer disappears and DAU falls to about 4,000 by day 60."}
+![The user walk on the reference simulation. A: day 30's DAU from the day before's, step by step. B: DAU by kind of player every day; after the last day of installs, new players stop and DAU falls back on returning and reactivated players.](../assets/user-walk.png){#fig-user-walk fig-alt="Two panels. Panel A is a waterfall chart: DAU the day before was 17,335; 7,325 lapsed, shown as an orange drop; 3,003 new players and 4,244 reactivated players, shown as green and blue rises; DAU on Feb 3 is 17,257. The title notes 10,010 players played both days. Panel B is a stacked area chart of DAU over the 60 days of the simulation, split into returning (gray), reactivated (blue), and new (green). DAU rises to about 17,000 by day 30, with new players on top each day; a dashed line marks the last day of new installs at day 30, after which the new layer disappears and DAU falls to about 4,000 by day 60."}
 
-On day 30, DAU barely moved, from 17,009 to 16,984. The walk shows that
-under the flat line, 7,237 players lapsed and were replaced by 3,003 new
-players and 4,209 who came back after a day or more away. Only 9,772
-played both days. Panel B shows the walk over the whole simulation. While
+On day 30, DAU barely moved, from 17,335 to 17,257. The walk shows that under the flat line, 7,325 players lapsed and were replaced by 3,003 new players and 4,244 who came back after a day or more away. Only 10,010 played both days. Panel B shows the walk over the whole simulation. While
 installs arrive, new players are the top layer of every day. When they
 stop, DAU falls back on returning and reactivated players, and the game's
 retention shows through. The same shape is what a studio sees when user
@@ -269,7 +265,7 @@ q = metric_query(["dau", "arpdau"], by="platform")
 Because every metric is a sum or a count over `player_days`, they all
 agree on who was active. The script also checks itself. The user walk
 must add up to DAU every day, and total revenue must match the
-simulator's truth; on the reference lake it does, at $34,480.11. A real
+simulator's truth; on the reference lake it does, at $39,270.41. A real
 studio has no truth to check against, so its checks compare layers, which
 @sec-governance-lineage-quality-and-privacy turns into tests.
 
@@ -320,7 +316,7 @@ server and nothing to install (@fig-dashboard). It has seven parts:
 - **Provisional days, marked.** The last three days are shaded, because
   late events can still change them, as @sec-the-lake measured.
 
-![Part of Gem Garden's dashboard, generated from the metric definitions and the lake's gold tables, as of day 30 of the reference simulation. The last three days are marked provisional. The full page also has conversion and golden-metric tiles, retention curves, a table by country, and the definitions.](../assets/dashboard.png){#fig-dashboard fig-alt="Screenshot of part of a web dashboard titled Gem Garden, as of Feb 3, 2026, final through Jan 31 with the last three days provisional, simulated players. Four tiles: DAU 16,891, up 11.9% on a week before; new installs 3,889, up 0.6%; D1 retention 35.7% for installs of Jan 30; ARPDAU net $0.044, up 7.4%. Four panels in two columns: DAU by platform, rising from about 2,000 to 10,000 on Android and 7,000 on iOS, with the last days shaded as provisional; the user walk for the last 14 final days as stacked bars of returning, reactivated, and new players above zero and lapsed players below; ARPDAU net of store fees, between about $0.03 and $0.06; and the golden metric, level attempts per DAU, rising from 9 to about 11 and leveling off."}
+![Part of Gem Garden's dashboard, generated from the metric definitions and the lake's gold tables, as of day 30 of the reference simulation. The last three days are marked provisional. The full page also has conversion and golden-metric tiles, retention curves, a table by country, and the definitions.](../assets/dashboard.png){#fig-dashboard fig-alt="Screenshot of part of a web dashboard titled Gem Garden, as of Feb 3, 2026, final through Jan 31 with the last three days provisional, simulated players. Four tiles: DAU 17,160, up 12.3% on a week before; new installs 3,889, up 0.6%; D1 retention 35.4% for installs of Jan 30; ARPDAU net $0.043, down 17.7%. Four panels in two columns: DAU by platform, rising from about 2,000 to 10,000 on Android and 7,000 on iOS, with the last days shaded as provisional; the user walk for the last 14 final days as stacked bars of returning, reactivated, and new players above zero and lapsed players below; ARPDAU net of store fees, mostly between about $0.04 and $0.06 after a first day near $0.08; and the golden metric, level attempts per DAU, rising from 9 to about 11 and leveling off."}
 
 The definitions table at the bottom matters more than it looks. When
 someone asks what DAU means, the answer is on the page, and it's the
@@ -424,19 +420,12 @@ docker compose run --rm try 9
 ```
 
 It uses the lake from @sec-the-lake, or builds one first. On 5,000
-installs, day 30 has a DAU of 827, ARPDAU of $0.042, and 10.9 level
-attempts per DAU; the walk adds up, and revenue matches the truth at
-$1,625.33. Session days again does best at picking out players still
+installs, day 30 has a DAU of 834, ARPDAU of $0.069, and 11.0 level attempts per DAU; the walk adds up, and revenue matches the truth at $2,170.34. Session days again does best at picking out players still
 playing at day 30. Then open `out/try/ch09/dashboard.html`. Add
 `--as-of 2026-01-20` to see the game earlier in its first month, or
 change a definition in `code/ch09/metrics.py` and run it again. The
 dashboard, the table by country, and the checks all change with it.
 
-*Status: the metrics, checks, and dashboard work today on the
-simulator's events; `WALKTHROUGH.md` has the scripts one by one. Gem Garden's
-dashboard doesn't draw the live ops calendar yet; @sec-live-ops describes
-the table it would read. Tested with the
-tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
 ## Conclusion

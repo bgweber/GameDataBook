@@ -26,8 +26,7 @@ not described, by Ben's request. Device graphs: public sources only,
 nothing first person, no link to colleagues' past employers. Numbers come
 from code/ch10 on a 30,000-person identity run (lake_identity, seed 4,
 --identity), built with code/ch10/build.py; results in out/ch10/. The
-first run of the checks found gold.installs missing $1,242.00 of
-revenue from 145 payers who declined analytics; Chapter 8's GOLD_INSTALLS
+first run of the checks found gold.installs missing $1,095.95 of revenue from 149 payers who declined analytics; Chapter 8's GOLD_INSTALLS
 now unions server-only payers (no change on the reference lakes).
 Request rates (1% delete, 1% withdraw) are assumptions. -->
 
@@ -118,15 +117,13 @@ whose numerator comes from one pipeline and whose denominator comes from
 another is wrong in a way no query will flag. Gem Garden has the same two
 kinds of data. Purchases, coins, and sign-ins come from the game server
 for every player, and gameplay comes from the client, only from players
-who allowed analytics. The lake's own checks already found one gap between them. Sessions counted from heartbeats came to 1,239,076 against 1,244,067
-client session IDs, because a session that ends before its first heartbeat
+who allowed analytics. The lake's own checks already found one gap between them. Sessions counted from heartbeats came to 1,259,215 against 1,264,551 client session IDs, because a session that ends before its first heartbeat
 never shows up.
 
 The second gap was in Gem Garden's own pipeline, and the checks later in
-this chapter found it. On the 30,000-person run with identity on, 145
-payers never sent a client install event, because they declined
+this chapter found it. On the 30,000-person run with identity on, 149 payers never sent a client install event, because they declined
 analytics. The `installs` table in gold started from the client's install
-events, so their $1,242.00 of revenue, 12.2% of the $10,163.06 total, was
+events, so their $1,095.95 of revenue, 9.4% of the $11,705.36 total, was
 missing from it and from every table built on it. The fix, now in
 `code/ch08/pipeline.py`, builds the table from every install that either
 source has seen. It changes nothing on a lake where every player
@@ -237,7 +234,7 @@ Gem Garden has 50 hand-made levels, and past the last one the game replays
 earlier layouts in a loop, so the dictionary records which layout each
 later level plays like. Build the dictionary from an older definition, one
 with 40 hand-made levels, and the check fails. On the 30,000-person run,
-816 levels and 43.9% of attempts, 721,954 of 1,643,651, carry a move limit
+1,201 levels and 44.1% of attempts, 743,316 of 1,683,885, carry a move limit
 the dictionary disagrees with. Every one of those attempts would be
 labeled with the wrong layout, which is exactly the Madden mistake. The
 data is right, so no count or sum catches it, and only a check against
@@ -254,7 +251,7 @@ player who declines sends only the events needed to run the game, and the identi
 A withdrawal is narrower than a deletion. It stops collection from that moment. The game server takes withdrawals and stops accepting the player's analytics events, and the
 lake's job is to prove that nothing got through. In the simulation,
 nobody told the players' clients to stop, so the check fires. The 300
-simulated withdrawals left 16,679 gameplay events that arrived afterward,
+simulated withdrawals left 18,297 gameplay events that arrived afterward,
 events a real server would have refused. The check matters because it's the only thing that notices when a refusal upstream quietly stops
 working.
 
@@ -332,29 +329,23 @@ another one percent withdraw consent, at a random time during their life
 in the game. Both rates are assumptions, not measurements. Each request names the ID the
 person could see, their account if they signed in, most of the time, and
 otherwise the install on the device they used. Of the 300 deletion
-requests, 26 named an account and 274 named an install.
+requests, 39 named an account and 261 named an install.
 
-The map resolved them to 367 installs, and 51 requests (17%) reached more
+The map resolved them to 372 installs, and 50 requests (17%) reached more
 than one install, through an account or a recognized device. Before the
-job ran, the lake held 77,688 bronze rows with those IDs, 95,456 silver
-rows, 1,802 gold rows, and 165 rows in the replay store. After the bronze
+job ran, the lake held 86,244 bronze rows with those IDs, 106,122 silver rows, 1,937 gold rows, and 194 rows in the replay store. After the bronze
 rewrite and the rebuild, the scan found nothing in bronze, silver, or gold,
-and the 165 replay rows were still there, because no SQL builds that
+and the 194 replay rows were still there, because no SQL builds that
 store. The job cleaned it and scanned again, and the final scan was clean
-(@fig-deletion-proof). The same run removed the 16,679 gameplay events
+(@fig-deletion-proof). The same run removed the 18,297 gameplay events
 that arrived after the 300 withdrawals, and on the cleaned lake all 20
-checks pass. The whole job took 34 seconds.
+checks pass. From the first request to the final scan, the whole job took 37 seconds.
 
-![Deletion requests carried through Gem Garden's lake, on the 30,000-person run. A, rows carrying the requesters' IDs before the job and after the rebuild; only the replay store, which no SQL builds, still had them. B, the installs that belong to the people who asked, graded against the simulator's truth.](../assets/deletion-proof.png){#fig-deletion-proof fig-alt="Two panels stacked top to bottom. Panel A, rows carrying the requesters' IDs by layer, on a log scale: bronze 77,688 before and 0 after the rebuild; silver 95,456 before and 0 after; gold 1,802 before and 0 after; replays 165 before and 165 after the rebuild, highlighted in blue with the note no SQL builds it. Panel B, a single stacked bar of the installs that belong to the people who asked: 367 found by the identity map, in green, and 25 missed, in orange, made up of 13 reinstalls the map never tied to the player and 12 first installs, when the player named a later reinstall."}
+![Deletion requests carried through Gem Garden's lake, on the 30,000-person run. A, rows carrying the requesters' IDs before the job and after the rebuild; only the replay store, which no SQL builds, still had them. B, the installs that belong to the people who asked, graded against the simulator's truth.](../assets/deletion-proof.png){#fig-deletion-proof fig-alt="Two panels stacked top to bottom. Panel A, rows carrying the requesters' IDs by layer, on a log scale: bronze 86,244 before and 0 after the rebuild; silver 106,122 before and 0 after; gold 1,937 before and 0 after; replays 194 before and 194 after the rebuild, highlighted in blue with the note no SQL builds it. Panel B, a single stacked bar of the installs that belong to the people who asked: 372 found by the identity map, in green, and 35 missed, in orange, made up of 22 reinstalls the map never tied to the player and 13 first installs, when the player named a later reinstall."}
 
-Then the simulator grades the job. The 300 people who asked own 392
-installs, and the map found 367 of them. The other 25 are still in the
-lake. Thirteen are reinstalls the map never tied to their player, because
-the player didn't sign in and the MMP couldn't see the device. The other
-12 are first installs, left behind when a player named the install on a
-later, unlinked reinstall. Sixteen requests, 5.3%, were incomplete, and
-their installs still have rows in every layer, from 1,464 heartbeats in
-bronze to 74 rows of `player_days` in gold. Nothing in the events ties
+Then the simulator grades the job. The 300 people who asked own 407 installs, and the map found 372 of them. The other 35 are still in the lake. Twenty-two are reinstalls the map never tied to their player, because
+the player didn't sign in and the MMP couldn't see the device. The other 13 are first installs, left behind when a player named the install on a
+later, unlinked reinstall. Twenty requests, 6.7%, were incomplete, and their installs still have rows in every layer, from 2,634 heartbeats in bronze to 125 rows of `player_days` in gold. Nothing in the events ties
 those installs to the people who asked, so no lake could have found them.
 A deletion is only as complete as the identity map behind it, and the
 honest thing is to know the size of the gap.
@@ -457,25 +448,17 @@ docker compose run --rm try 10
 
 It uses the identity lake from @sec-identity, or simulates 5,000 people
 first. On that run, the SQL describes 15 jobs and 25 tables, 23 of them
-with player IDs. Nineteen of 20 checks pass, and the one that fails finds
-2,909 gameplay events sent after a withdrawal. The 50 deletion requests
-resolve to 57 installs, 18,425 bronze rows are deleted, the scan after
-the rebuild still finds 35 rows in the replay store, and the final scan
-is clean. Graded against the truth, 3 requests left 3 installs behind,
+with player IDs. Nineteen of 20 checks pass, and the one that fails finds 2,508 gameplay events sent after a withdrawal. The 50 deletion requests resolve to 61 installs, 18,618 bronze rows are deleted, the scan after the rebuild still finds 43 rows in the replay store, and the final scan
+is clean. Graded against the truth, 3 requests left 4 installs behind,
 and all 20 checks pass on the cleaned lake. Add `--stale-levels 40` to
-check against a level dictionary from an older build and watch 45.2% of
-attempts fail.
+check against a level dictionary from an older build and watch 46.0% of attempts fail.
 
-*Status: lineage, checks, and deletion work today on the simulator's
-events; `WALKTHROUGH.md` has the scripts one by one. The game server takes requests and queues them in this chapter's
-format; here the queue is made from the simulator's people. Tested with the
-tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2, sqlglot 30.41).*
 :::
 
 ## Conclusion
 
 Every number in a lake should be able to say where it came from, whether it's right, and whether we're allowed to keep the data behind it.
-Lineage answers the first question, and the pipeline's own SQL describes it, apart from the stores no SQL builds, which a catalog has to list. Checks between layers, and against the game's own definition, answer the second. A check on the level dictionary would have caught my Madden mistake before the game team did. Consent, retention, and deletion answer the third. On the simulator, 300 deletion requests went through every layer and the scans proved it. The truth still found 25 installs beyond the identity map's reach.
+Lineage answers the first question, and the pipeline's own SQL describes it, apart from the stores no SQL builds, which a catalog has to list. Checks between layers, and against the game's own definition, answer the second. A check on the level dictionary would have caught my Madden mistake before the game team did. Consent, retention, and deletion answer the third. On the simulator, 300 deletion requests went through every layer and the scans proved it. The truth still found 35 installs beyond the identity map's reach.
 
 The rules have only moved toward more protection, so a lake has to be built for them from the start, and so does the record step of the analytics loop. All three answers lean on the idea behind Gem Garden's engine,
 one copy of each definition. Lineage comes from the pipeline's own SQL,

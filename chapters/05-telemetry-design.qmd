@@ -2,8 +2,7 @@
 
 <!-- Sourcing for this draft: Gem Garden's events, contracts, and economy are
 described from the repository (events/contracts, web/src/economy.ts,
-web/src/identity.ts, web/src/main.ts, engine/RULES.md) at rules v9
-(December 2026), and the contracts were checked against what the web game
+web/src/identity.ts, web/src/main.ts, engine/RULES.md) at rules v10 (December 2026), and the contracts were checked against what the web game
 does (Dec 16). The level_end example and the power-up numbers come from the
 Chapter 4 simulator run (100,000 installs, seed 4) through
 code/ch05/example_event.py and attempt_summary.py (outputs in out/ch05). The
@@ -323,55 +322,53 @@ Every event, from the client or the server, carries the same envelope of
 common fields, with the event's own fields in a payload. Here is a
 `level_end` event from Gem Garden, from one of the attempts the simulator
 played move by move on the real engine. The
-player reached level 115, one of the levels past 50 that keep coming in a
-live game, caught both of its hummingbirds, and ran out of moves with two
-layers of moss and two stones left.
+player reached level 165, one of the levels past 50 that keep coming in a live game, broke all of its stones, caught its hummingbirds, and ran out of moves with one layer of moss left.
 
 ```json
 {
-  "event_id": "c3ce3014-6191-4320-8399-400138014bd5",
+  "event_id": "0cdac5e1-159b-449f-915a-48501b39127f",
   "event_name": "level_end",
   "schema_version": 1,
-  "client_ts": "2026-02-28T08:13:16.284Z",
-  "seq": 737,
-  "install_id": "27b5adc5-039e-4907-9969-f163e8ff9103",
+  "client_ts": "2026-01-27T22:46:04.076Z",
+  "seq": 1051,
+  "install_id": "dce5dbe7-7390-4b11-9f9e-a936d59991b9",
   "account_id": null,
-  "client_session_id": "97cdf5c4-c10a-4209-bafc-bcf9c47ab8aa",
+  "client_session_id": "2932532d-5f81-4cc0-8d64-b5665c47f2c8",
   "app_version": "1.0.0",
-  "rules_version": 9,
+  "rules_version": 10,
   "platform": "android",
   "consent": {
     "analytics": true
   },
   "payload": {
-    "level_id": 115,
+    "level_id": 165,
     "level_config_version": 1,
-    "attempt_id": "0007cf82-b5fd-46d5-8067-26157eae41f9",
+    "attempt_id": "0000ea0c-41ed-4e99-b543-33052c17ce71",
     "result": "out_of_moves",
     "moves_used": 29,
     "moves_remaining": 0,
-    "score": 7450,
+    "score": 5100,
     "goals_remaining": {
-      "moss": 2,
-      "stones": 2,
+      "moss": 1,
+      "stones": 0,
       "hummingbirds": 0
     },
     "hammers_used": 0,
     "extra_moves_bought": 0,
-    "duration_ms": 157642,
+    "duration_ms": 138168,
     "powerups_created": {
-      "rainbow": 1,
-      "hose": 5,
       "butterfly": 5,
-      "sprinkler": 2
-    },
-    "powerups_fired": {
-      "hose": 10,
-      "butterfly": 4,
+      "hose": 8,
+      "sprinkler": 2,
       "rainbow": 1
     },
+    "powerups_fired": {
+      "butterfly": 5,
+      "sprinkler": 1,
+      "hose": 5
+    },
     "combos": {
-      "hose+sprinkler": 1
+      "butterfly+hose": 1
     },
     "shuffles": 0
   }
@@ -414,9 +411,7 @@ and fires, and every combo, in the events each move returns. The client doesn't 
 move events as telemetry. Instead, `level_end` counts them, by the names
 players see rather than the engine's, so `combos` holds keys such as
 `"butterfly+hose"`. Power-ups deserve the space because they're how most
-match-3 levels are won. Across the 62,229 attempts the simulator played on
-the engine, wins made 29.5 power-ups on average and losses 17.5, and 68% of
-wins set off at least one combo, against 33% of losses. The four fields are
+match-3 levels are won. Across the 63,235 attempts the simulator played on the engine, wins made 29.5 power-ups on average and losses 17.2, and 69% of wins set off at least one combo, against 33% of losses. The four fields are
 optional, the safe kind of change described under contracts below, and
 attempts the simulator draws from its win-rate table leave them out.
 
@@ -460,16 +455,16 @@ these prices. The events follow from that.
 |---|---|---|---|--:|
 | `install` | Client | First launch on a device or browser | Yes | 100,000 |
 | `attribution` | Server | An install's source, from the MMP | Mobile | 100,000 |
-| `heartbeat` | Client | The game is open in the foreground | Yes | 11,358,639 |
-| `level_start` | Client | A level attempt began | Yes | 6,203,507 |
-| `level_end` | Client | How a level attempt ended, and why | Yes | 6,203,507 |
+| `heartbeat` | Client | The game is open in the foreground | Yes | 11,685,594 |
+| `level_start` | Client | A level attempt began | Yes | 6,303,977 |
+| `level_end` | Client | How a level attempt ended, and why | Yes | 6,303,977 |
 | `booster_used` | Client | The hammer was used, and where | Yes | |
 | `extra_moves_offered` | Client | The out-of-moves offer was shown | Planned | |
-| `coins_changed` | Server | Coins changed, with the new balance | Yes | 4,310,063 |
-| `lives_changed` | Server | Lives changed, and why | Yes | 2,999,330 |
+| `coins_changed` | Server | Coins changed, with the new balance | Yes | 4,268,942 |
+| `lives_changed` | Server | Lives changed, and why | Yes | 3,188,970 |
 | `inventory_changed` | Server | The hammer count changed | Yes | |
 | `store_viewed` | Client | The store opened, and from where | Yes | |
-| `purchase` | Server | A completed store purchase | Yes | 6,389 |
+| `purchase` | Server | A completed store purchase | Yes | 7,359 |
 | `purchase_reversed` | Server | A refund or chargeback took a purchase back | Yes | |
 | `daily_reward_claimed` | Server | A daily reward was claimed, and the streak | Sim only | |
 | `account_linked` | Server | An install signed in to an account | Yes | |
@@ -738,13 +733,6 @@ add `--break`: it breaks a copy of one day's `level_end` events, with a
 missing `seq`, a result the contract doesn't list, and a field it doesn't
 have, and the validator reports each one.
 
-*Status: the contracts in `events/contracts/`, the validator, and the
-simulator's events work today. The contracts match what the web game does,
-but the game doesn't send events yet. The game server's collector
-(@sec-the-game-server) checks the simulated players' events against the
-same contracts on the way in. `WALKTHROUGH.md` has the scripts one by one, and
-DuckDB queries for sessions and `seq` gaps. Tested with the tools image
-(Python 3.11, numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
 
 ## Conclusion

@@ -315,8 +315,6 @@ locally with `docker compose up --build`, and save each game with the
 "Download replay" button on its results card. Put the
 files in `playtest/ch22/` and run it again.
 
-*Status: runs today with Docker, in about ⟪try_minutes⟫ minutes in the
-cloud.*
 :::
 
 ## Conclusion

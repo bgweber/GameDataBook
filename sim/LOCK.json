@@ -1,0 +1,11 @@
+{
+ "sim_version": "1.0",
+ "parts": {
+  "simulator": "726615b029e5eb27",
+  "win_rate_tables": "7d0803e120aaccec",
+  "engine": "535af664f600c9db",
+  "levels": "c4686725068c5bba",
+  "game_levels": "5135d720dd667098",
+  "python_packages": "0d5539c56d80043b"
+ }
+}

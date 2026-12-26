@@ -355,12 +355,6 @@ Open `engine/levels/level_002.json`, edit its layout (add a few `2`s for
 logs, or a `#` for a hole), and run the command again to see how the win
 rates move. To look at level 7 instead, add `--level 7`.
 
-*Status: runs today, with nothing to install but Docker. To play your
-version, start the game on your own machine with `docker compose up
---build` and open <http://localhost:8080/?level=2&seed=7>.
-`WALKTHROUGH.md` has every chapter's command and what it prints, and the
-scripts behind each one.*
-
 :::
 
 ## Conclusion

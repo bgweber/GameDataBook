@@ -321,7 +321,6 @@ minutes. To try your own economy, change the prices at the top of
 `code/ch24/economy.py`, such as the refill price or the offer's moves and
 coins, and run it again.
 
-*Status: runs today with Docker, in about ⟪try_minutes⟫ minutes in the cloud.*
 :::
 
 ## Conclusion

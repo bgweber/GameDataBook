@@ -274,6 +274,8 @@ def bootstrap(t, sizes=(100, 300, 1000, 3000, 10000), reps=400):
     for col in ("pred365_single", "pred365_two"):
         med = {}
         for k in sizes:
+            if k > len(t):
+                continue   # a small run has fewer test installs than this cohort
             errs = []
             for _ in range(reps):
                 i = rng.choice(len(t), k, replace=False)

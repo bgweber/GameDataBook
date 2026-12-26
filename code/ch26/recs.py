@@ -33,13 +33,12 @@ import pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sim"))
-sys.path.insert(0, str(ROOT / "code" / "ch19"))
 sys.path.insert(0, str(ROOT / "code" / "ch26"))
 from gemsim.__main__ import HERE, load_levels  # noqa: E402
 from gemsim.play import Log, simulate_player  # noqa: E402
 from gemsim.players import make_players  # noqa: E402
 from gemsim import ugc_store as U  # noqa: E402
-import calibrate as C  # noqa: E402
+from gemsim import populations as C  # noqa: E402  (Chapter 19's hidden players)
 
 OUT = ROOT / "out" / "ch26"
 SEED = 26
@@ -235,7 +234,14 @@ def main():
     t0 = time.time()
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.metrics import roc_auc_score
-    import two_tower as TT
+    try:
+        import two_tower as TT
+    except ModuleNotFoundError as e:
+        if e.name != "torch":
+            raise
+        sys.exit("Chapter 26's two-tower model needs PyTorch, which the tools image has. Without Docker, "
+                 "install the small CPU-only build:\n"
+                 "  pip install torch --index-url https://download.pytorch.org/whl/cpu")
 
     def say(msg):
         print(f"[{time.time() - t0:5.0f} s] {msg}", flush=True)

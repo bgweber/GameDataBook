@@ -154,13 +154,15 @@ def dbt(args: list[str], db: pathlib.Path, dbt_vars: dict) -> dict:
     p = subprocess.run(cmd, env=env, capture_output=True, text=True)
     seconds = round(time.time() - t, 1)
     results = json.loads((OUT / "dbt" / "target" / "run_results.json").read_text())["results"]
-    kinds = {"models": 0, "tests": 0, "failed": []}
+    kinds = {"models": 0, "tests": 0, "failed": [], "skipped": 0}
     for r in results:
         if r["unique_id"].startswith("model."):
             kinds["models"] += 1
         elif r["unique_id"].startswith("test."):
             kinds["tests"] += 1
-        if r["status"] not in ("success", "pass"):
+        if r["status"] == "skipped":
+            kinds["skipped"] += 1
+        elif r["status"] not in ("success", "pass"):
             kinds["failed"].append(r["unique_id"].split(".")[2])
     if p.returncode and not kinds["failed"]:
         sys.exit(p.stdout + p.stderr)
@@ -281,6 +283,12 @@ def main(argv: list[str]) -> dict:
     for d in days[len(days) - a.replay_days:]:
         runs.append({"through": d, "kind": "incremental",
                      **dbt(["build"], db, {**base, "through": d})})
+    if any(r["failed"] for r in runs):
+        # A failed test stops dbt from building the models downstream of
+        # it, so there is no gold to compare; report the runs and stop.
+        result = {"lake": rel, "events": events, "days": len(days), "runs": runs, "stopped": True}
+        (OUT / f"dbt_{lake.name}.json").write_text(json.dumps(result, indent=1) + "\n")
+        return result
     rerun = rerun_check(db, base, runs[-1]["through"])
     result = {"lake": rel, "events": events, "days": len(days),
               "window_days": a.window_days, "replay_days": a.replay_days,

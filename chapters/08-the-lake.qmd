@@ -345,8 +345,7 @@ The rest of silver follows the same pattern. Sessions come from the heartbeat qu
 session gets a start, a length, and a count of heartbeats. Attempts join
 each `level_start` to its `level_end` by `attempt_id`, and a start without
 an end is kept as an abandoned attempt rather than dropped. On the
-reference lake, the 11,358,639 heartbeats make 1,239,076 sessions,
-against 1,244,067 session IDs from the client, which counts a
+reference lake, the 11,685,594 heartbeats make 1,259,215 sessions, against 1,264,551 session IDs from the client, which counts a
 new one every time the game starts. The two disagree because a player who
 reopens the game within half an hour is in the same session by the
 pipeline's rule and a new one by the client's.
@@ -368,19 +367,16 @@ has a median of 5.9 hours and a long tail; the 99th percentile is
 assumptions, not measurements, chosen to be plausible for a mobile game,
 and you can change them.
 
-Bronze on the messy copy has 238,657 more events than the original. A
+Bronze on the messy copy has 242,975 more events than the original. A
 table built from bronze without removing duplicates would count
 1.0% too many level attempts, and every rate built on attempts
 would be off with it. Silver keeps the first copy of each `event_id`, so
 its row counts match the original exactly.
 
 Late events are subtler, because they're not wrong, just late
-(@fig-late-arrivals). On the messy copy, 1.7% of client events land
-after the day they happened. A daily job that closes each day at midnight
-never sees them, and its DAU for that day comes out short, by
-0.77% on average and up to 1.03% on the worst day. Waiting one
-day before calling a day final cuts the average shortfall to
-0.13%, and waiting three days to 0.02%.
+(@fig-late-arrivals). On the messy copy, 1.6% of client events land after the day they happened. A daily job that closes each day at midnight
+never sees them, and its DAU for that day comes out short, by 0.77% on average and up to 0.97% on the worst day. Waiting one
+day before calling a day final cuts the average shortfall to 0.14%, and waiting three days to 0.02%.
 
 ![How late events arrive, from the reference lake with offline sessions and retries added. A: the share of client events by how many days after they happened they arrived, on a log scale. B: how far each day's DAU falls short of its final count when the day is closed at midnight, one day later, or three days later.](../assets/late-arrivals.png){#fig-late-arrivals fig-alt="Two panels. Panel A is a bar chart on a log scale of the percent of client events by days between when an event happened and when it arrived: most arrive the same day, a little over one percent arrive one day late, and the share falls by about a factor of ten for each further day, with a small bar for seven or more days. Panel B is a line chart over the simulation's days of how much each day's DAU is undercounted. The orange line, closed at midnight, varies between about 0.5 and 1 percent. The blue line, closed one day later, is much lower, and the green line, closed three days later, is near zero."}
 
@@ -430,10 +426,9 @@ Gem Garden's first three gold tables are small on purpose:
   it.
 
 Because the simulator knows what every player did, gold can be checked
-rather than trusted. On the reference lake, the `installs` table finds all
-100,000 installs, counts 6,203,507 attempts, the same as the
+rather than trusted. On the reference lake, the `installs` table finds all 100,000 installs, counts 6,303,977 attempts, the same as the
 simulator played, gives every install the same number of levels cleared,
-and totals $34,480.11 of gross revenue, matching the simulator to the
+and totals $39,270.41 of gross revenue, matching the simulator to the
 cent. @sec-governance-lineage-quality-and-privacy turns a check like this
 into a test that runs on every build. A real studio has no truth table, so its tests compare
 layers to each other instead, for example that every purchase in silver
@@ -517,19 +512,12 @@ docker compose run --rm try 8
 ```
 
 It uses the lake from @sec-simulating-players, or simulates one first.
-On 5,000 installs it finds every install, all 317,461 attempts, and
-$1,625.33 of revenue, matching the truth. On the messy copy, a table built
-from bronze would count 1.0% too many attempts, and closing each day at
-midnight undercounts DAU by 0.7% on average. Gold from the messy copy is
+On 5,000 installs it finds every install, all 324,396 attempts, and $2,170.34 of revenue, matching the truth. On the messy copy, a table built
+from bronze would count 1.0% too many attempts, and closing each day at midnight undercounts DAU by 0.8% on average. Gold from the messy copy is
 identical to gold from the clean lake. Then add `--offline 0.2`, so a
 fifth of sessions are played offline, and see how long a day takes to
 become final.
 
-*Status: the pipeline and the mess script work today, on the simulator's
-events; `WALKTHROUGH.md` has them one by one, with DuckDB queries to
-explore each layer. The game server's collector writes bronze in the same layout, and `code/ch08/pipeline.py lake_server`
-builds silver and gold from it. Tested with the
-tools image (Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
 ## Conclusion

@@ -80,6 +80,4 @@ Then open `http://localhost:8080/?level=⟪first⟫`, or pick any of levels ⟪f
 docker compose run --rm try epilogue
 ```
 
-*Status: runs today on the engine's bots. Tested with the tools image (Python 3.11).*
-
 :::

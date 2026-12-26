@@ -2,8 +2,8 @@
 
 <!-- Sourcing for this draft: the simulator is described from the
 repository (sim/gemsim, engine/core/src/bot.rs,
-engine/core/examples/skill_rates.rs) as of rules v9 (December 2026). Every
-number comes from one run of 100,000 installs (seed 4) and the scripts in
+engine/core/examples/skill_rates.rs) as of rules v10 (December 2026). Every
+number comes from one run of 100,000 installs (seed 4, simulator 1.0) and the scripts in
 code/ch04 (population.py, grid_check.py, one_player.py,
 trace_player.py, bot_speed.py, churn.py, and sweep.py), whose outputs are in out/ch04. The Zynga paragraphs are from
 Ben's account (December 14 and 17, 2026). External claims are from the cited
@@ -51,7 +51,7 @@ outcomes.[^c04-adtech] Gem Garden's simulator does the same for game players.
 
 Simulated players need to play the game, and the most faithful way is to
 play every move through the real engine. The engine is fast, but players
-are many. Our run of 100,000 installs makes 6,203,507 level attempts, and a
+are many. Our run of 100,000 installs makes 6,303,977 level attempts, and a
 bot that thinks about each move plays about 48 games a second on one core,
 not hundreds. Playing every attempt move by move would take about 36 hours,
 and every experiment in later chapters would wait for it.
@@ -77,43 +77,36 @@ levels, and one that simulates the players who play them.
 At the fast speed, the bot measures each level once. It plays every level
 100 times at each of 9 skills, 45,000 games in all, and records the win
 rate, the moves a win takes, and how much of the goals a loss leaves undone
-(`sim/data/skill_rates.csv`). Averaged over the levels, the bot wins 22% of
-its games at skill 0, 55% at 0.2, and 80% at 0.4, and above 97% from 0.8
-up. A simulated player's attempt then draws its result from that table, at
+(`sim/data/skill_rates.csv`). Averaged over the levels, the bot wins 21% of its games at skill 0, 52% at 0.2, and 78% at 0.4, and above 97% from 0.8 up. A simulated player's attempt then draws its result from that table, at
 the player's own skill, without playing a move.
 
 Averages hide how much levels differ, and @fig-sim-win-heatmap shows the
-whole table. At skill 0.2, the bot wins 92% of its games on level 19 and
-20% on level 49. The skill a player needs to win two attempts in three is
-0.27 for the median level, and 0.57 for level 30, the hardest. This is the game's designed difficulty curve, measured.
+whole table. At skill 0.2, the bot wins 92% of its games on level 19 and 21% on level 49. The skill a player needs to win two attempts in three is 0.29 for the median level, and 0.61 for level 49, the hardest. This is the game's designed difficulty curve, measured.
 
-![The win-rate table. Each cell is 100 games by the bot at one level and skill. The orange line marks, for each level, the skill at which the bot wins two games in three.](../assets/sim-win-heatmap.png){#fig-sim-win-heatmap fig-alt="Heatmap of win rate, from light to dark blue, with levels 1 to 50 across and the bot's skill from 0 to 1 up. Almost every level is dark above skill 0.6. An orange step line, the skill needed to win two games in three, wanders between about 0.1 and 0.4, drops to 0 at level 19, and peaks near 0.57 at level 30 and 0.53 near level 49."}
+![The win-rate table. Each cell is 100 games by the bot at one level and skill. The orange line marks, for each level, the skill at which the bot wins two games in three.](../assets/sim-win-heatmap.png){#fig-sim-win-heatmap fig-alt="Heatmap of win rate, from light to dark blue, with levels 1 to 50 across and the bot's skill from 0 to 1 up. Almost every level is dark above skill 0.6. An orange step line, the skill needed to win two games in three, wanders between about 0.1 and 0.4, drops to 0 at level 19, and peaks near 0.57 at level 30 and 0.61 at level 49."}
 
 At the slow speed, a share of attempts, 1% by default, are played move by
 move by the same bot, at the player's skill, through the real engine. These
 attempts get everything a real attempt has: a seed, a score, the goals left
 on the board, and a replay, which is the level, the seed, and the moves,
-saved beside the data with the state hash it ends on. In our run, that's
-62,229 attempts by 30,825 players. They give later chapters real games to
+saved beside the data with the state hash it ends on. In our run, that's 63,235 attempts by 31,099 players. They give later chapters real games to
 look at when a table row isn't enough. The replays also check the table of win rates. If the game changes after the table was measured, or the table is wrong, the
 attempts played on the real engine stop matching the attempts drawn from
 it.
 
 That check found a problem the first time it ran. The table originally had
 skills every 0.2, and the simulator drew straight lines between them for
-the skills in between. Against that table, the played attempts won 1.5
-points more often than the table predicted for the same attempts, 3.2
-standard errors away once both the played attempts' noise and the table's
+the skills in between. Against that table, the played attempts won 1.6 points more often than the table predicted for the same attempts, 3.4 standard errors away once both the played attempts' noise and the table's
 own are counted, with most of the gap at skills between 0.2 and 0.4, where
 most players are. The cause is the shape of the curve. Win rate rises
 steeply at low skill and then flattens, and a straight line between two
 points on a curve like that sits below it. Measuring skills every 0.1 up to
-0.6 halved the gap, to 0.8 points (2.1 standard errors), as
+0.6 halved the gap, to 0.8 points (2.0 standard errors), as
 @fig-sim-two-speeds shows. That's close to what the table's own noise
 allows, with 100 games behind each level and skill; more games per point
 would narrow it further.
 
-![How far the table's prediction falls below the attempts the bot played move by move on the real engine, by the player's skill. With skills measured every 0.2, straight lines between them run up to 2 points too hard at low skill; with skills every 0.1 up to 0.6, the gap is about half that.](../assets/sim-two-speeds.png){#fig-sim-two-speeds fig-alt="Line chart of the played win rate minus the table's prediction, in points, across six skill bins from 0 to 1. A dashed gray line for skills every 0.2 sits between about 1 and 2 points from skill 0 to 0.4, then falls to under 1 point. A solid blue line for skills every 0.1 up to 0.6 sits at about 0.5 to 1.2 points up to skill 0.4, then near zero."}
+![How far the table's prediction falls below the attempts the bot played move by move on the real engine, by the player's skill. With skills measured every 0.2, straight lines between them run up to almost 3 points too hard at low skill; with skills every 0.1 up to 0.6, the gap is about half that.](../assets/sim-two-speeds.png){#fig-sim-two-speeds fig-alt="Line chart of the played win rate minus the table's prediction, in points, across six skill bins from 0 to 1. A dashed gray line for skills every 0.2 sits between about 1.5 and 2.7 points from skill 0 to 0.4, then falls to under 1 point. A solid blue line for skills every 0.1 up to 0.6 sits at about 0.4 to 1.5 points up to skill 0.4, then under 0.6 points."}
 
 One more check guards the table. It records the rules version and a hash of
 the level files it was measured on, and the simulator refuses to run if
@@ -192,15 +185,13 @@ has five lives, gets one back every 30 minutes, and runs out after five
 losses in a row. Out of lives, a player with 500 coins often spends them on
 a refill. A player without the coins may buy a coin pack, more likely the
 more they want to spend and the more frustrated they are; otherwise the
-session ends. Of our installs, 4.3% pay at least once, and revenue comes to
-$0.34 per install over 60 days.
+session ends. Of our installs, 5.0% pay at least once, and revenue comes to $0.39 per install over 60 days.
 
 Gem Garden has 50 levels, but a live game keeps shipping more. Past level
 50, the simulator gives players new levels that play like levels 26 to 50,
 as if the studio shipped a new batch every week. The median player clears
 13 levels before they quit or the run ends, and 24% get past level 50.
-Across all attempts, 67% are wins, 30% run out of moves, and 3% end early
-in a storm.
+Across all attempts, 65% are wins, 31% run out of moves, and 4% end early in a storm.
 
 ## Why Players Quit
 
@@ -223,38 +214,33 @@ puts a session together, from the first attempt to the decision to quit.
 ![One session in the simulator. Attempts continue until the session's attempts are used up or the player runs out of lives and stops. Wins and losses move frustration (F) and boredom (B), and the chance of quitting is checked after every session.](../assets/sim-session-flow.png){#fig-sim-session-flow fig-alt="Flowchart. A session leads to an attempt at the next unbeaten level. A win, in blue, pays coins, cuts frustration, and adds boredom on a first try, and leads to the next attempt. A loss, in orange, costs a life, adds frustration, and halves boredom; with lives left, the player tries again, and with none, they're out of lives and can refill with coins, buy a coin pack, or stop. The session ends when its attempts are used up or the player stops, and a teal box then checks whether they quit, with a chance of the base rate plus frustration past patience plus boredom past tolerance. If not, a later session follows."}
 
 In our run, 92% of installs have quit by day 60, and 47% quit within a day
-of installing. Most leave for reasons the game can't see: 71% of quits come
-from the base rate, 17% from boredom, and 12% from frustration.
+of installing. Most leave for reasons the game can't see: 72% of quits come from the base rate, 15% from boredom, and 13% from frustration.
 
 Nothing in the simulator names a best difficulty, but it has one.
 @fig-sim-sweet-spot runs the same 20,000 installs at seven difficulties,
 from easier to harder, by shifting every player's effective skill down or
-up. When the game is easiest, players win 90% of their attempts, and only
-1.3% are still playing on day 30, because 42% of installs quit from boredom
-by then. When it's hardest, they win 42%, and 37% quit from frustration.
-Day-30 retention peaks at 5.5%, at a win rate of 67%, which is where Gem
+up. When the game is easiest, players win 88% of their attempts, and only 2.0% are still playing on day 30, because 39% of installs quit from boredom by then. When it's hardest, they win 40%, and 38% quit from frustration. Day-30 retention peaks at 5.6%, at a win rate of 65%, which is where Gem
 Garden's levels sit as designed. @sec-tuning-difficulty looks for the same peak the way a studio would, with a randomized experiment on move limits, and shows why telemetry alone can't find it.
 
-![The difficulty sweet spot, from the simulator. A: day-30 retention at seven difficulties, by the win rate players see. B: the share of installs that quit by day 30 from frustration and from boredom.](../assets/sim-sweet-spot.png){#fig-sim-sweet-spot fig-alt="Two charts. A, a line chart of day-30 retention against the win rate of attempts, rising from 1.3 percent when players win 90 percent of attempts to a peak of 5.5 percent at a 67 percent win rate, then falling to 2.5 percent at a 42 percent win rate. B, two lines against the same win rates: quits from frustration rise as the game gets harder, and quits from boredom rise as it gets easier, crossing near the peak."}
+![The difficulty sweet spot, from the simulator. A: day-30 retention at seven difficulties, by the win rate players see. B: the share of installs that quit by day 30 from frustration and from boredom.](../assets/sim-sweet-spot.png){#fig-sim-sweet-spot fig-alt="Two charts. A, a line chart of day-30 retention against the win rate of attempts, rising from 2.0 percent when players win 88 percent of attempts to a peak of 5.6 percent at a 65 percent win rate, then falling to 2.4 percent at a 40 percent win rate. B, two lines against the same win rates: quits from frustration rise as the game gets harder, and quits from boredom rise as it gets easier, crossing near the peak."}
 
 ## What the Simulator Writes
 
 The simulator writes what Gem Garden's client and server would send, in the
 event contract from @sec-telemetry-design, to the lake's bronze layer as
 Parquet files partitioned by event and date. The simulated calendar is
-arbitrary, and its timestamps start on Monday, January 5, 2026. Our run
-writes 31,281,435 events, about 2.8 GB:
+arbitrary, and its timestamps start on Monday, January 5, 2026. Our run writes 31,958,819 events, about 2.8 GB:
 
 | Event | Sent by | Count |
 |---|---|---|
 | `install` | Client | 100,000 |
 | `attribution` | Server, from the MMP | 100,000 |
-| `heartbeat` | Client, each minute of play | 11,358,639 |
-| `level_start` | Client | 6,203,507 |
-| `level_end` | Client | 6,203,507 |
-| `lives_changed` | Server | 2,999,330 |
-| `coins_changed` | Server | 4,310,063 |
-| `purchase` | Server | 6,389 |
+| `heartbeat` | Client, each minute of play | 11,685,594 |
+| `level_start` | Client | 6,303,977 |
+| `level_end` | Client | 6,303,977 |
+| `lives_changed` | Server | 3,188,970 |
+| `coins_changed` | Server | 4,268,942 |
+| `purchase` | Server | 7,359 |
 
 : Events written for 100,000 installs over 60 days. {#tbl-sim-events tbl-colwidths="[30,45,25]"}
 
@@ -287,29 +273,27 @@ the result. A real team never has the first.
 ## Following One Player
 
 Here is one player, picked as the first install who paid and later quit
-from frustration. The events show an iOS install from Japan, organic, on
-Monday, January 5. They played on the day they installed and the next day,
-made 69 attempts, and cleared 29 levels. Level 10 took the most tries, with
-13 losses. On the day they installed, stuck and out of lives, they bought
-5,500 coins for $9.99. Their last heartbeat came the next day, after 3
-losses on level 30, and then nothing.
+from frustration. The events show an iOS install from Canada, from network
+A's campaign, on Monday, January 5. They played on five days in a row, made
+76 attempts in six sessions, and cleared 41 levels. In their second session,
+out of lives on level 15, they bought 1,000 coins for $1.99. Their last
+session ended after 5 losses on level 42, the most they lost on any level,
+and then nothing.
 
-A real team's telemetry would stop there. The simulator's truth also records why this player left. This player's skill
-was 0.07, lower than 89% of players', their patience was 2.7 losses, below
-the median, and their willingness to spend was higher than 90% of players'.
+A real team's telemetry would stop there. The simulator's truth also records why this player left. This player's skill was 0.17, lower than 60% of players'. Their patience was 2.1 losses, lower than 88% of players', and their willingness to spend was higher than 73% of players'.
 
 Simulating them again with their hidden state traced
-(`code/ch04/trace_player.py`) shows the rest, in @fig-sim-one-player. Level
-10 nearly lost them. Their frustration climbed to 15, more than five times
-their patience, and after that session their chance of quitting was 71%.
-They stayed, beat the level in their next session, and frustration fell.
-The next day, losses on level 30 pushed it past their patience again, and
-this time, with a 16% chance, they quit. A team looking at the events could
-guess some of that. It couldn't know how close level 10 came to losing
-them, or that a slightly easier level 30 might have kept them, but the
-simulator can test it, and later chapters do.
+(`code/ch04/trace_player.py`) shows the rest, in @fig-sim-one-player. Their
+riskiest moment came first. After their first session, their chance of
+quitting was 23%, all of it the chance of leaving after a first session,
+and they stayed. Frustration built in the sessions after that and fell back
+each time they won. Four losses on level 30 pushed it to 5.3, but their
+chance of quitting after that session was only 11%. In their last session, five losses on level 42 pushed it to 5.6, 2.7 times their patience. This time, with a 28% chance, they quit. A team looking at the events could
+guess some of that. It couldn't know that frustration, not the first
+session, ended this player's run, or that a slightly easier level 42 might
+have kept them, but the simulator can test it, and later chapters do.
 
-![The player from this section, attempt by attempt. Top: the level of each attempt and how it ended, with their coin purchase. Bottom: their frustration and boredom, which only the simulator sees, against their own patience and boredom tolerance. Thin lines separate sessions; the dashed line is the session after which they quit.](../assets/sim-one-player.png){#fig-sim-one-player fig-alt="Two charts over 69 attempts. Top, the level of each attempt, rising from 1 to 30, with a long run of orange losses on level 10 and a purchase of coins among them. Bottom, an orange frustration line that climbs to 15 during the losses on level 10, with a quit chance of 71 percent after that session, then falls; a blue boredom line stays low. At the end, frustration rises above the dotted patience line, and the player quits with a chance of 16 percent."}
+![The player from this section, attempt by attempt. Top: the level of each attempt and how it ended, with their coin purchase. Bottom: their frustration and boredom, which only the simulator sees, against their own patience and boredom tolerance. Thin lines separate sessions; the dashed line is the session after which they quit.](../assets/sim-one-player.png){#fig-sim-one-player fig-alt="Two charts over 76 attempts in six sessions on five days. Top, the level of each attempt, rising from 1 to 42, with a run of orange losses on level 30, a purchase of coins on level 15, and five losses on level 42 at the end. Bottom, an orange frustration line that rises and falls around the dotted patience line, peaks near 5 on level 30, and climbs to 5.6 at the end; a blue boredom line stays far below the player's boredom tolerance. The quit chance is 23 percent after the first session and 28 percent after the last, when the player quits."}
 
 ## Retention, Seen and True
 
@@ -340,8 +324,7 @@ days after install. We use the installs from the first three weeks, 70,317
 of them, and split them by calendar rather than at random, with the first
 70% to train on and the last 30% to test, 49,222 and 21,095 installs.
 
-Logistic regression reaches an AUC of 0.675 on the test set, and boosted
-trees reach 0.689. Neither is impressive, because day-1 behavior doesn't
+Logistic regression reaches an AUC of 0.682 on the test set, and boosted trees reach 0.692. Neither is impressive, because day-1 behavior doesn't
 say much about day 7. The truth adds two things a real team never gets.
 
 First, it shows how much of the label isn't churn. Of the test installs,
@@ -351,11 +334,10 @@ still overstates churn. @fig-sim-churn-model shows it. By decile of
 predicted risk, the predictions track the observed label closely, and both
 sit 8 to 26 points above the share who had truly quit.
 
-![The D7 churn model by decile of predicted risk, on test installs. Predictions (dashed) track the label a team can see, not active on day 7, and both run well above the share who had truly quit by day 7.](../assets/sim-churn-model.png){#fig-sim-churn-model fig-alt="Line chart over ten deciles of predicted risk. The predicted share and the share not active on day 7 nearly overlap, rising from about 67 percent in the lowest decile to about 92 percent in the highest. The share that truly quit by day 7 runs 8 to 26 points lower, from about 44 percent to about 83 percent."}
+![The D7 churn model by decile of predicted risk, on test installs. Predictions (dashed) track the label a team can see, not active on day 7, and both run well above the share who had truly quit by day 7.](../assets/sim-churn-model.png){#fig-sim-churn-model fig-alt="Line chart over ten deciles of predicted risk. The predicted share and the share not active on day 7 nearly overlap, rising from about 65 percent in the lowest decile to about 92 percent in the highest. The share that truly quit by day 7 runs 8 to 24 points lower, from about 40 percent to about 84 percent."}
 
 Second, it shows how good a model could be. Scored against the true quits,
-the boosted trees reach 0.706. A model given the players' hidden traits,
-which no real team has, reaches 0.746. That ceiling isn't 1, because most
+the boosted trees reach 0.710. A model given the players' hidden traits, which no real team has, reaches 0.747. That ceiling isn't 1, because most
 quits come from the base rate, which is random from session to session. It
 tells us the day-1 features capture part of what's knowable, not all of it,
 which is a different conclusion from "churn is hard to predict."
@@ -469,14 +451,11 @@ docker compose run --rm try 4
 
 It takes two or three minutes on a laptop. With 5,000 installs, the boosted
 trees overfit and score below logistic regression, the reverse of the
-100,000-install run behind this chapter. Add `--installs 20000`, which
-takes about ten minutes, and the boosted trees pull ahead against true
-quits.
+100,000-install run behind this chapter. Add `--installs 20000`, which takes about 15 minutes, and the boosted
+trees close most of the gap against true quits, 0.686 to logistic
+regression's 0.692. It takes the chapter's 100,000 installs for them to
+pull ahead.
 
-*Status: runs today with Docker. `WALKTHROUGH.md` has the chapter's other
-scripts, the results to expect, and how to scale up to the 100,000 installs
-behind the chapter's numbers. Tested with the tools image (Python 3.11,
-numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1).*
 :::
 
 ## Conclusion

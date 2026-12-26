@@ -111,9 +111,7 @@ Run this chapter's analysis on ⟪try_installs⟫ simulated installs:
 docker compose run --rm try 30
 ```
 
-With a fifth of the installs, hourly purchases and revenue are sparse, and the bands by platform page more often. See which detectors still catch every incident without crying wolf. Then change one assumption at a time in `code/ch30/redalerts.py`. Shorten the outage to one hour, and see which detectors still catch it. Lower `TRACK_SHARE` until the receipts check is the only one that notices the tracking bug. Move `QUARANTINE_DAY` later, and watch the LTV model stay wrong for longer.
-
-*Status: runs today on simulated Gem Garden players, in under a minute. Tested with the tools image (Python 3.11, scikit-learn 1.9.1).*
+With a fifth of the installs, hourly purchases and revenue are sparse, and the bands by platform page more often. See which detectors still catch every incident without crying wolf. Then change one assumption at a time in `code/ch30/redalerts.py`. Shorten the outage to one hour, and see which detectors still catch it. Lower `TRACK_SHARE` until the receipts check is the only one that notices the tracking bug. Move `QUARANTINE_DAY` later, and watch the LTV model stay wrong for longer. At this size each day's LTV is noisy enough that quarantine can come out worse than doing nothing, so read that one against the chapter's full run.
 
 :::
 

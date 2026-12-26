@@ -177,7 +177,7 @@ for five minutes, 18,003 events in all, the collector kept 50, dropped
 and counted 17,950, raised one alert, and the rest of the day's data went
 on as before (@fig-server-flood).
 
-![A runaway client against the per-install budget, from the server replay. One client sends 60 heartbeats a second for five minutes; events arriving at the collector jump about fifty-fold for that hour, while what's written to the lake keeps the day's usual rhythm.](../assets/server-flood.png){#fig-server-flood fig-alt="A step chart of client events per hour over one day, February 10, on a log scale. A blue line, events written to the lake, stays between about 50 and 400 an hour all day. A red line, events arriving at the collector, matches it except at hour 12, when it jumps to about 18,000; the shaded gap between them is labeled over budget, dropped and counted. A note says one client sends 60 heartbeats a second for 5 minutes."}
+![A runaway client against the per-install budget, from the server replay. One client sends 60 heartbeats a second for five minutes; events arriving at the collector jump about fifty-fold for that hour, while what's written to the lake keeps the day's usual rhythm.](../assets/server-flood.png){#fig-server-flood fig-alt="A step chart of client events per hour over one day, February 10, on a log scale. A blue line, events written to the lake, stays between about 80 and 550 an hour all day. A red line, events arriving at the collector, matches it except at hour 12, when it jumps to about 18,000; the shaded gap between them is labeled over budget, dropped and counted. A note says one client sends 60 heartbeats a second for 5 minutes."}
 
 Gem Garden's public game, the one at the book's website, stays free and
 open: it sends nothing and asks for nothing, and the local build of the
@@ -265,13 +265,11 @@ Gem Garden's server checks receipts from a stand-in store, clearly marked
 as fake. It signs each receipt, so a client can't make one up or reuse
 one, and it later refunds or charges back some purchases at rates and
 delays made up for the book: refunds within 10 days, chargebacks from 20
-to 60 days after. In the replay, 267 purchases brought in $1,625.33.
-Fourteen refunds took back $99.86 and two chargebacks $3.98, so net
-revenue settled at $1,521.49, 93.6% of the first report
+to 60 days after. In the replay, 366 purchases brought in $2,170.34. Sixteen refunds took back $107.84 and nine chargebacks $57.91, so net revenue settled at $2,004.59, 92.4% of the first report
 (@fig-server-revenue). The server records each reversal as a
 `purchase_reversed` event, and @sec-the-lake has them to handle.
 
-![Revenue revised as reversals arrive, from the server replay: the $1,625.33 of 267 purchases, by days since each purchase. Refunds arrive in the first ten days and chargebacks weeks later, so the first report is the highest the number will ever be.](../assets/server-revenue.png){#fig-server-revenue fig-alt="A step chart over 60 days of revenue as a percentage of the $1,625.33 first reported. A dashed gray line, gross, stays at 100. A green line, after store refunds, drops in steps over the first ten days to about 93.9 and stays there. An orange line, net after chargebacks, follows it and then steps down twice more, near day 29 and day 57, ending about 93.6."}
+![Revenue revised as reversals arrive, from the server replay: the $2,170.34 of 366 purchases, by days since each purchase. Refunds arrive in the first ten days and chargebacks weeks later, so the first report is the highest the number will ever be.](../assets/server-revenue.png){#fig-server-revenue fig-alt="A step chart over 60 days of revenue as a percentage of the $2,170.34 first reported. A dashed gray line, gross, stays at 100. A green line, after store refunds, drops in steps over the first ten days to about 95.0 and stays there. An orange line, net after chargebacks, follows it and then steps down several more times between about day 21 and day 48, ending about 92.4."}
 
 ## Getting Models into the Game
 
@@ -379,27 +377,23 @@ months of a game in a couple of minutes, with refunds landing weeks after
 their purchases.
 
 To test it, I replayed the simulator's players through it. The replay
-takes 1,000 players from the simulator's reference lake, all 188 payers among them,
+takes 1,000 players from the simulator's reference lake, all 235 payers among them,
 and makes each call their game would have made, in order: a hello when a
 session opens, batches of events, refills, purchases through the fake
 store, and the MMP's attribution postbacks. Like a real phone, it sometimes
-doesn't hear back and sends a batch again, and two players ask to be
-deleted partway through. That came to 34,544 calls and 328,520 client
-events. The collector dropped 2,606 resent events as duplicates and
-refused 2,793 from the two deleted players. Remote config moved from
+doesn't hear back and sends a batch again, and three players ask to be deleted partway through. That came to 37,941 calls and 371,867 client events. The collector dropped 3,296 resent events as duplicates and refused 1,899 from the three deleted players. Remote config moved from
 version 1 to version 2 on January 19, when a test of extra moves on level
-12 began for a fifth of players. Of those, 67 reached level 12 after that
-and were exposed, 41 in control and 26 in treatment.
+12 began for a fifth of players. Of those, 82 reached level 12 after that and were exposed, 52 in control and 30 in treatment.
 
 The harder test was the server's accounting. The server keeps its own books, from the events
 alone, so its balances can be checked against the simulator's, which knows
 the truth. They agreed on every coin and every lost life for every graded
-install, 948 of 948. The two deleted players aren't graded, since the
+install, 938 of 938. The three deleted players aren't graded, since the
 server stopped listening to them.
 
-The other 50 found a bug. Sorted by time, the way the server receives
+The other 59 found a bug. Sorted by time, the way the server receives
 them, their levels went backward, or a level started before the last one
-ended. One player's levels ran up to 40 and then dropped back to 24. The
+ended. One player's levels ran up to 67 and then dropped back to 60. The
 simulator plans each day's sessions from a player's favorite hour and
 never checks whether the previous day's play ran past it, so for some
 players two stretches of play interleave, as if one person played on two
@@ -465,11 +459,6 @@ each group instead of 10%, and run it again. Before you look, guess which
 numbers will move and by how much. The exposures should, and the ledger's
 grade shouldn't.
 
-*Status: the server, its replay, and the flood work today, on the
-simulator's players; `WALKTHROUGH.md` has the scripts one by one, and
-`server/check.py` tests the routes the replay doesn't use. The web game
-doesn't send events to the server, by design. Tested with the tools image
-(Python 3.11, DuckDB 2.0.1, pandas 3.1.2).*
 :::
 
 ## Conclusion

@@ -80,7 +80,7 @@ The plan for the book, kept in sync with `_quarto.yml`. The chapter files in
 30. **Red Alerts.** DAU just dropped. Is it real, where is it, and what caused it?
 31. **Building a Great Data Team.** How do you build the team that does the work in this book, and how does it turn findings into changes in the game? (Merged with Running the Analytics Function, Dec 23.)
 
-**Epilogue** (unnumbered, drafted Dec 24). Fifteen new levels, 905 to 919, written by a language model and tuned with the book's methods; what the loop can't do; where the field is heading; make it yours.
+**Epilogue** (unnumbered, drafted Dec 24). Fifteen new levels, 55 to 69, written by a language model and tuned with the book's methods; what the loop can't do; where the field is heading; make it yours.
 
 **Appendices:** A. Glossary. B. Further reading, by part.
 

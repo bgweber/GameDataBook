@@ -1247,3 +1247,13 @@ fn butterfly_aims_a_carried_hose_where_its_row_does_most() {
     assert_eq!(l[0].1, Special::LineRow);
     assert_eq!(l[0].0[0], 7, "lands in row 7: {l:?}");
 }
+
+#[test]
+fn rules_md_matches_engine_version() {
+    // engine/RULES.md is the written spec; its heading names the rules
+    // version it describes, and it must be the one the engine plays.
+    let md = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../RULES.md")).unwrap();
+    let heading = md.lines().next().unwrap_or("");
+    assert_eq!(heading, format!("# Game rules (rules version {})", RULES_VERSION),
+               "engine/RULES.md and RULES_VERSION disagree; update whichever is wrong");
+}

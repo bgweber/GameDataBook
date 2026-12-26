@@ -1,0 +1,5 @@
+# Allow every crawler to index the book and the game.
+User-agent: *
+Allow: /
+
+Sitemap: https://bgweber.github.io/GameDataBook/sitemap.xml

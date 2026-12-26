@@ -6,9 +6,10 @@ and grading the fit against traits we hid.
 
 Gem Garden has no real players, so this script makes some. A "real"
 population is drawn with trait settings that differ from the simulator's
-defaults (REAL below), and only its telemetry is used for fitting: the
-statistics a studio could compute from its own events. The settings stay
-hidden until the end, when the fit is graded against them.
+defaults (REAL, in sim/gemsim/populations.py), and only its telemetry is
+used for fitting: the statistics a studio could compute from its own
+events. The settings stay hidden until the end, when the fit is graded
+against them.
 
 The fit is the method of simulated moments with an emulator. A design of
 trait settings is simulated, a quadratic model of each statistic in the
@@ -52,27 +53,13 @@ sys.path.insert(0, str(ROOT / "sim"))
 from gemsim.__main__ import HERE, load_levels  # noqa: E402
 from gemsim.play import Log, simulate_player  # noqa: E402
 from gemsim.players import CAMPAIGNS, TRAITS, make_players  # noqa: E402
+from gemsim.populations import DEFAULT, HI, LO, NAMES, PARAMS, REAL, SKILL_K, traits  # noqa: E402,F401
 
 OUT = ROOT / "out" / "ch19"
 DAYS, INSTALL_DAYS, HORIZON = 60, 30, 30     # every player is followed for 30 days after install
 SEED_REAL, SEED_FIT = 19, 1919
-SKILL_K = TRAITS["skill_a"] + TRAITS["skill_b"]  # skill's Beta concentration, held fixed
-
-# The settings fit, with the default, the range the design covers, and
-# the hidden "real" value.
-PARAMS = [
-    # name, default, low, high, real
-    ("skill_mean", TRAITS["skill_a"] / SKILL_K, 0.14, 0.32, 0.19),
-    ("patience_median", 4.0, 2.0, 7.0, 3.2),
-    ("boredom_median", 6.0, 3.0, 11.0, 8.0),
-    ("play_days_shift", 0.0, -0.20, 0.15, -0.06),
-    ("spend_shift", 0.0, -0.5, 0.8, 0.30),
-    ("first_quit_shift", 0.0, -0.15, 0.20, 0.05),
-]
-NAMES = [p[0] for p in PARAMS]
-DEFAULT = np.array([p[1] for p in PARAMS])
-LO, HI = np.array([p[2] for p in PARAMS]), np.array([p[3] for p in PARAMS])
-REAL = np.array([p[4] for p in PARAMS])
+# The settings fit, their defaults and ranges, and the hidden real values
+# (REAL) are in sim/gemsim/populations.py, with traits().
 
 OFFER = {"days": (7, 21), "start_powerups": True}      # Chapter 14 and 17's start booster
 SHIFT = ("net_c_creative", None, 0.30, -0.70)          # the mismatched creative: 30% of new installs
@@ -86,12 +73,6 @@ def levels():
     if _LEVELS is None:
         _LEVELS = load_levels(HERE.parent / "data" / "skill_rates.csv", HERE.parent / "data" / "levels.csv")
     return _LEVELS
-
-
-def traits(theta):
-    t = dict(zip(NAMES, theta))
-    m = t.pop("skill_mean")
-    return dict(t, skill_a=m * SKILL_K, skill_b=(1 - m) * SKILL_K)
 
 
 def run(theta, n, seed, offer=None, campaigns=None):

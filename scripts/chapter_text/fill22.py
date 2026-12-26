@@ -26,7 +26,7 @@ def pc(x):
 
 M, G = R["match"], R["groups"]
 v = {"games": str(R["games"]), "positions": f"{R['positions']:,}", "try_minutes": try_min,
-     "sample_plays": WORDS[dict((a, b) for a, b in R["protocol"])[901]],
+     "sample_plays": WORDS[dict((a, b) for a, b in R["protocol"])[51]],
      "n_features": WORDS[len(M["imitation"]["weights"])]}
 for k, code in (("random", "r"), ("typical", "t"), ("greedy", "g"), ("combos", "c"), ("planner", "p"),
                 ("both", "b"), ("search", "s"), ("imitation", "i")):
@@ -155,7 +155,7 @@ ex = D["example"]
 ORD = {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 7: "seventh", 8: "eighth"}
 k = 1 + sum(1 for g in R["per_game"] if g["level"] == ex["level"] and g["order"] < ex["order"])
 v["ex_game"] = ORD.get(k, f"{k}th")
-v["ex_level"] = "the sample island" if ex["level"] == 901 else f"playtest island {ex['level'] - 900}"
+v["ex_level"] = "the sample island" if ex["level"] == 51 else f"level {ex['level']}"
 v["ex_greedy"] = {"plain match": "a plain match", "makes a power-up": "a match that made a power-up",
                   "fires a power-up": "firing a power-up", "combines power-ups": "a combo"}[ex["greedy"]]
 v["ex_reach"] = str(ex["next_reach"])

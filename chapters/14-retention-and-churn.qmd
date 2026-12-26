@@ -325,14 +325,9 @@ driver model's predictions for easier and harder levels beside the true
 changes, the offer's effect by why players quit, and the effect of each
 targeting rule. To try a different offer, change `OFFER` at the top of
 `code/ch14/retention.py`, for example to `{"days": (7, 21), "refills":
-99}`, free refills of lives instead of start boosters, and run it again.
-With 20,000 installs, the result changes direction. The pilot has only
-about 3,500 players, too few for the uplift model to find the players the
-offer helps, and even its top 10% lose days. The chapter's numbers come
+99}`, free refills of lives instead of start boosters, and run it again. At 20,000 installs, the start boosters themselves come out differently from the chapter. The pilot has only about 3,500 players, too few for the uplift model to find the players the offer helps, and even its top 10% lose days. The chapter's numbers come
 from 100,000 installs, where the pilot has 18,014.
 
-*Status: runs today with Docker, in about three minutes in the cloud.
-Tested with numpy 2.4.6, pandas 3.1.2, and scikit-learn 1.9.1.*
 :::
 
 ## Conclusion

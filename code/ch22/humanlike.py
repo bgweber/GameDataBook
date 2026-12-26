@@ -7,7 +7,7 @@ replays, move by move, and counts setup moves the same way for everyone.
 
 Replays are the web game's "download replay" files (level, seed, moves). The
 playtest is 27 games: playtest island 1 (Chapter 21's sample island, level
-901) 8 times, islands 2 to 4 (902 to 904) 3 times each, and levels 1 to 10
+51) 8 times, islands 2 to 4 (52 to 54) 3 times each, and levels 1 to 10
 once each (PROTOCOL below). Until the playtest replays exist, --standin
 writes stand-in replays from a stand-in player (a softmax over move
 features, STANDIN below) on the same protocol, so the code and figures can
@@ -47,8 +47,8 @@ import match3
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEVEL_DIRS = [ROOT / "engine" / "levels", ROOT / "engine" / "levels" / "playtest"]
-PROTOCOL = [(901, 8), (902, 3), (903, 3), (904, 3)] + [(n, 1) for n in range(1, 11)]
-ISLANDS = {901, 902, 903, 904}
+PROTOCOL = [(51, 8), (52, 3), (53, 3), (54, 3)] + [(n, 1) for n in range(1, 11)]
+ISLANDS = {51, 52, 53, 54}
 BOT_SEEDS = 5          # bot games per replay game, for the bots' setup counts
 ROLLOUTS, DEPTH = 3, 3  # the search bot, as in Chapter 21
 FEATURES = ["regret", "goal_hits", "makes_power_up", "reach", "setup_reach",
@@ -200,7 +200,7 @@ def fired(p: dict, o: dict) -> list[str]:
 def board_summary(reps: list[dict], games: list[list[dict]]) -> dict:
     """How many legal moves each position offered, by group of levels, and
     what the person did with a Rainbow on the board."""
-    groups = {"sample_island": lambda l: l == 901, "other_islands": lambda l: l in ISLANDS - {901},
+    groups = {"sample_island": lambda l: l == 51, "other_islands": lambda l: l in ISLANDS - {51},
               "first_ten": lambda l: l <= 10}
     out = {}
     for name, pred in groups.items():
@@ -457,10 +457,10 @@ def main() -> None:
         return res
 
     groups = {"islands": group(lambda l: l in ISLANDS), "first_ten": group(lambda l: l <= 10),
-              "sample_island": group(lambda l: l == 901)}
+              "sample_island": group(lambda l: l == 51)}
     isl = groups["islands"]
     implied = min(1.0, isl["person_setup"] / isl["typical_planner_setup"]) if isl["typical_planner_setup"] else None
-    sample = [g for g in per_game if g["level"] == 901]
+    sample = [g for g in per_game if g["level"] == 51]
     half = len(sample) // 2
     learning = {"first_half_setup": float(np.mean([g["setup"] for g in sample[:half]])) if half else None,
                 "second_half_setup": float(np.mean([g["setup"] for g in sample[half:]])) if half else None}

@@ -1,90 +1,90 @@
 [
  {
-  "id": 905,
+  "id": 55,
   "tier": "medium",
   "name": "Moss Ring",
   "brief": "A ring of single moss in an open board: the gentlest goal, clear the ring."
  },
  {
-  "id": 906,
+  "id": 56,
   "tier": "medium",
   "name": "Log Cabin",
   "brief": "A cabin outlined in one-hit logs, roof and walls, with an open room inside."
  },
  {
-  "id": 907,
+  "id": 57,
   "tier": "medium",
   "name": "Acorn Funnel",
   "brief": "A board that narrows like a funnel; two acorns start on top and two more drop in."
  },
  {
-  "id": 908,
+  "id": 58,
   "tier": "medium",
   "name": "Hummingbird Meadow",
   "brief": "Five hummingbirds spread across an open meadow, one in the middle."
  },
  {
-  "id": 909,
+  "id": 59,
   "tier": "medium",
   "name": "Heart of Gems",
   "brief": "A heart-shaped board: collect red gems."
  },
  {
-  "id": 910,
+  "id": 60,
   "tier": "medium",
   "name": "Vine Trellis",
   "brief": "A trellis of thorny vines in alternating rows, each vine freed by one match."
  },
  {
-  "id": 911,
+  "id": 61,
   "tier": "medium",
   "name": "Pod Fuse",
   "brief": "A row of seed pods over a row of logs: burst one pod and the blast spreads."
  },
  {
-  "id": 912,
+  "id": 62,
   "tier": "medium",
   "name": "Twin Flowers",
   "brief": "Two flowers, each in a small bed of moss."
  },
  {
-  "id": 913,
+  "id": 63,
   "tier": "medium",
   "name": "Weed Corners",
   "brief": "Weeds in the two bottom corners that spread if you leave them alone."
  },
  {
-  "id": 914,
+  "id": 64,
   "tier": "medium",
   "name": "Planter Pair",
   "brief": "Two planter boxes near the top, and two acorns to bring down past them."
  },
  {
-  "id": 915,
+  "id": 65,
   "tier": "hard",
   "name": "Stone Fortress",
   "brief": "Walls of two-hit stone around a courtyard of thick moss, with a gate of logs: only blasts get through the walls."
  },
  {
-  "id": 916,
+  "id": 66,
   "tier": "hard",
   "name": "Storm Orchard",
   "brief": "Acorns hang in an orchard of vines while storm clouds roll in and scramble the board."
  },
  {
-  "id": 917,
+  "id": 67,
   "tier": "hard",
   "name": "Overgrown Beds",
   "brief": "Flower beds choked by thick moss and weeds that spread whenever a move leaves them alone."
  },
  {
-  "id": 918,
+  "id": 68,
   "tier": "hard",
   "name": "Bird Cage",
   "brief": "Hummingbirds held in cages of vines and planter boxes; free them all."
  },
  {
-  "id": 919,
+  "id": 69,
   "tier": "hard",
   "name": "Pod Minefield",
   "brief": "Three-hit seed pods buried among stones, and acorns that must fall through the blast zone."

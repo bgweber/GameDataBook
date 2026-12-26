@@ -399,14 +399,10 @@ truth:
 docker compose run --rm try 18
 ```
 
-It simulates 20,000 installs and fits the Rasch models (under a minute),
-then plays about 175 levels and variants 40 times each with no move limit and
-grades the evaluation function step by step (about two minutes). Try
+It simulates 20,000 installs and fits the Rasch models (a minute or two), then plays about 175 levels and variants 40 times each with no move limit and grades the evaluation function step by step (about four minutes). Try
 adding a feature of your own to `features()` in `code/ch18/evaluation.py`.
 Can you find one that brings the islands to the line?
 
-*Status: runs today with Docker, in about 2 minutes in the
-cloud. Tested with numpy 2.4.6, pandas 3.1.2, and scipy 1.17.0.*
 :::
 
 ## Conclusion

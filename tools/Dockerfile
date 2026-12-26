@@ -31,10 +31,15 @@ RUN pip install --no-cache-dir torch==2.16.0 --index-url https://download.pytorc
 
 # The engine as the match3 package. The source is copied, built, and removed;
 # at run time the repository's own engine/ is mounted at /book/engine.
+# The image records which engine source it was built from, so
+# code/try_it.py can tell when engine/ has changed and the image needs a
+# rebuild (docker compose build try).
 COPY engine/ /src/engine/
+COPY tools/engine_fingerprint.py /src/engine_fingerprint.py
 RUN cd /src/engine/python \
  && maturin build --release --out /wheels \
  && pip install --no-cache-dir /wheels/*.whl \
+ && python /src/engine_fingerprint.py /src/engine > /venv/engine.fingerprint \
  && rm -rf /src /wheels
 
 WORKDIR /book

@@ -407,7 +407,6 @@ its offline recall drops and the live gaps between recommenders shrink. To try y
 the tag accuracy or the weight of taste in `sim/gemsim/ugc_store.py`, or
 the number of candidates in `code/ch26/recs.py`.
 
-*Status:* runs today with Docker, in about ⟪try_minutes⟫ minutes in the cloud.
 :::
 
 ## Conclusion

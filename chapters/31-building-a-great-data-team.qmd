@@ -333,8 +333,6 @@ docker compose run --rm try 31
 
 Then draw the ownership map for each trace. Make a table with a row for each step, from the contract to the metrics, and two columns: who owns the step, and whether it crosses a team boundary on the way to the next one. Start with Gem Garden. Its contracts name an owner, `game-analytics`. Decide who would own the rest at a studio Gem Garden's size: the logging code, the game server, the pipeline, and the metrics. Mark any step with no owner. The daily reward's step from silver to gold should be one, and it's the reason no report can see the feature. Then draw the same map for a game you work on, or one you know well. Count the boundaries an event crosses between the hook and the dashboard, and note which team would have to notice a gap like the daily reward's. To close the gap yourself, add a column to the player-day table and a metric to `METRICS` in `code/ch09/metrics.py`, and trace again with `--events daily_reward_claimed`.
 
-*Status: runs today on simulated Gem Garden players, about two minutes the first time. Tested with the tools image (Python 3.11, DuckDB 2.0.1).*
-
 :::
 
 ## Conclusion

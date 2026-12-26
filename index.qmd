@@ -2,11 +2,13 @@
 
 ::: {.content-visible when-format="html:js"}
 This is the free online edition of *Making Games with Data*, a hands-on guide to building,
-measuring, and tuning games with data. It is a working draft. Every chapter and the epilogue are drafted.
+measuring, and tuning games with data. The book and its repository are one project. The chapters explain the
+methods, and the repository at <https://github.com/bgweber/GameDataBook>
+runs every game, simulation, and model they describe. It is a working draft. Every chapter and the epilogue are drafted.
 :::
 
 ::: {.content-visible unless-format="html:js"}
-*Making Games with Data* is a hands-on guide to building, measuring, and tuning games with data. Its free online edition is at:
+*Making Games with Data* is a hands-on guide to building, measuring, and tuning games with data. The book and its repository are one project: the chapters explain the methods, and the repository runs every game, simulation, and model they describe. The repository is at <https://github.com/bgweber/GameDataBook>, and the free online edition is at:
 
 <https://bgweber.github.io/GameDataBook/>
 :::
@@ -19,8 +21,8 @@ their accounts and collects their telemetry. Then you'll do the work of a game d
 produce: pipelines and dashboards, difficulty tuning and playtesting bots,
 level generation, economy design, experiments, LTV, live ops, and red
 alerts. The simulator knows the truth behind every player and every level,
-so you can check every answer.
-You can play the game now at
+so you can check every answer. All of it is in the book's repository,
+ready to run and to change. You can play the game now at
 <https://bgweber.github.io/GameDataBook/play/>, right in your browser, with
 nothing to install.
 

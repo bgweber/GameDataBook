@@ -294,10 +294,6 @@ equal-revenue slices fit to Gem Garden, Homa's approach, and compare the
 errors. Give the yield curves a year of history instead of half a year,
 and see whether more networks get a usable fit.
 
-*Status: runs today on simulated Gem Garden players, about ⟪try_minutes⟫
-minutes, most of it the LTV walkthrough's simulation. Tested with the tools image
-(Python 3.11, LightGBM 4.7.0).*
-
 :::
 
 ## Conclusion

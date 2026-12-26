@@ -437,10 +437,6 @@ docker compose run --rm try 3
 The engine passes, and the copy fails early in the first
 golden replay. The copy is deleted afterward, so your engine isn't touched.
 
-*Status: runs today with Docker. `WALKTHROUGH.md` shows how to check a
-replay downloaded from the game, how to make the change yourself, and how to
-rerun the experiment behind @fig-replay-drift.*
-
 :::
 
 ## Conclusion

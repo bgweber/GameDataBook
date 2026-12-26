@@ -296,10 +296,8 @@ It prints each bot's win rates and its rank agreement with the typical
 player. With so few games the rank correlations are noisy, so compare bots
 on the islands' win rates first. Then
 change `HIT` in `engine/core/src/bot.rs`, the value the planner puts on
-each goal piece a power-up reaches, rebuild the Python package, and see the win rates move.
+each goal piece a power-up reaches, rebuild the package, and see the win rates move.
 
-*Status: runs today with Docker, in about ⟪try_minutes⟫ minutes in the
-cloud.*
 :::
 
 ## Conclusion

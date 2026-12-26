@@ -2560,7 +2560,7 @@ Pick up here. Nothing from Dec 10 is committed; Ben reviews and commits.
   experience"); topic sections; a walkthrough
   on Gem Garden where it fits; "First-Time Pitfalls" (bold-lead bullets)
   in hands-on chapters, only when they earn it (see the rule below); a `{.callout-tip title="Try it on Gem Garden"}`
-  with an italic *Status:* line saying what runs today, only where an
+  with no *Status:* line (Ben removed them from every box, Dec 24), only where an
   exercise is worth it (see "Not every chapter needs an exercise"); "Conclusion" (prose
   summary that opens with the chapter's main point, not "In this chapter,
   we ..." (changed Dec 20 for pacing), then a sentence leading into the
@@ -2778,8 +2778,7 @@ Docker Desktop and nothing else.
   with every `try` command and what it prints, then gives the detailed
   version per chapter: the scripts behind each command, one by one, with
   their expected results. A new example goes in both, and is tested in the
-  tools environment. Status lines end with the versions they were tested
-  with.
+  tools environment. Try it boxes have no Status lines (Ben, Dec 24); tested versions go in WALKTHROUGH.md.
 - **Not a textbook, but a course can lean on it heavily (Ben, Dec 16).**
   The target: a game analytics college course can lean on the book
   heavily, for its topics and for hands-on assignments. The book keeps its
@@ -3012,6 +3011,38 @@ Docker Desktop and nothing else.
 
 ## Final cleanup (before publishing)
 
+- **ChatGPT review (Dec 24; Ben: "add these to our final touches").**
+  - *Simulated truth vs. empirical truth, as a recurring principle.* The
+    simulator's truth is conditional on its assumptions. Make three levels
+    of evidence explicit and keep them apart throughout: (1) correct
+    against known simulated truth, (2) agrees with observed player
+    behavior, (3) evidence that a decision improves real business
+    outcomes. Candidate line: "A model can be correct about the simulator
+    and still be wrong about the real world." Partly done Dec 24 (method
+    vs. design findings in the Ch 20, 24, and 29 conclusions); the
+    three-level frame is not yet in the book (Ch 1's limits paragraph and
+    Ch 19 are natural homes).
+  - *Strengthen the human validation story.* The 27 playtest replays
+    (`playtest/ch22/`) are a strength; show more of where humans behave
+    differently from the bots, so readers don't confuse a strong
+    game-playing agent with a realistic model of people.
+  - *Rules spec vs. engine version.* Done Dec 24: RULES.md and the engine
+    both say v10, Ch 5's sample event now says 10, `sim/gemsim/lake.py`
+    reads `match3.RULES_VERSION` instead of its own copy, and a test
+    (`rules_md_matches_engine_version` in `engine/core/tests/rules.rs`)
+    fails if RULES.md and `RULES_VERSION` disagree.
+  - *The first 15 minutes.* Make clone, play Gem Garden, run one Try it,
+    and see how the game connects to the analytics exceptionally smooth.
+    Done so far: the stale-image check in `try` (Dec 24) and faster engine
+    tests (`[profile.test] opt-level = 2`). Still to do: time a fresh clone
+    on Windows and Mac end to end, and write the result into the README.
+  - *The repository as part of the book's identity.* Done Dec 24: preface
+    section "The Book and Its Repository," the welcome page (web and
+    print), "What You'll Build," the README intro and callout, and Ch 1's
+    map of the code.
+
+
+
 - **Design voices (Ben, Dec 20 and 21).** Make room for designers and
   some of the field's greats, one anchor per place: the preface (who
   designs games and how the book serves them; *Game Balance*, Schreiber
@@ -3193,7 +3224,91 @@ book as it ends up:
   Recheck the course numbers and catalog facts (Utah's analytics hire and
   any new course).
 
+## Book launch posts (later; Ben, Dec 24)
+
+Ben will write launch posts with Claude later. Ideas saved for them:
+
+- **The pitch (from ChatGPT's review, Dec 24; Ben wants it called out):**
+  the strongest selling point may not be a comprehensive book about game
+  data science. It's a small, inspectable game data science ecosystem that
+  readers can learn from, run, challenge, and extend. The README features
+  it as "What this is."
+- **The framing that goes with it (same review):** the project is closer
+  to a reproducible reference implementation of a game data science
+  organization than to another book on SQL, dashboards, or predictive
+  modeling. The book explains, the game is the environment, the simulator
+  makes populations and ground truth, and the reader can change
+  assumptions and see what happens. It ages well: tools change, and the
+  problems and the simulated environment stay useful.
+- **Proof points to show, not tell:** the epilogue's 15 levels written by a
+  language model and tuned by a playtesting bot, playable after the
+  islands; 27 human playtest replays; every Gem Garden number from a
+  script; one command per chapter.
+
 ## Open items for Ben
+
+- **Simulator locked as version 1.0 (Dec 24).** `sim/LOCK.json` holds
+  hashes of `sim/gemsim/*.py`, `sim/data/`, the engine source (the same
+  fingerprint as the tools image's), the shipped levels, and
+  `tools/requirements.txt`. `python -m sim.gemsim.lock --check` fails on
+  any change; CI runs it before rendering, and `try` prints a note. To
+  change the simulator for good: make the change, `--bump` the version,
+    regenerate every affected number and figure. Dec 24 port, still 1.0
+  (nothing was published on it): the hidden population (`PARAMS`, `REAL`,
+  `traits()`) moved from `code/ch19/calibrate.py` to
+  `sim/gemsim/populations.py`, and Chapter 27's year-long simulator from
+  `code/ch27/simdata.py` to `sim/gemsim/yearly.py` (`simdata.py` is now a
+  shim with the same names and commands). Ch 20 and 23 to 30 import the
+  population from the simulator. Checks: the ported code gives
+  byte-identical tables (5,000 devices, and the full 200,000-device year
+  against the old cache), and Ch 30's 150,000 installs give identical
+  players and the same printed numbers (its revenue sums differ in the
+  16th digit, from parallel addition). Chapter-level truth assumptions
+  (Ch 12, 13, 25, 28, 29, 30) stay in the chapters, where the Try its edit
+  them; the code lock covers them. The web client and the game server are
+  reader exercises and stay unlocked (Ben, Dec 24). The game is locked too
+  (Ben, Dec 26): the lock's `game_levels` part hashes every file under
+  `engine/levels/`, the playtest islands and epilogue levels included.
+  Before locking, the 19 levels after 50 were renumbered with no gaps
+  (Ben, Dec 26): islands 901 to 904 are now 51 to 54, and the epilogue's
+  905 to 919 are 55 to 69 (files, replays in `playtest/ch22/`, LLM drafts,
+  code, and text). The web game labels every level "Level N". Ch 22 seeds
+  its bot draws with the level ID, so it was rerun and rebuilt (small
+  shifts, such as greedy's island win rate 94% to 86%); the epilogue's
+  rerun matched exactly. `out/` is gitignored, so reference results live
+  on each machine only; the regeneration remakes all of them. The book's
+  numbers were regenerated on 1.0 (Dec 25 to 26), and the copyright page
+  now says "version 1.0 of the player simulator and version 10 of the
+  game's rules" (Dec 26).
+
+
+- **Try it pass (Dec 24) and what the simulator lock must pick up.** Every
+  Try it from Ch 1 to 31 and the epilogue was run (Ch 1 to 5 on Ben's
+  Windows laptop, Ch 6 on in the cloud), except `try 26`, which needs the
+  tools image's PyTorch: run it in Docker. Box text, WALKTHROUGH.md, and
+  `try_it.py` were fixed to match; no simulator or engine code changed.
+  Fixed in code: Ch 11's contract exercise crashed when a test failed (now
+  reports the failure and the skipped models), Ch 23 needed the reference
+  `out/ch19/calibrate.json` (now falls back to `try 19`'s fit, like Ch 20),
+  Ch 27 crashed at 20,000 installs (bootstrap sizes above the test set are
+  skipped; the 100,000 run is unchanged), and Ch 28 printed raw debug
+  output (now a summary). Times were rescaled to Ben's laptop, which runs
+  about 2.2 times slower than the cloud workspace. The regeneration after the
+  lock is done (Dec 25 to 26, in the cloud). Ch 4 to 11 were made before
+  rules v10 and the combo setting, so their data figures, tables, text
+  numbers, and alt text were redone from new reference runs (`lake_ref`
+  seed 4, `lake_ref_messy`, the 30,000-person `lake_identity`, and the
+  5,000-install `lake` for Ch 7 and the WALKTHROUGH). The chapter notes
+  below keep the numbers of their day; the chapters are the current ones.
+  Ch 12 to 31 and the epilogue were rerun one at a time and matched the
+  book, except Ch 23's button levels (win rate 13% to 16%, loop vs button
+  +7.9 to +7.6 days and -$0.76 to -$0.81; a clean rerun agreed) and one
+  Ch 13 table cell (level 30 "No game reason" 40% to 39%), both fixed.
+  Ch 31's trace moved lake.py line numbers by one (the RULES_VERSION
+  import); the book names only files.
+
+
+
 
 - **Zynga and the iOS conversion value (Dec 16).** Ben's story of how
   Zynga approached the SKAdNetwork conversion value after ATT: a brief

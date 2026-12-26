@@ -310,30 +310,35 @@ def one_player():
         idx = [i for i, e in enumerate(att) if e["result"] == res]
         a.plot(x[idx], [att[i]["level"] for i in idx], "o", ms=4.2, color=colors[res], mec="white", mew=0.5,
                label=name)
-    a.legend(loc="upper left", fontsize=8.2, frameon=False, handletextpad=0.2, ncol=3, borderaxespad=0.1)
-    # Session boundaries, in attempt numbers.
+    a.legend(loc="lower right", fontsize=8.2, frameon=False, handletextpad=0.2, ncol=3, borderaxespad=0.1)
+    # Session boundaries, in attempt numbers; a solid line where a new day
+    # starts, a dashed one after the session they quit.
     bounds = [int((t_end <= s["t"] + 1e-6).sum()) for s in sess]
     install_day = int(d["install_ts"] // 86400)
-    for i, (s, n) in enumerate(zip(sess, bounds)):
+    top_level = max(e["level"] for e in att)
+    ytop = top_level * 1.12 + 1
+    for s, n in zip(sess, bounds):
         for ax in (a, b):
             ax.axvline(n + 0.5, color=GRID if not s["quit"] else INK2, lw=1.0, ls="-" if not s["quit"] else "--")
-        if s["q_frustration"] > 0.5:
-            b.text(n + 0.8, 16.2, f"quit chance\n{s['q'] * 100:.0f}%", ha="left", va="top", fontsize=8.0, color=INK)
-        elif s["quit"]:
-            b.text(n + 0.3, 16.2, f"quit chance\n{s['q'] * 100:.0f}%" + (", quit" if s["quit"] else ""),
-                   ha="right", va="top", fontsize=8.0, color=INK)
-    day1 = next(i for i, e in enumerate(att) if int(e["t"] // 86400) > install_day)
-    a.axvline(day1 + 0.5, color=INK2, lw=1.0)
-    a.text(day1 + 1.2, 31, "the next day", fontsize=8.2, color=INK2, ha="left", va="top")
+    days = [int(e["t"] // 86400) - install_day for e in att]
+    for i in range(1, len(att)):
+        if days[i] != days[i - 1]:
+            a.axvline(i + 0.5, color=INK2, lw=1.0)
+            a.text(i + 1.0, ytop * 0.97, f"day {days[i] + 1}", fontsize=7.8, color=INK2, ha="left", va="top")
+    # Quit chances worth naming: high ones, and the session they left after.
+    hi = (d["boredom_tolerance"] + max(e["frustration"] for e in att)) / 2 + 1.5
+    for s, n in zip(sess, bounds):
+        if s["quit"] or s["q"] >= 0.2:
+            b.text(n + (-0.3 if s["quit"] else 0.8), hi,
+                   f"quit chance\n{s['q'] * 100:.0f}%" + (", quit" if s["quit"] else ""),
+                   ha="right" if s["quit"] else "left", va="top", fontsize=8.0, color=INK)
     for e in tr:
         if e["kind"] == "purchase":
             n = int((t_end <= e["t"]).sum()) + 0.5
-            # Label to the right unless it would run into the next-day line.
-            right = n + 3 + 14 < day1 or n > day1
-            a.annotate(f"buys coins, ${e['usd']:.2f}", (n, att[int(n)]["level"]),
-                       xytext=(n + 3 if right else n - 2, 17.5), ha="left" if right else "right",
-                       fontsize=8.2, color=INK, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
-    a.set_ylabel("Level"); a.set_ylim(0, 33)
+            lv = att[int(n)]["level"]
+            a.annotate(f"buys coins, ${e['usd']:.2f}", (n, lv), xytext=(n + 2, lv + top_level * 0.25),
+                       ha="left", fontsize=8.2, color=INK, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
+    a.set_ylabel("Level"); a.set_ylim(0, ytop)
     f = [e["frustration"] for e in att]
     bo = [e["boredom"] for e in att]
     b.plot(x, f, color=ORANGE, lw=1.8)
@@ -342,9 +347,10 @@ def one_player():
     b.axhline(d["boredom_tolerance"], color=BLUE, lw=1, ls=":")
     b.text(x[-1] + 0.8, d["patience"] - 0.3, "patience", color=ORANGE, fontsize=8.2, va="top")
     b.text(x[-1] + 0.8, d["boredom_tolerance"] + 0.3, "boredom\ntolerance", color=BLUE, fontsize=8.2, va="bottom")
-    b.text(23.5, 12.5, "Frustration", color=ORANGE, fontsize=8.6, ha="right")
-    b.text(45, 6.0, "Boredom", color=BLUE, fontsize=8.6)
-    b.set_ylim(0, 16.5); b.set_xlim(0.3, x[-1] + 0.7)
+    k = int(np.argmax(f)); b.text(x[k], f[k] + 0.4, "Frustration", color=ORANGE, fontsize=8.6, ha="center", va="bottom")
+    k = int(np.argmax(bo)); b.text(x[k], bo[k] + 0.4, "Boredom", color=BLUE, fontsize=8.6, ha="center", va="bottom")
+    ymax = max(d["boredom_tolerance"], max(f), max(bo)) * 1.15 + 1
+    b.set_ylim(0, ymax); b.set_xlim(0.3, x[-1] + 0.7)
     b.set_xlabel("Attempt"); b.set_ylabel("Hidden state")
     fig.subplots_adjust(left=0.09, right=0.88, top=0.97, bottom=0.12, hspace=0.12)
     save(fig, "sim-one-player")

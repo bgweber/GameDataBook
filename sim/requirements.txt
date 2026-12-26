@@ -15,3 +15,7 @@ scipy>=1.11
 lightgbm>=4.0
 shap>=0.44
 lifetimes>=0.11
+# Chapter 26's two-tower model. The CPU-only build is much smaller than the
+# default one and all the book needs:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.4

@@ -2,12 +2,20 @@
 
 *Simulation, Analytics, Experimentation, and Personalization*
 
-Source for a free, open-source book on making games with data, and its
-companion code: a match-3 game you can play in a browser, a game server that
-collects its telemetry, and a simulator of devices that install, play, pay,
-and churn. The simulator knows the truth behind every player and every
-level, so every dashboard, model, and experiment in the book can be checked
-against it.
+A free, open-source book on making games with data, and the reference
+implementation it's built on. The two are one project: the chapters explain
+the methods, and this repository runs every one of them. It holds a game
+data team's whole stack for one game: a match-3 game you can play in a
+browser, a game server that collects its telemetry, a simulator of devices
+that install, play, pay, and churn, a lake with its pipeline and dashboard,
+and the bots, models, experiments, and alerts from every chapter. The
+simulator knows the truth behind every player and every level, so every
+result in the book can be checked against it, and every assumption behind
+it is a setting you can change.
+
+> **What this is.** Not just a book about game data science, but a small,
+> inspectable game data science ecosystem: one you can learn from, run,
+> challenge, and extend.
 
 **Read it:** [free online edition](https://bgweber.github.io/GameDataBook/) ·
 [free EPUB](https://github.com/bgweber/GameDataBook/releases/latest)
@@ -16,7 +24,7 @@ against it.
 with nothing to install.
 
 **Status:** a first draft of the whole book: Chapters 1 to 31 and the
-epilogue, which builds 15 new levels for the game (905 to 919). Read the draft at
+epilogue, which builds 15 new levels for the game (55 to 69). Read the draft at
 <https://bgweber.github.io/GameDataBook/>, or see [OUTLINE.md](OUTLINE.md)
 for the plan.
 

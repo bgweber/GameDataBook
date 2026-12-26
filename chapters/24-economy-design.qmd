@@ -411,12 +411,10 @@ docker compose run --rm try 24
 ```
 
 It runs every experiment in this chapter on 20,000 installs and prints
-revenue, retention, and the coin balances for each, in about 5
-minutes. To try your own economy, change the prices at the top of
+revenue, retention, and the coin balances for each, in about 10 to 15 minutes. To try your own economy, change the prices at the top of
 `code/ch24/economy.py`, such as the refill price or the offer's moves and
 coins, and run it again.
 
-*Status: runs today with Docker, in about 5 minutes in the cloud.*
 :::
 
 ## Conclusion

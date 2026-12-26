@@ -360,8 +360,6 @@ rate with each set, and the average miss. Change the range with
 levels, and a smaller search (`POP`, `GENS`) makes the evaluation function
 do more of the work.
 
-*Status: runs today with Docker, in about ⟪try_minutes⟫ minutes in the
-cloud.*
 :::
 
 ## Conclusion
