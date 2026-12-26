@@ -335,7 +335,7 @@ keeps the mapping until version 1 is gone.
 ## Backfills
 
 A backfill rebuilds past days. The mapping above fixes every run from
-now on, but the 23 arrival days since the rename were built wrong, and
+now on, but the 24 arrival days since the rename were built wrong, and
 something has to rebuild them. The same happens after a bug fix, a new
 column, or a changed definition. A backfill is just the daily run, pointed
 at an older range, and that only works if two things hold.

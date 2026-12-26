@@ -223,6 +223,52 @@ whether it's a tap. The model learns one weight per feature, the weights
 that make the person's moves most likely. It's EISBot's idea in a small
 form, choosing moves from what a person did in similar situations.
 
+The whole model is a dozen lines of NumPy in `code/ch22/humanlike.py`.
+Each position is a matrix with a row per legal move and a column per
+feature, and `k` marks the move the person played:
+
+```python
+def fit_logit(X: list[np.ndarray], y: list[int], l2: float = 0.1,
+              steps: int = 400) -> np.ndarray:
+    """A conditional logit: one weight per feature, softmax over each
+    position's legal moves, fit by gradient descent."""
+    w = np.zeros(X[0].shape[1])
+    lr = 0.5
+    for _ in range(steps):
+        grad = l2 * w
+        for x, k in zip(X, y):
+            u = x @ w
+            p = np.exp(u - u.max())
+            p /= p.sum()
+            grad -= (x[k] - p @ x) / len(X)
+        w -= lr * grad
+    return w
+```
+
+The gradient has a plain reading. For each position, it's the features of
+the move the person chose minus the features the model expected them to
+choose, so each step moves the weights toward what the person actually
+did. The scoring holds out one game at a time, fits on the rest, and
+checks whether the held-out game's moves rank first, or in the top three:
+
+```python
+for i in range(len(data)):
+    train = [d for j, g in enumerate(data) if j != i for d in g]
+    if not train or not data[i]:
+        continue
+    w = fit_logit([d[0] for d in train], [d[1] for d in train])
+    for x, k in data[i]:
+        u = x @ w
+        order = np.argsort(-u, kind="stable")
+        hit1 += order[0] == k
+        hit3 += k in order[:3]
+        n += 1
+```
+
+Holding out whole games, not positions, matters. Positions from the same
+game share a board and a plan, so a model scored on positions from games
+it trained on would look better than it is.
+
 Scored by leaving out one game at a time, the model matches ⟪i_top1⟫ of
 the person's moves, and ⟪i_top3⟫ are in its top three. ⟪imitation_sentence⟫
 Its weights say what it learned. ⟪top_weight_sentence⟫ The
@@ -309,8 +355,8 @@ docker compose run --rm try 22
 It reads the replays in `playtest/ch22/`, or uses stand-in replays if
 there are none. It prints each bot's move matching, the imitation model's,
 and setup moves a game, in about ⟪try_minutes⟫ minutes. To compare the
-bots with yourself, play the playtest islands at the end of the level
-menu, online at <https://bgweber.github.io/GameDataBook/play/?dev> or
+bots with yourself, play the playtest islands, levels 51 to 54 in the
+level menu, online at <https://bgweber.github.io/GameDataBook/play/?dev> or
 locally with `docker compose up --build`, and save each game with the
 "Download replay" button on its results card. Put the
 files in `playtest/ch22/` and run it again.

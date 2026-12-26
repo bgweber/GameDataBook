@@ -123,6 +123,36 @@ runs, packed around that answer, refines it. In all, the fit takes
 72 simulations, and a final run of 100,000 players at the
 answer checks it.
 
+The emulator and the fit are a few lines of NumPy and SciPy in
+`code/ch19/calibrate.py`. The emulator is a quadratic in each setting,
+with no cross terms, fit by least squares to the design runs. The fit
+weights each statistic's gap by one over its standard error:
+
+```python
+def quad(X, lo, hi):
+    Z = (X - lo) / (hi - lo) * 2 - 1
+    return np.hstack([np.ones((len(Z), 1)), Z, Z ** 2])
+
+
+def emulate(X, Y, lo, hi):
+    A = quad(X, lo, hi)
+    B, *_ = np.linalg.lstsq(A, Y, rcond=None)
+    return lambda th: quad(np.atleast_2d(th), lo, hi) @ B
+
+
+def fit(target, se, X, Y, lo, hi, start):
+    em = emulate(X, Y, lo, hi)
+    w = 1 / np.array([se[k] for k in STATS])
+    t = np.array([target[k] for k in STATS])
+    res = optimize.least_squares(lambda th: (em(th)[0] - t) * w, start,
+                                 bounds=(lo, hi))
+    return res.x, em
+```
+
+Each design run simulates 5,000 players, and the emulator answers in
+microseconds, so the search can try thousands of settings for the cost
+of a few dozen runs.
+
 ![Daily retention for the real players, the default simulator, and the calibrated one, and each telemetry statistic's gap from the real value before and after calibration. Simulated data, 100,000 installs in each population.](../assets/calibration-fit.png){#fig-calibration-fit fig-alt="On the left, three retention curves over days 1 to 29. The default simulator's curve sits above the real players' dashed curve, and the calibrated curve lies on top of it. On the right, horizontal bars for twelve statistics. The default simulator's orange bars reach up to 31% away from the real value, and the calibrated blue bars are close to zero."}
 
 The calibrated simulator matches the real players closely. Its retention

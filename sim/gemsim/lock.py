@@ -9,8 +9,9 @@ names one version of it, SIM_VERSION, and sim/LOCK.json records what that
 version is made of: the simulator's code, its measured win-rate tables,
 the engine the players play on, the shipped levels, every other level the
 game and the book use (engine/levels/, the playtest islands and the
-epilogue's levels included), and the pinned Python packages, whose random
-streams and numerics the results also depend on.
+epilogue's levels included), the chapters' code and the event contracts
+(code/ and events/), and the pinned Python packages, whose random streams
+and numerics the results also depend on.
 If any of them changes, the simulator is no longer the one the book's
 numbers came from. That's allowed (the Try it exercises invite it), but a
 change meant to stay gets a new version with --bump, and the book's
@@ -36,6 +37,22 @@ def _hash(files: list[pathlib.Path]) -> str:
     return h.hexdigest()[:16]
 
 
+def _chapter_code() -> list:
+    """Every file of the chapters' code (code/) and the event contracts and
+    assignment they share (events/), except what .gitignore leaves out
+    (caches, model checkpoints, dbt's .user.yml) and the dbt models that
+    Chapter 11's dbt_run.py writes from a lake each time it runs."""
+    generated = ROOT / "code" / "ch11" / "dbt" / "models"
+    out = []
+    for top in ("code", "events"):
+        for f in (ROOT / top).rglob("*"):
+            if (f.is_file() and not {"__pycache__", ".pytest_cache"} & set(f.parts)
+                    and f.suffix not in {".pyc", ".pt", ".pth", ".ckpt"}
+                    and f.name != ".user.yml" and generated not in f.parents):
+                out.append(f)
+    return out
+
+
 def parts() -> dict:
     """What the simulator's output depends on, one hash each."""
     sys.path.insert(0, str(ROOT / "tools"))
@@ -48,6 +65,7 @@ def parts() -> dict:
         "levels": _hash(list((ROOT / "engine" / "levels").glob("level_0*.json"))),
         "game_levels": _hash([f for f in (ROOT / "engine" / "levels").rglob("*")
                               if f.is_file() and "__pycache__" not in f.parts]),
+        "chapter_code": _hash(_chapter_code()),
         "python_packages": _hash([ROOT / "tools" / "requirements.txt"]),
     }
 

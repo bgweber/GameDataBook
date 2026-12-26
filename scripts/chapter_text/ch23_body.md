@@ -136,6 +136,53 @@ Part IV has built every piece of a better test. The evaluation function predicts
    limit. If none passes, the search starts again from new random
    settings, at most three times in all.
 
+The stages are a loop in `search_level()`, in `code/ch23/design_loop.py`,
+and their order is the point. The rules are free, so they run on every
+candidate the search makes:
+
+```python
+def rules(L, shipped):
+    """The basic rules, before anything plays the level. Returns the first
+    rule it breaks, or None."""
+    lay = L["layout"]
+    cells = L["rows"] * L["cols"]
+    if not mirrored(L):
+        return "not mirrored"
+    if sum(ch in ".JKVAH" for r in lay for ch in r) < 0.5 * cells:
+        return "under half playable"
+    if len(L["goals"]) > 3:
+        return "more than three goals"
+    for S in shipped.values():
+        if S["rows"] == L["rows"]:
+            same = sum(a == b for ra, rb in zip(lay, S["layout"])
+                       for a, b in zip(ra, rb))
+            if 1 - same / cells < NOVEL:
+                return "too close to a shipped level"
+    return None
+```
+
+The bots and the simulator play every candidate they see many times, so
+only the shortlist reaches them, and a level has to pass the bots before
+the simulator plays it:
+
+```python
+for f, L, lm, params, seed in short:
+    funnel["to_bots"] += 1
+    free = json.dumps(dict(L, moves=E.NO_LIMIT))
+    done = sum(json.loads(match3.bot_play_json(
+                   free, 50_000 + k, 1.0, 60_000 + k, 0.0, 0.0)
+               )["status"] == "won" for k in range(BOT_GAMES))
+    if done < BOT_GAMES - 1:
+        funnel["bots_failed"] += 1
+        continue
+    funnel["to_simulator"] += 1
+    cv = curve(L, skills, CURVE_GAMES,
+               100_000 * level + 10 * funnel["to_simulator"])
+    pred = predict_at_limits(cv, skills, att)
+    lim = min(LIMITS, key=lambda m: abs(pred[m] - target))
+    err = pred[lim] - target
+```
+
 The evaluation function is the search's yardstick, and it is a rough one.
 It predicts the moves a bot needs, not a player's win rate.
 On the shipped levels, its moves over the limit correlate with the

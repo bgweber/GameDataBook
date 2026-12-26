@@ -306,6 +306,30 @@ Fitting all of it takes alternating Newton steps over the
 3,386,072 attempts, one for the players, one for the levels, and one for
 practice.
 
+Each Newton step is two `np.bincount` calls, one summing each player's (or
+level's) surprises, `won - p`, and one summing how informative their
+attempts were, `p * (1 - p)`. From `rasch()` in `code/ch18/difficulty.py`:
+
+```python
+for _ in range(ITERS):
+    eta = theta[k] - b[lvl] + (g * x if x is not None else 0.0)
+    p = 1 / (1 + np.exp(-eta))
+    w = p * (1 - p)
+    r = won - p
+    theta += ((np.bincount(k, r, nk) - RIDGE * theta)
+              / (np.bincount(k, w, nk) + RIDGE))
+    ...
+    b -= ((np.bincount(lvl, r, nl) - RIDGE * b)
+          / (np.bincount(lvl, w, nl) + RIDGE))
+    b -= b.mean()
+```
+
+`RIDGE` is a little shrinkage toward 0. Without it, a player who won their
+only attempt would have a skill of infinity, and a level that every
+player beat, a difficulty of minus infinity. Centering the difficulties
+fixes the scale, since adding the same amount to every skill and every
+difficulty would leave every prediction the same.
+
 | Measure | Rank correlation with the truth | Mean error (logits) |
 |:--|--:|--:|
 | Raw win rate | 0.924 | 0.166 |

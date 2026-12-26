@@ -261,6 +261,48 @@ IDs as nodes, each rule as an edge, and give every component one player
 key. @fig-identity-map shows one person from the run whose three installs
 end up as one player that way.
 
+The standard tool for connected components is union-find, and the whole
+map is two short pieces of `code/ch06/identity_metrics.py`. Each node
+points to a parent, the root of a chain is its component, and `union()`
+joins two components by pointing one root at the other:
+
+```python
+class UnionFind:
+    def __init__(self):
+        self.parent = {}
+
+    def find(self, x):
+        self.parent.setdefault(x, x)
+        root = x
+        while self.parent[root] != root:
+            root = self.parent[root]
+        while self.parent[x] != root:
+            self.parent[x], x = root, self.parent[x]
+        return root
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            self.parent[rb] = ra
+```
+
+Each rule is then one loop of unions. Tagging every node with its kind,
+`"i"` for an install, `"a"` for an account, and `"m"` for an MMP device,
+keeps an account ID from colliding with an install ID that happens to
+match:
+
+```python
+uf = UnionFind()
+for i in installs:
+    uf.find(("i", i))
+for i, acct in zip(links.install_id, links.account_id):
+    uf.union(("a", acct), ("i", i))
+if use_mmp:
+    for i, m in zip(attr.install_id, attr.mmp_device_id):
+        uf.union(("m", m), ("i", i))
+comp = {i: uf.find(("i", i)) for i in installs}
+```
+
 ![One person's three install IDs, joined into one player by the identity map. The first install and the browser are joined because both signed in to the same account; the later reinstall never signed in, and is joined because the MMP recognized the device.](../assets/identity-map.png){#fig-identity-map fig-alt="A timeline of one simulated person's sessions, in three rows. Phone, first install: a run of sessions from about day 25 to day 47, with a sign-in marker. Browser: sessions from about day 33, with a sign-in marker, joined to the same player through the account. Phone, after a reinstall: a single session on day 50 with no sign-in, joined to the same player because the MMP saw the same device ID. Each row ends with the same player key."}
 
 The second rule deserves care. An advertising ID is for advertising, and
@@ -306,6 +348,10 @@ finds more new players, lower retention, and less revenue per player.
 @fig-identity-retention shows retention counted three ways.
 
 ![Day-N retention counted by install ID, by resolved player, and by true person. Counting installs makes retention fall off faster, because a reinstall ends one install's history and starts a new one; the identity map recovers most of the gap.](../assets/identity-retention.png){#fig-identity-retention fig-pos="tbp" fig-alt="Line chart of the share of new players active on each day from 1 to 30 after they were first seen, with three lines. The true-person line is highest at the end, the resolved-player line is close to it, and the install-ID line falls fastest. Day-30 values are labeled at the right end of each line."}
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
 
 | Counted by | New players | D1 | D7 | D30 | Daily active | Revenue per player |
 |---|--:|--:|--:|--:|--:|--:|

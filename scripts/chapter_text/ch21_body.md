@@ -44,6 +44,49 @@ it plays at random. It scores only a move's first cascade, the part a
 player can see, because a copy of the game carries its random number
 generator and would otherwise see the gems that will fall in.
 
+The engine is in Rust, and so are its bots. A move's score is a weighted
+count of what its first cascade did, from `bot_score()` in
+`engine/core/src/bot.rs`. Catching a bird or collecting an acorn finishes
+part of a goal outright and counts most, while a cleared tile counts a
+tenth of a point:
+
+```rust
+pub fn bot_score(events: &[Event]) -> f64 {
+    let mut s = 0.0;
+    for e in events {
+        s += match e {
+            Event::CascadeEnd { .. } => break,
+            Event::BlockerHit { .. } => 3.0,
+            Event::JellyHit { .. } => 2.0,
+            Event::VinesBroken { .. } => 2.0,
+            Event::AcornCollected { .. } => 6.0,
+            Event::BirdCaught { .. } => 6.0,
+            Event::SeedPodBurst { .. } => 2.0,
+            Event::SpecialCreated { .. } => 2.5,
+            Event::SpecialActivated { .. } => 0.5,
+            Event::Cleared { tiles, .. } => 0.1 * tiles.len() as f64,
+            _ => 0.0,
+        };
+    }
+    s
+}
+```
+
+The greedy bot is that score and a loop. It plays each legal move on a
+copy of the game and keeps the first of the best:
+
+```rust
+for m in &moves {
+    let mut h = g.clone();
+    if let Ok(ev) = h.step(m) {
+        let s = bot_score(&ev);
+        if best.map_or(true, |(b, _)| s > b + 1e-9) {
+            best = Some((s, *m));
+        }
+    }
+}
+```
+
 This chapter builds a ladder from that bot, one capability at a time:
 
 - **Random** plays any legal move (skill 0).
@@ -181,6 +224,26 @@ where it plans, the bot does three things in order:
    can make a power-up. It plays the one whose next power-up would reach
    the most, as long as that's at least two goal pieces more than the best
    ordinary move hits now, since setting up spends a move.
+
+Reach is the planner's whole idea of a power-up, and it fits in one
+function. A goal cell counts if the blast would cover it:
+
+```rust
+fn reach(special: Special, cell: (usize, usize),
+         goals: &[(usize, usize)]) -> usize {
+    let (r, c) = cell;
+    let k = crate::game::BOMB_RADIUS;
+    match special {
+        Special::LineRow => goals.iter().filter(|g| g.0 == r).count(),
+        Special::LineCol => goals.iter().filter(|g| g.1 == c).count(),
+        Special::Bomb => goals.iter()
+            .filter(|g| g.0.abs_diff(r) <= k && g.1.abs_diff(c) <= k)
+            .count(),
+        Special::Propeller | Special::Rainbow => 3.min(goals.len()),
+        _ => 0,
+    }
+}
+```
 
 The setup step can't look at the real board after its move, because gems
 fall in from above and the game hasn't drawn them yet. A player can't see

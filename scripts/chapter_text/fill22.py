@@ -74,7 +74,8 @@ hand = {k: M[k]["top1"] for k in BOTS}
 best = max(hand, key=hand.get)
 v["best_top1"] = pc(hand[best])
 i1 = M["imitation"]["top1"]
-v["imitation_sentence"] = (f"That's {'more' if i1 > hand[best] else 'no more'} than the best hand-written bot, "
+gap = i1 - hand[best]  # within 2 points is noise on this many positions
+v["imitation_sentence"] = (f"That's {'about the same as' if abs(gap) <= 0.02 else 'more than' if gap > 0 else 'no more than'} the best hand-written bot, "
                            f"{BOTS[best]}, at {pc(hand[best])}.")
 W = M["imitation"]["weights"]
 top = max(W, key=lambda k: abs(W[k]))

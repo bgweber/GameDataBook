@@ -166,6 +166,39 @@ Garden's collector does five things to each batch
    service events @sec-identity describes, and the collector rejects
    anything else from it.
 
+In code, `receive()` in `server/gemserver/collector.py` is one loop over
+the batch, with a `continue` for each way an event can fail. It runs the
+checks before it stamps anything, so a rejected event costs nothing past
+its check:
+
+```python
+for e in events:
+    reason = self.check(e)
+    if reason:
+        self.rejected[reason] += 1
+        out["rejected"] += 1
+        continue
+    install = e["install_id"]
+    if (install in self.s.blocked
+            or not (e.get("consent") or {}).get("analytics")):
+        out["no_consent"] += 1
+        continue
+    if e["event_id"] in seen:
+        out["duplicate"] += 1
+        continue
+    if not self.within_budget(install, e["event_name"], e["client_ts"],
+                              cfg):
+        out["over_budget"] += 1
+        ...
+        continue
+    seen.add(e["event_id"])
+    st.run("INSERT INTO seen VALUES (?)", e["event_id"])
+    ...
+    e = {**e, "server_ts": stamp, "country": country[install],
+         "config_version": cfg["version"]}
+    self.s.bronze.add(e)
+```
+
 ![What Gem Garden's collector does to each batch of client events, top to bottom. Events that fail a step go to the right, with the reason; the server's own events go straight to the lake with the ledger change they describe.](../assets/server-collector.png){#fig-server-collector fig-pos="p" fig-alt="A flow diagram from top to bottom. Client events arrive in batches, then pass five orange steps: check each event against its contract, stamp server time next to the client's, keep the first copy of each event ID, hold each install to its event budget, and accept only what consent allows. Red boxes to the right show what happens to failures: set aside with the reason, duplicates dropped, over budget counted, dropped and an alert, and rejected. The steps end at the lake, bronze layer. A blue box, the server's own events written with the ledger, joins the lake from the right."}
 
 The fourth step is the one teams tend to add after an incident. When I was on Microsoft Studios' central analytics team, a bug in one Xbox Live Arcade game made the client send an achievement event every frame after a player unlocked the achievement, from every player who had unlocked it.
@@ -222,6 +255,33 @@ with two obligations:
   experiment breaks before anyone analyzes it, and it broke one of ours at
   Twitch. @sec-experiments analyzes the level 12 experiment Gem Garden's
   config defines, and @sec-live-ops covers the live ops calendar of events, sales, and content drops, which runs on the same config.
+
+The function is short enough to show whole. A hash of the experiment's
+salt and the install ID becomes a number from 0 to 100, and the
+experiment's variants claim slices of that line in order:
+
+```python
+def bucket(unit_id: str, salt: str) -> float:
+    """A number in [0, 100) that depends only on the unit and the salt."""
+    h = hashlib.sha256(f"{salt}:{unit_id}".encode()).digest()
+    return int.from_bytes(h[:8], "big") / 2**64 * 100
+
+
+def assign(unit_id: str, experiment: dict) -> str | None:
+    """The variant for one unit, or None if it's outside the experiment.
+    `experiment["variants"]` is a list of [name, percent] pairs."""
+    b = bucket(unit_id, experiment["salt"])
+    edge = 0.0
+    for name, share in experiment["variants"]:
+        edge += share
+        if b < edge:
+            return name
+    return None
+```
+
+The salt is what keeps experiments independent. Two experiments with
+different salts put the same player at unrelated points on the line, so
+being in one experiment's treatment says nothing about the other.
 
 ![One function assigns experiment groups. The server calls it, and so can the simulator, with an install ID and an experiment name; it hashes them to a number from 0 to 100, and the number decides the group, the same one every time it's called.](../assets/server-assignment.png){#fig-server-assignment fig-alt="A diagram. Boxes for the Game server and the Simulator both point to one green function box, assign install ID and experiment, which hashes to a number from 0 to 100 and is logged as experiment exposure. Below, a number line from 0 to 100 is split into treatment from 0 to 10, control from 10 to 20, and not in this experiment from 20 to 100. An arrow from the function marks one install at 7.3, in treatment, with the note the same group, every time."}
 

@@ -164,6 +164,39 @@ for players like these at every limit from 6 fewer to 6 more. Interpolating
 between the measured limits and rounding to a whole move gives the limit
 whose predicted win rate is closest to 80%. The tool then measures the new limits exactly with the bot, so the simulator never relies on the interpolated rates.
 
+The prediction and the choice are two functions in `code/ch20/tuning.py`.
+The first recomputes each attempt's skill the way the simulator sets it,
+the player's skill plus what they've learned from their attempts so far,
+and averages the measured win rates at that skill:
+
+```python
+a = r["a"].sort_values(["k", "start"])
+a["total"] = a.groupby("k").cumcount() + 1
+p = r["players"]
+skill = np.array([p[k].skill for k in a.k.values])
+learn = np.array([p[k].learning for k in a.k.values])
+a["skill"] = np.clip(
+    np.minimum(1.0, skill + learn * np.log1p(a.total.values)), 0, 1)
+out = {}
+for l in levels:
+    s = a.skill[a["level"] == l].values
+    b = lv.base(l)
+    out[l] = {d: float(np.interp(s, lv.skills, tab[d][0][b]).mean())
+              for d in sorted(tab)}
+```
+
+The second fills in the offsets between the measured ones and takes the
+one closest to the target:
+
+```python
+for l, rates in pred.items():
+    ds = np.array(sorted(rates))
+    ws = np.array([rates[d] for d in ds])
+    grid = np.arange(ds.min(), ds.max() + 1)
+    wi = np.interp(grid, ds, ws)
+    out[l] = int(grid[np.argmin(np.abs(wi - target))])
+```
+
 ⟪chg_sentence⟫ @fig-tuning-first-ten shows each level
 before and after. The calibrated simulator predicted an average win rate of
 ⟪after_cal_mean⟫ on the tuned levels, and the real players won

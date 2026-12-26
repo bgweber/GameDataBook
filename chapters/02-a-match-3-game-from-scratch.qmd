@@ -1,7 +1,7 @@
 # A Match-3 Game from Scratch {#sec-a-match-3-game-from-scratch}
 
 <!-- Sourcing for this draft: Gem Garden's rules, mechanics, levels, and
-economy are described from the repository at rules v9 (engine/RULES.md,
+economy are described from the repository at rules v10 (engine/RULES.md,
 engine/MECHANICS.md, engine/levels, web/src/economy.ts) and from the design
 log in CLAUDE.md, which records Ben's calls from his December 2026
 playtests. The event list in "Following One Move" was produced by the real

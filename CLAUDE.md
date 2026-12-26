@@ -3275,7 +3275,16 @@ Ben will write launch posts with Claude later. Ideas saved for them:
   code, and text). The web game labels every level "Level N". Ch 22 seeds
   its bot draws with the level ID, so it was rerun and rebuilt (small
   shifts, such as greedy's island win rate 94% to 86%); the epilogue's
-  rerun matched exactly. `out/` is gitignored, so reference results live
+  rerun matched exactly.
+  The chapter code is locked too (Ben, Dec 26): the lock's `chapter_code`
+  part hashes `code/` and `events/`, leaving out what .gitignore leaves out
+  and the dbt models `code/ch11/dbt_run.py` regenerates. Before locking,
+  22 listings were added to the chapters that build things (Ch 4, 6, 7,
+  17 to 24, and 30), each an excerpt of the file it names, and
+  `scripts/checks/listings.py` checks all 55 Python, SQL, YAML, and Rust
+  listings against the repository (75% of a listing's tokens, in order,
+  in one file; four illustrative listings exempt). The book went from
+  360 to 376 pages. No code changed for the listings, so no Try it reran. `out/` is gitignored, so reference results live
   on each machine only; the regeneration remakes all of them. The book's
   numbers were regenerated on 1.0 (Dec 25 to 26), and the copyright page
   now says "version 1.0 of the player simulator and version 10 of the

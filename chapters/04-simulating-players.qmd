@@ -211,6 +211,40 @@ on a win that took retries, and is halved by a loss. A player quits more
 often when either one passes their own threshold. @fig-sim-session-flow
 puts a session together, from the first attempt to the decision to quit.
 
+The code is short. After each attempt, `simulate_player()` in
+`sim/gemsim/play.py` moves the two feelings, and after each session it
+draws the decision to quit, with the chance capped at 95%:
+
+```python
+if won:
+    reward = FIRST_WIN_COINS[lv.tier[base]]
+    coins += reward
+    boredom = boredom + 1.0 if tries == 1 else boredom * 0.7
+    frustration *= 0.6
+    level, tries = level + 1, 0
+else:
+    lives -= 1
+    frustration += 1.0
+    boredom *= 0.5
+```
+
+```python
+# The decision to quit, after each session.
+sessions += 1
+base_q = p.first_quit if sessions == 1 else p.base_quit
+f = FRUSTRATION_QUIT * max(0.0, frustration - p.patience) / p.patience
+b = (BOREDOM_QUIT * max(0.0, boredom - p.boredom_tolerance)
+     / p.boredom_tolerance)
+q = min(0.95, base_q + f + b)
+if rng.random() < q and not keep_playing:
+    quit_ts = t
+```
+
+Every number in the formula is a constant or a player trait. The traits
+come from the population in `sim/gemsim/players.py`, and they're the
+answer key that @sec-calibrating-the-simulator tries to recover from
+telemetry alone.
+
 ![One session in the simulator. Attempts continue until the session's attempts are used up or the player runs out of lives and stops. Wins and losses move frustration (F) and boredom (B), and the chance of quitting is checked after every session.](../assets/sim-session-flow.png){#fig-sim-session-flow fig-alt="Flowchart. A session leads to an attempt at the next unbeaten level. A win, in blue, pays coins, cuts frustration, and adds boredom on a first try, and leads to the next attempt. A loss, in orange, costs a life, adds frustration, and halves boredom; with lives left, the player tries again, and with none, they're out of lives and can refill with coins, buy a coin pack, or stop. The session ends when its attempts are used up or the player stops, and a teal box then checks whether they quit, with a chance of the base rate plus frustration past patience plus boredom past tolerance. If not, a later session follows."}
 
 In our run, 92% of installs have quit by day 60, and 47% quit within a day
@@ -324,6 +358,33 @@ days after install. We use the installs from the first three weeks, 70,317
 of them, and split them by calendar rather than at random, with the first
 70% to train on and the last 30% to test, 49,222 and 21,095 installs.
 
+Churn models usually go wrong in the split and the scoring, so those are
+the lines to copy:
+
+```python
+# Only installs whose day 7 has happened, split by install date like a
+# real team.
+last = df.install_ts.max().normalize()
+df = df[df.install_ts < last - pd.Timedelta(days=8)].copy()
+cut = df.install_ts.quantile(0.7)
+train, test = df[df.install_ts <= cut], df[df.install_ts > cut]
+...
+for name, m in models.items():
+    m.fit(X(train), train.gone_day7)
+    p = m.predict_proba(X(test))[:, 1]
+    preds[name] = p
+    results["models"][name] = {
+        "auc_observed_label":
+            round(float(roc_auc_score(test.gone_day7, p)), 4),
+        "auc_true_quit":
+            round(float(roc_auc_score(test.quit_by_day7, p)), 4),
+    }
+```
+
+The model trains on `gone_day7`, the label a team can see. It's scored
+twice, against that label and against `quit_by_day7`, which comes from the
+simulator's truth.
+
 Logistic regression reaches an AUC of 0.682 on the test set, and boosted trees reach 0.692. Neither is impressive, because day-1 behavior doesn't
 say much about day 7. The truth adds two things a real team never gets.
 
@@ -334,7 +395,7 @@ still overstates churn. @fig-sim-churn-model shows it. By decile of
 predicted risk, the predictions track the observed label closely, and both
 sit 8 to 26 points above the share who had truly quit.
 
-![The D7 churn model by decile of predicted risk, on test installs. Predictions (dashed) track the label a team can see, not active on day 7, and both run well above the share who had truly quit by day 7.](../assets/sim-churn-model.png){#fig-sim-churn-model fig-alt="Line chart over ten deciles of predicted risk. The predicted share and the share not active on day 7 nearly overlap, rising from about 65 percent in the lowest decile to about 92 percent in the highest. The share that truly quit by day 7 runs 8 to 24 points lower, from about 40 percent to about 84 percent."}
+![The D7 churn model by decile of predicted risk, on test installs. Predictions (dashed) track the label a team can see, not active on day 7, and both run well above the share who had truly quit by day 7.](../assets/sim-churn-model.png){#fig-sim-churn-model fig-alt="Line chart over ten deciles of predicted risk. The predicted share and the share not active on day 7 nearly overlap, rising from about 65 percent in the lowest decile to about 92 percent in the highest. The share that truly quit by day 7 runs 8 to 26 points lower, from about 40 percent to about 84 percent."}
 
 Second, it shows how good a model could be. Scored against the true quits,
 the boosted trees reach 0.710. A model given the players' hidden traits, which no real team has, reaches 0.747. That ceiling isn't 1, because most

@@ -110,6 +110,20 @@ days, players earned ⟪faucet_wins⟫ coins each on average from first wins and
 bought ⟪faucet_buy⟫ more, while refills took out ⟪sink_refill⟫. Refills are the only
 sink the simulated players use, since they don't buy hammers, and refills
 don't keep up. @fig-economy-coins
+
+Sources and sinks come straight from the coin ledger, the rows that
+become `coins_changed` events, summed by reason, in `code/ch24/economy.py`:
+
+```python
+sinks = (co[(co.d < HORIZON) & (co.delta < 0)]
+         .groupby("reason").delta.sum().abs())
+faucets = (co[(co.d < HORIZON) & (co.delta > 0)]
+           .groupby("reason").delta.sum())
+```
+
+A studio can run the same two lines on its own ledger. If the faucets
+outrun the sinks for players who are still playing, balances grow, and
+coins lose their pull.
 follows the coin balances of players still playing in their fourth week.
 On day 28, half of those players held more than ⟪bal28_median⟫ coins, enough for
 ⟪bal28_refills⟫ refills. Among players who never paid, only ⟪np_dry⟫ held less than
@@ -189,6 +203,35 @@ goals left shrink. A player without enough coins may buy a coin pack first,
 with a chance that depends on willingness to pay, frustration, and how
 close they came. Whether the extra moves win comes from the bot's tables
 at ⟪em_moves⟫ more moves, scaled by how close the player was.
+
+The offer is a few lines of `simulate_player()`, in
+`sim/gemsim/play.py`, on the branch where an attempt runs out of moves.
+`close` is the share of the goals done, and `pack_shift` is the setting
+for the desperate buy:
+
+```python
+if extra is not None:
+    # The out-of-moves offer: more moves for coins.
+    close = 1.0 - left
+    take = False
+    if coins >= extra["coins"]:
+        take = econ_rng.random() < sigmoid(-2.0 + 4.0 * close)
+    elif econ_rng.random() < sigmoid(
+            p.spend - 2.9 + extra.get("pack_shift", 0.0)
+            + 0.3 * frustration + 1.5 * (close - 0.5)):
+        pack = (COIN_PACKS[0] if p.spend < 1.0
+                else COIN_PACKS[1] if p.spend < 2.5 else COIN_PACKS[2])
+        ...
+        take = True
+    if take:
+        coins -= extra["coins"]
+        ...
+        q = float(np.interp(min(max(skill, 0.0), 1.0), lv.skills,
+                            extra["win"][base]))
+        q = min(1.0, max(0.0, q * close
+                         / max(0.05, 1.0 - lv.left_lost[base])))
+        won = econ_rng.random() < q
+```
 
 ⟪tbl_offer⟫
 

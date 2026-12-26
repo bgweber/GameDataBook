@@ -409,7 +409,23 @@ CUPED narrows intervals with data from before the test.[^c17-cuped2]
 Each player's outcome is adjusted by how much their first week, before
 the booster started, predicts it, here from their revenue and level
 attempts on days 0 to 6. Because the adjustment uses only data from before the
-test, it can't be biased by the change. For level attempts, it narrows the
+test, it can't be biased by the change. In `code/ch17/experiments.py`
+the adjustment is a regression of the outcome on the first week, fit on
+both groups together, with its prediction subtracted:
+
+```python
+X = np.column_stack([pre_rev, pre_att])[ok]
+Xc = X - X.mean(axis=0)
+theta = np.linalg.lstsq(Xc, y[ok] - y[ok].mean(), rcond=None)[0]
+adj = y.copy()
+adj[ok] = y[ok] - Xc @ theta
+cup = welch(adj[tr], adj[co])
+```
+
+Centering the covariates leaves the overall average where it was. The
+groups were randomized, so their first weeks differ only by chance, and
+the difference between the adjusted groups still estimates the effect,
+with less noise around it. For level attempts, it narrows the
 interval to 87% of its width. For revenue, it barely helps, 95%, because
 most players haven't paid by day 6, so their first week predicts little
 about who will. CUPED helps as much as the past predicts the outcome, and

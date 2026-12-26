@@ -2,9 +2,10 @@
 
 <!-- Sourcing for this draft: Gem Garden's engine (engine/core, RULES.md,
 the golden replay test, the web client's downloadLog, and reconcile) is
-described from the repository as of rules v9 (December 2026). The speeds,
+described from the repository as of rules v10 (December 2026). The speeds,
 the drift experiment and the golden-test results were rerun on the real
-engine at v9 on the first three of the 50 levels
+engine at v9 on the first three of the 50 levels, which have no seed pods,
+so they hold at v10 (v10 changed only when a broken seed pod bursts)
 (scripts/figures/ch03_drift.py). The Zynga paragraphs are from Ben's
 account of Crazy Cake Swap (December 14 and 17, 2026). The people-and-agents
 paragraph is from Ben's ChatGPT session on the first 10 levels (December

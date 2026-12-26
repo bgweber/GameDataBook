@@ -215,6 +215,40 @@ Gem Garden's version pages when DAU or the lake's revenue falls below 85% of the
 
 A better detector forecasts each metric hour by hour and pages when it falls outside a band around the forecast. Gem Garden's forecast for an hour is the median of the same hour one, two, and three weeks earlier, scaled by how much the game has grown since. The band comes from how far the last two weeks strayed from their forecasts, measured robustly so that one bad hour doesn't widen it. An hour outside the band is replaced by its forecast in the history the detector learns from. Otherwise an incident comes back a week later as a false alarm, since next week's forecast would expect the outage again. A page needs two hours in a row outside the band, which filters out most of the noise in hours with few players.
 
+Each of those ideas is a line or two of `band_alerts()`, in
+`code/ch30/redalerts.py`. `lags` holds the hours one, two, and three
+weeks back, and the band's spread is a median absolute deviation, which
+one bad hour can't move much:
+
+```python
+for h in range(start, len(x)):
+    if h - 2 * L < 0:
+        continue
+    past = [xc[h - l] for l in lags if h - l >= 0]
+    g = xc[h - L:h].sum() / max(1.0, xc[h - 2 * L:h - L].sum())
+    f[h] = np.median(past) * g ** (np.mean(lags) / L)
+    r[h] = np.log1p(x[h]) - np.log1p(f[h])
+    hist = r[max(0, h - window):max(0, h - 24)]
+    hist = hist[~np.isnan(hist)]
+    if len(hist) < 7 * 24:
+        continue
+    mid = np.median(hist)
+    sd = 1.4826 * np.median(np.abs(hist - mid)) + 1e-6
+    zz = (r[h] - mid) / sd
+    if abs(zz) > z:
+        side[h] = -1 if zz < 0 else 1
+        xc[h] = f[h]
+        r[h] = np.nan
+keep = np.zeros(len(x), int)
+keep[1:] = np.where((side[1:] != 0) & (side[1:] == side[:-1]),
+                    side[1:], 0)
+```
+
+The line `xc[h] = f[h]` is the replacement. The detector reads its history
+from `xc`, a copy of the series, so an hour it flagged is remembered as
+the forecast, not as the outage. The history also stops a day short of the
+hour being scored, so an incident can't widen its own band.
+
 ![iOS sessions by hour around the outage on day 44, against the forecast and the same players in a quiet quarter. The shaded band is the four hours the iOS app wouldn't load.](../assets/redalerts-outage.png){#fig-redalerts-outage width="100%" fig-alt="Line chart of iOS sessions by hour from day 42 to day 45, with a daily cycle. The live line follows the dashed forecast and the gray quiet-quarter line, except for four shaded hours on day 44 where it falls to zero, followed by a spike above the forecast as players come back."}
 
 Every hourly detector paged on the outage within two hours, on iOS sessions and level attempts (@fig-redalerts-outage). The daily alarm never did, since four hours without iOS players moved the day's DAU by only 3%. After the outage ends, sessions spike above the forecast as the players who couldn't get in try again. That rebound is one more reason to keep flagged hours out of the history.

@@ -33,7 +33,7 @@ rebuild the tools image after changing the engine or the requirements, run `dock
 
 Every Gem Garden number in the book comes from one locked version of the
 simulator, 1.0, recorded in `sim/LOCK.json`: hashes of the simulator's
-code, its win-rate tables, the engine, the shipped levels, every other level in `engine/levels/` (the playtest islands and the epilogue's levels included), and the pinned Python packages. `docker compose run --rm python -m sim.gemsim.lock` says
+code, its win-rate tables, the engine, the shipped levels, every other level in `engine/levels/` (the playtest islands and the epilogue's levels included), the chapters' code and the event contracts (`code/` and `events/`), and the pinned Python packages. `docker compose run --rm python -m sim.gemsim.lock` says
 whether yours matches, and `try` prints a note when it doesn't. Changing
 the simulator is fine, and several exercises ask you to; your results then
 won't match the book's. A change meant to stay gets a new version
