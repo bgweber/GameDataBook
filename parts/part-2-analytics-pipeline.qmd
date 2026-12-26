@@ -1,9 +1,10 @@
 # Instrumentation and the Analytics Pipeline {.unnumbered}
 
 ::: {.content-visible unless-format="pdf"}
-This part is the record step of the analytics loop. It designs the events
-Gem Garden sends, works out who is playing, and builds the server, the
-lake, the metrics, and the rules that govern them. A question can only be
-answered with data the game recorded, so each choice here decides what
-the later parts can ask.
+This part covers the record step of the analytics loop. We'll design the
+events that Gem Garden sends, work out who is playing, and build the
+server, the lake, the metrics, and the rules that govern them. You can
+only answer a question using data that the game recorded, so the
+decisions that we make here determine what we can ask in the rest of the
+book.
 :::

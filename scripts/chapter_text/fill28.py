@@ -99,14 +99,16 @@ check(pcal["mean_abs_err"] < min(o["mean_abs_err"], pl["mean_abs_err"]), "calibr
 check(pcal["mean_abs_err"] <= rc["mean_abs_err"], "calibrated pLTV at least as good as calibrated revenue")
 fine_share = re_["levels"].get("fine", 0)
 v["postback_sentence"] = (
-    f"The two revenue mappings do about the same, {pc(rl['mean_abs_err'])} and {pc(re_['mean_abs_err'])} off "
-    "on average. Gem Garden sells only a few coin packs, so a scale with finer steps has little to resolve "
-    "in two days of revenue. Their real problem is that so few players have spent by then. Predicted LTV "
+    "The two revenue mappings do about the same, "
+    + (f"both {pc(rl['mean_abs_err'])} off " if pc(rl['mean_abs_err']) == pc(re_['mean_abs_err']) else
+       f"{pc(rl['mean_abs_err'])} and {pc(re_['mean_abs_err'])} off ") +
+    "on average. Gem Garden sells only a few coin packs, so a scale with finer steps doesn't add much "
+    "for two days of revenue. The bigger problem is that so few players have spent by then. Predicted LTV "
     f"does better, {pc(pl['mean_abs_err'])} off with the campaigns in the right order, because it scores the "
     "players who haven't spent yet from how they play. It still pulls every campaign toward the middle. "
     "The model on the device doesn't know which campaign the player came from, and committed campaigns "
-    f"keep their players longer. The opted-in players alone are {pc(o['mean_abs_err'])} off. They're scored "
-    f"by the seven-day model from the last chapter, with only about {num(o['n_per_campaign'])} players a "
+    f"keep their players longer. The opted-in players alone are {pc(o['mean_abs_err'])} off. We score them "
+    f"with the seven-day model from the last chapter, with only about {num(o['n_per_campaign'])} players a "
     "campaign. With "
     f"enough installs, {pc(fine_share, 1)} of postbacks carried the fine value.")
 v["alt_postbacks"] = (
@@ -115,16 +117,16 @@ v["alt_postbacks"] = (
     "calibrated dots sit closest to zero on most rows. Two-day revenue and predicted LTV fall below zero "
     "for net a, net b, and net e and above zero for net c, net d, and social, by up to about 35%.")
 v["calibration_sentence"] = (
-    f"Calibrated, predicted LTV is {pc(pcal['mean_abs_err'])} off on average and gets "
+    f"After calibration, predicted LTV is {pc(pcal['mean_abs_err'])} off on average and gets "
     f"{words(pcal['calls_right'])} of six calls right, and calibrated revenue {pc(rc['mean_abs_err'])}.")
 sm = M["small_studio"]
 check(sm["pltv_exp"]["levels"].get("fine", 0) < 0.05, "small studio gets almost no fine values")
 v["small_sentence"] = (
-    "Run the same campaigns with a tenth of the installs, about nine a day each, and "
+    "If we run the same campaigns with a tenth of the installs, about nine a day each, then "
     f"{pc(sm['pltv_exp']['levels'].get('none', 0))} of postbacks carry no value and the rest only a coarse "
     f"one. Predicted LTV is then {pc(sm['pltv_exp']['mean_abs_err'])} off and two-day revenue "
-    f"{pc(sm['rev_exp']['mean_abs_err'])}. A small studio's postbacks say which campaign brought an install "
-    "and little else, so the opted-in players and tests matter more.")
+    f"{pc(sm['rev_exp']['mean_abs_err'])}. For a small studio, a postback mostly tells you which campaign brought an install, "
+    "so you'd need to rely more on opted-in players and tests.")
 
 # --- incrementality ------------------------------------------------------------
 nets = [n for n in INC if n != "designs"]
@@ -136,9 +138,9 @@ ri = {n: INC[n]["roas_incremental"] for n in nets}
 check(low == max(ra, key=ra.get), "the least incremental network has the best attributed ROAS")
 check(sum(r >= 1 for r in ri.values()) == 0, "no network pays back on incremental value")
 v["incr_sentence"] = (
-    f"The lowest goes to {name(low)}, whose players are the most committed, as if it found players already "
-    f"looking for the game. That makes it the best network on attributed ROAS, {ra[low]:.2f} over a year, "
-    f"and among the worst on what it caused, {ri[low]:.2f}. On attributed ROAS, "
+    f"The lowest goes to {name(low)}, whose players are the most committed, to represent a network that finds players who are already "
+    f"looking for the game. This makes it the best network on attributed ROAS, {ra[low]:.2f} over a year, "
+    f"and among the worst on the installs that it caused, {ri[low]:.2f}. On attributed ROAS, "
     f"{words(sum(r >= 1 for r in ra.values()))} of the six networks pay back. On incremental ROAS, none does.")
 D = INC["designs"]
 v["short_desc"] = f"{pc(D['short']['holdout'])} of regions held out for {words(D['short']['weeks'])} weeks"
@@ -169,7 +171,7 @@ v["viable_sentence"] = (
     f"{words(len(viable)).capitalize()} of the six networks get a usable fit. The other "
     f"{words(6 - len(viable))} (" + ", ".join(name(n) for n in [m for m in nv if not nv[m]["viable"]][:-1]) +
     ", and " + name([m for m in nv if not nv[m]["viable"]][-1]) +
-    ") fit with $a$ above 1, which says even their first dollar loses money.")
+    ") fit with $a$ above 1, which means that even their first dollar loses money.")
 check(all(nv[n]["a"] >= 1 for n in nv if not nv[n]["viable"]), "non-viable fits have a >= 1")
 P, T = Y["profit"], Y["total"]
 check(P["current"] < 0 and P["roas_rule"] == 0 and P["fitted"] > 0.8 * P["best"], "plans' order")
@@ -182,21 +184,21 @@ v["plans_sentence"] = (
     name(sorted(viable, key=lambda m: -Y['spend']['fitted'][m])[-1]) +
     f". That earns {usd(P['fitted'])} a week. On the true curves, the best plan spends {usd(T['best'])} "
     f"and earns {usd(P['best'])}, so the fitted curves get {pc(P['fitted'] / P['best'])} of the best profit. "
-    "The first dollars on a network were profitable all along. The average hid them.")
+    "The first dollars spent on these networks were profitable, but we couldn't see this from the average.")
 pts = np.array(nv["net_a"]["points"])
 fa = Y["spend"]["fitted"]["net_a"]
 check(fa < pts[:, 0].min(), "the profit point lies below every observed week")
 v["extrapolation_sentence"] = (
-    f"There's a catch in the left panel. The weeks of history for net a ran from {usd(pts[:, 0].min())} to "
+    f"There's a problem that you can see in the left panel. The weeks of history for net a ran from {usd(pts[:, 0].min())} to "
     f"{usd(pts[:, 0].max())}. The profit point the fit chose, {usd(fa)}, is below all of them. The "
     "curve is extrapolating, and in the simulator the true curve rises much faster at small budgets than "
-    "the fit does. Cut in steps, and refit with each new week, rather than jumping to the answer.")
+    "the fit does. For this reason, I'd recommend cutting the budget in steps, and refitting with each new week of data.")
 check(T["fitted_attributed"] > 1.5 * T["fitted"] and P["fitted_attributed"] < P["fitted"],
       "attributed fit overspends and earns less")
 v["attributed_sentence"] = (
-    "Fit the same weeks on attributed ROAS, before the geo test, and the curves say to spend "
-    f"{usd(T['fitted_attributed'])} a week, which earns {usd(P['fitted_attributed'])}. The yield curve can only "
-    "be as good as the return it's fit to.")
+    "If we fit the same weeks on attributed ROAS, before the geo test, the curves say to spend "
+    f"{usd(T['fitted_attributed'])} a week, which earns {usd(P['fitted_attributed'])}. This means that you need an accurate "
+    "measure of return before fitting a yield curve.")
 v["alt_yield"] = (
     "Two panels. Left, weekly ROAS against weekly spend for net a, about 26 points between roughly $350 and "
     "$1,750, with a fitted curve that falls from about 1.2 and a true curve that falls steeply from far "

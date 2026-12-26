@@ -1,9 +1,8 @@
 # Using the Book and the Repository in a Course
 
-First draft, December 16, 2026; updated December 22, 2026, when chapters
-1 to 27 were drafted. The book is written for a game analytics
-course to lean on heavily, for its topics and for hands-on assignments. It
-isn't a textbook: it keeps its practitioner's voice and its stories from
+Updated December 26, 2026, for the book's 31 chapters and epilogue.
+The book is written for a game analytics course to lean on heavily, for its
+topics and for hands-on assignments. It isn't a textbook: it keeps its practitioner's voice and its stories from
 real studios, and it has no end-of-chapter questions or problem sets.
 Alongside the chapters, it gives a course a framework: a real game, a
 population of simulated players whose hidden traits are known, and a
@@ -14,7 +13,8 @@ analyze and models to fit. This page describes what is there to work with.
 
 ## What the repository provides
 
-- **A game.** Gem Garden, an open-source match-3 game with 50 levels, in
+- **A game.** Gem Garden, an open-source match-3 game with 69 levels: 50
+  main levels, 4 for playtesting, and 15 built in the epilogue. It runs in
   the browser at <https://bgweber.github.io/GameDataBook/play/> or locally
   with `docker compose up --build`. Students can play it, download replays
   of their games, and playtest each other.
@@ -56,8 +56,9 @@ analyze and models to fit. This page describes what is there to work with.
   coins, and adds an out-of-moves offer and a rewarded ad, so students can
   change prices and see revenue and retention move on players whose
   willingness to pay is known.
-- **One command per chapter.** `docker compose run --rm try <chapter>`,
-  for chapters 1 to 27, runs a chapter's example in 1 to 5 minutes and prints a short summary;
+- **One command per chapter.** `docker compose run --rm try <chapter>`
+  runs a chapter's example and prints a short summary, and
+  `docker compose run --rm try epilogue` does the same for the epilogue.
   `WALKTHROUGH.md` has the scripts behind each one and what they print.
 - **No accounts or licenses.** Everything runs in Docker on a laptop with
   8 GB of memory. Package versions are pinned, so every student with the
@@ -109,24 +110,25 @@ The book can sit beside a course's main text as recommended reading. Each
 chapter opens with a problem from a real studio, and most end with a Try
 it command that runs on the shared framework.
 
-| Topic | Chapters | Status (Dec 21, 2026) |
-|---|---|---|
-| What game data science is, and the game used throughout | 1 to 2 | Drafted |
-| Determinism, replays, and simulation | 3 to 4 | Drafted |
-| Telemetry design and player identity | 5 to 6 | Drafted |
-| Data infrastructure: game server, lake, pipeline | 7 to 8, 11 | Drafted |
-| Metrics and dashboards | 9 | Drafted |
-| Governance, data quality, and privacy | 10 | Drafted |
-| Funnels and onboarding | 12 | Drafted |
-| Surveys, playtests, and mixed methods | 13 | Drafted |
-| Retention, churn, and segmentation | 14 to 16 | Drafted |
-| Experiments | 17 | Drafted |
-| Difficulty, playtesting bots, and level generation | 18 to 23 | Drafted |
-| Game economies and monetization | 24 to 26 | Drafted |
-| Lifetime value and user acquisition | 27 to 28 | Drafted |
-| Live operations | 29 | Drafted |
-| Red alerts | 30 | Drafted |
-| Data teams | 31 | Drafted |
+| Topic | Chapters |
+|---|---|
+| What game data science is, and the game used throughout | 1 to 2 |
+| Determinism, replays, and simulation | 3 to 4 |
+| Telemetry design and player identity | 5 to 6 |
+| Data infrastructure: game server, lake, pipeline | 7 to 8, 11 |
+| Metrics and dashboards | 9 |
+| Governance, data quality, and privacy | 10 |
+| Funnels and onboarding | 12 |
+| Surveys, playtests, and mixed methods | 13 |
+| Retention, churn, and segmentation | 14 to 16 |
+| Experiments | 17 |
+| Difficulty, playtesting bots, and level generation | 18 to 23 |
+| Game economies and monetization | 24 to 26 |
+| Lifetime value and user acquisition | 27 to 28 |
+| Live operations | 29 |
+| Red alerts | 30 |
+| Data teams | 31 |
+| Building new levels with the book's methods | Epilogue |
 
 ## Where it could fit
 
@@ -142,8 +144,8 @@ to instrument and measure their own games.
 
 **University of Utah.** The Division of Games (formerly EAE) teaches game
 user research (EAE 3040) and covers the analytics funnel and KPIs in Game
-Production III (GAMES 6420), and is hiring a tenure-track professor in
-game analytics for Fall 2026. The framework could support a new analytics
+Production III (GAMES 6420), and in 2026 it posted a tenure-track position
+in game analytics. The framework could support a new analytics
 course there, or the analytics units of existing ones.
 
 **Elsewhere.** Similar courses include USC's Data Analytics for the Games

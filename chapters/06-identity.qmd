@@ -1,19 +1,8 @@
 # Identity {#sec-identity}
 
-<!-- Sourcing for this draft: the Zynga, Sony Online Entertainment, and Twitch
-stories are Ben's own (December 16, 2026). Gem Garden's identity is described
-from the repository: web/src/identity.ts for the web game, the contracts in
-events/contracts (the envelope and account_linked), and sim/gemsim/identity.py
-for the simulator's identity layer. Every number about the simulated players
-comes from a 30,000-person run with identity on (python -m sim.gemsim
---identity --installs 30000 --out lake_identity, seed 4), measured by
-code/ch06/identity_metrics.py (out/ch06/identity.json); the figures come
-from scripts/figures/ch06_figures.py. The identifier rules come from Apple's,
-Google's, and WebKit's documentation, cited in the footnotes. -->
+It's difficult to count the players in a game, because the data only has devices and accounts. In this chapter, we'll work out who a player is in Gem Garden's data. We'll cover the identifiers that a game can use, what each one survives, and how they're affected by Apple's and Google's privacy rules and browsers' storage limits. We'll then extend the simulator so that players have reinstalls, second devices, cleared browsers, sign-ins, and consent choices, and build an identity map from their events that ties install IDs back to players. The chapter ends by measuring what split identities do to retention, player counts, and revenue per player.
 
-This chapter works out who a player is in Gem Garden's data. It covers the identifiers a game can use and what each survives, and what Apple's and Google's privacy rules and browsers' storage limits do to them. Then it gives the simulator's players reinstalls, second devices, cleared browsers, sign-ins, and consent choices. An identity map built from their events ties install IDs back to players. It ends by measuring what split identities do to retention, player counts, and revenue per player.
-
-When I worked at Zynga, the company's telemetry system, ztrack,[^c06-willets] keyed every event by the Zynga ID, or ZID, the number
+When I worked at Zynga, the company's telemetry system, ZTrack,[^c06-willets] keyed every event by the Zynga ID, or ZID, the number
 players still find in a game's help screen when they contact
 support.[^c06-zid] The system dates from the years when Zynga's games ran
 on Facebook and the web. Players were logged in by default then, and
@@ -23,51 +12,21 @@ logged-in ones, but it hadn't been built around the device IDs that mobile
 advertising runs on, the IDFA on iOS and the advertising ID on Android, and
 support for them came later.
 
-That left us with two good data sets that didn't fit together. Our mobile
-measurement partners (MMPs), the companies that credit installs to ad
-campaigns, gave us reliable attribution, keyed by device IDs. Ztrack gave
-us detailed telemetry, keyed by ZIDs. Joining them for a given player was
-harder than it should have been, and the gap shaped what we built. Our
-early lifetime value models relied mostly on the MMP's events, which had
-another advantage. They were standardized across games, which suited
-portfolio-level modeling. As Zynga built layered tables on top of the raw
-ztrack events, joining the two sources got easier, but the coverage gap had
-already shaped years of work.
-The lesson I took from it is that identity is a design decision, made when
-the first event is logged, and that "who is a player" has more than one
-answer. 
+This left us with two good datasets that didn't fit together. Our mobile measurement partners (MMPs), the companies that credit installs to ad campaigns, gave us reliable attribution, keyed by device IDs. ZTrack gave us detailed telemetry, keyed by ZIDs. It was harder than it should have been to join the two for a given player, and this shaped what we built. Our early lifetime value models relied mostly on the MMP's events, which were also standardized across games and worked well for portfolio-level modeling. As Zynga built layered tables on top of the raw ZTrack events, it became easier to join the two sources, but by then the coverage gap had already shaped years of work. What I learned from this is that you're making a decision about identity when you log the first event, and that there's more than one answer to who a player is.
 
 ## Who Is a Player?
 
-Every player metric counts something, and the first question is what. A
-person is who we care about, someone who installs the game, plays it on a
-phone and maybe a laptop, deletes it, and comes back a month later. The
-game never sees a person. It sees install IDs, one per installation of the
-app or browser that runs it, and, for players who sign in, account IDs. A
-metric counted by install ID treats a reinstall as a new player and a
-second device as another one.
+Every player metric is a count of something, so the first question is what we're counting. We care about people. One person might install the game, play it on a phone and maybe a laptop, delete it, and come back a month later. The game doesn't see any of this directly. It sees install IDs, one per installation of the app or browser that runs it, and, for players who sign in, account IDs. If we calculate a metric by install ID, then a reinstall is treated as a new player and a second device as another one.
 
-This chapter uses three levels throughout. The *install* level counts each
-install ID as a player, which is what a game gets for free. The *resolved
-player* level counts players after an identity map ties installs together,
-using only what the events show. The *true person* level counts the people
-the simulator created, which a real team never sees. The gap between the
-first two is what identity work recovers, and the gap between the last two
-is what it can't.
+We'll use three levels in this chapter. The *install* level counts each install ID as a player, which is what a game gets for free. The *resolved player* level counts players after an identity map ties installs together, using only what the events show. The *true person* level counts the people that the simulator created, which a real team never sees. The difference between the first two shows how much we can recover by working on identity, and the difference between the last two shows how much we can't.
 
-@fig-identity-lifecycles shows how install IDs and accounts come and go for
-different kinds of players, and what an identity map can make of each. Most
-players are in the first row. They never sign in, so their install ID is
-the only identity they have, and it lasts only as long as the install. The
-rest of the chapter works through the other rows.
+@fig-identity-lifecycles shows how install IDs and accounts come and go for different kinds of players, and what an identity map can do with each one. Most players are in the first row. They never sign in, so their install ID is the only identity that they have, and it lasts only as long as the install. We'll work through the other rows in the rest of the chapter.
 
 ![How install IDs and accounts come and go for eight kinds of players (illustrative), and how an identity map counts each. Hatched bars are anonymous, and solid bars are signed in.](../assets/identity-lifecycles.png){#fig-identity-lifecycles fig-alt="Eight timelines, one per kind of player, each with a note on how the identity map counts it. Never signs in: one anonymous install, counted as one player for as long as the install lasts. Signs in on day one: one install, signed in almost from the start, one player by account. Signs in after weeks: one install, anonymous for a long stretch and then signed in; one player, and the earlier events join the account too. Reinstalls and never signs in: two anonymous installs with a gap between them, counted as two players unless the MMP saw the same device. Signs in, reinstalls, and signs in again: two installs, each signed in, one player by account. Phone and a browser: a phone install that signs in, a browser install that signs in, and a second browser install after the storage was cleared, which signs in again; one player with three installs and one account. Shares a tablet: one install used by account A and then account B, two players on one install, split by valid-from and valid-to times. Declines analytics: an outlined install with no gameplay events, only purchase markers; no gameplay events, but purchases are still counted."}
 
 ## Identifier Layers
 
-A game can identify a player with several kinds of ID, each set by someone
-different and each surviving different things. @tbl-id-layers summarizes
-them.
+There are several kinds of ID that a game can use to identify a player. Each one is set by a different party, and each one survives different events, as summarized in @tbl-id-layers.
 
 ```{=latex}
 \Needspace{18\baselineskip}
@@ -84,56 +43,23 @@ them.
 
 : The identifiers a game can use, and what each survives. {#tbl-id-layers tbl-colwidths="[21,20,14,23,22]"}
 
-The *account ID* is the only one that follows a person, and only once they
-sign in. Gem Garden keys accounts by the identity provider's stable subject
-ID, never by an email address, which can change and is personal data the
-analytics don't need.
+The *account ID* is the only one that follows a person, and only once they sign in. Gem Garden keys accounts by the identity provider's stable subject ID and never by an email address, which can change and is personal data that the analytics don't need.
 
-The *install ID* is a random ID the game generates on first launch and
-stores with the app. It's the key Gem Garden's events carry, and Google's
-guidance for Android agrees. A privately stored random ID covers the vast
-majority of non-advertising uses.[^c06-android-ids] A reinstall or a new
-device makes a new one, which is the point, since the ID is meant to identify an install, not a person.
+The *install ID* is a random ID that the game generates on first launch and stores with the app. This is the key that Gem Garden's events carry. It's also what Google recommends for Android, where a privately stored random ID covers the vast majority of non-advertising uses.[^c06-android-ids] A reinstall or a new device makes a new one, because the ID is meant to identify an install and not a person.
 
-The *vendor ID* is the operating system's version of the same idea, shared
-by one company's apps on one device. Apple's IDFV is the same for all apps
-from a vendor on a device, and changes when the user deletes all of that
-vendor's apps and reinstalls one.[^c06-idfv] Android's app set ID works the
-same way for a developer account's apps, and resets when the last of them
-is uninstalled.[^c06-appsetid] For a studio with one game, a vendor ID
-behaves much like an install ID. For a studio with many games, it links all
-of them on one device.
+The *vendor ID* is the operating system's version of the same idea, and is shared by one company's apps on one device. Apple's IDFV is the same for all apps from a vendor on a device, and changes when the user deletes all of that vendor's apps and reinstalls one.[^c06-idfv] Android's app set ID works the same way for a developer account's apps, and resets when the last of them is uninstalled.[^c06-appsetid] If a studio has one game, then a vendor ID is similar to an install ID. If it has many games, then the vendor ID links all of them on one device.
 
-The *advertising ID* identifies a device across companies' apps, which is
-what attribution needs and what privacy rules restrict. Its rules get their
-own section below.
+The *advertising ID* identifies a device across companies' apps. This is what attribution needs, and it's also what privacy rules restrict, which we'll cover in the next section.
 
 The *web storage ID* is the install ID of a browser game, kept in local
 storage. Clearing site data, using a private window, or switching browsers
 makes a new one.
 
-The *platform account* is the store's or console's view of the person: Game
-Center, Google Play Games, Steam, or PlayStation Network. The platform owns
-it, and whether a game can see it, and in what form, is up to the platform.
-The Sony Online Entertainment story later in this chapter shows what that
-means.
+The *platform account* is the store's or console's view of the person, such as Game Center, Google Play Games, Steam, or PlayStation Network. The platform owns it, and decides whether a game can see it and in what form. I'll give an example of this from Sony Online Entertainment later in the chapter.
 
 ## What Privacy Rules and Browsers Change
 
-<!-- Planning note (Ben, Dec 16): what ATT changed in practice. Mention how
-Zynga approached the SKAdNetwork conversion value for iOS, as Ben's own
-story, briefly here; the details belong in Chapter 28. Ben to supply the
-story; don't draft details yet. -->
-
-Apple's App Tracking Transparency (ATT) framework requires an app to ask
-permission before it tracks a user, meaning it links data from its app with
-other companies' data for advertising or ad measurement. Without
-permission, the device's advertising identifier is all zeros. The IDFV, by
-contrast, may be used for analytics across one provider's apps without that
-permission.[^c06-apple-privacy] Apple also treats fingerprinting, deriving
-a unique identity from device and usage data, as a violation of its
-developer agreement, whether or not the user allows
-tracking.[^c06-att-news]
+Apple's App Tracking Transparency (ATT) framework requires an app to ask permission before it tracks a user, which means linking data from the app with other companies' data for advertising or ad measurement. Without permission, the device's advertising identifier is all zeros. The IDFV may be used for analytics across one provider's apps without this permission.[^c06-apple-privacy] Apple also treats fingerprinting, deriving a unique identity from device and usage data, as a violation of its developer agreement, whether or not the user allows tracking.[^c06-att-news]
 
 Google gives Android users a resettable, deletable advertising ID, and a
 deleted ID reads as zeros.[^c06-gaid] Its guidance asks apps to use the
@@ -141,73 +67,25 @@ advertising ID only for advertising and to never bridge a reset, by linking
 the new ID to the old one through another identifier or a
 fingerprint.[^c06-android-ids]
 
-Browsers set their own limits. Safari's tracking prevention deletes all
-script-writable storage for a site, local storage included, after seven
-days of browser use without any interaction with that site.[^c06-webkit] A
-browser game that keeps its player's ID in local storage loses it if the
-player takes a week off.
+Browsers also have their own limits. Safari's tracking prevention deletes all script-writable storage for a site, local storage included, after seven days of browser use without any interaction with that site.[^c06-webkit] This means that a browser game that keeps its player's ID in local storage will lose it if the player takes a week off.
 
-Put together, the identifiers that survive are the ones the player gives
-you. A sign-in survives reinstalls, new devices, and cleared storage, and
-it's the player's own choice. Everything else is scoped to an install, a
-device, or a vendor, or depends on consent. A second kind of consent sits
-beside tracking. Many games ask players in the European Union and the UK to
-agree before collecting gameplay analytics, and
-@sec-governance-lineage-quality-and-privacy covers the rules behind that.
-Gem Garden's event envelope carries the choice as `consent.analytics`, and a player who declines sends only the events
-needed to run the service, such as purchases and coin balances.
+Based on these rules, the most durable identifier is the one that the player gives you. A sign-in survives reinstalls, new devices, and cleared storage, and it's the player's own choice. Everything else is limited to an install, a device, or a vendor, or depends on consent. There's also a second kind of consent in addition to tracking. Many games ask players in the European Union and the UK to agree before collecting gameplay analytics, and we'll cover the rules behind this in @sec-governance-lineage-quality-and-privacy. Gem Garden's event envelope records the choice as `consent.analytics`. If a player declines, we only send the events that are needed to run the service, such as purchases and coin balances.
 
 ## When Sources Don't Share an ID
 
-Before Zynga, I worked at Sony Online Entertainment (SOE) during the PS3
-and early PS4 era, and the same problem came up in a different form. We had
-our own telemetry, but purchases happened in several stores, and only some
-of them let us connect a purchase to a player.
+Before Zynga, I worked at Sony Online Entertainment (SOE) during the PS3 and early PS4 era, and we ran into a different version of this problem. We had our own telemetry, but purchases happened in several stores, and only some of them let us connect a purchase to a player.
 
-On PC, players who downloaded a game through SOE's own launcher used an SOE
-account from end to end. We owned the ID in both the telemetry and the
-transactions, so we could join them per player and model lifetime value.
-Players who reached the same games through the Steam launcher bought
-through Steam's store, and we had no player-level link between our
-telemetry and Steam's transactions. Aggregate metrics, like average revenue
-per daily active user (ARPDAU), still worked, but anything per player, like
-lifetime value, didn't.
+On PC, players who downloaded a game through SOE's own launcher used an SOE account from end to end. We owned the ID in both the telemetry and the transactions, so we could join them per player and model lifetime value. Players who used the Steam launcher for the same games bought through Steam's store, and we had no player-level link between our telemetry and Steam's transactions. We could still calculate aggregate metrics, like average revenue per daily active user (ARPDAU), but we couldn't calculate anything per player, like lifetime value.
 
-On PlayStation, we did get a user ID with each transaction, but the
-PlayStation Store hashed it, so it didn't match the IDs in our telemetry.
-That made one question very hard to answer, which was whether paying for a
-sponsored placement on the PlayStation Store paid for itself. We often
-didn't know when a paying player had started, so we had to judge each
-placement in aggregate. A weekly placement might bring an uptick in
-installs and a drop in ARPDAU at the same time, because it brought in
-players who wouldn't have found the game on their own and who spent less.
-Without a player-level join, it was hard to tell whether the new players
-were worth what the placement cost, or whether the drop in ARPDAU was just
-a change in the mix of players.
+On PlayStation, we did get a user ID with each transaction, but the PlayStation Store hashed it, so it didn't match the IDs in our telemetry. This made it difficult to answer whether a sponsored placement on the PlayStation Store paid for itself. We often didn't know when a paying player had started, so we had to judge each placement in aggregate. A weekly placement might bring an uptick in installs and a drop in ARPDAU at the same time, because it brought in players who wouldn't have found the game on their own and who spent less. Without a player-level join, it was hard to tell whether the new players were worth what the placement cost, or whether the drop in ARPDAU was just a change in the mix of players.
 
-Both stories point to the same practice. Decide on your join keys before
-data starts flowing, and send your own ID to every partner that will let
-you. Gem Garden's envelope does this. The install ID goes to the MMP as its
-customer user ID, so attribution joins back to telemetry by an ID we own.
+Based on both of these experiences, I'd recommend deciding on your join keys before data starts flowing, and sending your own ID to every partner that will let you. Gem Garden's envelope does this. The install ID goes to the MMP as its customer user ID, so that we can join attribution back to telemetry with an ID that we own.
 
 ## Gem Garden's Identity
 
-The web game shows the basic design. On first load it creates a random
-browser ID and keeps it in local storage, along with a new session ID each
-time the page loads. Players can sign in with made-up "dev" accounts, which
-stand in for Google sign-in. The game issues an ID token with the same
-fields as Google's and keys the account by its subject ID. When a player
-signs in, the game links the browser to the account and decides what
-happens to the progress on each side. If only one side has progress, the
-game keeps it; if both do, it asks the player which to keep. Its contract is `account_linked`, a server event the game server sends, with the install, the account, and what happened to the progress.
+The web game uses a basic version of this design. On first load it creates a random browser ID and keeps it in local storage, along with a new session ID each time the page loads. Players can sign in with made-up "dev" accounts, which stand in for Google sign-in. The game issues an ID token with the same fields as Google's and keys the account by its subject ID. When a player signs in, the game links the browser to the account and decides what happens to the progress on each side. If only one side has progress, the game keeps it, and if both do, it asks the player which one to keep. The contract for this is `account_linked`, a server event with the install, the account, and what happened to the progress.
 
-The web game is one player's view of identity. To measure what identity
-does to a game's metrics, we need many players behaving the way real ones
-do, so the simulator got an identity layer. It decides, person by person
-and session by session, which install each session runs on and who signs
-in, and it does so with its own random numbers, so turning it on changes
-the IDs on the events but not what the players do. Its rules are
-assumptions, not measurements:
+The web game only shows identity for one player at a time. To measure what identity does to a game's metrics, we need many players who behave the way that real ones do, so we added an identity layer to the simulator. It decides which install each session runs on and who signs in. It also uses its own random numbers, so turning it on changes the IDs on the events but doesn't change what the players do. The rules are assumptions that we chose, and aren't based on measurements:
 
 - **Reinstalls.** A player who comes back after more than three days away
   has reinstalled the game 35% of the time, and any other session has a
@@ -227,24 +105,15 @@ assumptions, not measurements:
   advertising ID. In the EU and the UK, 70% agree to analytics; elsewhere the
   game doesn't ask.
 
-The simulator makes one simplification you should know about. A player who
-reinstalls without signing in keeps their progress, as if the platform's
-cloud save restored it. A real game might start them over, and then a
-returning player would play like a new one, not just carry a new ID.
+The simulator makes one simplification that you should know about. A player who reinstalls without signing in keeps their progress, as if the platform's cloud save restored it. A real game might start them over, in which case a returning player would also play like a new one.
 
-With those rules, the 30,000 people in the run ended up with 38,991 install IDs, 1.30 per person. Of the extra installs, 7,122 came from reinstalls, 1,749 from browsers, and 120 from cleared browsers. In all, 21% of people had more than one install, 18% signed in at some point, and 90% allowed analytics.
+With these rules, the 30,000 people in the run ended up with 38,991 install IDs, or 1.30 per person. Of the extra installs, 7,122 came from reinstalls, 1,749 from browsers, and 120 from cleared browsers. In total, 21% of people had more than one install, 18% signed in at some point, and 90% allowed analytics.
 
 ## The Identity Map
 
-An identity map ties install IDs to players. It's a table with one row per
-install: the install ID, the player key it maps to, the rule that put it
-there, and when the mapping starts and ends. The map never rewrites events.
-Events keep the IDs they were sent with, and metrics join through the map,
-so a better map improves every past metric at once and a bad merge can be
-undone.
+An identity map ties install IDs to players. It's a table with one row per install, with the install ID, the player key that it maps to, the rule that put it there, and when the mapping starts and ends. We never use the map to rewrite events. Events keep the IDs that they were sent with, and metrics join through the map. This means that a better map improves every past metric at once, and that we can undo a bad merge.
 
-Gem Garden's map uses two deterministic rules, meaning each rests on an ID
-that two installs actually share:
+Gem Garden's map uses two deterministic rules, where each one is based on an ID that two installs share:
 
 1. **Same account.** An install that signed in belongs to the account's
    player, from `account_linked`.
@@ -252,36 +121,51 @@ that two installs actually share:
    device's advertising ID was available, carries the same MMP device ID
    on its attribution event as the install it replaced.
 
-The rules chain. If a player signs in on their phone, plays in a browser
-signed in to the same account, and later reinstalls the app without signing
-in, the account joins the first two installs and the MMP device ID joins
-the third to the first, so all three land on one player. Computing that is
-a connected-components problem. Treat installs, accounts, and MMP device
-IDs as nodes, each rule as an edge, and give every component one player
-key. @fig-identity-map shows one person from the run whose three installs
-end up as one player that way.
+These rules can also be chained together. Suppose that a player signs in on their phone, plays in a browser signed in to the same account, and later reinstalls the app without signing in. The account joins the first two installs and the MMP device ID joins the third to the first, so all three map to one player. This is a connected-components problem. We treat installs, accounts, and MMP device IDs as nodes and each rule as an edge, and give every component one player key. @fig-identity-map shows one person from the run whose three installs end up as one player this way.
+
+The standard tool for finding connected components is union-find, and we can write the whole map in two short pieces of `code/ch06/identity_metrics.py`. Each node points to a parent, and the root of a chain identifies the component. `union()` joins two components by pointing one root at the other:
+
+```python
+class UnionFind:
+    def __init__(self):
+        self.parent = {}
+
+    def find(self, x):
+        self.parent.setdefault(x, x)
+        root = x
+        while self.parent[root] != root:
+            root = self.parent[root]
+        while self.parent[x] != root:
+            self.parent[x], x = root, self.parent[x]
+        return root
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            self.parent[rb] = ra
+```
+
+Each rule is then one loop of unions. We tag every node with its kind, using `"i"` for an install, `"a"` for an account, and `"m"` for an MMP device, so that an account ID can't collide with an install ID that happens to match:
+
+```python
+uf = UnionFind()
+for i in installs:
+    uf.find(("i", i))
+for i, acct in zip(links.install_id, links.account_id):
+    uf.union(("a", acct), ("i", i))
+if use_mmp:
+    for i, m in zip(attr.install_id, attr.mmp_device_id):
+        uf.union(("m", m), ("i", i))
+comp = {i: uf.find(("i", i)) for i in installs}
+```
 
 ![One person's three install IDs, joined into one player by the identity map. The first install and the browser are joined because both signed in to the same account; the later reinstall never signed in, and is joined because the MMP recognized the device.](../assets/identity-map.png){#fig-identity-map fig-alt="A timeline of one simulated person's sessions, in three rows. Phone, first install: a run of sessions from about day 25 to day 47, with a sign-in marker. Browser: sessions from about day 33, with a sign-in marker, joined to the same player through the account. Phone, after a reinstall: a single session on day 50 with no sign-in, joined to the same player because the MMP saw the same device ID. Each row ends with the same player key."}
 
-The second rule deserves care. An advertising ID is for advertising, and
-platform rules limit what else it can be used for. Using the MMP's device
-match to count a reinstall as a returning player is a measurement use close
-to attribution, but check your platform's policy and your privacy notice
-before you rely on it, and never use it to bridge a player's reset.
+The second rule needs some care, because platform rules limit what an advertising ID can be used for. Using the MMP's device match to count a reinstall as a returning player is a measurement use that's close to attribution. However, you should check your platform's policy and your privacy notice before relying on it, and never use it to bridge a player's reset.
 
-Valid-from and valid-to dates matter for the cases the simulator doesn't
-model. A shared family tablet can sign in to one account and then another,
-and a player can sign out and back in as someone else. Each mapping gets a
-start time from its `account_linked` event and an end time when the install
-links elsewhere, so a person-level metric counts each event toward the
-player who was signed in at the time. Events from before the first sign-in
-are the exception. They belong to the same person, so the map assigns them
-to the account too.
+The start and end dates are useful for cases that the simulator doesn't model. For example, a shared family tablet can sign in to one account and then another, and a player can sign out and back in as someone else. Each mapping gets a start time from its `account_linked` event and an end time when the install links elsewhere, so a person-level metric counts each event toward the player who was signed in at the time. The exception is events from before the first sign-in, which belong to the same person, so the map assigns them to the account too.
 
-Because the simulator knows who is who, we can grade the map. It made no
-false merges, installs from different people mapped to one player, which is
-the error to fear most, since it blends two people's behavior.
-@tbl-id-map-grade shows how many players each approach counts.
+Because the simulator knows who is who, we can grade the map. It made no false merges, where installs from different people are mapped to one player. This is the error that I'd worry about the most, since it blends two people's behavior. @tbl-id-map-grade shows how many players each approach counts.
 
 | Counted by | Players | Versus true persons | People split in two or more |
 |---|--:|--:|--:|
@@ -292,20 +176,17 @@ the error to fear most, since it blends two people's behavior.
 
 : How many players the identity map finds, graded against the truth. {#tbl-id-map-grade tbl-colwidths="[30,18,24,28]"}
 
-The account rule alone joins every browser and cleared browser, because the
-simulator's browser players all sign in, but only 18% of reinstalls. The MMP rule joins another 52%. The remaining 29% stay unresolved. They're
-players who reinstalled without signing in on a device whose advertising ID
-the MMP couldn't see. They count as new players, and nothing in the events
-can say otherwise.
+The account rule by itself joins every browser and cleared browser, because the simulator's browser players all sign in, but it only joins 18% of reinstalls. The MMP rule joins another 52%. The remaining 29% are players who reinstalled without signing in, on a device whose advertising ID the MMP couldn't see. We count them as new players, and there's nothing in the events that would tell us otherwise.
 
 ## Install-Level and Person-Level Metrics
 
-Split identities bias metrics in predictable directions. A reinstall ends
-one install's history early and starts another, so counting by install
-finds more new players, lower retention, and less revenue per player.
-@fig-identity-retention shows retention counted three ways.
+Split identities bias metrics in predictable directions. A reinstall ends one install's history early and starts another, so counting by install results in more new players, lower retention, and less revenue per player. @fig-identity-retention shows retention counted three ways.
 
 ![Day-N retention counted by install ID, by resolved player, and by true person. Counting installs makes retention fall off faster, because a reinstall ends one install's history and starts a new one; the identity map recovers most of the gap.](../assets/identity-retention.png){#fig-identity-retention fig-pos="tbp" fig-alt="Line chart of the share of new players active on each day from 1 to 30 after they were first seen, with three lines. The true-person line is highest at the end, the resolved-player line is close to it, and the install-ID line falls fastest. Day-30 values are labeled at the right end of each line."}
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
 
 | Counted by | New players | D1 | D7 | D30 | Daily active | Revenue per player |
 |---|--:|--:|--:|--:|--:|--:|
@@ -315,96 +196,37 @@ finds more new players, lower retention, and less revenue per player.
 
 : Player metrics at three levels, from players who allowed analytics. New players are those first seen with at least 30 days of data after them, and daily active players are averaged from day 30. {#tbl-id-levels tbl-colwidths="[22,13,9,9,9,15,23]"}
 
-@tbl-id-levels has the numbers. Counted by install, D30 retention is 2.8%, against 6.0% for the people behind those installs, and the identity map brings it back to 5.1%. D1 is the exception, slightly higher by install,
-because a reinstall usually means a returning player, who is more likely
-than a new one to play again the next day. Daily active players barely
-move, by 3%, because a person rarely uses two installs on the same day;
-split identities are a problem of counting players over time, not of
-counting a day's traffic. Revenue per player is understated by 23% at the
-install level, because the same revenue is divided among more players.
-That's the number lifetime value models predict (@sec-predicting-ltv), and
-it's the number user acquisition compares with the cost of an install
-(@sec-user-acquisition-and-attribution).
+@tbl-id-levels provides more detail. Counted by install, D30 retention is 2.8%, against 6.0% for the people behind those installs, and the identity map brings it back to 5.1%. D1 is slightly higher by install, because a reinstall usually means a returning player, who is more likely than a new one to play again the next day. Daily active players only change by 3%, because a person rarely uses two installs on the same day. Split identities have a large effect when we count players over time, and a small effect on a single day's traffic. Revenue per player is understated by 23% at the install level, because the same revenue is divided among more players. This is the value that lifetime value models predict (@sec-predicting-ltv), and that user acquisition compares with the cost of an install (@sec-user-acquisition-and-attribution).
 
 ## Signed In, Signed Out, and Consent
 
-The other identity question is how much of the truth each kind of data can
-see. @fig-identity-coverage compares two partial views with the simulator's
-truth: gameplay events, which only come from players who allowed analytics,
-and signed-in accounts.
+We also need to know how much of the truth each kind of data can see. @fig-identity-coverage compares two partial views with the simulator's truth. The first is gameplay events, which only come from players who allowed analytics, and the second is signed-in accounts.
 
 ![How much of the simulator's truth two kinds of data can see: gameplay events, sent only by players who allowed analytics, and signed-in accounts. Signed-in players are a small share of people but a large share of revenue.](../assets/identity-coverage.png){#fig-identity-coverage fig-alt="Grouped horizontal bar chart with three rows: people, days played, and revenue. For gameplay events from players who allowed analytics, the bars are high and about equal for people, days played, and revenue. For signed-in accounts, the bars are low for people and days played but much higher for revenue."}
 
-Gameplay events cover 90% of people, 90% of the days they played, and 91% of revenue. The shares are close, but the missing players aren't a random sample. Every one of them is in the EU or the UK, and they spend a little less than average. Purchases are still recorded for everyone, since they're
-needed to run the game, so revenue itself is complete; what's missing is
-the behavior that explains it. A churn model trained on gameplay events learns nothing about the players who declined, and all of them live in one region.
+Gameplay events cover 90% of people, 90% of the days they played, and 91% of revenue. While these shares are close, the missing players aren't a random sample. Every one of them is in the EU or the UK, and they spend a little less than average. We still record purchases for everyone, since they're needed to run the game, so our revenue is complete, but we don't have the behavior that explains it. For example, a churn model trained on gameplay events learns nothing about the players who declined, and all of them live in one region.
 
-Signed-in accounts show the opposite skew. Only 18% of people signed in,
-but they account for 26% of the days played and 61% of revenue, because the players who sign in are the engaged ones and the payers, and 60% of payers signed in. Metrics computed only from accounts, which is tempting because
-accounts are the cleanest identity, describe the best players, not the
-typical one.
+Signed-in accounts are skewed in the opposite direction. Only 18% of people signed in, but they account for 26% of the days played and 61% of revenue, because engaged players and payers are more likely to sign in, and 60% of payers did. It's tempting to compute metrics only from accounts, since they're the cleanest identity, but the results would describe the best players and not the typical one.
 
-This is where privacy enters the book as a thread, not a separate topic.
-Every metric from here on has a population it can see, and it should say
-which one. The metrics later in this part are defined with that coverage in mind, and @sec-governance-lineage-quality-and-privacy covers the rules themselves.
+Every metric from here on has a population that it can see, and it's important to say which one. We'll define the metrics later in this part with this coverage in mind, and cover the privacy rules themselves in @sec-governance-lineage-quality-and-privacy.
 
 ## Opting Out and Deletion
 
-The identity map has a second job. Under the GDPR, a player can ask a game
-to erase their personal data, and when one of the regulation's grounds
-applies, the game has to erase it without undue delay.[^c06-gdpr-17] A
-player who gave consent can also withdraw it at any time, and withdrawing
-has to be as easy as giving it.[^c06-gdpr-7] European regulators made the
-right to erasure the subject of their coordinated enforcement action for
-2025.[^c06-edpb-erasure] Either request usually names one ID: an account,
-an email address, or a device ID copied from a support screen. The game
-holds the person's data under several more, and only the identity map
-knows which ones belong together. @fig-identity-unlinking follows a request
-through the map for the player in @fig-identity-map.
+The identity map is also needed for privacy requests. Under the GDPR, a player can ask a game to erase their personal data, and when one of the regulation's grounds applies, the game has to erase it without undue delay.[^c06-gdpr-17] A player who gave consent can also withdraw it at any time, and withdrawing has to be as easy as giving it.[^c06-gdpr-7] European regulators made the right to erasure the subject of their coordinated enforcement action for 2025.[^c06-edpb-erasure] Either type of request usually names one ID, such as an account, an email address, or a device ID copied from a support screen. The game holds the person's data under several more IDs, and we need the identity map to know which ones belong together. @fig-identity-unlinking follows a request through the map for the player in @fig-identity-map.
 
 ![What a deletion request does to the identity map, for the player in @fig-identity-map. The request names only the account; the map finds all three install IDs. Unlinking removes the person from the map, but the events in the lake still carry the install IDs.](../assets/identity-unlinking.png){#fig-identity-unlinking fig-pos="p" fig-alt="A diagram in three stages stacked top to bottom. In stage 1, three install boxes on the left (a phone, a browser, and the phone after a reinstall), each with a small block of events, connect by lines to one orange player box on the right. Two lines are labeled signed in and one is labeled same MMP device ID. In stage 2, a box reading Delete my data, from the account, points down to the player box, and all three lines and install boxes are highlighted. In stage 3, the lines are gone, the player box is replaced by a dashed box reading no player for these install IDs, and the event blocks are gray, with a note that the events still carry the install IDs and are still personal data until deleted."}
 
-Removing the person's entries from the map, unlinking, is the first step of
-a deletion, not the whole of it. The map is what turns three install IDs
-into one person, which makes it the most sensitive table in the lake. But
-the events still carry the install IDs, and data that can be linked back to
-a person with extra information is still personal data under the GDPR,
-even when no name is attached.[^c06-gdpr-r26] Deleting means finding every
-row with those IDs, in every layer and every table built from them, and
-removing it. A withdrawn consent is narrower. It stops collection from that
-moment, and what happens to the data already collected depends on the
-game's other legal grounds and its retention rules.
-@sec-the-game-server takes these requests on the server, and
-@sec-governance-lineage-quality-and-privacy carries a deletion through
-every layer of the lake and proves that it happened.
+Removing the person's entries from the map, which is called unlinking, is only the first step of a deletion. The map is what turns three install IDs into one person, which makes it the most sensitive table in the lake. However, the events still carry the install IDs, and data that can be linked back to a person with extra information is still personal data under the GDPR, even when no name is attached.[^c06-gdpr-r26] To complete the deletion, we need to find and remove every row with those IDs, in every layer and every table built from them. A withdrawn consent is narrower. It stops collection from that moment, and what happens to the data already collected depends on the game's other legal grounds and its retention rules. We'll handle these requests on the server in @sec-the-game-server, and then carry a deletion through every layer of the lake in @sec-governance-lineage-quality-and-privacy and prove that it happened.
 
 ## Matching Without a Shared ID
 
-Sometimes the question is about two places that share no ID at all. At
-Twitch, I worked on the mobile version of the app, which came as a mobile
-website and a mobile app. We wanted to understand the funnel between them,
-and in particular whether using the mobile website led people to install
-the app. Nothing tied a website visitor to an app install, so I explored
-probabilistic matching, the approach MMPs use for attribution without a
-device ID: match a visit and an install by the signals both sides can
-measure, such as IP address, device model, and user agent.
+In some cases, you may need to match two places that share no ID at all. At Twitch, I worked on the mobile version of the app, which came as a mobile website and a mobile app. We wanted to understand the funnel between them, and in particular whether using the mobile website led people to install the app. Nothing tied a website visitor to an app install, so I explored probabilistic matching. This is the approach that MMPs use for attribution without a device ID, where you match a visit and an install by the signals that both sides can measure, such as IP address, device model, and user agent.
 
-It worked better on Android than on iOS, and it was good enough to measure
-things directionally. Fingerprinting wasn't precise enough for A/B tests, though. An experiment
-compares groups that differ by a few percent, and a match that is wrong
-some unknown share of the time blurs exactly that difference. On iOS today,
-deriving an identity from device signals counts as fingerprinting, which
-Apple doesn't allow, so the approach is more restricted than when I tried
-it.[^c06-att-news] Gem Garden doesn't use it, and its identity map
-deliberately has no probabilistic rule. A missed link leaves a player split
-in two, which biases a metric in a known direction; a wrong link merges two
-people, which corrupts every analysis that touches either of them. The
-same mobile website taught us a second lesson about logged-out users, when
-we assigned them to an experiment's groups (@sec-experiments).
+This worked better on Android than on iOS, and it was good enough to measure things directionally. However, fingerprinting wasn't precise enough for A/B tests. An experiment compares groups that differ by a few percent, and this difference gets lost when an unknown share of the matches are wrong. The approach is also more restricted than when I tried it, because deriving an identity from device signals on iOS counts as fingerprinting, which Apple doesn't allow.[^c06-att-news] Gem Garden's identity map deliberately has no probabilistic rule. A missed link leaves a player split in two, which biases a metric in a known direction, while a wrong link merges two people and corrupts every analysis that uses either of them. We ran into another problem with the logged-out users on this website when we assigned them to an experiment's groups, which I'll describe in @sec-experiments.
 
 ## Frontier Methods
 
-Pointers to the state of the art:
+If you need to go beyond the identity map that we built in this chapter, here are some places to start:
 
 - **Probabilistic record linkage.** Where two sources share no ID, the
   standard approach is the Fellegi and Sunter model, which scores each pair
@@ -428,12 +250,8 @@ Pointers to the state of the art:
 
 ## First-Time Pitfalls
 
-- **Keying on an email or an advertising ID.** Emails change and are
-  personal data; advertising IDs need consent and can be reset or deleted.
-  Key on IDs the game owns.
-- **Not sending your ID to partners.** If the MMP, the store, or the
-  payment provider can't carry your install or account ID, you'll be joining
-  on their IDs later, or not at all.
+- **Keying on an email or an advertising ID.** Emails change and are personal data, while advertising IDs need consent and can be reset or deleted. Use IDs that the game owns as your keys.
+- **Not sending your ID to partners.** If the MMP, the store, or the payment provider can't carry your install or account ID, then you'll be joining on their IDs later, or won't be able to join at all.
 - **Merging on weak signals.** An IP address or a device model can't tell
   two people apart. A false merge does more damage than a missed one.
 - **A map you can't take apart.** A map that merges IDs without recording
@@ -462,13 +280,11 @@ browser ID changes, and the account stays.
 
 ## Conclusion
 
-"Who is a player" has more than one answer. A game sees install IDs and, for players who sign in, account IDs, and each survives different things: reinstalls, new devices, cleared browsers, and players' privacy choices. Apple, Google, and browsers have narrowed what a game can learn without asking. The identity that lasts is the one players give you by signing in.
+There's more than one way to answer who a player is. A game sees install IDs and, for players who sign in, account IDs, and each one can be lost in different ways, including reinstalls, new devices, cleared browsers, and players' privacy choices. Apple, Google, and browsers have narrowed what a game can learn without asking, and the most reliable identity is the one that players give you by signing in.
 
-An identity map ties installs to players with deterministic rules and keeps events as they were sent. On the simulator, it brought D30 retention from 2.8% back to 5.1%, against a true 6.0%, without a single false merge. The rest of the gap is players nothing in the events can link. The other views a game has of its players, through consent and through accounts, each see a skewed part of them, so every metric should say which part it sees. That's the first limit on the record step of the analytics loop: a game can only analyze the players it can see.
+An identity map ties installs to players with deterministic rules and keeps events as they were sent. On the simulator, it brought D30 retention from 2.8% back to 5.1%, against a true 6.0%, without a single false merge. The rest of the gap comes from players that we can't link using the events. Consent and accounts also provide partial views of the players, and each one is skewed, so every metric should say which players it can see. This is one of the limits on the record step of the analytics loop.
 
-Zynga's two data sets taught me the last lesson. Joining sources works only when they share an ID, so the best time to choose your join keys is before the first event.
-
-An identity map needs a home, and so do the accounts and balances it ties together. That home is the game server, which we build next.
+My experience with Zynga's two datasets is the reason why I recommend choosing your join keys before the first event is logged, since we can only join sources that share an ID. In the next chapter, we'll build the game server, which is where the accounts and balances behind these IDs are kept.
 
 [^c06-zid]: Zynga Support, "How do I find my ZID?" (Wizard of Oz Magic Match), Help Center. The ZID is shown under Player Support in the game's settings. <!-- https://zyngasupport.helpshift.com/hc/en/44-wizard-of-oz-magic-match/faq/5373-how-do-i-find-my-zid -->
 

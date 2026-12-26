@@ -1,50 +1,20 @@
 # Preface {.unnumbered}
 
-Games are some of the most measured products ever built. A mobile game can
-log every tap, every level attempt, every purchase, and every session for
-millions of players, and the teams that run them use that data every day:
-to decide which levels are too hard, which offers to show, which players
-are about to leave, which ad channels are worth paying for, and whether
-last week's update helped or hurt. Data science sits at the center of how
-modern games are designed, operated, and grown.
+Games are some of the most measured products ever built. A mobile game can log every tap, every level attempt, every purchase, and every session for millions of players, and the teams that run these games use this data every day. They use it to decide which levels are too hard, which offers to show, which players are about to leave, which ad channels are worth paying for, and whether last week's update helped or hurt. Data science is now a core part of how modern games are designed, operated, and grown.
 
-It's also hard to learn from the outside. Real player data is private,
-public datasets arrive already logged and cleaned, and the decisions that
-matter most, like how hard a level should be or whether an offer changed
-what a player did, are rarely written down. This book takes a different
-approach. You build a small match-3 game called Gem Garden, simulate the
-players who play it, and do the work of a game data team on the data it
-produces, from the first event the game logs, through the pipeline and the
-dashboard, to the models, experiments, and alerts that run a live game.
+It's also hard to learn from the outside. Real player data is private, public datasets are already logged and cleaned, and the most important decisions, like how hard a level should be or whether an offer changed what a player did, are rarely written down. This book takes a different approach. We'll build a small match-3 game called Gem Garden, simulate the players who play it, and do the work of a game data team on the data that it produces. We'll start with the first event that the game logs, build the pipeline and the dashboard, and then work on the models, experiments, and alerts that run a live game.
 
 ## The Book and Its Repository
 
-This book comes with a repository, and the two are one project. The
-chapters explain the methods, and the repository at
-<https://github.com/bgweber/GameDataBook> is a working reference
-implementation of everything they describe: a game data team's whole
-stack, built for one game. It holds the Rust engine and the browser game,
-a player simulator that keeps the truth about every player it creates, a
-game server, a lake with its pipeline and dashboard, and the bots, models,
-experiments, and alerts from every part of the book. Every number and
-figure about Gem Garden comes from a script in it, and every chapter's Try
-it is one command that runs there.
+This book comes with a repository, and the two are one project. The chapters explain the methods, and the repository at <https://github.com/bgweber/GameDataBook> is a working reference implementation of everything that they describe, which is a game data team's whole stack, built for one game. It has the Rust engine and the browser game, a player simulator that keeps the truth about every player it creates, a game server, a lake with its pipeline and dashboard, and the bots, models, experiments, and alerts from every part of the book. Every number and figure about Gem Garden comes from a script in the repository, and every chapter's Try it is one command that runs there.
 
-The repository is also where the book is meant to be changed. Every
-assumption behind the simulated players is a setting you can edit, from
-how they spend and quit to how often they reinstall, so you can see which
-results hold up when the world changes and which don't. You can redesign a
-level, break a rule, or add an event and follow it to the dashboard.
-Libraries and tools will change faster than the problems this book covers,
-and a working system you can rerun keeps its value after the tools in it
-have moved on.
+I'd encourage you to make changes to the repository as you read. Every assumption behind the simulated players is a setting that you can edit, from how they spend and quit to how often they reinstall, so you can see which results hold up when you change these assumptions and which don't. You can redesign a level, break a rule, or add an event and follow it to the dashboard. Libraries and tools will change faster than the problems that this book covers, and you'll still be able to learn from a working system after some of the tools in it are out of date.
+
+You should think of the repository as part of the book. It has the game's code, the simulator's code, and the code behind every chapter, along with the details that don't fit in print. The course guide, `course/README.md`, describes the examples and assignments that an instructor can build on. The walkthrough, `WALKTHROUGH.md`, gives every chapter's commands and the results to expect. The event dictionary, in `events/`, documents every field that Gem Garden logs. The book's two appendices cover the glossary and further reading, and you can find everything else in the repository.
 
 ## What You Will Learn
 
-
-You'll learn the methods game data teams use, and you'll build the systems
-around them. The book follows a game from its first build to a live
-service:
+You'll learn the methods that game data teams use, and you'll build the systems around them. The book follows a game from its first build to a live service:
 
 - **The game and its players:** a match-3 game with a Rust engine shared by
   the browser and the simulator, deterministic replays, and simulated
@@ -68,12 +38,7 @@ service:
   metric drops, building a data team, and turning findings into changes in
   the game.
 
-Because the simulator knows the truth, each method is graded against it: a
-level's true difficulty, a player's true skill, an install's true lifetime
-value and an offer's true uplift. Where the field has moved past what we
-build, the modeling chapters point to the frontier methods worth knowing
-about, from transformers over player event sequences to agents that play
-like people, so you know where to look.
+Because the simulator knows the truth, we can check each method against it, using a level's true difficulty, a player's true skill, an install's true lifetime value, and an offer's true uplift. The modeling chapters also have pointers to newer methods that go beyond what we build, from transformers over player event sequences to agents that play like people.
 
 ## Who This Book Is For
 
@@ -88,9 +53,7 @@ measure it. Each part has its own primary readers:
 - **Product managers and producers** who decide with evidence. Parts III,
   V, and VI cover what a metric can and can't say, how to run an
   experiment, and what a model's prediction is worth.
-- **Engineers** on the game, the server, the data pipeline, and the
-  models. Parts I and II build an engine, a game server,
-  telemetry, and a lake, and Part V puts models into production.
+- **Engineers** on the game, the server, the data pipeline, and the models. Parts I and II build an engine, a game server, telemetry, and a lake, and Part V covers putting models into production.
 - **Analysts, data scientists, and user researchers** who want to see
   the whole system their work fits into, from the event the client logs to
   the decision a designer makes.
@@ -101,28 +64,11 @@ measure it. Each part has its own primary readers:
 - **Students and job seekers** who want hands-on work that looks like the
   real job. Most chapters end with a way to try their ideas on Gem Garden.
 
-Much of it also applies to consumer apps outside games, which share the
-same funnels, retention curves, experiments, and lifetime value problems.
-And for any data scientist who wants to see a whole system built end to
-end, the book's game and simulator offer something rare, a complete
-pipeline from raw events to deployed models where the right answers are
-known.
-Designers have a shelf of their own on these questions. Ian Schreiber and
-Brenda Romero's *Game Balance* and Ernest Adams and Joris Dormans's *Game
-Mechanics: Advanced Game Design* cover balance and economies. For
-free-to-play, Will Luton's *Free-to-Play*, Charlie Czerkawski's *Game
-Economy Design*, Oscar Clark's *Playing with Balance*, and Stanislav
-Stanković's *Game Design for Free-to-Play Live Service* take the designer's
-side of economies, monetization, and live operations. Those books work
-mostly with spreadsheets, diagrams, and examples from shipped games. This
-one adds a game you can change and simulated players to test the change
-on, so a design decision and the evidence for it sit side by side.
+Much of this book also applies to consumer apps outside of games, which have the same funnels, retention curves, experiments, and lifetime value problems. If you're a data scientist who wants to see a whole system built end to end, the game and simulator give you a complete pipeline from raw events to deployed models, where you know the right answers.
 
-The book's center is free-to-play, live-service games, taught through a
-mobile-style puzzle game. The methods carry over to other genres and
-platforms, but the examples stay in that business, and the book doesn't
-cover multiplayer matchmaking, esports, or analytics for console and PC
-development in the same depth.
+Designers already have several good books on these topics. Ian Schreiber and Brenda Romero's *Game Balance* and Ernest Adams and Joris Dormans's *Game Mechanics: Advanced Game Design* cover balance and economies. For free-to-play, Will Luton's *Free-to-Play*, Charlie Czerkawski's *Game Economy Design*, Oscar Clark's *Playing with Balance*, and Stanislav Stanković's *Game Design for Free-to-Play Live Service* take the designer's side of economies, monetization, and live operations. Those books work mostly with spreadsheets, diagrams, and examples from shipped games. This one adds a game that you can change and simulated players to test the change on, so that you can make a design decision and look at the evidence for it at the same time.
+
+The book focuses on free-to-play, live-service games, and uses a mobile-style puzzle game for its examples. You can use the methods for other genres and platforms, but the book doesn't cover multiplayer matchmaking, esports, or analytics for console and PC development in the same depth.
 
 ## Prerequisites
 
@@ -130,14 +76,7 @@ You should be comfortable with Python and SQL, and have trained a model
 with a library such as scikit-learn. Basic statistics, like confidence
 intervals and tests, will help with Parts III to V.
 
-If you're a designer or product manager, you can follow each chapter's
-argument without writing code, and each chapter's Try it runs from a single
-command.
-You don't need experience making games. The game engine is written in Rust
-and the browser client in TypeScript, but you won't need to change either
-to follow the book. You don't need a cloud account either. The game runs in
-your browser at <https://bgweber.github.io/GameDataBook/play/>, everything
-else runs on a laptop with Docker, and Google Cloud is the reference architecture for running it in production.
+If you're a designer or product manager, you can follow each chapter without writing code, and each chapter's Try it runs from a single command. You don't need experience making games. The game engine is written in Rust and the browser client in TypeScript, but you won't need to change either to follow the book. You also don't need a cloud account. The game runs in your browser at <https://bgweber.github.io/GameDataBook/play/>, everything else runs on a laptop with Docker, and Google Cloud is the reference architecture for running it in production.
 
 ## How This Book Is Organized
 
@@ -151,46 +90,27 @@ Will Learn:
 - Part V: Monetization and Growth
 - Part VI: Running a Live Game
 
-An epilogue then puts the design methods of Part IV to work on 15 new
-levels. A language model writes them, a playtesting bot tunes them, and you can
-play them in the browser after the islands.
+The epilogue then uses the design methods from Part IV to make 15 new levels. A language model writes them, a playtesting bot tunes them, and you can play them in the browser as levels 55 to 69.
 
-Most chapters open with the problem they solve, often through a story from
-my own work, and build up their topic from there. They end with a way to
-try the ideas on Gem Garden and a conclusion that leads into the next
-chapter. Where modeling is involved, they also point to the frontier
-methods worth knowing about.
+Most chapters start with the problem that they solve, often using an example from my own work, and build up the topic from there. They end with a way to try the ideas on Gem Garden and a conclusion that leads into the next chapter. For chapters with modeling, I've also included pointers to newer methods.
 
-The parts also follow the arc of my own work, from AI that plays a game to
-data and AI that build, tune, and personalize one.
-@sec-data-science-for-games tells where that started, and names three
-ideas that come back in almost every chapter: keep one copy of every
-definition, expect to depend on systems you don't own, and check every
-result against the truth.
+The parts also follow the order of my own work, from AI that plays a game to data and AI that build, tune, and personalize one. In @sec-data-science-for-games, I'll describe where this started, and introduce three ideas that come back in almost every chapter: keep one copy of every definition, expect to depend on systems you don't own, and check every result against the truth.
 
 ## Choose Your Own Adventure
 
-This book is long, and not every reader needs all of it. Every part can be
-read on its own, because the repository ships prebuilt gold tables
-(`data/gold/v1/`), a seeded snapshot of the same tables the pipeline
-chapters build. Pick the path that fits what you want to learn.
+This book is long, and not every reader needs all of it. You can read each part on its own, because each chapter's Try it uses the tables from the pipeline chapters, or builds them first. Pick the path that fits what you want to learn.
 
-**You want to build all of it**, from the game through the pipeline to the
-models. Read in order. By the end of Part II you'll have a game, a
-pipeline, and a dashboard. By the end of the book, a live-ops analytics
-stack.
+**You want to build all of it**, from the game through the pipeline to the models. Read in order. By the end of Part II, you'll have a game, a pipeline, and a dashboard, and by the end of the book, you'll have a live ops analytics stack.
 
 **You're a data scientist or ML engineer and want to get to the models.**
 Read @sec-data-science-for-games and @sec-simulating-players. You'll train
 your first model at the end of @sec-simulating-players. Skim
 @sec-telemetry-design and @sec-core-metrics-and-the-dashboard for the event
-and metric definitions, load the prebuilt gold tables, and turn to Part
-III. Continue through Parts IV and V, and read
+and metric definitions, build the gold tables with the Try it in @sec-the-lake, and turn to Part III. Continue through Parts IV and V, and read
 @sec-building-a-great-data-team on the team you'll work in.
 
 **You're an analyst or data engineer and want the pipeline.** Read Parts I
-and II in order, then @sec-funnels-and-the-first-time-user-experience,
-@sec-retention-and-churn, @sec-experiments, and finish with Part VI on live
+and II in order, then @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn, and @sec-experiments, and finish with Part VI on live
 ops and red alerts.
 
 **You're a game designer and want to test your design calls.** Read
@@ -212,17 +132,12 @@ and @sec-experiments. Then read @sec-tuning-difficulty,
 @sec-playtesting-with-bots and @sec-generating-levels.
 
 **You want to build bots that play and levels that generate themselves.**
-Read @sec-a-match-3-game-from-scratch,
-@sec-determinism-headless-play-and-replays, @sec-simulating-players for the
-game and the simulator, @sec-measuring-difficulty, then
-@sec-playtesting-with-bots, @sec-bots-that-play-like-people, @sec-generating-levels,
-@sec-calibrating-the-simulator.
+Read @sec-a-match-3-game-from-scratch, @sec-determinism-headless-play-and-replays, and @sec-simulating-players for the game and the simulator. Then read @sec-measuring-difficulty and @sec-calibrating-the-simulator, and finish with @sec-playtesting-with-bots, @sec-bots-that-play-like-people, and @sec-generating-levels.
 
 **You're trying to get into games.** Read @sec-data-science-for-games,
 @sec-simulating-players, @sec-core-metrics-and-the-dashboard,
 @sec-funnels-and-the-first-time-user-experience, @sec-retention-and-churn,
-@sec-experiments, @sec-predicting-ltv, try each chapter's ideas on Gem
-Garden as you go, and finish with @sec-building-a-great-data-team.
+@sec-experiments, and @sec-predicting-ltv. Try each chapter's ideas on Gem Garden as you go, and finish with @sec-building-a-great-data-team.
 
 **You're not sure.** Play the game first, at
 <https://bgweber.github.io/GameDataBook/play/>. Clear five levels, then
@@ -230,39 +145,13 @@ read @sec-data-science-for-games.
 
 ## Why I Wrote This Book
 
-<!-- Draft in the author's voice. Ben to confirm the examples in the
-third reason. The Zynga simulator is the Crazy Cake Swap simulator Ben
-built (confirmed Dec 17; Ch 3 tells it). -->
+There are four things that I learned over my career in games that led me to write this book. **You learn game data by working on a game.** Most of the job happens before any model: deciding what to log, keeping the game and the data in step, tying events to players, and defining a metric that everyone agrees on. Public datasets skip all of this, because they're already logged. This is why the book starts with a game that you can play, and you'll instrument it yourself.
 
-Four lessons kept repeating over my career in games, and they're the
-reasons for this book.
-**You learn game data by working on a game.** Most of the job happens
-before any model: deciding what to log, keeping the game and the data in
-step, tying events to players, and defining a metric everyone agrees on.
-Public datasets skip all of that, because they arrive already logged. So
-this book starts with a game you can play, and you instrument it yourself.
+**You almost never get to check your answers.** In a live game, nobody knows a level's true difficulty, a player's true skill, an install's true lifetime value, or an offer's true uplift. You ship your best estimate and move on. The simulator in this book knows all of these, so you can compare every dashboard, model, and experiment that you build with the truth. I got this idea from a match-3 simulator that I built at Zynga to test generated levels.
 
-**You almost never get to check your answers.** In a live game, nobody
-knows a level's true difficulty, a player's true skill, an install's true
-lifetime value or an offer's true uplift. You ship your best estimate and
-move on. The simulator in this book knows all of them, so every dashboard,
-model and experiment you build can be graded against the truth. The idea
-goes back to a match-3 simulator I built at Zynga to test generated
-levels.
+**The model is rarely the hard part.** Most of the failures that I've seen came from somewhere else, such as a client release that changed an event, an identity join that double-counted players, a pipeline that nobody owned, or a finding that never reached the designer who could act on it. For this reason, we'll build the whole stack in this book, from the game server and the lake to dashboards, models, and alerts.
 
-**The model is rarely the hard part.** Most of the failures I've seen came
-from somewhere else: a client release that changed an event, an identity
-join that double-counted players, a pipeline nobody owned, or a finding
-that never reached the designer who could act on it. So this book builds
-the whole stack, from the game server and the lake to dashboards, models,
-and alerts.
-
-**The knowledge is scattered, and the community that shared it has moved
-on.** Much of what game data teams know was shared in GDC talks, the Gaming
-Analytics Summit, conference papers, and company blogs, many of them from a
-collaborative stretch between about 2014 and 2018. A lot of it is hard to
-find now. This book gathers it into one path, from telemetry through
-monetization, live ops, and the team itself.
+**The knowledge is scattered, and the community that shared it has moved on.** Much of what game data teams know was shared in GDC talks, the Gaming Analytics Summit, conference papers, and company blogs, many of them from a collaborative stretch between about 2014 and 2018. A lot of it is hard to find now. My goal with this book is to put it all in one place, from telemetry through monetization, live ops, and the team itself.
 
 ## Recommended Reading
 
@@ -325,10 +214,7 @@ this one:
   The reference on playtesting and user research, the qualitative
   partner to analytics.
 
-This book differs from them in building the whole system: a game you can
-play, a simulator with ground truth, the pipeline, and the models that run
-a live game. Much of the rest of the field's knowledge is in talks and
-company blogs, and Appendix B collects them by part.
+The main difference with this book is that we build the whole system, with a game that you can play, a simulator with ground truth, the pipeline, and the models that run a live game. Much of the rest of the field's knowledge is in talks and company blogs, and Appendix B collects them by part.
 
 ## Code Examples and Conventions
 
@@ -343,11 +229,7 @@ devices that install the game, the players behind them, and every event
 they produce, and it knows the ground truth behind each one. Figures built
 from simulated data say so.
 
-A few simulator runs stand behind the book's numbers, and
-@tbl-reference-runs lists them. Each chapter's text says which one it
-uses. The reference runs are big enough that the results are stable. The
-Try it exercises use smaller runs, so they finish in a few minutes, and
-their results differ a little.
+The book's numbers come from a few simulator runs, which are listed in @tbl-reference-runs, and each chapter's text says which one it uses. The reference runs are big enough that the results are stable. The Try it exercises use smaller runs, so they finish in a few minutes, and their results are a little different.
 
 | Run | Size | Used in | Why |
 |---|---|---|---|
@@ -381,15 +263,9 @@ edition is in full color.
 
 ## A Note on AI
 
-<!-- Draft, modeled on the note in Machine Learning in Mobile AdTech. Ben to
-confirm. -->
-
 Claude, Anthropic's AI model, drafted much of the text in this book,
-working with me. I set the direction: the topics, the structure, the
-technical choices and the points each chapter makes. Claude drafted text
-from my notes and prompts, and searched for sources, and I reviewed,
-corrected and refined it until it said what I wanted to say. The decisions,
-opinions and experiences in this book are all my own.
+working with me. I set the direction: the topics, the structure, the technical choices, and the points each chapter makes. Claude drafted text
+from my notes and prompts, and searched for sources, and I reviewed, corrected, and refined it until it said what I wanted to say. The decisions, opinions, and experiences in this book are all my own.
 
 ## Feedback
 
@@ -399,8 +275,6 @@ the book's GitHub repository. The repository's `CONTRIBUTING.md` explains
 how.
 
 ## Acknowledgments
-
-<!-- Draft. Ben to add names to the professional thanks. -->
 
 ### Academic
 
@@ -420,12 +294,7 @@ room, and helped bridge a divide that is still too wide.
 
 ### Professional
 
-Thank you to the user research groups I was part of at Microsoft Studios
-and at Twitch, where I learned that the numbers only tell you what players
-do, and that someone still has to find out why.
-Thank you to the analytics community at Zynga, spanning Chartboost, Zynga
-Analytics and Applied AI. Much of what this book teaches about running
-models in live games, I learned there.
+Thank you to the user research groups that I was part of at Microsoft Studios and at Twitch, where I learned that the numbers only tell you what players do, and that someone still has to find out why. Thank you to the analytics community at Zynga, spanning Chartboost, Zynga Analytics, and Applied AI. Much of what this book teaches about running models in live games, I learned there.
 
 Finally, thank you to everyone who gave talks, ran conferences, and wrote
 articles about data science in games in the mid-2010s, when the field was

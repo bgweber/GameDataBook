@@ -101,7 +101,7 @@ v["shape_sentence"] = (
     f"Over a year, a device earns {usd(R['true_ltv_d365'])} in net revenue on average, and "
     f"{usd(R['true_ltv_d30'])} of it by day 30. Only {pc(R['spender_share'], 1)} of installs spend anything in "
     f"any of their five simulated years. The top 1% of devices hold {pc(R['top1pct_share_true'])} of the "
-    f"year's revenue. And {pc(R['spenders_no_week1'])} of the devices that spend in their first year don't "
+    f"year's revenue. In addition, {pc(R['spenders_no_week1'])} of the devices that spend in their first year don't "
     "spend in their first week, so the model has to find them from how they play.")
 check(R["spenders_no_week1"] > 0.5, "most first-year spenders don't spend in week 1")
 
@@ -151,9 +151,9 @@ check(all(abs(x / tr - 1) < 0.07 for x in pl[1:]), "plateau within 7% from 60 da
 v["ratio_discussion"] = (
     f"The power curve is too high at every window, from {pw[0]:.2f} to {pw[-1]:.2f}, and the log curve too "
     f"({RAT['log_30']:.2f} to {RAT[f'log_{ages[-1][0]}']:.2f}). Both are the wrong shape for a game whose "
-    "players leave early. There's a warning sign here that doesn't need the truth. The power curve's ratio "
-    "falls every time more history is added, because each older age shows the revenue flattening more "
-    "than the curve expected. A ratio that keeps drifting as cohorts age means the curve's shape is wrong. "
+    "players leave early. You can also spot this problem without knowing the truth. The power curve's ratio "
+    "falls every time we add more history, because each older age shows the revenue flattening more "
+    "than the curve expected. If the ratio keeps changing as cohorts age, then the curve has the wrong shape. "
     f"The plateau curve barely moves, from {pl[0]:.2f} to {pl[-1]:.2f}, and from 60 days on it's within "
     f"{pc(max(abs(x / tr - 1) for x in pl[1:]))} of the truth. The pipeline uses the plateau curve fit on "
     "days 7 to 90, the ages with enough cohorts behind them.")
@@ -205,7 +205,7 @@ v["alt_dependence"] = (
 wq = R["shap_win_rate_7_quintiles"]
 check(wq["shap"][-1] < -0.5 and wq["shap"][0] > 0, "high win rate pushes spending down")
 v["winrate_sentence"] = (
-    f"The win rate works backward from what you might expect. The fifth of players who win most, "
+    f"The win rate has the opposite effect from what you might expect. The fifth of players who win most, "
     f"{pc(wq['x'][-1])} of their attempts on average, are pushed {abs(wq['shap'][-1]):.1f} in log-odds "
     f"toward not spending. The fifth who win least, at {pc(wq['x'][0])}, are pushed {wq['shap'][0]:.1f} "
     "toward spending.")
@@ -222,9 +222,9 @@ v["bias_table"] = table("tbl-ltv-bias", "Bias of day-365 predictions against tru
 check(B["power"] > 0.2 and abs(B["two"]) < 0.08 and abs(B["pooled"]) < 0.08, "power curve far high; plateau close")
 v["bias_discussion"] = (
     f"The same two-stage day-30 predictions come out {spc(B['power'])} with the power curve and "
-    f"{spc(B['two'])} with the plateau curve. The curve, not the model, decides most of the error at day 365. "
-    f"The recent installs, with one week of data, look like the rest, which is what you'd hope. "
-    f"Check bias at each step, not only at the end. The single-stage model's {spc(B['single'])} is the "
+    f"{spc(B['two'])} with the plateau curve. This means that most of the error at day 365 comes from the curve and not the model. "
+    f"The recent installs, with one week of data, look like the rest, which is a good sign. "
+    f"I'd recommend checking bias at each step, instead of only at the end. The single-stage model's {spc(B['single'])} is the "
     "day-30 bias it started with, carried through.")
 check(abs(BR["two"] - B["two"]) < 0.03, "recent like the rest")
 
@@ -243,7 +243,7 @@ v["alt_deciles"] = (
     f"top. BG/NBD shows its nine lower deciles stacked at {usd(R['btyd_nonpayer_pred'])} predicted and one "
     "point, for the installs that spent, predicted far above its true value.")
 v["multiplier_sentence"] = (
-    "The cause is the multiplier. Every device in a campaign gets the same day-365 to day-30 ratio, but the "
+    "The reason is the multiplier. Every device in a campaign gets the same day-365 to day-30 ratio, but the "
     f"truth differs by player. For the top decile, mostly players who already spent, the true ratio is "
     f"{R['top_decile_true_ratio']:.2f}. For the other nine deciles together it's {R['low9_true_ratio']:.2f}, "
     "because many of them start spending after day 30. The top decile holds "
@@ -255,8 +255,8 @@ n = R["campaigns"]
 check(n == 12 and R["roas_decisions_agree"] > R["roas_decisions_agree_power"], "plateau by campaign beats power")
 v["campaign_sentence"] = (
     f"Both LightGBM models rank the {words(n)} paid campaigns well, with a rank correlation of "
-    f"{sp['two']:.2f} with the truth. Ranking isn't the decision, though. The decision is which campaigns "
-    "clear break-even, and that depends on the level of the prediction, which the curve sets.")
+    f"{sp['two']:.2f} with the truth. However, a UA team needs to know which campaigns "
+    "clear break-even, and this depends on the level of the prediction, which the curve sets.")
 wrong = R["wrong_calls_two"]
 check(len(wrong) == n - R["roas_decisions_agree"], "wrong calls listed")
 rt, r2 = R["roas_true"], R["roas_two"]
@@ -268,8 +268,8 @@ v["calls_sentence"] = (
     f"{'is' if len(wrong) == 1 else 'are'} close to break-even ({wr}). With one plateau curve for the whole "
     f"game, it gets {words(R['roas_decisions_agree_pooled'])} right, and with the power curve only "
     f"{words(R['roas_decisions_agree_power'])}, since that curve calls nearly every campaign profitable. "
-    "Close calls are where an LTV model's error matters most, which is a reason to show the UA team a "
-    "range, not just a number.")
+    "An LTV model's error matters most for these close calls, so I'd recommend showing the UA team a "
+    "range instead of a single number.")
 v["calls_short"] = f"{words(R['roas_decisions_agree'])} of {words(n)} calls right"
 check(all(abs(r2[w] / rt[w] - 1) < 0.25 for w in wrong), "wrong calls are near misses")
 v["alt_campaigns"] = (
@@ -302,7 +302,7 @@ v["report_sentence"] = (
     f"With a margin of 15%, {words(R['close_calls'])} of the {words(n)} campaigns are close calls, and "
     f"the {'one' if len(wrong) == 1 else words(len(wrong))} the model gets wrong "
     f"{'is' if len(wrong) == 1 else 'are'} among them. The margin should come from measured error, like "
-    "the bootstrap above, not from a round number.")
+    "the bootstrap above, instead of a round number.")
 
 out = re.sub(r"⟪([a-z0-9_]+)⟫", lambda m: v[m.group(1)], t)
 assert "⟪" not in out, re.findall(r"⟪[^⟫]+⟫", out)

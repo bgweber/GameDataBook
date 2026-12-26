@@ -69,7 +69,7 @@ v["fp_weeks"] = ("the " + ", ".join(ws[:-1]) + (", and " if len(ws) > 2 else " a
 better = sum(w["in_house"]["auc"] > w["vendor"]["auc"] for w in F["weeks"])
 v["fp_sentence"] = (f"The in-house model ranked players better in {better} of {len(weeks)} weeks, with a mean AUC "
                     f"of {F['in_house_auc']:.3f} against the vendor's {F['vendor_auc']:.3f}.")
-v["fp_lift_sentence"] = (f"Among the tenth of players each model ranked highest, first purchases were "
+v["fp_lift_sentence"] = (f"Among the tenth of players that each model ranked highest, first purchases were "
                          f"{F['in_house_lift']:.1f} times the average rate for the in-house model and "
                          f"{F['vendor_lift']:.1f} times for the vendor's.")
 v["fp_numbers_sentence"] = (f"The backtest covers {num(F['players'])} players who played in their first three days "
@@ -97,8 +97,8 @@ v["all_uplift"], v["all_uplift_se"] = dusd(P["uplift_all"], 3), f"${P['uplift_al
 bs = {float(k): x for k, x in P["uplift_by_shift"].items()}
 lo, hi = min(bs), max(bs)
 v["shift_sentence"] = (f"With one pair each, the change was {dusd(bs[lo], 2)} a payer at a shift of {lo:g} and "
-                       f"{dusd(bs[hi], 2)} at {hi:g}, so whether a discount for everyone pays depends on the "
-                       "number no one has measured.")
+                       f"{dusd(bs[hi], 2)} at {hi:g}, so whether a discount for everyone makes money depends on a "
+                       "number that we haven't measured.")
 
 S = Q3["by_spend"]
 v["spend_sentence"] = (
@@ -120,8 +120,8 @@ z = abs(Q1["estimate"] - Q1["true"]) / Q1["estimate_se"]
 v["q1_sentence"] = (
     f"The holdout put the offer's effect on the targeted payers at {dusd(Q1['estimate'])} a payer, with a standard "
     f"error of ${Q1['estimate_se']:.2f}, from {Q1['offered']:,} offered and {Q1['held']:,} held out. The truth "
-    f"averaged over five pairs was {dusd(Q1['true'])}, so the estimate missed by {z:.1f} standard errors. No one "
-    "inside the test could see that miss.")
+    f"averaged over five pairs was {dusd(Q1['true'])}, so the estimate missed by {z:.1f} standard errors. A studio "
+    "running this test wouldn't be able to see this error.")
 v["q1_lapse"], v["q1_sure"] = pc(Q1["lapse"]), pc(Q1["sure_things"])
 check(abs(Q1["true"]) < 0.1, "quarter one's true effect is near zero")
 
@@ -129,7 +129,7 @@ check(abs(Q1["true"]) < 0.1, "quarter one's true effect is near zero")
 v["q2_offered"], v["q2_held"] = num(Q2["offered"]), num(Q2["held"])
 v["q2_sentence"] = (
     f"The sample put the offer's average effect at {dusd(Q2['estimate'])} a payer (standard error "
-    f"${Q2['estimate_se']:.2f}), against a true {dusd(Q2['true'])}. Unbiased doesn't mean precise. The top 1% of "
+    f"${Q2['estimate_se']:.2f}), against a true {dusd(Q2['true'])}. The estimate is unbiased, but it isn't precise. The top 1% of "
     f"payers brought {pc(Q2['top_share_of_revenue'])} of the sample's revenue over four weeks, so a few big spenders "
     "landing in one half or the other move the estimate by more than the offer does. Capping each payer's revenue "
     f"at {usd(Q2['cap'])}, the 99th percentile, cut the standard error to ${Q2['estimate_capped_se']:.2f}, still "
@@ -185,8 +185,8 @@ v["rules_sentence"] = (
     f"In quarter three, offering to every payer changed revenue by {dusd(ev['per_targeted'])} a payer. The purchase model's rule "
     f"changed it by {dusd(ll['per_targeted'])} a targeted payer, since few of its targets came back to the store. "
     f"The response model added {dusd(rm['per_targeted'])} a targeted payer and the uplift model "
-    f"{dusd(um['per_targeted'])}, both with wide standard errors. SOE's two stages added {dusd(ts['per_targeted'])}, "
-    "because the purchase cutoff had already removed most of the payers the offer could reach.")
+    f"{dusd(um['per_targeted'])}, both with wide standard errors. The two-stage approach that we used at SOE added {dusd(ts['per_targeted'])}, "
+    "because the purchase cutoff had already removed most of the payers that the offer could reach.")
 check(abs(ll["per_targeted"]) < 0.05 and abs(ts["per_targeted"]) < 0.05, "the purchase rule and two stages are near zero")
 check(rm["per_targeted"] > um["per_targeted"] > 0, "response beats the uplift model in the reference run")
 h = Q3["uplift_holdout"]

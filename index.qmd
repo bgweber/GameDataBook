@@ -4,32 +4,22 @@
 This is the free online edition of *Making Games with Data*, a hands-on guide to building,
 measuring, and tuning games with data. The book and its repository are one project. The chapters explain the
 methods, and the repository at <https://github.com/bgweber/GameDataBook>
-runs every game, simulation, and model they describe. It is a working draft. Every chapter and the epilogue are drafted.
+runs every game, simulation, and model they describe. The repository is
+part of the book. It holds the game's code, the simulator's code, the
+course examples, and details beyond the appendices, such as the event
+dictionary and every chapter's commands with the results to expect.
 :::
 
 ::: {.content-visible unless-format="html:js"}
-*Making Games with Data* is a hands-on guide to building, measuring, and tuning games with data. The book and its repository are one project: the chapters explain the methods, and the repository runs every game, simulation, and model they describe. The repository is at <https://github.com/bgweber/GameDataBook>, and the free online edition is at:
+*Making Games with Data* is a hands-on guide to building, measuring, and tuning games with data. The book and its repository are one project: the chapters explain the methods, and the repository runs every game, simulation, and model they describe. The repository is part of the book. It holds the game's code, the simulator's code, the course examples, and details beyond the appendices, such as the event dictionary and every chapter's commands with the results to expect. The repository is at <https://github.com/bgweber/GameDataBook>, and the free online edition is at:
 
 <https://bgweber.github.io/GameDataBook/>
 :::
 
 ## What You'll Build
 
-You'll build a match-3 game that you can play in a browser, a simulator of
-devices that install, play, pay, and churn, and a game server that keeps
-their accounts and collects their telemetry. Then you'll do the work of a game data team on the data they
-produce: pipelines and dashboards, difficulty tuning and playtesting bots,
-level generation, economy design, experiments, LTV, live ops, and red
-alerts. The simulator knows the truth behind every player and every level,
-so you can check every answer. All of it is in the book's repository,
-ready to run and to change. You can play the game now at
-<https://bgweber.github.io/GameDataBook/play/>, right in your browser, with
-nothing to install.
+You'll build a match-3 game that you can play in a browser, a simulator of devices that install, play, pay, and churn, and a game server that keeps their accounts and collects their telemetry. You'll then do the work of a game data team on the data that they produce: pipelines and dashboards, difficulty tuning and playtesting bots, level generation, economy design, experiments, LTV, live ops, and red alerts. The simulator knows the truth behind every player and every level, so you can check your answers. All of the code is in the book's repository, and you can run it and make changes. You can play the game now at <https://bgweber.github.io/GameDataBook/play/>, right in your browser, with nothing to install.
 
 ## Requirements
 
-To play the game, you need only a web browser: it's online at
-<https://bgweber.github.io/GameDataBook/play/>. To change the game and run
-the rest of the code, you need a laptop. The game server, the simulator,
-and the analysis code use Python, and the web client uses TypeScript. The
-quickest way to run them is Docker: `docker compose up` starts everything.
+To play the game, you only need a web browser, and it's online at <https://bgweber.github.io/GameDataBook/play/>. To change the game and run the rest of the code, you need a laptop. The game server, the simulator, and the analysis code use Python, and the web client uses TypeScript. The quickest way to run them is Docker, where `docker compose up` starts everything.

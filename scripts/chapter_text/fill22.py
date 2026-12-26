@@ -38,14 +38,14 @@ v["avg_moves"] = str(round(1 / M["random"]["top1"]))
 g1 = M["greedy"]["top1"]
 p1, c1 = M["planner"]["top1"], M["combos"]["top1"]
 if p1 < g1 - 0.01 and c1 < g1 - 0.01:
-    v["planner_effect"] = "down, not up"
+    v["planner_effect"] = "lowers"
 elif p1 > g1 + 0.01 and c1 > g1 + 0.01:
-    v["planner_effect"] = "up"
+    v["planner_effect"] = "raises"
 else:
-    v["planner_effect"] = "little"
+    v["planner_effect"] = "barely changes"
 s1 = M["search"]["top1"]
-v["search_sentence"] = ("It finds strong moves by looking a few moves ahead, and most of them aren't the move a "
-                        "person picks from the board in front of them." if s1 < g1 else
+v["search_sentence"] = ("It finds strong moves by looking a few moves ahead, and most of these aren't the move that a "
+                        "person picks when looking at the board." if s1 < g1 else
                         "Looking a few moves ahead brings it closer to the person than the greedy bot.")
 
 isl, ften = G["islands"], G["first_ten"]
@@ -62,25 +62,26 @@ L = R["learning"]
 v["learn_first"] = f1(L["first_half_setup"])
 v["learn_second"] = f1(L["second_half_setup"])
 if L["second_half_setup"] > L["first_half_setup"] + 0.25:
-    v["learning_sentence"] = ("Setting up rose as the island became familiar, the way players in "
+    v["learning_sentence"] = ("I set up more power-ups as the island became familiar, similar to how players in "
                               "@sec-funnels-and-the-first-time-user-experience learned combos.")
 elif L["second_half_setup"] < L["first_half_setup"] - 0.25:
-    v["learning_sentence"] = ("Setting up fell as the island became familiar, though eight games are too few "
-                              "to call that learning.")
+    v["learning_sentence"] = ("I set up fewer power-ups as the island became familiar, though eight games are too few "
+                              "to say whether this is learning.")
 else:
-    v["learning_sentence"] = "Replaying the island didn't change how often the person set up a power-up."
+    v["learning_sentence"] = "Replaying the island didn't change how often I set up a power-up."
 
 hand = {k: M[k]["top1"] for k in BOTS}
 best = max(hand, key=hand.get)
 v["best_top1"] = pc(hand[best])
 i1 = M["imitation"]["top1"]
-v["imitation_sentence"] = (f"That's {'more' if i1 > hand[best] else 'no more'} than the best hand-written bot, "
+gap = i1 - hand[best]  # within 2 points is noise on this many positions
+v["imitation_sentence"] = (f"This is {'about the same as' if abs(gap) <= 0.02 else 'more than' if gap > 0 else 'no more than'} the best hand-written bot, "
                            f"{BOTS[best]}, at {pc(hand[best])}.")
 W = M["imitation"]["weights"]
 top = max(W, key=lambda k: abs(W[k]))
 v["top_weight"] = NAMES[top]
 v["top_weight_sentence"] = (f"The largest weight, {W[top]:.2f}, is on {NAMES[top]}"
-                            + (", so the person seldom played a move that did much less for the goals than "
+                            + (", which means that I seldom played a move that did much less for the goals than "
                                "the best one." if top == "regret" and W[top] > 0 else "."))
 v["w_setup"] = f"{W['setup_reach']:.2f}"
 v["w_reach"] = f"{W['reach']:.2f}"
@@ -98,10 +99,10 @@ v["ften_person_win_n"] = f"{round(F['person_win'] * F['games'])}" if F["person_w
 v["ften_typical_win"] = pc(F["typical_win"])
 near = I["person_win"] >= I["greedy_win"] - 0.15
 times = I["person_win"] / max(I["typical_win"], 1e-9)
-v["win_sentence"] = ("So this player wins "
+v["win_sentence"] = ("This means that I win "
                      + ("almost as often as the greedy bot" if near else "less often than the greedy bot")
-                     + (" and several times as often as the typical player the simulator uses."
-                        if times >= 3 else " and more often than the typical player the simulator uses."))
+                     + (" and several times as often as the typical player that the simulator uses."
+                        if times >= 3 else " and more often than the typical player that the simulator uses."))
 
 # Where the person and greedy disagree.
 D = R["disagreements"]

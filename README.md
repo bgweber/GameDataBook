@@ -23,10 +23,8 @@ it is a setting you can change.
 **Play the game:** [Gem Garden in your browser](https://bgweber.github.io/GameDataBook/play/),
 with nothing to install.
 
-**Status:** a first draft of the whole book: Chapters 1 to 31 and the
-epilogue, which builds 15 new levels for the game (55 to 69). Read the draft at
-<https://bgweber.github.io/GameDataBook/>, or see [OUTLINE.md](OUTLINE.md)
-for the plan.
+**What's in it:** 31 chapters in six parts, and an epilogue that builds 15
+new levels for the game (55 to 69).
 
 **Companion book:** [*Machine Learning in Mobile AdTech*](https://github.com/bgweber/AdtechBook)
 is a sibling book by the same author, built the same way, with a simulated

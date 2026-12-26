@@ -1,160 +1,37 @@
 # Segmentation and Anomaly Detection {#sec-segmentation-and-anomaly-detection}
 
-<!-- Sourcing for this draft (Dec 19, 2026, written while Ben was away; his
-plan from the same morning). The EA personas, the Madden and FIFA groups
-(single player and couch play, multiplayer, Ultimate Team), and the framing
-that segmentation is for the studio, not the player, are Ben's account. The
-Madden archetypes are public only in Ben's "10 Years of Data Science
-Visualizations" (Towards Data Science, Nov 4, 2017). Zynga's segments in the
-experimentation stack and the slots team's hackathon autoencoder (a 1D
-image of activity, TensorFlow on a large GPU machine, discrepancies
-investigated) are in Ben's Game Developer post (Sep 1, 2020); that the
-flagged players were usually exploits or black-market activity is Ben's
-account. Every Gem Garden number comes from code/ch15/players.py
-(out/ch15/players.json: 100,000 installs, seed 4, 200 of each kind of bad
-actor from sim/gemsim/cheats.py); figures from scripts/figures/ch15_figures.py.
-Expanded the same day to 8 to 10 pages at Ben's request: method choice
-(Tomb Raider SOM, WoW archetypes, the comparison paper), choosing K with a
-silhouette figure, typical players, the flag-share table, and reviewing
-flags. The review workflow is general practice, not Ben's account.
+There are many ways to sort players into groups, and this chapter covers two of them. The first is segmentation, where we'll sort players into personas the way that a studio would and look at what personas can and can't tell us. The second is anomaly detection, where the goal is to find the players who aren't playing fair. We'll add three kinds of bad actors to the simulator, with labels, and compare four ways of finding them.
 
-Pending for Ben (patch in when back):
-Answered Dec 19: the Madden features were how often each game mode was
-played, and the plot's modes and three corners (Play Now, Franchise,
-Ranked) are from the figure in the 2017 post; the slots vector was numeric
-counters, sums, and averages (bet size, payouts, return to player); keep
-the segment names; four segments is right. Later the same day: no need to name
-the game; the autoencoder never went into production but helped the game
-team find new types of problematic players. Answered that evening: call
-them personas (segmentation stays the method; Zynga's production use keeps
-"segments," the term in that story).
+At Electronic Arts, we tried to sort players into personas that would work for any game, such as the completionist and the puzzle solver. We found that they were too broad to be useful across a portfolio as varied as EA's, because a completionist in a football game doesn't have much in common with a completionist in a shooter. The work then moved to archetypes for each game. During my internship on *Madden NFL 11* in 2010, one of the analyses that I ran looked for player archetypes in how often each player played each game mode, which were Play Now, Ranked and Unranked online games, Online Team Play, Superstar, Franchise, and Online Franchise. I ran it in Weka and drew the players on their first two principal components, colored by the mode that they preferred. The players spread into a triangle, with Play Now, Franchise, and Ranked online games at the corners, and the other modes in between.[^c15-madden-viz] Later, the groupings that stuck for both *Madden* and *FIFA* were simple ones: single-player and couch play, multiplayer, and Ultimate Team.
 
-Sources considered and not cited yet: Hopson's #gamesUR 2018 segmentation
-talk (youtube.com/watch?v=-292ybkimGs), Activision's 2014 Gaming Analytics
-Summit talk on cheaters, the Minecraft personas recap (Gaming Analytics
-Summit 2015), "A Comparison of Methods for Player Clustering via Behavioral
-Telemetry" (now cited), Activision's aimbot detection (Data + AI
-Summit 2025), Riot's chat toxicity (Spark Summit 2017), Riot's anti-cheat
-(Data + AI Summit 2025), Riot and Ubisoft on harmful comms (PC Gamer),
-Jeffrey Lin's GDC 2013 and 2015 talks, Ben's "Clustering the Top 1%"
-(freeCodeCamp), Drachen et al., "Guns, Swords and Data" (CIG 2012). -->
+These mode groupings were useful because they gave the studios a shared vocabulary, and a report could split any metric by them. However, they never drove anything in the game itself, and in my experience this is typical. The studio is the main user of a segmentation. It's used in reports, reviews, and experiment readouts, and it gives designers names for the people that they're building for. Personalization, which means deciding what one player sees, needs different tools, and we'll cover it in @sec-player-features-at-portfolio-scale and Part V.
 
-This chapter covers two ways of sorting players. The first is segmentation, sorting players into personas the way a studio would, and seeing what personas do and don't tell us. The second is anomaly detection, finding the players who aren't playing fair. The simulator adds three kinds of bad actors with labels, and the chapter grades four ways of finding them.
-
-At Electronic Arts, we tried to sort players into personas that would work
-for any game: the completionist, the puzzle solver, and so on. They were
-too broad to be useful across a portfolio as varied as EA's. A
-completionist in a football game and a completionist in a shooter have
-little in common beyond the word. So the work moved to archetypes for each
-game. During my internship on *Madden NFL 11* in 2010, one of the analyses
-I ran looked for player archetypes in how often each player played each
-game mode: Play Now, Ranked and Unranked online games, Online Team Play,
-Superstar, Franchise, and Online Franchise. I ran it in Weka and drew the
-players on their first two principal components, colored by the mode
-they preferred. They spread into a triangle whose corners were Play Now,
-Franchise, and Ranked online games, with the other modes in
-between.[^c15-madden-viz] Later,
-the groupings that stuck for both *Madden* and *FIFA* were simple ones:
-single-player and couch play, multiplayer, and Ultimate Team.
-
-The mode groupings were useful, because they gave the studios a shared vocabulary, and a
-report could split any metric by them. But they never drove anything in
-the game itself, and in my experience that's typical. Segmentation is a
-product for the studio, not for the player. It feeds reports, reviews, and
-experiment readouts, and it gives designers names for the people they're
-building for. Personalization, deciding what one player sees, is a
-different job for different tools, the subject of @sec-player-features-at-portfolio-scale and Part V.
-
-The other half of this chapter is about the players who aren't playing
-fair. At Zynga, the slots team built an anomaly detector as a hackathon
-project. It encoded each player's activity as a vector of numbers,
-counts of the actions they took and sums and averages of things like bet
-sizes, payouts, and return to player (the share of bets a slot machine
-pays back). An autoencoder compressed each vector and decompressed it
-again, and the players whose
-output differed most from their input were investigated
-further.[^c15-pyspark] The players it surfaced were usually a
-problem: exploits in the game, or coins moving through black markets. It
-never went into production, but it helped the game team find kinds of
-problematic players they hadn't known to look for.
-
-
+The second half of this chapter is about the players who aren't playing fair. At Zynga, the slots team built an anomaly detector as a hackathon project. It encoded each player's activity as a vector of numbers, with counts of the actions that they took and sums and averages of things like bet sizes, payouts, and return to player (the share of bets a slot machine pays back). An autoencoder compressed each vector and decompressed it again, and the team investigated the players whose output differed most from their input.[^c15-pyspark] The players that it surfaced were usually a problem, such as exploits in the game or coins moving through black markets. It never went into production, but it helped the game team find kinds of problematic players that they hadn't known to look for.
 
 ## Personas Are for the Studio
 
-A segmentation groups players, and a persona is one of those groups with a
-name, built for one game, as EA learned, not for every game at once. The
-name is the product. Once
-a studio says "spenders" or "quick leavers," every report, review, and test
-readout can use the same groups, and people across teams mean the same
-thing. That's why the shape of a segmentation matters less than whether
-people use it.
+A segmentation groups players, and a persona is one of these groups with a name. As we learned at EA, it's best to build personas for one game instead of for every game at once. Once a studio agrees on names such as "spenders" or "quick leavers," every report, review, and test readout can use the same groups, and people on different teams will mean the same thing. This is the main benefit of a segmentation, so I'd put more weight on whether people use it than on how clean the clusters look.
 
-Segmentation works best as a product of research and data together: clustering telemetry, then asking players through
-surveys and interviews what the clusters mean, and published motivation
-models like Bartle's and Quantic Foundry's. This chapter does the
-telemetry half for real, on players whose hidden traits we know, so we can
-ask what a segmentation captures and what it
-leaves out.
+Segmentation works best when it combines research and data. You can cluster telemetry, ask players through surveys and interviews what the clusters mean, and use published motivation models like Bartle's and Quantic Foundry's as a guide. In this chapter, we'll do the telemetry half on players whose hidden traits we know, so that we can see what a segmentation captures and what it leaves out.
 
-Two choices shape a behavioral segmentation more than the algorithm does:
+There are two choices that have a bigger impact on a behavioral segmentation than the algorithm:
 
-- **What goes in.** Personas reflect the features you give them. Include
-  spend and you get a spender persona; leave it out and spenders scatter
-  across the others. Pick features a studio wants to talk about, and keep them few enough to describe each persona in a sentence.
-- **How many personas.** Statistics can suggest a number, but the right
-  number is the one people can remember and use. Four to six is common.
-  A twelfth persona that only an analyst can tell apart from the eleventh
-  isn't a product.
+- **What goes in.** Personas reflect the features that you give them. If you include spend, you'll get a spender persona, and if you leave it out, spenders will scatter across the others. Pick features that the studio wants to talk about, and keep the list short enough to describe each persona in a sentence.
+- **How many personas.** Statistics can suggest a number, but it's more important to pick a number that people can remember and use. Four to six is common. If only an analyst can tell a twelfth persona apart from the eleventh, then it isn't useful to the studio.
 
-At Zynga, segmentation ran on the same generated features as the
-propensity models, and the segments went into production in the
-experimentation stack, so a test could be read by segment
-(@sec-experiments).[^c15-pyspark]
-That's still studio consumption. It changes how a team reads an
-experiment, not what a player sees.
+At Zynga, segmentation ran on the same generated features as the propensity models. The segments went into production in the experimentation stack, so that we could read a test by segment (@sec-experiments).[^c15-pyspark] This is still a case where the studio is the user, because it changes how a team reads an experiment and doesn't change what a player sees.
 
 ## Gem Garden's Personas
 
-We cluster 100,000 simulated players into personas on six things they did over their
-first 60 days: days played, sessions a day, level attempts a session,
-levels cleared, win rate, and money spent. The counts are log-scaled,
-every feature is standardized, and k-means groups the players.
+We'll cluster 100,000 simulated players into personas using six measures from their first 60 days: days played, sessions a day, level attempts a session, levels cleared, win rate, and money spent. We log-scale the counts, standardize every feature, and use k-means to group the players.
 
-k-means is the plainest choice, and a good one for a studio, because each
-persona comes with a center, an average player a designer can read. Game
-research has tried most of the alternatives. Drachen, Canossa, and
-Yannakakis trained self-organizing maps on 1,365 players who finished
-*Tomb Raider: Underworld* and found four kinds of
-player.[^c15-tomb-raider] Thurau and Bauckhage described about 1.4 million
-*World of Warcraft* guilds with a matrix factorization whose building
-blocks are extreme examples, archetypes, rather than
-averages.[^c15-wow] When Drachen, Thurau, Sifa, and Bauckhage compared
-k-means, principal components, non-negative matrix factorization, and
-archetypal analysis on the playtime of about 70,000 *World of Warcraft*
-players, only k-means and archetypal analysis produced profiles that
-described possible behavior. The k-means centers were similar to each
-other and hard to name, while the archetypes, extremes like casual and
-hardcore players, were easy to tell apart.[^c15-compare] Pick the method
-whose output the studio can read, then check whether it holds up.
+I'd recommend starting with k-means for a studio, because each persona has a center, which is an average player that a designer can read about. Game researchers have tried most of the alternatives. Drachen, Canossa, and Yannakakis trained self-organizing maps on 1,365 players who finished *Tomb Raider: Underworld* and found four kinds of player.[^c15-tomb-raider] Thurau and Bauckhage described about 1.4 million *World of Warcraft* guilds with a matrix factorization whose building blocks are extreme examples, called archetypes, instead of averages.[^c15-wow] Drachen, Thurau, Sifa, and Bauckhage then compared four methods on the playtime of about 70,000 *World of Warcraft* players: k-means, principal components, non-negative matrix factorization, and archetypal analysis. Only k-means and archetypal analysis produced profiles that described possible behavior. The k-means centers were similar to each other and hard to name, while the archetypes, extremes like casual and hardcore players, were easy to tell apart.[^c15-compare] Based on this, it's a good idea to try more than one method, pick the one that the studio can read, and then check that the results are stable.
 
-How many personas to keep is the next choice. The silhouette score
-compares how close each player is to their own persona's members with how
-close they are to the nearest other persona's, from -1 to 1, and higher
-means better separated. For Gem Garden's players it peaks at three
-personas (0.35) and falls slowly after that, to 0.31 at four and 0.27 by
-eight (@fig-segment-k). There is no sharp elbow, which is typical of
-behavioral data: players vary smoothly, and personas cut a continuum
-rather than find islands in it. So the number is a product decision as
-much as a statistical one. We use four, because the fourth splits the
-players who leave early into two groups that designers would treat
-differently. The personas are also stable. A second run on half the
-players, with a different seed, groups pairs of players the same way 99%
-of the time (an adjusted Rand index of 0.99).
+The next decision is how many personas to keep. The silhouette score compares how close each player is to their own persona's members with how close they are to the nearest other persona's, from -1 to 1, where higher means better separated. For Gem Garden's players, it peaks at three personas (0.35) and falls slowly after that, to 0.31 at four and 0.27 by eight (@fig-segment-k). There is no sharp elbow, which is typical of behavioral data, because players vary smoothly and don't fall into separate groups. This means that we also need to consider how the personas will be used. We chose four, because the fourth splits the players who leave early into two groups that designers would treat differently. The personas are also stable. A second run on half the players, with a different seed, groups pairs of players the same way 99% of the time (an adjusted Rand index of 0.99).
 
 ![The silhouette score for Gem Garden's players split into 2 to 8 personas. Higher means the personas are better separated, and the circle marks the four this chapter uses. Simulated data, 100,000 installs.](../assets/segment-k.png){#fig-segment-k fig-alt="A line chart of silhouette score against the number of personas from 2 to 8. It rises from 0.33 at two personas to a peak of 0.35 at three, falls to 0.31 at four, which is circled as the chapter's choice, 0.30 at five, and about 0.27 from six to eight."}
 
-Here is how a studio would read them (@fig-segment-report):
+Here's how a studio would describe them (@fig-segment-report):
 
 - **Regulars**, 43% of players, play about 11 days, clear 76 levels, and
   almost never pay.
@@ -167,21 +44,11 @@ Here is how a studio would read them (@fig-segment-report):
 
 ![Gem Garden's four personas, as a studio would read them: each persona's average on six behaviors, in standard deviations from all players, with its share of players and of revenue. Simulated data, 100,000 installs.](../assets/segment-report.png){#fig-segment-report fig-alt="A heatmap with four rows, one per persona, and six columns: days played, sessions a day, attempts a session, levels cleared, win rate, and spend. Regulars, 43 percent of players and 0 percent of revenue, are above average on days played, sessions, and levels. Quick leavers who were winning, 31 percent, are below average on play and well above average on win rate. Quick leavers who were stuck, 21 percent and 1 percent of revenue, are below average on play and far below on win rate. Spenders, 5 percent of players and 98 percent of revenue, are above average on everything except win rate, and far above on spend."}
 
-Each persona suggests a question for the studio. Why do players who are
-winning leave after a day? The simulator knows: 88% of them drifted away,
-the base chance of leaving that no level fixes, and 11% got bored. Why do
-the stuck ones leave? Mostly the same drift (84%), but 16% left in
-frustration. Spenders are the most likely to quit in frustration (35% of them),
-and the most likely to still be playing at day 60 (21%). These are the
-kinds of findings a segmentation is good for, a split that turns one
-average into four stories.
+Each persona suggests a question for the studio, and the simulator can answer them. Why do players who are winning leave after a day? For 88% of them, it was drift, which is the base chance of leaving that no level can fix, and 11% got bored. Why do the stuck ones leave? It's mostly the same drift (84%), but 16% left in frustration. Spenders are the most likely to quit in frustration (35% of them), and also the most likely to still be playing at day 60 (21%). We couldn't have learned any of this from the average player.
 
 ## Reading a Typical Player
 
-Averages make personas sound tidier than they are. Before naming a
-persona, read a few of its players, starting with the one closest to its
-center. `players.py` picks that player for each persona, and what the
-simulator knows about them adds the reasons:
+Averages make personas look more consistent than they are. Before naming a persona, I'd recommend looking at a few of its players, starting with the one closest to its center. `players.py` picks this player for each persona, and we can use the simulator to add the reason that they left:
 
 - **The typical regular** played 18 sessions on 8 days, cleared 57 levels
   with a win rate of 70%, never paid, and drifted away on day 18.
@@ -192,19 +59,11 @@ simulator knows about them adds the reasons:
 - **The typical spender** played 23 sessions on 11 days, cleared 72 levels
   but won only 45% of attempts, spent $3.98, and drifted away on day 13.
 
-Two things stand out. The quick leavers are, at their centers, players
-who barely started, one session each, and the split between winning and
-stuck is mostly the luck of their first few levels. And the typical
-spender is a struggling player, not a skilled one, which fits a game that
-sells extra moves and lives. Reading players is the telemetry version of a user research interview. It catches persona names that promise more
-than their members show, and it gives designers a real player to picture.
+There are two things to notice here. The first is that the typical quick leavers are players who barely started, with one session each, and the split between winning and stuck is mostly the luck of their first few levels. The second is that the typical spender is struggling, which makes sense for a game that sells refills of lives. Reading through a player's history is similar to a user research interview. You may find that a persona's name promises more than its members show, and it gives designers a real player to picture.
 
 ## What Personas Don't Capture
 
-The simulator also knows each player's hidden traits, so we can ask how
-much of each one the four personas explain, the share of a trait's
-variance that lies between personas rather than within them
-(@tbl-segment-traits).
+The simulator also knows each player's hidden traits, so we can measure how much of each trait the four personas explain. @tbl-segment-traits shows the share of each trait's variance that lies between personas instead of within them.
 
 | Hidden trait | Explained by the personas |
 |---|---|
@@ -216,33 +75,15 @@ variance that lies between personas rather than within them
 
 : How much of each hidden trait the four personas explain. Simulated data, 100,000 installs. {#tbl-segment-traits}
 
-Personas describe what players did, not who they are. Skill shows up
-because win rate is in the segmentation. Patience, the trait that decides
-who quits in frustration, barely shows. Even the traits that sound like
-the features, such as how often a player tends to play, are swamped by
-luck and by how long each player stayed. A player who would have played
-every day but quit after one looks exactly like one who would have played
-rarely.
+The personas describe what players did, and this doesn't tell us much about who they are. Skill shows up because win rate is one of the segmentation's inputs. Patience, the trait that decides who quits in frustration, barely shows. Even for traits that sound like the features, such as how often a player tends to play, the signal is hidden by luck and by how long each player stayed. For example, a player who would have played every day but quit after one looks exactly like a player who would have played rarely.
 
-That's the deeper reason personas make poor inputs for personalization. A
-player's persona is a coarse summary of their history, and two players in
-the same persona can need very different things. It's also why a persona
-profile should be read as a description of behavior, with names that say
-what players did ("quick leavers, stuck") rather than who they are
-("casual players").
+This is also why personas aren't good inputs for personalization. A player's persona is a rough summary of their history, and two players in the same persona can need very different things. When you name personas, I'd suggest using names that say what players did ("quick leavers, stuck") instead of names that suggest who they are ("casual players").
 
 ## Players Who Don't Play Fair
 
-Every game with an economy attracts people who game it. Some are
-automated: bots that farm rewards or play around the clock. Some exploit a
-bug, like a reward the server pays twice when a request is retried. Some
-modify the client to report results they didn't earn. In games where
-players trade, black markets move currency between accounts, which shows
-up as players who earn or spend far more than their play could explain.
+Every game with an economy attracts people who try to take advantage of it. Some of them use automation, such as bots that farm rewards or play around the clock. Others exploit a bug, like a reward that the server pays twice when a request is retried, or modify the client to report results that they didn't earn. In games where players trade, black markets move currency between accounts, which shows up as players who earn or spend far more than their play could explain.
 
-The simulator's players all play fair, so we add bad actors to it.
-`sim/gemsim/cheats.py` rewrites 200 of the 100,000 players as each of
-three kinds, after the run, and labels them:
+All of the simulator's players play fair, so we need to add bad actors to it. `sim/gemsim/cheats.py` rewrites 200 of the 100,000 players as each of three kinds, after the run, and labels them:
 
 - **Bots** play at machine speed, a fraction of a second per move. Their
   results are real.
@@ -251,47 +92,19 @@ three kinds, after the run, and labels them:
 - **Tampered clients** report a win on the first attempt at every level
   they actually had to retry. The losses they hid never reach the server.
 
-That's 600 of 100,000 players, or 0.6%, few enough that any detector is
-looking for needles in a haystack. A detector that flags 1% of players is
-wrong about at least 4 in every 10 it flags, even if it catches every
-cheater.
+This adds up to 600 of 100,000 players, or 0.6%, which makes them difficult to find with any detector. If a detector flags 1% of players, then at least 4 in every 10 flags will be wrong, even if it catches every cheater.
 
 ## An Autoencoder for the Odd Ones Out
 
-An autoencoder learns to reproduce its input through a narrow middle
-layer. Trained on everyone, it learns what typical players look like, and
-the players it reproduces worst are the ones least like the rest. So it needs no labels,
-which is what a team has when its bad actors are new.
+An autoencoder learns to reproduce its input through a narrow middle layer. If we train it on everyone, it learns what typical players look like, and it does the worst job of reproducing the players who are least like the rest. It doesn't need labels, which is useful because a team won't have any when its bad actors are new.
 
-We build each player's vector from 11 features: the six from the
-segmentation plus first-try win share, seconds per move, lives lost per
-attempt, coins per first win, and refills. scikit-learn's multilayer
-perceptron, trained to map each vector to itself through layers of 8, 3,
-and 8 units, plays the autoencoder. It's small, but it's the same idea the
-Zynga slots team used, and it needs nothing beyond the book's usual
-tools.
+We'll build each player's vector from 11 features, which are the six from the segmentation plus first-try win share, seconds per move, lives lost per attempt, coins per first win, and refills. For the autoencoder, we'll use scikit-learn's multilayer perceptron, trained to map each vector to itself through layers of 8, 3, and 8 units. This is a small model, but it's the same idea that the Zynga slots team used, and it doesn't need any libraries that we aren't already using.
 
-Flagging the 1% of players it reproduces worst, 1,000 players, catches
-98% of the double grants and 47% of the bots, but only 8% of the tampered
-clients (@fig-anomaly-checks). And 695 of the 1,000 flagged players are
-fair. Some of them are genuinely unusual, such as big spenders and players
-who refilled lives many times. To a model that knows only typical
-behavior, an unusual honest player looks just like a cheater.
+We'll flag the 1% of players that the model reproduces worst, which is 1,000 players. This catches 98% of the double grants and 47% of the bots, but only 8% of the tampered clients (@fig-anomaly-checks). In addition, 695 of the 1,000 flagged players are fair. Some of them are unusual, such as big spenders and players who refilled lives many times. The model only knows about typical behavior, so it can't tell an unusual honest player from a cheater.
 
-The tampered clients are the hardest because they don't look strange.
-Reporting a first-try win at every level makes a player look skilled, and
-skilled players exist. Hiding losses removes behavior rather than adding
-it. Anomaly detection finds what's unusual, and careful cheats
-are designed not to look unusual.
+The tampered clients are the hardest to find because they don't look strange. Reporting a first-try win at every level makes a player look skilled, and there are real players who are this skilled. Hiding losses also removes behavior instead of adding it, which leaves less for the model to notice. If a cheat is designed to look normal, then an anomaly detector will usually miss it.
 
-How many players to flag is a choice too, and it trades the share of bad
-actors caught against how many flags are real (@tbl-flag-share).
-Flagging the worst 0.25% gives a review team 250 players, 90% of them bad
-actors, but catches only 38% of the 600. Flagging 5% catches 65%, with
-only 8% of the flags real. Past about 1%, each extra flag is mostly an
-honest player, because the bad actors the autoencoder can see are already
-flagged, and the ones it can't, the tampered clients, look normal at any
-threshold.
+We also need to decide how many players to flag, and there's a tradeoff between the share of bad actors that we catch and how many of the flags are real (@tbl-flag-share). Flagging the worst 0.25% gives a review team 250 players, 90% of them bad actors, but catches only 38% of the 600. Flagging 5% catches 65%, with only 8% of the flags real. Past about 1%, most of the additional flags are honest players. The autoencoder has already flagged the bad actors that it can see, and the tampered clients look normal at any threshold.
 
 | Flagged | Players | Bad actors among them | Bad actors caught |
 |---|--:|--:|--:|
@@ -303,15 +116,11 @@ threshold.
 
 : What flagging more players buys: the share of flags that are bad actors (precision) and the share of the 600 bad actors caught (recall), by how many of the players the autoencoder reproduces worst are flagged. Simulated data, 100,000 installs. {#tbl-flag-share}
 
-The right threshold depends on who reads the flags. A team of two
-reviewers wants a short list that's mostly real. An automated step that
-only adds friction, such as replaying a player's wins, can take a long
-list that's mostly honest.
+The best threshold depends on what happens to the flags. A team of two reviewers needs a short list that's mostly real. An automated step that only adds friction, such as replaying a player's wins, can take a long list that's mostly honest.
 
 ## Checks That Know the Game
 
-Rules from the game itself catch what the autoencoder misses,
-each for one kind of bad actor:
+We can also use what we know about the game to write rules, and each of these rules catches one kind of bad actor that the autoencoder may miss:
 
 - **The ledger.** No first win pays more than 120 coins, the reward for a
   super hard level. Coins per first win above that flags 195 of the 200
@@ -327,29 +136,15 @@ each for one kind of bad actor:
 
 ![Which check catches which bad actor: the share of each kind flagged by the autoencoder (its worst 1%), the ledger check, the speed check, and replaying reported wins on the engine. Simulated data, 100,000 installs, with 200 of each kind.](../assets/anomaly-checks.png){#fig-anomaly-checks fig-alt="A grid with four rows of checks and three columns of bad actors. The autoencoder catches 47 percent of bots, 98 percent of double grants, and 8 percent of tampered clients. The ledger check catches 98 percent of double grants and none of the others. The speed check catches 100 percent of bots and none of the others. Replay on the engine catches 100 percent of tampered clients and none of the others."}
 
-Each rule is exact for the kind it targets and blind to the others. The
-autoencoder is the reverse: broad, noisy, and good at the kinds that make
-a player look strange. A team needs both, rules for the abuse it knows
-about and anomaly detection to find the abuse nobody has written a rule
-for yet, with a person reviewing what it flags before anyone is banned.
+Each rule works well for the kind that it targets, and doesn't find the others. The autoencoder covers more kinds, but it's noisy, and it only works for behavior that looks strange. I'd recommend using both, with rules for the abuse that you know about and anomaly detection to find abuse that nobody has written a rule for yet. You'll also want a person to review what gets flagged before anyone is banned.
 
-Replay is the strongest check a game can have, and it's only possible
-because the engine was built for it. A game whose results depend on frame
-timing or floating-point differences between devices can't check a
-client's claim on the server, and has to fall back on statistics.
-Gem Garden's server trusts the results clients report, as most games'
-servers do. At about 4 milliseconds a replay, a server can afford to
-replay a sample of everyone's wins and every win of a flagged player.
+Replay is the strongest of these checks, and we can only use it because of how we built the engine. If a game's results depend on frame timing or floating-point differences between devices, then the server can't check a client's claim this way, and has to use statistics instead. Gem Garden's server trusts the results that clients report, as most games' servers do. At about 4 milliseconds a replay, a server could replay a sample of everyone's wins and every win from a flagged player.
 
 ## From Flags to Verdicts
 
-A flag is a question, not an answer. The work that turns flags into
-action is mostly process:
+A flag tells you which players to look at, and there's more work to do before acting on it. Most of this work is about process:
 
-- **Review.** A person looks at each flagged player's history and decides
-  whether it's abuse, and which kind. Tools that show a player's events
-  next to the game's rules, such as a coin ledger or a replay of a
-  disputed level, make the review fast.
+- **Review.** A person looks at each flagged player's history and decides whether it's abuse, and which kind. Tools that show a player's events next to the game's rules, such as a coin ledger or a replay of a disputed level, make this much faster.
 - **Proportionate action.** Many problems need only a correction:
   removing coins paid twice by a server bug, or fixing the bug that paid
   them. Bans are for deliberate abuse, and they should be reversible when
@@ -357,29 +152,15 @@ action is mostly process:
 - **Recorded verdicts.** Each decision, with its reason, is a label. A few
   hundred of them turn an unsupervised detector into a supervised one,
   which ranks flags by how likely a reviewer is to confirm them.
-- **New rules.** When reviews keep finding the same kind of abuse, it
-  deserves a check of its own, like the ledger and speed checks above,
-  and the autoencoder goes back to looking for what no rule describes.
+- **New rules.** When reviews keep finding the same kind of abuse, write a check for it, like the ledger and speed checks above. The autoencoder can then focus on what the rules don't cover.
 
-This is the loop the slots team's hackathon project pointed toward. An
-autoencoder finds the kinds of abuse nobody knew to look for, people
-decide what they are, and the next model or rule catches them directly.
+The slots team's hackathon project was the first step in this process. An autoencoder can find kinds of abuse that nobody knew to look for, people decide what they are, and the next model or rule catches them directly.
 
 ## Frontier Methods
 
-Segmentation and anomaly detection are moving the same way, away from
-features someone chose and toward representations a model learns. Studios
-are training models on sequences of game events, treated like words in a
-sentence, and clustering players in the space those models learn. Those
-embeddings, and how they work across games with different events, are
-part of @sec-player-features-at-portfolio-scale.
+Both segmentation and anomaly detection are moving away from features that someone chose, and toward representations that a model learns. Studios are training models on sequences of game events, treated like words in a sentence, and clustering players in the space that these models learn. We'll cover these embeddings, and how they work across games with different events, in @sec-player-features-at-portfolio-scale.
 
-Anti-cheat is moving to the server and to data. As cheats that read the
-screen and imitate human input get harder to stop on the client, studios
-lean more on detection from what the server sees, trained on verdicts from
-human reviewers. Valve's VACnet for *Counter-Strike: Global Offensive* was
-an early public example, a deep learning model trained on cases that
-players reviewed, with nothing added to the client.[^c15-vacnet]
+Anti-cheat is also moving to the server. It's getting harder to stop cheats on the client when they read the screen and imitate human input, so studios are relying more on what the server sees, using models trained on verdicts from human reviewers. Valve's VACnet for *Counter-Strike: Global Offensive* was an early public example, a deep learning model trained on cases that players reviewed, with nothing added to the client.[^c15-vacnet]
 
 ::: {.callout-tip title="Try it on Gem Garden"}
 Sort simulated players into personas and hunt for the bad actors among them:
@@ -388,23 +169,17 @@ Sort simulated players into personas and hunt for the bad actors among them:
 docker compose run --rm try 15
 ```
 
-It simulates 20,000 installs in memory, rewrites 40 of each kind of bad
-actor, and prints the personas' profiles, what they explain of the hidden
-traits, and what each check catches. Then change `K` at the top of
-`code/ch15/players.py` to 3 or 6 and run it again, and see which personas
-merge or split. Or change the autoencoder's middle layer from 3 units to
-6. Does it then reproduce the bad actors too well to find them?
+It simulates 20,000 installs in memory, rewrites 40 of each kind of bad actor, and prints the personas' profiles, what they explain of the hidden traits, and what each check catches. Then change `K` at the top of `code/ch15/players.py` to 3 or 6 and run it again, and see which personas merge or split. You can also change the autoencoder's middle layer from 3 units to 6, and see whether it learns to reproduce the bad actors too well to find them.
 
 :::
 
 ## Conclusion
 
-Personas are a product for the studio, not for the player. Gem Garden's four, sorted the way a studio would and named for what players did, describe behavior well and the traits behind it poorly. They explain 20% of the variance in skill and 1% in patience. That's fine for a vocabulary a team shares, and a reason not to drive the game with them.
+Personas are mostly useful to the studio. We sorted Gem Garden's players into four, named for what players did, and found that they describe behavior well but don't tell us much about the traits behind it. They explain 20% of the variance in skill and 1% in patience. This works well for a shared vocabulary, but I wouldn't use personas to decide what a player sees in the game.
 
-No single detector caught all 600 bad actors. The autoencoder found 98% of double grants and 47% of bots, but only 8% of tampered clients, because a careful cheat doesn't look unusual. The ledger, a speed floor, and replay on the engine each caught all or nearly all of one kind, with no false alarms. Replay works only because the engine is deterministic, a payoff from a decision made long before anyone thought about cheating.
+We also found that no single detector caught all 600 bad actors. The autoencoder found 98% of double grants and 47% of bots, but only 8% of tampered clients, because a careful cheat doesn't look unusual. The ledger, a speed floor, and replay on the engine each caught all or nearly all of one kind, with no false alarms. Replay is only possible because we made the engine deterministic, and we made this decision long before we needed to catch cheaters.
 
-Personas and detectors are both analysis a team can act on. Next, we turn from describing players to predicting what they'll do, with
-features a team doesn't have to write by hand.
+This chapter focused on describing players. The next step is to predict what they'll do, using features that we don't need to write by hand.
 
 [^c15-madden-viz]: Ben Weber, "10 Years of Data Science Visualizations," Towards Data Science, November 4, 2017. The 2010 entry, "Player Archetypes in Madden NFL 11." <!-- https://towardsdatascience.com/10-years-of-data-science-visualizations-af1dd8e443a7 -->
 

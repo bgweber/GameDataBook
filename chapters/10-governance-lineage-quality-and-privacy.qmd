@@ -1,52 +1,10 @@
 # Governance: Lineage, Quality, and Privacy {#sec-governance-lineage-quality-and-privacy}
 
-<!-- Sources and status, kept out of the rendered book. First draft, Dec 17,
-2026. Ben's accounts (Dec 17, 2026): Windfall Data, a fintech startup that
-predicts the net worth of every US household, where the team started
-building for CCPA while it was proposed and passed, with most of the work
-in data engineering (Ben left before it took effect; claim nothing about
-the final compliance work); Zynga from mid-2018, at the tail end of its
-GDPR work; ad tech from 2020 (OpenRTB privacy fields); Chartboost when ATT
-arrived; Aarki leaning on contextual signals for iOS (cite Aarki's Oct
-2025 post as Aarki's published approach, not as Ben's work). Analysts
-consume the privacy systems engineering builds. Madden NFL 11 (EA
-internship, 2010): Ben labeled his play analysis with a dictionary of play
-IDs from an earlier build; the game team caught it on a closer review;
-no effect on the game; the list Ian Cummings shared on Twitter came from
-data Ben pulled (Kotaku, Dec 22, 2010). Zynga: telemetry specs in Google
-Sheets drifted from the implemented tracking. Minecraft: Xbox 360 Edition
-(XBLA): Ben was on Microsoft Studios' central analytics team supporting
-the XBLA portfolio, not on the Minecraft team; he pulled the data behind
-the one billion hours milestone (PlayXBLA, April 12, 2013), which came
-from platform data. Platform and game telemetry disagreed on sessions and
-DAU (platform logged at launch, even on a crash; telemetry cached and sent
-every few minutes), which limited funnel findings; Xbox One's event-based
-stats were the fix. A separate, non-public data issue from that time is
-not described, by Ben's request. Device graphs: public sources only,
-nothing first person, no link to colleagues' past employers. Numbers come
-from code/ch10 on a 30,000-person identity run (lake_identity, seed 4,
---identity), built with code/ch10/build.py; results in out/ch10/. The
-first run of the checks found gold.installs missing $1,095.95 of revenue from 149 payers who declined analytics; Chapter 8's GOLD_INSTALLS
-now unions server-only payers (no change on the reference lakes).
-Request rates (1% delete, 1% withdraw) are assumptions. -->
+Governance answers three questions about a number in the lake, which are where it came from, whether it's right, and whether we're allowed to keep the data behind it. For each of these, I'll start with an example from my own work and then apply it to Gem Garden. We'll build a lineage graph from the lake's own SQL, add checks between its layers, and write a deletion job that carries 300 requests through every layer. We can then use the simulator's truth to grade the results.
 
-This chapter asks three questions of every number in a lake. Where did it come from? Is it right? Are we allowed to keep the data behind it? It takes them in order, each with a story from my own work and then on Gem Garden. The lake gets a lineage graph read from its own SQL, checks between its layers, and a deletion job that carries 300 requests through every layer. The simulator's truth grades all three.
+I've worked through a change in privacy rules at almost every job I've had, and each of these changes added more protection for the people in the data. Before Zynga, I worked at Windfall Data, a fintech startup that predicts the net worth of every household in the US. California's privacy law began as a ballot initiative in late 2017, passed as the California Consumer Privacy Act (CCPA) in June 2018, and took effect in January 2020.[^c10-ccpa] We started building for it while I was there, and most of the work was done by data engineering, with less of it on the data science systems. I joined Zynga in mid-2018, at the tail end of its work on the GDPR, which had applied across the EU since that May.
 
-I've worked through a change in privacy rules at almost every job I've had, and the changes have all gone the same way, toward more protection
-for the people in the data. Before Zynga, I worked at Windfall Data, a
-fintech startup that predicts the net worth of every household in the
-US. California's privacy law began as a ballot initiative in late 2017,
-passed as the California Consumer Privacy Act (CCPA) in June 2018, and
-took effect in January 2020.[^c10-ccpa] We started building for it while
-I was there, and most of the work landed on data engineering rather than
-on the data science systems. I joined Zynga in mid-2018, at the tail end
-of its work on the GDPR, which had applied across the EU since that May.
-
-In 2020 I moved into mobile ad tech, where privacy is a field in every
-message. An OpenRTB bid request, the message an exchange sends to every
-bidder for every ad, carries the device's tracking flags and the
-regulations that apply to the request.[^c10-openrtb] A sketch of those
-fields looks like this:
+In 2020 I moved into mobile ad tech, where every message includes privacy fields. An OpenRTB bid request, the message that an exchange sends to every bidder for every ad, carries the device's tracking flags and the regulations that apply to the request.[^c10-openrtb] A sketch of those fields looks like this:
 
 ```json
 {
@@ -57,86 +15,29 @@ fields looks like this:
 }
 ```
 
-A bidder that ignores them is breaking the rules of the request. I was at
-Chartboost when Apple's App Tracking Transparency (ATT) arrived in April
-2021 and mostly removed the advertising ID as an identifier on
-iOS.[^c10-att] At Aarki, we designed for that by leaning on contextual
-signals for iOS rather than on the device. Aarki has since published how
-it re-engages iOS players with privacy-safe cohorts built from in-app
-behavior.[^c10-aarki]
+A bidder is required to respect these fields. I was at Chartboost when Apple's App Tracking Transparency (ATT) arrived in April 2021 and mostly removed the advertising ID as an identifier on iOS.[^c10-att] At Aarki, we designed for this by relying on contextual signals for iOS instead of the device. Aarki has since published how it re-engages iOS players with privacy-safe cohorts built from in-app behavior.[^c10-aarki]
 
 ![Privacy rules, platform rules, and enforcement aimed at games, 2017 to 2026. Each step added protection for the people in the data.](../assets/privacy-timeline.png){#fig-privacy-timeline fig-alt="A vertical timeline with twelve dated events and colored dots by kind. Privacy law and enforcement, in blue: December 2017, California's privacy initiative cleared to gather signatures, the same month the New York Times found TV-listening code in more than 250 mobile games; May 2018, GDPR applies across the EU; June 2018, CCPA signed, to take effect in 2020; January 2020, CCPA in force; April 2025, amended COPPA Rule with written retention limits, comply by April 2026; December 2025, Texas sues five TV makers over viewing data. Platform rule, in purple: April 2021, Apple's App Tracking Transparency required with iOS 14.5. Enforcement against a game, in orange: December 2022, FTC and Epic, a $275 million penalty under COPPA plus deletion; January 2025, FTC and HoYoverse for Genshin Impact, $20 million, deletion, and no loot boxes for under-16s without a parent. Consumer rules for games, in green: March 2025, the EU consumer network's principles on virtual currencies; September 2026, the network acts on nine games' virtual currencies; November 2026, the EU Digital Fairness Act proposed, covering loot boxes, minors, and prices."}
 
-The lesson across all of these is that you build with privacy in mind,
-whatever the platform or industry (@fig-privacy-timeline). Analysts rarely
-build the privacy systems themselves. Engineering builds the consent
-prompts, the deletion endpoints, and the flags, and analysts consume them.
-That still leaves analysts with real work. They read the consent states,
-respect the flags, know what each table keeps, and never build anything
-that quietly undoes a protection.
-
-
+Based on these experiences, I'd recommend building with privacy in mind from the start, regardless of the platform or industry (@fig-privacy-timeline). Analysts rarely build the privacy systems themselves. Engineering usually owns the consent prompts, the deletion endpoints, and the flags. However, analysts still have several responsibilities, which are to read the consent states, respect the flags, know what each table keeps, and avoid building anything that undoes a protection.
 
 ## Where a Number Came From
 
-At Microsoft Studios, I was on a central analytics team that supported
-the portfolio of Xbox Live Arcade titles. One of them was Minecraft: Xbox
-360 Edition. In April 2013, Microsoft announced that players had logged
-more than a billion hours in it, less than a year after
-launch.[^c10-playxbla] I pulled the data behind that number, and it came
-from the platform.
+At Microsoft Studios, I was on a central analytics team that supported the portfolio of Xbox Live Arcade titles. One of them was Minecraft: Xbox 360 Edition. In April 2013, Microsoft announced that players had logged more than a billion hours in it, less than a year after launch.[^c10-playxbla] I pulled the data behind this number, which came from the platform.
 
-An Xbox 360 game had two sources of data, and Microsoft's own researchers
-described both. One was the game's telemetry, detailed events the game
-sent about modes, deaths, and weapons. The other was Xbox Live data,
-the games played, achievements earned, and presence that the platform
-recorded.[^c10-zimmermann] For a game like Minecraft, the
-two disagreed about sessions and DAU. The console logged a session as soon
-as the game started loading, even if it crashed during startup, because
-it sent the event synchronously. The game's telemetry cached events and
-sent them every few minutes, so a player who left three minutes in, or
-whose game crashed on startup, was never counted. The platform was the
-source of truth for sessions and achievements. But it had none of the
-detailed events, like a level started or a power-up used, and those came
-from the telemetry, with its lower session count.
+An Xbox 360 game had two sources of data, and Microsoft's own researchers described both. One was the game's telemetry, which had detailed events that the game sent about modes, deaths, and weapons. The other was Xbox Live data, with the games played, achievements earned, and presence that the platform recorded.[^c10-zimmermann] For a game like Minecraft, the two disagreed about sessions and DAU. The console logged a session as soon as the game started loading, even if it crashed during startup, because it sent the event synchronously. The game's telemetry cached events and sent them every few minutes, so we never counted a player who left three minutes in, or whose game crashed on startup. The platform was the source of truth for sessions and achievements, but it didn't have any of the detailed events, like a level started or a power-up used. We could only get those from the telemetry, with its lower session count.
 
 ![How a platform and a game's own telemetry see the same three sessions, and what that does to a funnel. Illustrative.](../assets/two-sources.png){#fig-two-sources fig-alt="A diagram in two stages stacked top to bottom. Stage 1, three sessions as each source sees them: a 12-minute session, a session that quits after 2 minutes, and one that crashes while loading. Each has a blue marker at its start for the platform, which logs the session as the game starts loading. Orange markers at 5 and 10 minutes show the game's telemetry sending a batch every few minutes, and only the 12-minute session gets one. The platform counts 3 sessions and the telemetry counts 1. Stage 2, a funnel step: players who did X, from telemetry, divided by the platform's count is too low, and divided by the telemetry's count is too high; the true share lies between the two. A note says the platform is the source of truth for sessions, but only the telemetry has the detailed events."}
 
-Having two sources made the user funnel hard to build (@fig-two-sources). We had authoritative
-counts of how many players played the game and how many unlocked a given
-achievement. We didn't know exactly how many did some action in the game,
-even when the telemetry logged it, because we couldn't line its count up
-with the platform's. It didn't hurt the game, which was huge on the
-platform, but it limited the funnel findings we could recommend. The fix
-came with the next console. On Xbox One, a game sends its events to the
-platform, and the platform's stats and achievements are computed from
-those same events, so one stream of events feeds both.[^c10-xbox-stats]
+Having two sources made it hard to build the user funnel (@fig-two-sources). We had authoritative counts of how many players played the game and how many unlocked a given achievement. However, we didn't know exactly how many players did some action in the game, even when the telemetry logged it, because we couldn't line up its count with the platform's. This didn't hurt the game, which was huge on the platform, but it limited the funnel findings that we could recommend. The next console fixed this. On Xbox One, a game sends its events to the platform, and the platform's stats and achievements are computed from those same events, so there's only one stream of events.[^c10-xbox-stats]
 
-The lesson for analysts is that every number carries its source. A rate
-whose numerator comes from one pipeline and whose denominator comes from
-another is wrong in a way no query will flag. Gem Garden has the same two
-kinds of data. Purchases, coins, and sign-ins come from the game server
-for every player, and gameplay comes from the client, only from players
-who allowed analytics. The lake's own checks already found one gap between them. Sessions counted from heartbeats came to 1,259,215 against 1,264,551 client session IDs, because a session that ends before its first heartbeat
-never shows up.
+When you calculate a rate, it's important to know the source of both numbers. If the numerator comes from one pipeline and the denominator comes from another, then the result will be wrong, and the query won't give you an error. Gem Garden also has two kinds of data. Purchases, coins, and sign-ins come from the game server for every player, while gameplay comes from the client, only from players who allowed analytics. The checks on the lake have already found one gap between them. Sessions counted from heartbeats came to 1,259,215 against 1,264,551 client session IDs, because the client counts a new session each time the game starts, even when the player was only away for a few minutes.
 
-The second gap was in Gem Garden's own pipeline, and the checks later in
-this chapter found it. On the 30,000-person run with identity on, 149 payers never sent a client install event, because they declined
-analytics. The `installs` table in gold started from the client's install
-events, so their $1,095.95 of revenue, 9.4% of the $11,705.36 total, was
-missing from it and from every table built on it. The fix, now in
-`code/ch08/pipeline.py`, builds the table from every install that either
-source has seen. It changes nothing on a lake where every player
-consented, which is why the reference lake never showed it.
+We found a second gap in Gem Garden's own pipeline, using the checks later in this chapter. On the 30,000-person run with identity on, 149 payers never sent a client install event, because they declined analytics. The `installs` table in gold started from the client's install events, so their $1,095.95 of revenue, 9.4% of the $11,705.36 total, was missing from this table and from every table built on it. We fixed this in `code/ch08/pipeline.py` by building the table from every install that either source has seen. The fix doesn't change anything on a lake where every player consented, which is why we didn't see this problem on the reference lake.
 
 ## Lineage From the SQL
 
-Lineage is the map of which tables are built from which. Nobody should
-draw it by hand, because the pipeline already says what it reads and
-writes. Gem Garden's pipeline is SQL, so `code/ch10/lineage.py` parses
-every job from @sec-the-lake and @sec-core-metrics-and-the-dashboard with
-sqlglot, an open-source SQL parser, and takes each job's inputs and its
-output:
+Lineage is the map of which tables are built from which. We don't need to draw this by hand, because the pipeline already says what it reads and writes. Gem Garden's pipeline is SQL, so `code/ch10/lineage.py` parses every job from @sec-the-lake and @sec-core-metrics-and-the-dashboard with sqlglot, an open-source SQL parser, and gets each job's inputs and its output:
 
 ```python
 def edges(sql):
@@ -156,52 +57,17 @@ ID, or an MMP device ID.
 
 ![Gem Garden's lake, as its own SQL describes it. Every table but two carries player IDs. The replay store sits outside the graph, because no SQL builds it.](../assets/lineage-graph.png){#fig-lineage-graph fig-alt="A lineage graph in three columns: bronze, silver, and gold. Nine bronze event tables, from account_linked to purchase, each point to the silver table of the same name. In silver, heartbeat points to sessions, and level_start and level_end point to attempts, drawn as arcs on the left. Silver tables point to four gold tables: installs, player_days, daily, and levels, and installs points to player_days. Every box is orange, meaning it carries player IDs, except daily and levels, which are blue, meaning counts only. Below the bronze column, a gray dashed box labeled replays is not connected to anything, with the note written by the simulator; no SQL builds it."}
 
-On Gem Garden's lake, the SQL describes 15 jobs and 25 tables, and 23 of
-those tables carry player IDs (@fig-lineage-graph). Only `daily` and
-`levels`, the two gold tables of counts, don't. The graph's most useful
-lesson is the box it can't connect. The replay store holds sampled attempts with
-their install IDs, and the simulator writes it directly. No SQL builds it,
-so lineage read from SQL alone can't see it. Replays were where my own data work started, and they're still the easiest
-store to forget. Every studio has tables like
-that, such as an export someone made for a vendor, a notebook's cached
-extract, or a feature table a model wrote. A catalog has to list them
-anyway, which is why catalogs register every store and not only the ones
-a pipeline writes. Catalogs grew from the Hive Metastore to Unity Catalog, which records lineage alongside the tables
-it governs.
+On Gem Garden's lake, the SQL describes 15 jobs and 25 tables, and 23 of those tables carry player IDs (@fig-lineage-graph). The exceptions are `daily` and `levels`, the two gold tables of counts. The most interesting part of this graph is the box that isn't connected to anything. The replay store holds sampled attempts with their install IDs, and the simulator writes it directly. Since no SQL builds it, we can't see it in the lineage from SQL alone. My own work with game data started with replays, and I still find that they're the easiest store to forget. Every studio has tables like this, such as an export that someone made for a vendor, a notebook's cached extract, or a feature table that a model wrote. This is why a catalog needs to register every store, including the ones that a pipeline doesn't write. In @sec-the-lake, we saw how catalogs grew from the Hive Metastore to Unity Catalog, which records lineage alongside the tables that it governs.
 
-Lineage also changes how a studio promotes new tables.
-The Battlefield 1 beta's data waited on a manual review by a separate team. With lineage and checks, the review
-becomes a gate. A new job declares what it reads and writes, the checks
-run on what it produced, and the job reaches production when they pass.
-People still review the logic, but nobody has to trace the dependencies
-by hand.
+Lineage also changes how a studio can promote new tables. For the Battlefield 1 beta, we waited on a manual review by a separate team. With lineage and checks, most of this review can be automated. A new job declares what it reads and writes, the checks run on what it produced, and the job reaches production when they pass. People still review the logic, but nobody has to trace the dependencies by hand.
 
 ## Checks Between Layers
 
-During my internship at Electronic Arts, the one behind my paper on player
-retention in Madden NFL 11,[^c10-madden] I made a deck of game balance
-recommendations about plays that seemed too strong. I labeled the plays
-with a dictionary of play IDs to names. The dictionary
-came from an earlier build of the game. When the game team reviewed the
-deck in detail, the names didn't match the plays they knew, and they
-caught it. The data was right and the labels were wrong. It didn't affect
-the game, but my analysis was mislabeled. The list of plays by average
-gain that Ian Cummings, Madden's creative director, shared on Twitter
-that December came from data I pulled. Kotaku couldn't find the second
-play on it, "Cougar Cross," in the playbook, and Cummings said it may have become Titans Cross.[^c10-kotaku]
+During my internship at Electronic Arts, which led to my paper on player retention in Madden NFL 11,[^c10-madden] I made a deck of game balance recommendations about plays that seemed too strong. I labeled the plays with a dictionary of play IDs to names, but the dictionary came from an earlier build of the game. When the game team reviewed the deck in detail, they noticed that the names didn't match the plays they knew. The data was right, but the labels were wrong. It didn't affect the game, but my analysis was mislabeled. The list of plays by average gain that Ian Cummings, Madden's creative director, shared on Twitter that December came from data that I pulled. Kotaku couldn't find the second play on it, "Cougar Cross," in the playbook, and Cummings said it may have become Titans Cross.[^c10-kotaku]
 
-My takeaway is that the dictionaries in a data warehouse have to be kept
-in sync with the game's definition. It's the engine's drift problem in another place, a second copy
-of a definition drifting from the first. Zynga had the same problem on the
-tracking side. Its telemetry definitions lived in Google Sheets, and the
-sheets could drift out of sync with the tracking the games actually
-implemented. Gem Garden keeps its event contracts as code for that reason, and this chapter treats its level dictionary the same way.
+My takeaway from this is that the dictionaries in a data warehouse have to be kept in sync with the game's definition. It's similar to the drift problem that we saw with the engine, where a second copy of a definition drifts from the first. Zynga had the same problem on the tracking side. Its telemetry definitions were in Google Sheets, which could drift out of sync with the tracking that the games actually implemented. This is why Gem Garden keeps its event contracts as code, and in this chapter we'll do the same for its level dictionary.
 
-A studio has no truth table, so its checks compare the layers with each
-other and with the game's own definition. Each check in
-`code/ch10/quality.py` is a query with an expected answer, and a build
-that fails one stops before anyone reads its tables. @tbl-checks lists
-the kinds.
+A studio doesn't have a truth table, so its checks need to compare the layers with each other and with the game's own definition. Each check in `code/ch10/quality.py` is a query with an expected answer, and if one of them fails, the build stops before anyone reads its tables. @tbl-checks lists the kinds of checks that we use.
 
 \Needspace{12\baselineskip}
 
@@ -215,10 +81,27 @@ the kinds.
 
 : The kinds of checks Gem Garden's build runs, 20 in all. {#tbl-checks tbl-colwidths="[18,46,36]"}
 
-The level dictionary is the Madden check. Events carry the level ID, the
-`level_config_version`, and the move limit the game used. The dictionary
-is built from the game's own definition of its levels, so the check can
-compare the two:
+All of the checks use the same small function, which compares what we observed with what we expected and keeps both. For example, this check from `code/ch10/quality.py` makes sure that no attempts are lost between silver and gold:
+
+```python
+def check(name, layers, observed, expected, detail="") -> dict:
+    ok = (observed == expected if not callable(expected)
+          else expected(observed))
+    return {"check": name, "layers": layers, "passed": bool(ok),
+            "observed": observed,
+            "expected": expected if not callable(expected)
+            else detail, "detail": detail}
+
+checks.append(check("attempts add up", "silver>gold",
+    one(f"SELECT sum(attempts) FROM '{g}/daily.parquet'"),
+    one(f"SELECT count(*) FROM "
+        f"read_parquet('{s}/attempts/*/*.parquet') "
+        f"WHERE analytics_consent")))
+```
+
+`one` runs a query and returns its single value. It's useful to store the observed and expected values in addition to whether the check passed, because the size of the difference is often the first clue about the cause. A difference of a few rows is a different problem from a difference of exactly double.
+
+The level dictionary check is based on my experience with Madden. Events carry the level ID, the `level_config_version`, and the move limit that the game used. We build the dictionary from the game's own definition of its levels, so the check can compare the two:
 
 ```sql
 SELECT count(*) FILTER (WHERE d.level_id IS NULL)
@@ -230,54 +113,21 @@ LEFT JOIN dictionary d
   USING (level_config_version, level_id)
 ```
 
-Gem Garden has 50 hand-made levels, and past the last one the game replays
-earlier layouts in a loop, so the dictionary records which layout each
-later level plays like. Build the dictionary from an older definition, one
-with 40 hand-made levels, and the check fails. On the 30,000-person run,
-1,201 levels and 44.1% of attempts, 743,316 of 1,683,885, carry a move limit
-the dictionary disagrees with. Every one of those attempts would be
-labeled with the wrong layout, which is exactly the Madden mistake. The
-data is right, so no count or sum catches it, and only a check against
-the game's own definition does.
+Gem Garden has 50 hand-made levels, and past the last one the game replays earlier layouts in a loop, so the dictionary records which layout each later level plays like. To test the check, we can build the dictionary from an older definition with 40 hand-made levels. On the 30,000-person run, 1,201 levels and 44.1% of attempts, 743,316 of 1,683,885, now carry a move limit that the dictionary disagrees with. All of these attempts would be labeled with the wrong layout, which is the same mistake that I made with Madden. Since the data itself is right, none of the counts or sums would catch this, and we need the check against the game's own definition.
 
-On the same lake, 19 of the 20 checks pass as built. The one that fails
-is about consent, and it's the subject of the next two sections.
+On the same lake, 19 of the 20 checks pass as built. The one that fails is about consent, and we'll cover it in the next two sections.
 
 ## Consent, Children, and Retention
 
-Consent in Gem Garden is data, like the flags in a bid request. Every event's envelope carries the player's analytics choice, every silver row carries it as a column, and gold tables built from gameplay filter on it. A
-player who declines sends only the events needed to run the game, and the identity map showed what that does to coverage.
+In Gem Garden, consent is stored as data, like the flags in a bid request. Every event's envelope carries the player's analytics choice, every silver row carries it as a column, and gold tables built from gameplay filter on it. If a player declines, we only receive the events needed to run the game, and we saw how this affects coverage with the identity map.
 
-A withdrawal is narrower than a deletion. It stops collection from that moment. The game server takes withdrawals and stops accepting the player's analytics events, and the
-lake's job is to prove that nothing got through. In the simulation,
-nobody told the players' clients to stop, so the check fires. The 300
-simulated withdrawals left 18,297 gameplay events that arrived afterward,
-events a real server would have refused. The check matters because it's the only thing that notices when a refusal upstream quietly stops
-working.
+A withdrawal is narrower than a deletion, because it only stops collection from that moment. The game server takes withdrawals and stops accepting the player's analytics events, and on the lake we need to prove that nothing got through. In the simulation, nobody told the players' clients to stop, so the check fires. The 300 simulated withdrawals left 18,297 gameplay events that arrived afterward, which a real server would have refused. This check is worth having even when the server is working, because it's the only way that we'd find out if the server stopped refusing these events.
 
-Children's privacy is where games have met the strictest enforcement. In
-December 2022, Epic Games agreed to a $275 million civil penalty for
-violating the Children's Online Privacy Protection Act (COPPA) in
-Fortnite, the largest ever for a COPPA violation, along with an order to
-delete data it had collected from children under 13 without their parents'
-consent.[^c10-epic] In January 2025, HoYoverse agreed to pay $20 million
-over Genshin Impact, to delete the data of players under 13, and to stop
-selling loot boxes to players under 16 without a parent's
-consent.[^c10-hoyoverse] Both cases end with an order to delete data, and
-a deletion order is only as good as a studio's ability to find every copy.
-The FTC's amended COPPA Rule, which operators had to comply with by April
-2026, also requires a written retention policy for children's data and
-forbids keeping it indefinitely.[^c10-coppa]
+The strictest privacy enforcement in games has been for children's data. In December 2022, Epic Games agreed to a $275 million civil penalty for violating the Children's Online Privacy Protection Act (COPPA) in Fortnite, the largest ever for a COPPA violation, along with an order to delete data it had collected from children under 13 without their parents' consent.[^c10-epic] In January 2025, HoYoverse agreed to pay $20 million over Genshin Impact, to delete the data of players under 13, and to stop selling loot boxes to players under 16 without a parent's consent.[^c10-hoyoverse] Both of these cases included an order to delete data, which a studio can only follow if it can find every copy. The FTC's amended COPPA Rule, which operators had to comply with by April 2026, also requires a written retention policy for children's data and forbids keeping it indefinitely.[^c10-coppa]
 
-Retention limits belong to each layer, not to the lake as a whole. Raw
-events carry the most identifiers, so bronze should have the shortest
-limit that still lets the pipeline rebuild what it needs. Aggregates with
-no identifiers, like `daily` and `levels`, can be kept far longer. Every
-limit needs a job that enforces it and a check that proves it ran, the
-same as a deletion.
+It's best to set retention limits for each layer instead of for the lake as a whole. Raw events carry the most identifiers, so bronze should have the shortest limit that still lets the pipeline rebuild what it needs. Aggregates with no identifiers, like `daily` and `levels`, can be kept far longer. As with deletion, every limit needs a job that enforces it and a check that proves that the job ran.
 
-Four of these words are easy to confuse, and each asks the pipeline for
-something different. @tbl-gov-four-removals sets them side by side.
+There are four terms here that are easy to confuse, and each one means something different for the pipeline. @tbl-gov-four-removals compares them.
 
 | | Starts with | What it removes | What can stay |
 |---|---|---|---|
@@ -288,24 +138,16 @@ something different. @tbl-gov-four-removals sets them side by side.
 
 : Four ways data leaves the lake, or leaves a person behind. {#tbl-gov-four-removals}
 
-Anonymization is the hardest to do and the easiest to claim. Data that
-can no longer be tied to a person falls outside the GDPR, but data that
-can be tied back with extra information, such as a hashed ID and the map
-that made it, is pseudonymized and still personal.[^c10-gdpr-r26] Hashing
-an install ID doesn't anonymize the rows it's on.
+Anonymization is the hardest of these to do correctly. Data that can no longer be tied to a person falls outside the GDPR, but data that can be tied back with extra information, such as a hashed ID and the map that made it, is pseudonymized and still personal.[^c10-gdpr-r26] This means that hashing an install ID doesn't anonymize the rows that it's on.
 
 ## Deletion, End to End
 
-A deletion request usually names one ID, and
-that only the identity map knows which other IDs belong to the same
-player. The game server takes the request and hands the IDs to the lake. `code/ch10/deletion.py` does the lake's part, in four steps:
+A deletion request usually names one ID, and we need the identity map to know which other IDs belong to the same player. The game server takes the request and hands the IDs to the lake. `code/ch10/deletion.py` then performs four steps on the lake:
 
 1. **Resolve.** The identity map, rebuilt from the events, turns the
    named ID into every install, account, and MMP device ID of the same
    player.
-2. **Delete.** Bronze is never edited, except here. Each bronze file is
-   rewritten without the player's rows. Lineage says everything else is
-   built from bronze, so silver and gold are rebuilt rather than edited.
+2. **Delete.** This is the only time that we edit bronze. Each bronze file is rewritten without the player's rows. We know from the lineage that everything else is built from bronze, so we rebuild silver and gold instead of editing them.
 3. **Scan.** Every table is searched for the player's IDs, including the
    ones no SQL builds.
 4. **Log.** One row per request, with counts and no player IDs, is kept
@@ -323,89 +165,31 @@ COPY (
   (FORMAT parquet, PARTITION_BY (date))
 ```
 
-To give it work, the script plays the server's part for the simulated
-players. One percent of the 30,000 people ask to delete their data, and
-another one percent withdraw consent, at a random time during their life
-in the game. Both rates are assumptions, not measurements. Each request names the ID the
-person could see, their account if they signed in, most of the time, and
-otherwise the install on the device they used. Of the 300 deletion
-requests, 39 named an account and 261 named an install.
+To test this, the script plays the server's part for the simulated players. One percent of the 30,000 people ask to delete their data, and another one percent withdraw consent, at a random time during their life in the game. Both of these rates are assumptions. Each request names the ID that the person could see, which is usually their account if they signed in, and otherwise the install on the device they used. Of the 300 deletion requests, 39 named an account and 261 named an install.
 
-The map resolved them to 372 installs, and 50 requests (17%) reached more
-than one install, through an account or a recognized device. Before the
-job ran, the lake held 86,244 bronze rows with those IDs, 106,122 silver rows, 1,937 gold rows, and 194 rows in the replay store. After the bronze
-rewrite and the rebuild, the scan found nothing in bronze, silver, or gold,
-and the 194 replay rows were still there, because no SQL builds that
-store. The job cleaned it and scanned again, and the final scan was clean
-(@fig-deletion-proof). The same run removed the 18,297 gameplay events
-that arrived after the 300 withdrawals, and on the cleaned lake all 20
-checks pass. From the first request to the final scan, the whole job took 37 seconds.
+The map resolved them to 372 installs, and 50 requests (17%) reached more than one install, through an account or a recognized device. Before the job ran, the lake held 86,244 bronze rows with those IDs, 106,122 silver rows, 1,937 gold rows, and 194 rows in the replay store. After the bronze rewrite and the rebuild, the scan found nothing in bronze, silver, or gold. The 194 replay rows were still there, because no SQL builds that store. The job cleaned the replay store and scanned again, and the final scan was clean (@fig-deletion-proof). The same run removed the 18,297 gameplay events that arrived after the 300 withdrawals, and on the cleaned lake all 20 checks pass. From the first request to the final scan, the whole job took 37 seconds.
 
 ![Deletion requests carried through Gem Garden's lake, on the 30,000-person run. A, rows carrying the requesters' IDs before the job and after the rebuild; only the replay store, which no SQL builds, still had them. B, the installs that belong to the people who asked, graded against the simulator's truth.](../assets/deletion-proof.png){#fig-deletion-proof fig-alt="Two panels stacked top to bottom. Panel A, rows carrying the requesters' IDs by layer, on a log scale: bronze 86,244 before and 0 after the rebuild; silver 106,122 before and 0 after; gold 1,937 before and 0 after; replays 194 before and 194 after the rebuild, highlighted in blue with the note no SQL builds it. Panel B, a single stacked bar of the installs that belong to the people who asked: 372 found by the identity map, in green, and 35 missed, in orange, made up of 22 reinstalls the map never tied to the player and 13 first installs, when the player named a later reinstall."}
 
-Then the simulator grades the job. The 300 people who asked own 407 installs, and the map found 372 of them. The other 35 are still in the lake. Twenty-two are reinstalls the map never tied to their player, because
-the player didn't sign in and the MMP couldn't see the device. The other 13 are first installs, left behind when a player named the install on a
-later, unlinked reinstall. Twenty requests, 6.7%, were incomplete, and their installs still have rows in every layer, from 2,634 heartbeats in bronze to 125 rows of `player_days` in gold. Nothing in the events ties
-those installs to the people who asked, so no lake could have found them.
-A deletion is only as complete as the identity map behind it, and the
-honest thing is to know the size of the gap.
+We can then use the simulator to grade the job. The 300 people who asked own 407 installs, and the map found 372 of them. The other 35 are still in the lake. Twenty-two of these are reinstalls that the map never tied to their player, because the player didn't sign in and the MMP couldn't see the device. The other 13 are first installs, left behind when a player named the install on a later, unlinked reinstall. Twenty requests, 6.7%, were incomplete, and their installs still have rows in every layer, from 2,634 heartbeats in bronze to 125 rows of `player_days` in gold. There's nothing in the events that ties these installs to the people who asked, so we wouldn't be able to find them on a real lake. This means that a deletion is only as complete as the identity map behind it, and it's useful to have an estimate of how large this gap is.
 
 ## When the Graph Outruns Consent
 
-Gem Garden's identity map is a small device graph. It joins
-installs through accounts the player signed in to and devices the player
-let the MMP recognize. Every link rests on something the player chose.
-Device graphs in ad tech have often been built from links the player
-never chose, and games have been part of that.
+Gem Garden's identity map is a small device graph. It joins installs through accounts that the player signed in to and devices that the player let the MMP recognize, so every link is based on something that the player chose. In ad tech, device graphs have often been built from links that the player never chose, and games have been part of this.
 
-In December 2017, the New York Times found that more than 250 games on
-Google Play, and some on the App Store, carried software from Alphonso, a
-TV data company, that used the phone's microphone to identify what was
-playing on the TV nearby.[^c10-nyt] The games asked for microphone
-access, but some of them were aimed at children. Alphonso also ran a
-device graph that joined a smart TV's IP address with the other devices
-active in the household while the TV was on.[^c10-alphonso] TV makers'
-own content recognition has drawn enforcement since. Vizio paid $2.2
-million in 2017 to the FTC and New Jersey to settle charges that it
-collected viewing histories from 11 million TVs without consent.[^c10-vizio]
-In December 2025, Texas sued five TV makers over the same kind of
-collection, and Samsung and LG settled in 2026 by agreeing to ask for
-consent first.[^c10-texas]
+In December 2017, the New York Times found that more than 250 games on Google Play, and some on the App Store, carried software from Alphonso, a TV data company, that used the phone's microphone to identify what was playing on the TV nearby.[^c10-nyt] The games asked for microphone access, but some of them were aimed at children. Alphonso also ran a device graph that joined a smart TV's IP address with the other devices active in the household while the TV was on.[^c10-alphonso] There has also been enforcement against TV makers for their own content recognition. Vizio paid $2.2 million in 2017 to the FTC and New Jersey to settle charges that it collected viewing histories from 11 million TVs without consent.[^c10-vizio] In December 2025, Texas sued five TV makers over the same kind of collection, and Samsung and LG settled in 2026 by agreeing to ask for consent first.[^c10-texas]
 
-On iOS, ATT made the rule explicit. Apple's notice to developers said
-that tracking by any other identifier, a name or an email address, also
-needs the player's permission, and Apple reminded developers that
-fingerprinting a device violates its license
-agreement.[^c10-att-fingerprint] In the weeks before ATT took effect, it
-rejected app updates that used a measurement SDK collecting signals like
-the software version and battery level.[^c10-adjust] Joining old advertising IDs to vendor IDs
-to keep tracking players who later declined is the same move by another
-route.
+On iOS, ATT made this rule explicit. Apple's notice to developers said that tracking by any other identifier, a name or an email address, also needs the player's permission, and Apple reminded developers that fingerprinting a device violates its license agreement.[^c10-att-fingerprint] In the weeks before ATT took effect, it rejected app updates that used a measurement SDK collecting signals like the software version and battery level.[^c10-adjust] Joining old advertising IDs to vendor IDs to keep tracking players who later declined would have the same effect as fingerprinting.
 
-For Gem Garden, the rule is that every link in the identity map needs a
-consent state that allows it. The account link is the player's own. The
-MMP link depends on the advertising ID, which depends on ATT, and the identity map flagged it as the one to check against platform policy.
-Nothing in the lake should rebuild an identifier the player turned off.
+The rule that we'll follow for Gem Garden is that every link in the identity map needs a consent state that allows it. The account link is made by the player. The MMP link depends on the advertising ID, which depends on ATT, and this is the link that we flagged in @sec-identity as needing a check against platform policy. Nothing in the lake should rebuild an identifier that the player turned off.
 
 ## Rules Aimed at Games
 
-Privacy law isn't the only governance a game's data has to support. In
-March 2025, the EU's network of consumer protection authorities published
-principles on in-game virtual currencies, including showing the price of
-items in real money.[^c10-cpc] In September 2026, the network opened
-coordinated action against the companies behind nine games, including
-Candy Crush Saga, Minecraft, Clash of Clans, and Valorant, and in November
-2026 the European Commission proposed the Digital Fairness Act, which
-would require real-money prices for items bought with paid currency and
-restrict loot boxes for minors.[^c10-dfa] The act is still a proposal.
-Rules like these are about design, but they land on data too. A game has
-to be able to show what an item cost in real money through every currency
-conversion, and to know which players are minors.
-@sec-economy-design takes up the design side.
+A game's data also needs to support other kinds of regulation. In March 2025, the EU's network of consumer protection authorities published principles on in-game virtual currencies, including showing the price of items in real money.[^c10-cpc] In September 2026, the network opened coordinated action against the companies behind nine games, including Candy Crush Saga, Minecraft, Clash of Clans, and Valorant. In November 2026, the European Commission proposed the Digital Fairness Act, which would require real-money prices for items bought with paid currency and restrict loot boxes for minors.[^c10-dfa] The act is still a proposal. While these rules are about design, they also affect data, because a game has to be able to show what an item cost in real money through every currency conversion, and to know which players are minors. We'll cover the design side in @sec-economy-design.
 
 ## Frontier Methods
 
-Pointers to the state of the art:
+If you're setting up governance for a larger team, here are some approaches to consider:
 
 - **Column-level lineage.** OpenLineage defines a facet that records
   which input columns feed each output column, and its Spark integration
@@ -427,13 +211,11 @@ Pointers to the state of the art:
 - **Dividing one source by another.** Platform sessions and telemetry
   events count different players. Say which source each number comes
   from.
-- **A table built from the client's events alone.** Players who declined
-  analytics still buy things. Build per-player tables from every source.
+- **A table built from the client's events alone.** Players who declined analytics still buy things, so build per-player tables from every source.
 - **Editing silver instead of rebuilding it.** Delete from bronze and
   rebuild everything downstream, or the next rebuild brings the deleted
   rows back.
-- **Keeping the request queue.** It names the player. Keep a log of
-  counts and times, not the IDs.
+- **Keeping the request queue.** The queue names the player, so keep a log of counts and times without the IDs.
 - **Rebuilding an identifier the player turned off.** A fingerprint or an
   old ID mapping undoes the player's choice. Every link needs consent.
 
@@ -457,17 +239,11 @@ check against a level dictionary from an older build and watch 46.0% of attempts
 
 ## Conclusion
 
-Every number in a lake should be able to say where it came from, whether it's right, and whether we're allowed to keep the data behind it.
-Lineage answers the first question, and the pipeline's own SQL describes it, apart from the stores no SQL builds, which a catalog has to list. Checks between layers, and against the game's own definition, answer the second. A check on the level dictionary would have caught my Madden mistake before the game team did. Consent, retention, and deletion answer the third. On the simulator, 300 deletion requests went through every layer and the scans proved it. The truth still found 35 installs beyond the identity map's reach.
+Governance comes down to knowing where each number came from, whether it's right, and whether we're allowed to keep the data behind it. For the first, we can get lineage from the pipeline's own SQL, apart from the stores that no SQL builds, which a catalog has to list. For the second, we use checks between layers and against the game's own definition. A check on the level dictionary would have caught my Madden mistake before the game team did. For the third, we need consent, retention, and deletion. On the simulator, we carried 300 deletion requests through every layer and used scans to prove that it worked, although the truth still found 35 installs that the identity map couldn't reach.
 
-The rules have only moved toward more protection, so a lake has to be built for them from the start, and so does the record step of the analytics loop. All three answers lean on the idea behind Gem Garden's engine,
-one copy of each definition. Lineage comes from the pipeline's own SQL,
-the level dictionary from the game's own files, and every deletion from
-one identity map.
+Privacy rules have only moved toward more protection, so it's best to build a lake for them from the start. We also relied on having one copy of each definition throughout this chapter. Lineage comes from the pipeline's own SQL, the level dictionary comes from the game's own files, and every deletion uses one identity map.
 
-So far, the pipeline has run on a laptop. Next, we look at the same
-pipeline at a studio's scale: billions of events a day, streaming next to
-batch, and the services studios use to run it.
+So far, we've run the pipeline on a laptop. In the next chapter, we'll look at the same pipeline at a studio's scale, with billions of events a day, streaming next to batch, and the services that studios use to run it.
 
 [^c10-ccpa]: Future of Privacy Forum, "California Privacy Legislation: A Timeline of Key Events," July 1, 2020. <!-- https://fpf.org/blog/california-privacy-legislation-a-timeline-of-key-events/ -->
 

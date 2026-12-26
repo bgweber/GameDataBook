@@ -30,8 +30,8 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - sc2reader, "What is in a Replay?". StarCraft II as a deterministic state machine, and input versus output events. <!-- https://sc2reader.readthedocs.io/en/latest/articles/whatsinareplay.html -->
 - Blizzard, "Replay Feature Update with Patch 2.0.10". Old replays no longer play after a patch. <!-- https://news.blizzard.com/en-us/article/10495761/update-der-replay-funktion-in-2-0-10 -->
 - "Synchronous RTS Engines and a Tale of Desyncs", Game Developer. Lockstep engines and why replays are small. <!-- https://www.gamedeveloper.com/design/opinion-synchronous-rts-engines-and-a-tale-of-desyncs -->
-- Argentum Engine: <https://github.com/rwaldron/argentum-engine>. An open-source MTG implementation with the same shape as Gem Garden: a deterministic rules library, a game server, a browser client, and a gym wrapper so Python training loops can drive the rules. <!-- TODO: confirm the canonical repository. -->
-- phase.rs: <https://github.com/lgray/phase>. An open-source MTG rules engine in Rust, compiled to native code and WebAssembly for desktop, browser, and multiplayer clients. <!-- TODO: confirm the canonical repository. -->
+- Argentum Engine: <https://github.com/wingedsheep/argentum-engine>. An open-source MTG implementation with the same shape as Gem Garden: a deterministic rules library, a game server, a browser client, and a gym wrapper so Python training loops can drive the rules.
+- phase.rs: <https://github.com/phase-rs/phase>. An open-source MTG rules engine in Rust, compiled to native code and WebAssembly for desktop, browser, and multiplayer clients.
 - Matt Keeter, "Pont: a multiplayer board game in Rust and WebAssembly". A small example of the pattern: client (WebAssembly) and server share one Rust crate of game types and move-legality rules. <!-- https://mattkeeter.com/projects/pont -->
 - Glenn Fiedler, "Deterministic Lockstep," Gaffer on Games. Lockstep networking and why it needs determinism. <!-- https://gafferongames.com/post/deterministic_lockstep/ -->
 - Seif El-Nasr, Drachen, and Canossa (eds.), *Game Analytics: Maximizing the Value of Player Data*, Springer, 2013. <!-- https://www.springer.com/in/book/9781447147688 -->
@@ -124,7 +124,7 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Anders Drachen, "Game Analytics for Game User Research," #gamesUR 2017. What analytics can and can't answer for user researchers. Free video. <!-- https://www.youtube.com/watch?v=o1z9wbKOXMs -->
 - Matthew White (Deep Silver Volition), "Methods in Telemetry and Research at Volition," #gamesUR 2016. The telemetry hooks Volition uses and how they inform lab research. Free video. <!-- https://www.youtube.com/watch?v=U0NKpYabm6I -->
 - Matthew White (Deep Silver Volition), "Playtesting and Data Analysis in Saints Row," #gamesUR 2015. Playtests confounded by outside variables, and analyzing them properly. Free video. <!-- https://www.youtube.com/watch?v=KNhpD7mHSzI -->
-- "Your Survey Sucks: Exposing Truths to Mobile Games Dev Teams Through Better Quant," #gamesUR 2018. Designing quantitative surveys that teams act on. Free video. <!-- TODO: speaker's full name. --> <!-- https://www.youtube.com/watch?v=KiQlUSFngnQ -->
+- Sarah Romoslawski (Glu Mobile), "Your Survey Sucks: Exposing Truths to Mobile Games Dev Teams Through Better Quant," #gamesUR 2018. Designing quantitative surveys that teams act on. Free video. <!-- https://www.youtube.com/watch?v=KiQlUSFngnQ -->
 - Jordan Lynn (Volition), "Playtesting and Metrics: Getting the Most Out of Your Usability Testing," GDC. Integrating metrics into lab tests on Red Faction: Armageddon and Saints Row: The Third. <!-- https://www.gdcvault.com/play/1015996 -->
 - Mike Ambinder (Valve), "Biofeedback in Gameplay: How Valve Measures Physiology to Enhance Gaming Experience," GDC 2011 (slides). Skin conductance and eye tracking in Left 4 Dead 2 and Portal 2 playtests. <!-- https://cdn.cloudflare.steamstatic.com/apps/valve/2011/ValveBiofeedback-Ambinder.pdf -->
 - John Hopson (Bungie), "User Research on Destiny," GDC. Eye tracking, dial testing, in-engine 3D visualizations, and Hadoop analysis, and the data behind Destiny's "omnivore" player. <!-- https://www.gdcvault.com/play/1022354/User-Research-on -->
@@ -150,9 +150,9 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - GamesIndustry.biz, Luke Dicken on generative AI in games. <!-- https://www.gamesindustry.biz/my-worry-is-that-generative-ai-is-poisoning-the-well-take-twos-former-head-of-ai-shares-his-concerns-on-the-current-hype-cycle -->
 - King: Sahar Asadi and Anna Hernandelius, "Leveling Up," GDC 2024. <!-- https://schedule.gdconf.com/session/leveling-up-how-ais-transformative-role-in-level-automation-production-adds-business-value-in-candy-crush-saga/900208 -->
 - Mobilegamer.biz, "How King balances human and AI-powered design in Candy Crush Saga". <!-- https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/ -->
-- European Gaming, modl.ai's Puzzle Maker, a commercial tool that generates match-3 levels and tests each with bots. <!-- https://europeangaming.eu/portal/?p=93978 ; TODO: find modl.ai's own page for Puzzle Maker. -->
-- Digital Trends, "AI is making your Candy Crush Saga sessions less frustrating". <!-- https://digitaltrends.com/?p=3565450 ; TODO: replace with the article's canonical URL. -->
-- Gillian Smith, Mike Treanor, Jim Whitehead, and Michael Mateas, "Rhythm-Based Level Generation for 2D Platformers," FDG 2009. <!-- TODO: link; cited by Polymorph (AIIDE 2010) -->
+- modl.ai, "modl.ai Unveils Puzzle Maker," press release, June 9, 2021. A commercial tool that generates match-3 levels and tests each with bots. <!-- https://www.gamespress.com/modlai-unveils-Puzzle-Maker---an-AI-based-development-tool-uniquely-de -->
+- Giovanni Colantonio, "AI Is Making Your Candy Crush Saga Sessions Less Frustrating," Digital Trends, March 31, 2024. <!-- https://digitaltrends.com/gaming/candy-crush-saga-ai-interview-gdc-2024 -->
+- Gillian Smith, Mike Treanor, Jim Whitehead, and Michael Mateas, "Rhythm-Based Level Generation for 2D Platformers," FDG 2009. <!-- https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf -->
 - Schreiber and Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
 - Adams and Dormans, *Game Mechanics: Advanced Game Design*, 2012. <!-- https://www.oreilly.com/library/view/game-mechanics-advanced/9780132946728/ -->
 - Will Luton, *Free-to-Play: Making Money From Games You Give Away*, New Riders, 2013. <!-- https://www.oreilly.com/library/view/free-to-play-making-money/9780133411263/ -->
@@ -170,8 +170,8 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - Pavel Schevaev (BIT.GAMES), "Divide and Conquer: Deterministic and Scripted Match-3 Engine," 80.lv, 2022. <!-- https://80.lv/articles/divide-and-conquer-deterministic-and-scripted-match3-engine/ -->
 - Rovio, "Machine learning meets puzzle game design". <!-- https://www.rovio.com/articles/machine-learning-meets-puzzle-game-design/ -->
 - Computer Weekly, "How TensorFlow makes Candy Crush virtual players". <!-- https://www.computerweekly.com/news/252456896/How-TensorFlow-makes-Candy-Crush-virtual-players -->
-- Peng, Wang, and Wu, "ProxyWar: Dynamic Assessment of LLM Code Generation in Game Arenas," 2026. <!-- https://arxiv.org/abs/2602.04296 ; TODO: confirm authors and title -->
-- "AutoHarness: Improving LLM Agents by Automatically Synthesizing a Code Harness," 2026. <!-- https://arxiv.org/abs/2603.03329 ; TODO: confirm authors and title -->
+- Wenjun Peng, Xinyu Wang, and Qi Wu, "ProxyWar: Dynamic Assessment of LLM Code Generation in Game Arenas," ICSE 2026. <!-- https://arxiv.org/abs/2602.04296 -->
+- Xinghua Lou, Miguel Lázaro-Gredilla, Antoine Dedieu, Carter Wendelken, Wolfgang Lehrach, and Kevin P. Murphy (Google DeepMind), "AutoHarness: Improving LLM Agents by Automatically Synthesizing a Code Harness," 2026. <!-- https://arxiv.org/abs/2603.03329 -->
 - Ben Weber, "What follows AlphaStar for Academic AI Researchers?" Medium, 2019. <!-- https://medium.com/p/befe0fc66d39 -->
 - Ben Weber, "A History of RTS AI Research," Medium. <!-- https://medium.com/p/72339bcaa3ee -->
 - Riot Games, "Deep Reinforcement Learning at Riot Games," Ray Summit. <!-- https://www.anyscale.com/events/deep-reinforcement-learning-at-riot-games -->
