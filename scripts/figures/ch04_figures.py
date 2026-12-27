@@ -185,9 +185,9 @@ def two_speeds(g):
         gap = (d.played - d.table) * 100
         ax.plot(range(len(d)), gap, color=color, ls=ls, lw=2 if name == "full" else 1.5,
                 marker="o", ms=5, mec="white", mew=0.8)
-    ax.text(2.5, 2.12, "Skills every 0.2", fontsize=8.8, color=INK2, ha="center")
+    ax.text(2.45, 2.55, "Skills every 0.2", fontsize=8.8, color=INK2, ha="left")
     ax.text(1.5, 0.62, "Skills every 0.1 up to 0.6", fontsize=8.8, color=INK, ha="center")
-    ax.set_ylim(-0.3, 2.4)
+    ax.set_ylim(-0.3, 3.2)
     ax.axhline(0, color=INK2, lw=0.8)
     ax.set_xticks(range(len(labels)), labels)
     ax.set_xlabel("Player's skill when the attempt was played")
@@ -223,7 +223,7 @@ def win_heatmap():
     ax.set_xlim(0.5, 50.5); ax.set_ylim(0, 1)
     ax.set_xticks([1, 10, 20, 30, 40, 50])
     ax.set_xlabel("Level"); ax.set_ylabel("Bot's skill")
-    fig.subplots_adjust(left=0.09, right=0.80, top=0.96, bottom=0.16)
+    fig.subplots_adjust(left=0.09, right=0.77, top=0.96, bottom=0.16)
     cax = fig.add_axes([0.905, 0.16, 0.018, 0.80])
     cb = fig.colorbar(m, cax=cax)
     cb.set_label("Win rate (%)", color=INK); cb.outline.set_visible(False)
@@ -262,7 +262,7 @@ def population():
     c.set_xlim(0, 50); c.grid(axis="y", visible=False)
     c.set_xlabel("Haven't quit by day 7 (%)"); c.set_title("C  By source (network)", loc="left", fontsize=9.5, color=INK)
     c.tick_params(axis="y", labelsize=8.3)
-    fig.subplots_adjust(left=0.08, right=0.97, top=0.88, bottom=0.18, wspace=0.42)
+    fig.subplots_adjust(left=0.105, right=0.98, top=0.88, bottom=0.18, wspace=0.42)
     save(fig, "sim-population")
 
 

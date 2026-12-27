@@ -10,6 +10,8 @@ Reports three things:
   exempt, so some hits are expected.
 - leaked notes: any "<!--" in the page text, which means a hidden note
   contained a nested "<!--" and its rest printed. Must be 0.
+- figures off the page: an image or text past the bottom of the page, or a
+  figure that the text refers to with no caption in the PDF. Must be 0.
 - chapter pages: the first page of each chapter, for reporting page ranges.
 Needs PyMuPDF (pip install pymupdf).
 """
@@ -57,6 +59,15 @@ def main():
     print(f"runts: {len(rs)}")
     leaks = [p.number + 1 for p in doc if "<!--" in p.get_text()]
     print(f"leaked notes: {len(leaks)}" + (f" on pages {leaks}" if leaks else ""))
+    off = sorted({p.number + 1 for p in doc for im in p.get_image_info()
+                  if im["bbox"][3] > p.rect.height - 36}
+                 | {p.number + 1 for p in doc for b in p.get_text("blocks")
+                    if b[4].strip() and b[3] > 710})
+    text = "\n".join(p.get_text() for p in doc)
+    lost = sorted(set(re.findall(r"(?:Figure|Table)\s\d+\.\d+(?!\d)", text.replace("\n", " ")))
+                  - set(re.findall(r"((?:Figure|Table) \d+\.\d+):", text)))
+    print(f"figures off the page: {len(off)}" + (f" on pages {off}" if off else "")
+          + (f"; missing captions: {lost}" if lost else ""))
     starts = {}
     for p in doc:
         m = re.match(r"\s*Chapter (\d+)\.", p.get_text())

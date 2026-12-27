@@ -51,6 +51,8 @@
 \raggedbottom
 \usepackage{needspace}% keep headings with what follows (see \AtBeginDocument)
 \usepackage{etoolbox}
+\newdimen\bookroom
+\newcount\bookpage
 % Keep cross-reference words whole (e.g. "Chapter 2" not "Chap-ter 2").
 \hyphenation{Chapter Chapters Appendix Figure Table}
 % Let a tall figure take up to 85% of a page, so figures stay near the
@@ -128,6 +130,15 @@
   % orphans), and no heading left at the bottom of a page: a section or
   % subsection starts on the next page unless about five lines fit after it.
   \widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+  % longtable forgets the space that a figure at the top of its page takes,
+  % so whatever follows the table could run off the page. Put the space back
+  % when the table ends on the page where it started.
+  \patchcmd{\LT@start}{\global\@colroom\@colht}%
+    {\global\bookroom\@colroom\global\bookpage\c@page\global\@colroom\@colht}%
+    {}{\PackageWarning{book}{longtable start not patched}}%
+  \patchcmd{\endlongtable}{\global\@mparbottom\z@}%
+    {\ifnum\c@page=\bookpage\global\@colroom\bookroom\fi\global\@mparbottom\z@}%
+    {}{\PackageWarning{book}{longtable end not patched}}%
   \pretocmd{\section}{\Needspace{6\baselineskip}}{}{}%
   \pretocmd{\subsection}{\Needspace{5\baselineskip}}{}{}%
   % Long code lines wrap instead of running into the margin (KDP rejects

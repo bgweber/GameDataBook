@@ -45,7 +45,7 @@ def save(fig, name):
 def rollout_bias():
     d = RES["rollout"]["daily"]
     fig, ax = plt.subplots(figsize=(6.6, 2.9))
-    fig.subplots_adjust(left=0.1, right=0.97, top=0.93, bottom=0.18)
+    fig.subplots_adjust(left=0.115, right=0.97, top=0.93, bottom=0.18)
     x = d["day"]
     ax.axvline(-0.5, color=INK2, lw=0.9, ls=(0, (2, 2)))
     ax.text(-0.9, 0.4, "New build\nin the store", fontsize=8.4, color=INK2, ha="right", va="bottom")

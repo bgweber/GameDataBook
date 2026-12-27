@@ -93,8 +93,8 @@ def retrieval_ranking():
     S = R["settings"]
     w, h = 6.6, 1.65
     fig, ax = canvas(w, h)
-    bw, gap, y, bh = 1.45, 0.27, 0.12, 1.4
-    xs = [0.03 + i * (bw + gap) for i in range(4)]
+    bw, gap, y, bh = 1.42, 0.27, 0.12, 1.4
+    xs = [0.05 + i * (bw + gap) for i in range(4)]
     box(ax, xs[0], y, bw, bh, "Catalog", f"{R['items']:,} decorations\nby {R['creators']} creators,\nnew ones daily", INK2)
     box(ax, xs[1], y, bw, bh, "Retrieval", f"Two-tower cosine\nfor every decoration\non sale; keep the\ntop {S['candidates']}", BLUE)
     box(ax, xs[2], y, bw, bh, "Ranking", "Boosted trees on\nthe cosine and eight\nmore features;\nreorder the list", ORANGE)

@@ -11,6 +11,21 @@ features and code are all welcome.
 3. For text changes, render the chapter you changed with `quarto preview`
    and check that it builds.
 
+## Building the book
+
+The book is written in [Quarto](https://quarto.org) and builds three
+editions from the same source:
+
+- the free web edition (`quarto render --to html`), published to GitHub Pages
+  on every push to `main`
+- a 7" x 10" print PDF (`quarto render --to pdf`)
+- a free EPUB (`quarto render --to epub`)
+
+The PDF needs XeLaTeX and two system fonts, TeX Gyre Heros and DejaVu Sans
+Mono. The body font, Crimson Text, ships in `fonts/`. GitHub Actions builds
+the PDF and EPUB on version tags and manual runs, and each release has the
+EPUB.
+
 ## Broken links
 
 The online edition is the main version of this book, and links to talks,

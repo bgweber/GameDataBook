@@ -5,6 +5,9 @@ project:
   # writes from book.site-url.
   resources:
     - robots.txt
+    # The preview image for shared links (open-graph and twitter-card below).
+    # Listed here so it's copied to the site even though no page shows it.
+    - images/cover-front.jpg
 
   # Turns the EPUB into a native ebook: part pages, contents, copyright page.
   post-render:
@@ -31,6 +34,9 @@ book:
     game, simulate the devices that play it, and use the telemetry to cover
     analytics pipelines, metrics, difficulty tuning, playtesting bots, level
     generation, economy design, experiments, LTV, live ops and red alerts.
+  image: images/cover-front.jpg
+  open-graph: true
+  twitter-card: true
   chapters:
     - index.qmd
     - preface.qmd
