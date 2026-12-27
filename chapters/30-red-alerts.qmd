@@ -91,6 +91,10 @@ The best detector that we built for Gem Garden adds three things:
 
 @tbl-redalerts-detectors scores all four detectors against the incident log. It shows how long each one took to page, and how many false alarms it raised.
 
+The last detector caught all four. The Android funnel caught the crash in 48 hours, since a day's installs need a day to play before we can use the funnel. The bands caught the outage, the coins check caught the sale within its first hour, and the receipts check caught the tracking bug in 24 hours. It paged once when nothing was wrong, on a dip in the iOS funnel.
+
+The checks that know the game are the most useful part of this detector, and they're also the easiest to build. A coin pack that grants ten times its coins is wrong on the first purchase, before revenue has had time to move. Gem Garden's sale granted 28.4 million coins instead of 3.2 million. The revenue it cost over the next two weeks, $505 or 3.4%, was too small and too spread out for any band to notice, though the coins stay in players' wallets long after.
+
 ```{=latex}
 \Needspace{18\baselineskip}
 ```
@@ -103,10 +107,6 @@ The best detector that we built for Gem Garden adds three things:
 | Calendar bands, drilldowns, and checks | 48 hours | 2 hours | 1 hour | 24 hours | 1 |
 
 : Hours from each incident's start to the first page, and pages that matched no incident, for four detectors over the quarter from day 28. Simulated data, 150,000 installs. {#tbl-redalerts-detectors}
-
-The last detector caught all four. The Android funnel caught the crash in 48 hours, since a day's installs need a day to play before we can use the funnel. The bands caught the outage, the coins check caught the sale within its first hour, and the receipts check caught the tracking bug in 24 hours. It paged once when nothing was wrong, on a dip in the iOS funnel.
-
-The checks that know the game are the most useful part of this detector, and they're also the easiest to build. A coin pack that grants ten times its coins is wrong on the first purchase, before revenue has had time to move. Gem Garden's sale granted 28.4 million coins instead of 3.2 million. The revenue it cost over the next two weeks, $505 or 3.4%, was too small and too spread out for any band to notice, though the coins stay in players' wallets long after.
 
 Two of these checks fit in a few lines of `detect()`, in `code/ch30/redalerts.py`. `ratio` has the coins granted per dollar for each hour of sale purchases, and `lake` and `rec` have each platform's daily revenue from the lake and from the store's receipts:
 

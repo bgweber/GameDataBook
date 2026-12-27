@@ -107,15 +107,14 @@
 
 % ---------------------------------------------------------------------
 % Running heads (KOMA-Script): chapter title on left pages, section title
-% on right pages, page number on the outside edge. Chapter openers show
-% only a centered page number in the footer.
+% on right pages, page number on the outside edge. The first page of a
+% chapter or part shows only the page number, in the same corner.
 % ---------------------------------------------------------------------
 \usepackage{scrlayer-scrpage}
 \clearpairofpagestyles
 \automark[section]{chapter}
-\ohead{\pagemark}
+\ohead[\pagemark]{\pagemark}
 \ihead{\headmark}
-\cfoot[\pagemark]{}
 \renewcommand*{\chaptermarkformat}{\chapapp~\thechapter.\enskip}
 \renewcommand*{\sectionmarkformat}{}
 \setkomafont{pageheadfoot}{\normalfont\small\itshape}
@@ -153,6 +152,12 @@
   % orphans), and no heading left at the bottom of a page: a section or
   % subsection starts on the next page unless about five lines fit after it.
   \widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+  % When a footnote moves whole to the next page, TeX can leave an empty box
+  % for it here, and the footnote rule prints with nothing under it. Skip both.
+  \let\Book@makecol\@makecol
+  \def\@makecol{\ifvoid\footins\else\ifdim\ht\footins<4pt
+    \typeout{Book: empty footnote box on page \thepage, height \the\ht\footins}%
+    \setbox\footins\box\voidb@x\fi\fi\Book@makecol}%
   % Keep what follows a table on its page (see \Book@fixlongtable above).
   \Book@fixlongtable
   \pretocmd{\section}{\Needspace{6\baselineskip}}{}{}%

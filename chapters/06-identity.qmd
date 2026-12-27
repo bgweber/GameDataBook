@@ -28,6 +28,20 @@ We'll use three levels in this chapter. The *install* level counts each install 
 
 There are several kinds of ID that a game can use to identify a player. Each one is set by a different party, and each one survives different events, as summarized in @tbl-id-layers.
 
+The *account ID* is the only one that follows a person, and only once they sign in. Gem Garden keys accounts by the identity provider's stable subject ID and never by an email address, which can change and is personal data that the analytics don't need.
+
+The *install ID* is a random ID that the game generates on first launch and stores with the app. This is the key that Gem Garden's events carry. It's also what Google recommends for Android, where a privately stored random ID covers the vast majority of non-advertising uses.[^c06-android-ids] A reinstall or a new device makes a new one, because the ID is meant to identify an install and not a person.
+
+The *vendor ID* is the operating system's version of the same idea, and is shared by one company's apps on one device. Apple's IDFV is the same for all apps from a vendor on a device, and changes when the user deletes all of that vendor's apps and reinstalls one.[^c06-idfv] Android's app set ID works the same way for a developer account's apps, and resets when the last of them is uninstalled.[^c06-appsetid] If a studio has one game, then a vendor ID is similar to an install ID. If it has many games, then the vendor ID links all of them on one device.
+
+The *advertising ID* identifies a device across companies' apps. This is what attribution needs, and it's also what privacy rules restrict, which we'll cover in the next section.
+
+The *web storage ID* is the install ID of a browser game, kept in local
+storage. Clearing site data, using a private window, or switching browsers
+makes a new one.
+
+The *platform account* is the store's or console's view of the person, such as Game Center, Google Play Games, Steam, or PlayStation Network. The platform owns it, and decides whether a game can see it and in what form. I'll give an example of this from Sony Online Entertainment later in the chapter.
+
 ```{=latex}
 \Needspace{18\baselineskip}
 ```
@@ -42,20 +56,6 @@ There are several kinds of ID that a game can use to identify a player. Each one
 | Platform account | A person on a store or console | The platform | Same | Same, if the platform shares it |
 
 : The identifiers a game can use, and what each survives. {#tbl-id-layers tbl-colwidths="[21,20,14,23,22]"}
-
-The *account ID* is the only one that follows a person, and only once they sign in. Gem Garden keys accounts by the identity provider's stable subject ID and never by an email address, which can change and is personal data that the analytics don't need.
-
-The *install ID* is a random ID that the game generates on first launch and stores with the app. This is the key that Gem Garden's events carry. It's also what Google recommends for Android, where a privately stored random ID covers the vast majority of non-advertising uses.[^c06-android-ids] A reinstall or a new device makes a new one, because the ID is meant to identify an install and not a person.
-
-The *vendor ID* is the operating system's version of the same idea, and is shared by one company's apps on one device. Apple's IDFV is the same for all apps from a vendor on a device, and changes when the user deletes all of that vendor's apps and reinstalls one.[^c06-idfv] Android's app set ID works the same way for a developer account's apps, and resets when the last of them is uninstalled.[^c06-appsetid] If a studio has one game, then a vendor ID is similar to an install ID. If it has many games, then the vendor ID links all of them on one device.
-
-The *advertising ID* identifies a device across companies' apps. This is what attribution needs, and it's also what privacy rules restrict, which we'll cover in the next section.
-
-The *web storage ID* is the install ID of a browser game, kept in local
-storage. Clearing site data, using a private window, or switching browsers
-makes a new one.
-
-The *platform account* is the store's or console's view of the person, such as Game Center, Google Play Games, Steam, or PlayStation Network. The platform owns it, and decides whether a game can see it and in what form. I'll give an example of this from Sony Online Entertainment later in the chapter.
 
 ## What Privacy Rules and Browsers Change
 
@@ -184,6 +184,8 @@ Split identities bias metrics in predictable directions. A reinstall ends one in
 
 ![Day-N retention counted by install ID, by resolved player, and by true person. Counting installs makes retention fall off faster, because a reinstall ends one install's history and starts a new one; the identity map recovers most of the gap.](../assets/identity-retention.png){#fig-identity-retention fig-pos="tbp" fig-alt="Line chart of the share of new players active on each day from 1 to 30 after they were first seen, with three lines. The true-person line is highest at the end, the resolved-player line is close to it, and the install-ID line falls fastest. Day-30 values are labeled at the right end of each line."}
 
+@tbl-id-levels provides more detail. Counted by install, D30 retention is 2.8%, against 6.0% for the people behind those installs, and the identity map brings it back to 5.1%. D1 is slightly higher by install, because a reinstall usually means a returning player, who is more likely than a new one to play again the next day. Daily active players only change by 3%, because a person rarely uses two installs on the same day. Split identities have a large effect when we count players over time, and a small effect on a single day's traffic. Revenue per player is understated by 23% at the install level, because the same revenue is divided among more players. This is the value that lifetime value models predict (@sec-predicting-ltv), and that user acquisition compares with the cost of an install (@sec-user-acquisition-and-attribution).
+
 ```{=latex}
 \Needspace{20\baselineskip}
 ```
@@ -195,8 +197,6 @@ Split identities bias metrics in predictable directions. A reinstall ends one in
 | True person | 26,965 | 36.1% | 19.2% | 6.0% | 1,915 | $0.39 |
 
 : Player metrics at three levels, from players who allowed analytics. New players are those first seen with at least 30 days of data after them, and daily active players are averaged from day 30. {#tbl-id-levels tbl-colwidths="[22,13,9,9,9,15,23]"}
-
-@tbl-id-levels provides more detail. Counted by install, D30 retention is 2.8%, against 6.0% for the people behind those installs, and the identity map brings it back to 5.1%. D1 is slightly higher by install, because a reinstall usually means a returning player, who is more likely than a new one to play again the next day. Daily active players only change by 3%, because a person rarely uses two installs on the same day. Split identities have a large effect when we count players over time, and a small effect on a single day's traffic. Revenue per player is understated by 23% at the install level, because the same revenue is divided among more players. This is the value that lifetime value models predict (@sec-predicting-ltv), and that user acquisition compares with the cost of an install (@sec-user-acquisition-and-attribution).
 
 ## Signed In, Signed Out, and Consent
 

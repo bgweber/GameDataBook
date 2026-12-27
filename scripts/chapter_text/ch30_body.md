@@ -82,6 +82,10 @@ The best detector that we built for Gem Garden adds three things:
 
 @tbl-redalerts-detectors scores all four detectors against the incident log. It shows how long each one took to page, and how many false alarms it raised.
 
+⟪best_sentence⟫
+
+The checks that know the game are the most useful part of this detector, and they're also the easiest to build. A coin pack that grants ten times its coins is wrong on the first purchase, before revenue has had time to move. ⟪misconfig_sentence⟫
+
 ```{=latex}
 \Needspace{18\baselineskip}
 ```
@@ -91,10 +95,6 @@ The best detector that we built for Gem Garden adds three things:
 ⟪detector_rows⟫
 
 : Hours from each incident's start to the first page, and pages that matched no incident, for four detectors over the quarter from day ⟪score_from⟫. Simulated data, ⟪installs⟫ installs. {#tbl-redalerts-detectors}
-
-⟪best_sentence⟫
-
-The checks that know the game are the most useful part of this detector, and they're also the easiest to build. A coin pack that grants ten times its coins is wrong on the first purchase, before revenue has had time to move. ⟪misconfig_sentence⟫
 
 Two of these checks fit in a few lines of `detect()`, in `code/ch30/redalerts.py`. `ratio` has the coins granted per dollar for each hour of sale purchases, and `lake` and `rec` have each platform's daily revenue from the lake and from the store's receipts:
 

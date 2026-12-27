@@ -25,12 +25,6 @@ All ⟪passed⟫ levels passed every check. The tables below list them.
 ⟪hard_rows⟫
 
 
-Most levels needed several rounds. The model's first drafts were far too easy, and the bot won most of them in 15 moves or fewer. When a level failed a check, we sent it back to the model with the numbers, and it revised the level with thicker moss, more obstacles, a fifth gem color, or a few more vines.
-
-We also ran into a problem with short levels. When a level takes only 15 moves, one more move can raise the win rate by 9 points, and the target falls between two limits. To fix this, we made those levels longer, so that each move makes less of a difference. In all, the ⟪passed⟫ levels took ⟪revisions⟫ revisions, and every version and the reason for each change are in the repository.
-
-The last column in the tables shows that these levels are hard for a casual player, because we tuned them for one player. ⟪typical_sentence⟫ A studio would tune its levels for its own population instead, using the calibrated players from @sec-calibrating-the-simulator and the approach from @sec-tuning-difficulty. I only tuned for one person here because the levels are a showcase.
-
 You can play all of these levels in the game, after the islands. The figure below shows six of them, and I kept all ⟪passed⟫.
 
 ```{=latex}
@@ -44,6 +38,12 @@ You can play all of these levels in the game, after the islands. The figure belo
 ```{=latex}
 \end{minipage}\par\medskip
 ```
+
+Most levels needed several rounds. The model's first drafts were far too easy, and the bot won most of them in 15 moves or fewer. When a level failed a check, we sent it back to the model with the numbers, and it revised the level with thicker moss, more obstacles, a fifth gem color, or a few more vines.
+
+We also ran into a problem with short levels. When a level takes only 15 moves, one more move can raise the win rate by 9 points, and the target falls between two limits. To fix this, we made those levels longer, so that each move makes less of a difference. In all, the ⟪passed⟫ levels took ⟪revisions⟫ revisions, and every version and the reason for each change are in the repository.
+
+The last column in the tables shows that these levels are hard for a casual player, because we tuned them for one player. ⟪typical_sentence⟫ A studio would tune its levels for its own population instead, using the calibrated players from @sec-calibrating-the-simulator and the approach from @sec-tuning-difficulty. I only tuned for one person here because the levels are a showcase.
 
 ## What the Loop Can and Can't Do
 

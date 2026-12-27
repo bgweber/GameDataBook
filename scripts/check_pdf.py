@@ -12,6 +12,7 @@ It fails, with the page numbers, if:
 - text, a figure, or a rule is outside the margins that KDP needs
 - a figure would print below 300 dots per inch
 - the text refers to a figure or table whose caption isn't in the PDF
+- a footnote rule has no footnote under it
 - a hidden note from the source was printed
 
 scripts/checks/pdf_checks.py reports style problems, such as a last line with
@@ -61,6 +62,11 @@ def problems(path):
             dpi = im["width"] / ((im["bbox"][2] - im["bbox"][0]) / 72)
             if dpi < MIN_DPI:
                 out.append(f"page {n}: a figure prints at {dpi:.0f} dots per inch, below 300 (raise dpi in its scripts/figures/ script)")
+        words = page.get_text("words")
+        for d in page.get_drawings():
+            x = d["rect"]                                                   # the rule is 0.4 of the text's width
+            if x.height < 1 and abs(x.width - 154.8) < 6 and x.y0 > 200 and not any(w[1] > x.y0 - 2 for w in words):
+                out.append(f"page {n}: a footnote rule has no footnote under it")
         if "<!--" in page.get_text():
             out.append(f"page {n} has a hidden note from the source")
         fonts |= {(f[3], f[1]) for f in page.get_fonts()}
