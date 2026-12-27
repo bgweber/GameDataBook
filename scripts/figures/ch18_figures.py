@@ -51,7 +51,7 @@ def save(fig, name):
 
 
 def gap():
-    fig, ax = plt.subplots(figsize=(6.6, 2.9))
+    fig, ax = plt.subplots(figsize=(6.6, 2.5))
     fig.subplots_adjust(left=0.1, right=0.97, top=0.93, bottom=0.18)
     x = T.level
     ax.fill_between(x, 100 * T.true_win_typical, 100 * T.raw_win_rate, color=ORANGE, alpha=0.12, lw=0)
@@ -74,7 +74,7 @@ def hard_bad():
     g = T.groupby(q, observed=True)
     quit_rate = g.quit_rate.mean() * 100
     rev = g.revenue_per_player.mean() * 100            # cents per player who reaches the level
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6))
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.35))
     fig.subplots_adjust(left=0.08, right=0.98, top=0.86, bottom=0.2, wspace=0.35)
     for ax, v, title, fmt in ((axes[0], quit_rate, "Players who quit there (%)", "{:.1f}%"),
                               (axes[1], rev, "Revenue there, cents a player", "{:.1f}¢")):
@@ -92,7 +92,7 @@ def hard_bad():
 def evaluation():
     import numpy as np
     E = pd.read_csv(ROOT / "out" / "ch18" / "evaluation_levels.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.0), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6), sharey=True)
     fig.subplots_adjust(left=0.1, right=0.98, top=0.88, bottom=0.17, wspace=0.08)
     isl = E.kind == "island"
     for ax, col, title in ((axes[0], "eval_3", "Blockers, colors, cells, and swaps"),
@@ -119,7 +119,7 @@ def evaluation_hand():
     import json
     E = pd.read_csv(ROOT / "out" / "ch18" / "evaluation_levels.csv")
     r = json.loads((ROOT / "out" / "ch18" / "hand_eval.json").read_text())
-    fig, ax = plt.subplots(figsize=(6.6, 3.1))
+    fig, ax = plt.subplots(figsize=(6.6, 2.6))
     fig.subplots_adjust(left=0.1, right=0.97, top=0.95, bottom=0.17)
     isl = E.kind == "island"
     ax.scatter(E.hand_score[~isl], E.mean_moves[~isl], s=10, color=BLUE, alpha=0.55, lw=0,
@@ -142,7 +142,7 @@ def spread():
     import numpy as np
     r = json.loads((ROOT / "out" / "ch18" / "evaluation.json").read_text())
     lo, hi = str(r["spread_levels"]["lo"]), str(r["spread_levels"]["hi"])
-    fig, ax = plt.subplots(figsize=(6.6, 2.8))
+    fig, ax = plt.subplots(figsize=(6.6, 2.45))
     fig.subplots_adjust(left=0.1, right=0.97, top=0.93, bottom=0.18)
     n = r["plays"]
     names = {"base": "Level {b}", "variant": "Variant of level {b}", "island": "Island on level {b}"}

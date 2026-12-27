@@ -39,8 +39,12 @@ For Gem Garden, we'll use a double-coins weekend. From day 40, every Saturday an
 
 @tbl-liveops-sales compares what the dashboard shows with the truth. ⟪sales_sentence⟫
 
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
 | Sale | Sale days against other days | True change in revenue | On sale days | On other days |
-|---|---:|---:|---:|---:|
+|--------------------------|---------------:|-----------------:|------------:|------------:|
 ⟪sales_rows⟫
 
 : What a dashboard says about each sale, and what it really added over days 40 to 120. The last two columns split the true change between sale days and the other days. {#tbl-liveops-sales}

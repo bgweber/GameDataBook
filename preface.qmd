@@ -286,11 +286,11 @@ at Electronic Arts. The work we did on Madden NFL 11 was my first look at
 what player data could tell a game team, and the start of my work in game
 analytics.
 
-Thank you to Julian Togelius and Georgios Yannakakis, who did more than
-anyone to grow the academic community around games and AI, and to open it
-up to collaborations with industry. Thank you to Alex Champandard, whose
-Paris Game AI conference brought researchers and developers into the same
-room, and helped bridge a divide that is still too wide.
+Thank you to Julian Togelius and Georgios Yannakakis, who also helped grow
+the community between industry and academia in games. Thank you to Alex
+Champandard, whose Paris Game AI conference brought researchers and
+developers into the same room, and helped bridge a divide that is still too
+wide.
 
 ### Professional
 

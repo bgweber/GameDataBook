@@ -1,170 +1,197 @@
-# Using the Book and the Repository in a Course
+# Teaching a Course with This Book
 
-Updated December 26, 2026, for the book's 31 chapters and epilogue.
-The book is written for a game analytics course to lean on heavily, for its
-topics and for hands-on assignments. It isn't a textbook: it keeps its practitioner's voice and its stories from
-real studios, and it has no end-of-chapter questions or problem sets.
-Alongside the chapters, it gives a course a framework: a real game, a
-population of simulated players whose hidden traits are known, and a
-pipeline that turns their play into data, all running on a laptop. An
-instructor can generate as much data as a class needs, change how the game
-and its players behave, and build assignments on top, with real data to
-analyze and models to fit. This page describes what is there to work with.
+This is a guide to teaching a ten-week, upper-division course in game data
+science with *Making Games with Data* and this repository. It has a weekly
+schedule, six assignments, a team project, and the setup an instructor
+needs. Use it as is, or take the parts that fit a course you already teach.
 
-## What the repository provides
+Most courses work with public datasets, where nobody knows the right
+answers. Here, students work on a game that they can play and change, with
+simulated players whose skill, patience, and reasons for quitting are all
+recorded. You can give each team its own data, hide a problem in it, and
+grade what they find against what actually happened.
 
-- **A game.** Gem Garden, an open-source match-3 game with 69 levels: 50
-  main levels, 4 for playtesting, and 15 built in the epilogue. It runs in
-  the browser at <https://bgweber.github.io/GameDataBook/play/> or locally
-  with `docker compose up --build`. Students can play it, download replays
-  of their games, and playtest each other.
-- **An engine that runs anywhere.** The same Rust engine runs in the
-  browser and in Python (`import match3`), deterministically, so a replay
-  played back in Python ends in exactly the same state as in the browser,
-  and a bot can play thousands of games a minute.
-- **Simulated players with known truth.** The simulator creates players
-  with hidden traits (skill, learning, patience, boredom tolerance,
-  willingness to spend, and how often and how long they play), has them
-  play, and writes the events a real game would send. It also writes the
-  truth: each player's traits, when and why they quit, and what they spent
-  (`lake/truth/`). Every model a student fits can be graded against what
-  actually happened, which no real studio can do.
-- **Realistic event data.** Event contracts (`events/contracts/`) and a
-  validator; an event lake in Parquet (`lake/bronze/<event>/date=...`)
-  that DuckDB, pandas, or Spark can read; installs, sessions, level starts
-  and ends, purchases, attribution, and, with identity on, reinstalls,
-  second devices, sign-ins, and consent choices.
-- **A game server and a pipeline.** A small game server (Chapter 7) that
-  owns coins, lives, and hammers and collects events; a lake built from
-  bronze to silver to gold with DuckDB (Chapter 8), metrics defined once
-  (Chapter 9), lineage, quality checks, and deletion (Chapter 10), and the
-  same pipeline as dbt models (Chapter 11).
-- **Bots and a calibrated simulator.** Bots in the engine, callable from
-  Python: `match3.bot_play` with a skill setting, combo planning, and a
-  power-up planner that sets up a power-up a move ahead, and
-  `match3.bot_search`, a Monte Carlo search bot (Chapter 21). Chapter 19
-  fits the simulator's player settings to telemetry, so students can
-  calibrate a model against a population whose true settings are known.
-- **A level generator.** `match3.generate_level` builds a level in passes
-  from settings a student can change, and `match3.generate_hard` is the web
-  game's "Generate level" button (Chapter 23). The design loop in
-  `code/ch23/design_loop.py` searches the settings, tests candidates with
-  bots, and grades new levels on the hidden players, so students can try
-  their own generators against the same test.
-- **An economy to change.** The simulator's `economy` option (Chapter 24)
-  puts lives on the server's clock, pays coins for grinding, ties lives to
-  coins, and adds an out-of-moves offer and a rewarded ad, so students can
-  change prices and see revenue and retention move on players whose
-  willingness to pay is known.
-- **One command per chapter.** `docker compose run --rm try <chapter>`
-  runs a chapter's example and prints a short summary, and
-  `docker compose run --rm try epilogue` does the same for the epilogue.
-  `WALKTHROUGH.md` has the scripts behind each one and what they print.
-- **No accounts or licenses.** Everything runs in Docker on a laptop with
-  8 GB of memory. Package versions are pinned, so every student with the
-  same command and seed gets the same data.
+**In this guide:** [Course at a glance](#course-at-a-glance) ·
+[Learning goals](#learning-goals) ·
+[Weekly schedule](#weekly-schedule) ·
+[Assignments](#assignments) ·
+[Team project](#team-project) ·
+[Instructor setup](#instructor-setup) ·
+[Adapting the course](#adapting-the-course)
 
-## What an instructor can change
+## Course at a glance
 
-The data comes from code in the repository, so each part of it can be
-changed for a class.
-
-**The amount and shape of the data** (simulator flags,
-`docker compose run --rm sim ...`):
-
-| Flag | What it changes |
+| | |
 |---|---|
-| `--installs` | How many installs (or people, with identity on). 5,000 takes a few minutes; 100,000 takes 30 to 60 minutes. |
-| `--seed` | A different population with the same rules. Giving each student or team its own seed gives each one its own dataset. |
-| `--days`, `--install-days` | How long the simulation runs, and over how many days players install. |
-| `--shift` | Makes every level harder or easier, for a difficulty change to find or an experiment to analyze. |
-| `--identity`, `--identity-scale` | Turns on reinstalls, browsers, storage resets, sign-ins, and consent choices, and scales how often they happen. |
-| `--sample` | The share of attempts played move by move on the engine, which become replays. |
+| **Level** | Upper-division undergraduate, in computer science, data science, or game design |
+| **Length** | One ten-week quarter, with two lectures and one lab a week |
+| **Prerequisites** | Python, SQL, and a first course in statistics. Some machine learning helps from week 6. |
+| **Reading** | One or two chapters a week, about 6,000 to 12,500 words |
+| **Graded work** | Six assignments, and a team project from week 7 |
+| **Teams** | Three or four students, who share a dataset all quarter |
+| **Software** | Docker and a browser. No cloud account, licenses, or installs of Python or Rust. |
+| **Cost to students** | None. The [online edition](https://bgweber.github.io/GameDataBook/) and the EPUB are free. |
 
-**The players** (`sim/gemsim/players.py`): the distributions of the hidden
-traits, the acquisition campaigns and their mix, and how committed each
-campaign's installs are. Every number there is a stated assumption, so an
-instructor can plant an effect (a campaign whose players churn faster, a
-segment that spends more) and see whether students find it.
+A starting point for grading is 50% for the assignments, 35% for the
+project, and 15% for labs and participation.
 
-**Identity** (`PARAMS` in `sim/gemsim/identity.py`): how often players
-reinstall, take up a browser, lose storage, and sign in.
+## Learning goals
 
-**The bots** (`engine/core/src/bot.rs`, or the options of
-`match3.bot_play`): the skill, how often the bot plans combos (`combo`),
-how often it sets up power-ups (`setup`), and the value the planner puts on
-each goal piece a power-up reaches (`HIT`). Changing them changes the
-bots' verdicts on levels, which is Chapter 21's subject.
+By the end of the course, students should be able to:
 
-**The hidden population** (`REAL` in `sim/gemsim/populations.py`): the
-settings a class tries to recover by calibration, and that Chapter 20
-tunes the game for. Changing them gives a class a new population to fit.
+1. **Design telemetry** that answers a question about a game, and write it
+   down as a contract that others can check.
+2. **Build and defend a metric**, from raw events to a dashboard, including
+   what late and duplicate data do to it.
+3. **Find out why a metric moved**, by splitting it, forming hypotheses,
+   and ruling them out.
+4. **Model player behavior**, and explain the difference between what a
+   model predicts and what is true about a player.
+5. **Plan, run, and read an experiment**, including how many players it
+   needs and when the result is inconclusive.
+6. **Use data in design**, by setting a target for a level, testing it with
+   bots, and checking it with people.
 
-**The game:** the levels (`engine/levels/*.json`, editable by hand), the
-rules (`engine/core/src/game.rs`, guarded by golden replays), and the
-events the game sends (`events/contracts/`).
+## Weekly schedule
 
-## Topics and chapters
+| Week | Topic | Read | Lab | Due |
+|:---:|---|---|---|---|
+| 1 | **Games, data, and the free-to-play business** | Ch 1, 2 | Set up Docker, play five levels, and run `try 1` and `try 2` | |
+| 2 | **Simulating a game and its players** | Ch 3, 4 | `try 4`, then follow one player from install to quitting | |
+| 3 | **Telemetry design** | Ch 5 (6 optional) | `try 5 --break`, and find what the validator caught | |
+| 4 | **From raw events to metrics** | Ch 8, 9 | `try 8` and `try 9`, then change a metric's definition | A1 |
+| 5 | **Funnels and player research** | Ch 12, 13 | `try 12`, and a playtest with a classmate | A2 |
+| 6 | **Retention, churn, and segments** | Ch 14, 15 | `try 15`, and argue for or against each segment | A3 |
+| 7 | **Experiments** | Ch 17 | `try 17`, and decide which results are inconclusive | A4 |
+| 8 | **Measuring and tuning difficulty** | Ch 18, 20 | Change a level and measure it with a bot | A5, project proposal |
+| 9 | **Bots and game economies** | Ch 21, 24 | `try 21`, and a project check-in with each team | A6 |
+| 10 | **Running a live game** | Ch 30, 31 | Project presentations | |
+| Finals | | | | Project report |
 
-The book can sit beside a course's main text as recommended reading. Each
-chapter opens with a problem from a real studio, and most end with a Try
-it command that runs on the shared framework.
+`try 5` is short for `docker compose run --rm try 5`, which runs the
+exercise at the end of Chapter 5. Most take a few minutes. The longest here
+are `try 17`, at about nine, and `try 12`, at about six, so start those
+before the discussion. The [walkthrough](../WALKTHROUGH.md) lists the
+results to expect from every one.
 
-| Topic | Chapters |
+## Assignments
+
+Each assignment is about a week of work, handed out in the week before it's
+due. The full handouts, with what students turn in and how to grade it, are
+in **[assignments.md](assignments.md)**.
+
+| | Assignment | What students do | Checked against |
+|:---:|---|---|---|
+| A1 | **Design an event** | Write the contract for a new feature's telemetry | The event validator, and peer review |
+| A2 | **Build the metrics** | Compute DAU and retention from messy raw events | The book's own pipeline |
+| A3 | **Find the problem** | Work out which players are leaving, and why | The change you planted |
+| A4 | **Predict churn** | Predict who quits in their first week | When each player truly quit |
+| A5 | **Run an experiment** | Decide if an easier game keeps more players | The true effect, on the same players |
+| A6 | **Tune a level** | Design a level that hits a target win rate | The engine's bot, and classmates |
+
+## Team project
+
+Teams pick a question about the game, change something to answer it, and
+make a recommendation to a studio that has to act on it. Good questions are
+small enough to answer in three weeks:
+
+- **Level design.** Design three levels in a row with a planned difficulty
+  curve, and test them with bots and with classmates (Chapters 20 to 23).
+- **Economy.** Change a price or a reward, and find what it does to revenue
+  and to retention (Chapter 24, starting from `code/ch24/economy.py`).
+- **Live ops.** Design a sale, and measure what it added after counting the
+  purchases it moved from other days (Chapter 29).
+- **Red alerts.** Build a detector for a bad day, and score it on incidents
+  and false alarms (Chapter 30).
+- **Your own game.** Add telemetry to a game from another class, and
+  collect and analyze a real playtest (Chapters 5, 12, and 13).
+
+| Milestone | Week | What it includes |
+|---|:---:|---|
+| Proposal | 8 | One page with the question, the change, the metric, and what result would change the team's mind |
+| Check-in | 9 | First results, and what's in the way |
+| Presentation | 10 | Ten minutes, ending with the recommendation |
+| Report | Finals | Four to six pages, with code that someone else can run |
+
+Grade the reasoning, not whether the change worked. A clear account of an
+idea that failed is a good project.
+
+| Part of the grade | Weight | What to look for |
+|---|:---:|---|
+| Question | 20% | A decision depends on the answer |
+| Method | 30% | The comparison is fair, and the sample is large enough |
+| Evidence | 30% | Claims match the numbers, with uncertainty and limits stated |
+| Communication | 20% | A designer or producer could act on it |
+
+## Instructor setup
+
+### Before the quarter
+
+1. **Clone the repository** and run `docker compose run --rm try 4`. The
+   first command also builds the tools image, which takes a few minutes.
+2. **Fix a version.** Choose a commit, and have every student use it. The
+   package versions are pinned, so the same command and seed give everyone
+   the same data.
+3. **Make each team's data** and keep the answers, as below.
+4. **Check the laptops.** Plan on Docker and 8 GB of memory. Students who
+   can't run Docker can pair with a teammate who can, because the game
+   itself runs in the browser.
+
+### Make a dataset for each team
+
+Give each team its own seed. The players differ from team to team, but they
+follow the same rules, so the teams' findings can be compared.
+
+```bash
+docker compose run --rm sim --installs 5000 --seed 7301 --out out/course/team1
+```
+
+Each run takes two or three minutes and about 140 MB. Then **move the
+`truth` folder out of the team's data** and keep it, for example as
+`out/course/key/team1`. It holds every player's hidden traits, when they
+quit, and why. Do this before you copy or share the data. The pipeline and
+the metrics run without it.
+
+### Keep the answers private
+
+The repository is public, so students can read the simulator and rerun it.
+That's fine for most of the course, and reading it is worth encouraging.
+For graded work:
+
+- **Don't share the seeds.** Anyone with a dataset's seed and settings can
+  make its truth tables again. Pick numbers that nobody would guess.
+- **Vary the details.** The instructor notes in
+  [assignments.md](assignments.md) are public too, so plant a different
+  problem from the one they describe, and don't publish yours.
+- **Ask for reasoning.** Each assignment asks students to explain what they
+  ruled out, which a lookup can't answer.
+
+### What you can change
+
+| To change | Use |
 |---|---|
-| What game data science is, and the game used throughout | 1 to 2 |
-| Determinism, replays, and simulation | 3 to 4 |
-| Telemetry design and player identity | 5 to 6 |
-| Data infrastructure: game server, lake, pipeline | 7 to 8, 11 |
-| Metrics and dashboards | 9 |
-| Governance, data quality, and privacy | 10 |
-| Funnels and onboarding | 12 |
-| Surveys, playtests, and mixed methods | 13 |
-| Retention, churn, and segmentation | 14 to 16 |
-| Experiments | 17 |
-| Difficulty, playtesting bots, and level generation | 18 to 23 |
-| Game economies and monetization | 24 to 26 |
-| Lifetime value and user acquisition | 27 to 28 |
-| Live operations | 29 |
-| Red alerts | 30 |
-| Data teams | 31 |
-| Building new levels with the book's methods | Epilogue |
+| The number of players | `--installs`. 5,000 is enough for most labs, and experiments need about 20,000 a group. |
+| The population | `--seed` for new players under the same rules |
+| The length of the simulation | `--days`, and `--install-days` for how long new players keep arriving |
+| The difficulty of every level | `--shift`, where a positive number is harder and a negative one is easier |
+| Reinstalls, second devices, and consent | `--identity` |
+| Speed | `--sample 0`, which skips replaying a share of games on the engine and is several times faster |
+| Who the players are, and each campaign's players | `TRAITS` and `CAMPAIGNS` in [`sim/gemsim/players.py`](../sim/gemsim/players.py) |
+| The levels | The JSON files in [`engine/levels/`](../engine/levels/) |
+| The events | The contracts in [`events/contracts/`](../events/contracts/) |
 
-## Where it could fit
+After a change to the levels or the rules, the
+[walkthrough](../WALKTHROUGH.md) has the extra steps the simulator needs.
 
-**UC Santa Cruz.** CMPM 230, Data Science in Computational Experiences
-(formerly Game Data Science), is a 5-credit graduate quarter course for
-Computational Media students. Its catalog description covers collecting,
-processing, cleaning, visualizing, analyzing, and reporting on data, and
-using the results for decisions about churn and user segmentation, across
-games, apps, and social media. The repository gives it a game-specific
-dataset whose truth is known. Upper-division computer game design courses,
-including the capstone sequence (CMPM 170 to 172), could use the pipeline
-to instrument and measure their own games.
+## Adapting the course
 
-**University of Utah.** The Division of Games (formerly EAE) teaches game
-user research (EAE 3040) and covers the analytics funnel and KPIs in Game
-Production III (GAMES 6420), and in 2026 it posted a tenure-track position
-in game analytics. The framework could support a new analytics
-course there, or the analytics units of existing ones.
+| For this course | Make these changes |
+|---|---|
+| **A 15-week semester** | Add a week each for identity and the game server (Ch 6, 7), level generation (Ch 22, 23), uplift and offers (Ch 25, 26), and lifetime value (Ch 27, 28). Give the project a fifth. |
+| **Data engineering** | Replace weeks 8 and 9 with the game server, governance, and the pipeline at scale (Ch 7, 10, 11). |
+| **Game design** | Replace week 4 with level generation (Ch 23), and use the book's pipeline for the metrics. Drop A2 and A4. |
+| **Business or marketing** | Replace weeks 8 and 9 with lifetime value, user acquisition, and live ops (Ch 27, 28, 29). |
+| **Graduate** | Add the Frontier Methods section at the end of most chapters, and ask projects to test one of its open questions. |
 
-**Elsewhere.** Similar courses include USC's Data Analytics for the Games
-Industry (DSO 599 and DSO 567), Northeastern's Game Science and Design
-program, Clark's GAME 270 (Game Analytics), and Indiana's MSCH-G 350
-(Game Analytics).
-
-## Sources
-
-- UC Santa Cruz General Catalog, CMPM 230.
-  <https://catalog.ucsc.edu/en/current/general-catalog/courses/cmpm-computational-media/graduate/cmpm-230>
-- UC Santa Cruz General Catalog, Computational Media upper-division
-  courses.
-  <https://catalog.ucsc.edu/en/2024-2025/general-catalog/courses/cmpm-computational-media/upper-division>
-- University of Utah, Assistant Professor in Game Analytics (posting, May
-  2026). <https://utah.peopleadmin.com/postings/199226>
-- University of Utah, GAMES 6420 Game Production III syllabus, Fall 2025.
-  <https://class-tools.app.utah.edu/syllabus/1258/6670/Fall+2025+Game+Production+III+Syllabus.pdf>
-- University of Utah, EAE course list (EAE 3040, Intro Game User Research).
-  <https://www.coursicle.com/utah/courses/EAE/>
-- USC Marshall, DSO 599 Data Analytics for the Game Industry, Fall 2023.
-  <https://web-app.usc.edu/soc/syllabus/20233/16237.pdf>
+If you teach with the book, or find something that would make it easier to
+teach, please [open an issue](https://github.com/bgweber/GameDataBook/issues).

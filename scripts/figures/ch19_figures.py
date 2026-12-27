@@ -84,7 +84,7 @@ def fit():
 def recovery():
     P = R["params"]
     fig, ax = plt.subplots(figsize=(6.6, 3.0))
-    fig.subplots_adjust(left=0.42, right=0.97, top=0.92, bottom=0.16)
+    fig.subplots_adjust(left=0.40, right=0.87, top=0.92, bottom=0.16)
     for i, p in enumerate(P[::-1]):
         lo, hi = p["low"], p["high"]
         s = lambda v: (v - lo) / (hi - lo)

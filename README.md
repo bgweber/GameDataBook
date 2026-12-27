@@ -1,6 +1,8 @@
 # Making Games with Data
 
-*Simulation, Analytics, Experimentation, and Personalization*
+<p align="center">
+  <img src="images/cover-front.jpg" alt="Cover of Making Games with Data: Simulation, Analytics, Experimentation, and Personalization, by Ben G Weber" width="320">
+</p>
 
 A free, open-source book on making games with data, and the reference
 implementation it's built on. The two are one project: the chapters explain
@@ -13,32 +15,30 @@ simulator knows the truth behind every player and every level, so every
 result in the book can be checked against it, and every assumption behind
 it is a setting you can change.
 
-> **What this is.** Not just a book about game data science, but a small,
-> inspectable game data science ecosystem: one you can learn from, run,
-> challenge, and extend.
-
 **Read it:** [free online edition](https://bgweber.github.io/GameDataBook/) ·
 [free EPUB](https://github.com/bgweber/GameDataBook/releases/latest)
+
+A print version will be available on Amazon soon.
 
 **Play the game:** [Gem Garden in your browser](https://bgweber.github.io/GameDataBook/play/),
 with nothing to install.
 
 **What's in it:** 31 chapters in six parts, and an epilogue that builds 15
-new levels for the game (55 to 69).
+new levels for the game.
+
+**What this is:** Not just a book about game data science, but a small,
+inspectable game data science ecosystem: one you can learn from, run,
+challenge, and extend.
 
 **Companion book:** [*Machine Learning in Mobile AdTech*](https://github.com/bgweber/AdtechBook)
 is a sibling book by the same author, built the same way, with a simulated
-world of its own. It covers the other side of the installs that this book's
-acquisition chapters buy, which is how ad networks and DSPs bid on and price
-them. Where the two books meet (identity, lifetime value, and attribution),
-this one points to it.
+world of its own.
 
 ## Play the game
 
 The book's example game, **Gem Garden**, is online at
 <https://bgweber.github.io/GameDataBook/play/>. It runs entirely in your browser: your lives, coins and
-progress are saved there, and nothing is sent anywhere. Add `?dev` to the
-URL for the developer tools, which show the events each move produces.
+progress are saved there, and nothing is sent anywhere.
 
 To change levels or rules, run it locally. All you need is
 [Docker](https://docs.docker.com/get-docker/):
@@ -60,18 +60,37 @@ or L shape a **Sprinkler** that soaks a 5x5 square, and 5 in a row a
 **Rainbow** that clears a whole color. Swap two power-ups together for a
 combo.
 
-There are 50 levels, each 9 columns wide and 8 to 11 rows tall. Their goals
-are to clear the board's obstacles (logs, stones, seed pods, flowers,
-planter boxes, weeds and thorny vines), clear the moss, bring acorns down
-to the bottom row, catch hummingbirds or collect gems of a color, within a
-move limit of 20 to 30. A storm cloud ends the level if its countdown runs
-out. Losing or quitting a level costs a life, and coins buy lives and
-hammers in the store.
+## Play with the simulator
 
-Signing in is optional and uses made-up local accounts. The developer
-tools under the side panel show the events each move produces and what the
-game knows about who's playing (online, add `?dev` to the URL). Nothing
-leaves your machine.
+This repository is meant to be cloned and experimented with, and you'll get
+the most from the book by running it as you read. Simulate some players,
+change something about them or the game, and see what happens to the metrics:
+
+```bash
+git clone https://github.com/bgweber/GameDataBook.git
+cd GameDataBook
+
+# Simulate 5,000 installs, then measure churn and train a model to predict it
+docker compose run --rm sim --installs 5000 --out lake
+docker compose run --rm python code/ch04/churn.py lake
+
+# Do it again with a slightly harder game
+docker compose run --rm sim --installs 5000 --shift 0.1 --out out/lake_hard
+docker compose run --rm python code/ch04/churn.py out/lake_hard
+```
+
+In the harder game, the share of players who have quit by day 7 goes from
+65.1% to 67.2%. A real game could only estimate that number, but the
+simulator records when each player quits for good. Each simulation takes two
+to three minutes on a laptop, after a first command that builds the tools
+image.
+
+From there, change the players themselves. Their skill, patience, and
+willingness to spend are settings in
+[`sim/gemsim/players.py`](sim/gemsim/players.py). You can also edit a level,
+break a rule, or write a better bot; the [walkthrough](WALKTHROUGH.md) has
+the extra steps after changing the levels or the rules. Your numbers will
+stop matching the book's, which is the point.
 
 ## One engine, two paths
 
@@ -156,25 +175,10 @@ coding agent? Point it at [`AGENTS.md`](AGENTS.md) first.
 
 ## Teaching with the book
 
-The game, the simulator, and its known truth give a course a way to
-generate real data and fit models in class, with exercises the instructor
-designs. [`course/README.md`](course/README.md) describes what is there and
-what an instructor can change.
-
-## Building the book
-
-The book is written in [Quarto](https://quarto.org) and builds three
-editions from the same source:
-
-- the free web edition (`quarto render --to html`), published to GitHub Pages
-  on every push to `main`
-- a 7" x 10" print PDF (`quarto render --to pdf`)
-- a free EPUB (`quarto render --to epub`)
-
-The PDF needs XeLaTeX and two system fonts, TeX Gyre Heros and DejaVu Sans
-Mono. The body font, Crimson Text, ships in `fonts/`. The PDF and EPUB are
-built by GitHub Actions on version tags and manual runs, and attached to the
-release.
+[`course/README.md`](course/README.md) is a guide to teaching a ten-week,
+upper-division course with the book. It has a weekly schedule, six
+assignments, and a team project. Each team can have its own simulated
+players, and an instructor can grade the work against what truly happened.
 
 ## License
 

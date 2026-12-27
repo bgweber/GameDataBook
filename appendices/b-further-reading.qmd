@@ -150,7 +150,7 @@ Books, talks, papers, and articles, by part. Each chapter's own list has more.
 - GamesIndustry.biz, Luke Dicken on generative AI in games. <!-- https://www.gamesindustry.biz/my-worry-is-that-generative-ai-is-poisoning-the-well-take-twos-former-head-of-ai-shares-his-concerns-on-the-current-hype-cycle -->
 - King: Sahar Asadi and Anna Hernandelius, "Leveling Up," GDC 2024. <!-- https://schedule.gdconf.com/session/leveling-up-how-ais-transformative-role-in-level-automation-production-adds-business-value-in-candy-crush-saga/900208 -->
 - Mobilegamer.biz, "How King balances human and AI-powered design in Candy Crush Saga". <!-- https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/ -->
-- modl.ai, "modl.ai Unveils Puzzle Maker," press release, June 9, 2021. A commercial tool that generates match-3 levels and tests each with bots. <!-- https://www.gamespress.com/modlai-unveils-Puzzle-Maker---an-AI-based-development-tool-uniquely-de -->
+- modl.ai, "modl.ai Unveils Puzzle Maker," press release, June 9, 2021. A commercial tool that generates match-3 levels and tests each with bots. <!-- https://www.gamespress.com/modlai-unveils-Puzzle-Maker-%2D-an-AI-based-development-tool-uniquely-de -->
 - Giovanni Colantonio, "AI Is Making Your Candy Crush Saga Sessions Less Frustrating," Digital Trends, March 31, 2024. <!-- https://digitaltrends.com/gaming/candy-crush-saga-ai-interview-gdc-2024 -->
 - Gillian Smith, Mike Treanor, Jim Whitehead, and Michael Mateas, "Rhythm-Based Level Generation for 2D Platformers," FDG 2009. <!-- https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf -->
 - Schreiber and Romero, *Game Balance*, CRC Press, 2021. <!-- https://www.routledge.com/Game-Balance/Schreiber-Romero/p/book/9781315156422 -->
@@ -238,6 +238,10 @@ GDC has never had a game analytics or data science track. These are the talks th
 - Bruce Phillips (Microsoft Game Studios), "Peering into the Black Box of Player Behavior: The Player Experience Panel at Microsoft Game Studios," GDC 2010. <!-- https://gdcvault.com/play/1012387 -->
 - John Hopson (Bungie), "User Research on Destiny," GDC. <!-- https://www.gdcvault.com/play/1022354/User-Research-on -->
 - Jordan Lynn (Volition), "Playtesting and Metrics" *(in chapter)*.
+
+```{=latex}
+\Needspace{4\baselineskip}
+```
 
 **Analytics in the studio**
 
