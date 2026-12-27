@@ -49,7 +49,7 @@ def style():
 
 def save(fig, name):
     OUT.mkdir(exist_ok=True)
-    fig.savefig(OUT / f"{name}.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / f"{name}.png", dpi=300, facecolor="white")
     fig.savefig(OUT / f"{name}.svg", facecolor="white")
     plt.close(fig)
 

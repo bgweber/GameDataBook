@@ -64,7 +64,7 @@ def survey_bias():
         ax.set_axisbelow(True)
     c.text(1.0, -0.42, f"Simulated data, 100,000 installs, {s['shown']:,} shown the survey",
            transform=c.transAxes, ha="right", fontsize=8.6, color=INK2)
-    fig.savefig(OUT / "survey-bias.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "survey-bias.png", dpi=300, facecolor="white")
     fig.savefig(OUT / "survey-bias.svg", facecolor="white")
     plt.close(fig)
 

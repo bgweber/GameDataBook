@@ -23,6 +23,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, Rectangle
 
+plt.rcParams["font.family"] = "DejaVu Sans"      # every figure, whatever fonts this machine has
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
@@ -39,7 +41,7 @@ def style():
 
 
 def save(fig, name):
-    fig.savefig(OUT / f"{name}.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / f"{name}.png", dpi=300, facecolor="white")
     fig.savefig(OUT / f"{name}.svg", facecolor="white")
 
 

@@ -41,7 +41,7 @@ T = 60                                                         # "today" for B t
 
 # ---------------------------------------------------------------- figure
 W, H = 6.6, 9.0
-fig = plt.figure(figsize=(W, H), dpi=200)
+fig = plt.figure(figsize=(W, H), dpi=300)
 K = matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}")
 
 def heading(y, letter, text, sub):

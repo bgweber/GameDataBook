@@ -41,7 +41,7 @@ plt.rcParams.update({
 
 
 def new(w=6.6, h=3.4):
-    fig, ax = plt.subplots(figsize=(w, h), dpi=200)
+    fig, ax = plt.subplots(figsize=(w, h), dpi=300)
     ax.grid(axis="y", color=GRID, lw=1)
     ax.set_axisbelow(True)
     return fig, ax

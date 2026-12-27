@@ -86,7 +86,7 @@ def stages():
         arrow(ax, (xs[i] + bw, y + bh / 2), (xs[i + 1], y + bh / 2))
     ax.text(w / 2, 0.17, f"Offers logged: {q1['offered']:,} in quarter one, {q2['offered']:,} in quarter two",
             ha="center", va="center", fontsize=FS, color=INK2)
-    fig.savefig(OUT / "propensity-stages.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "propensity-stages.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 
@@ -120,7 +120,7 @@ def uplift_stages():
         "With-offer spend minus without-offer\nspend, for each quarter-three payer", AQUA)
     arrow(ax, (lx + hw / 2, my), (cx - 0.9, by + bh))
     arrow(ax, (rx + hw / 2, my), (cx + 0.9, by + bh))
-    fig.savefig(OUT / "uplift-model-stages.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "uplift-model-stages.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 
@@ -144,7 +144,7 @@ def deciles():
     axes[1].set_xlabel("Tenth of payers, lowest to highest score", fontsize=9.5)
     money(axes[0])
     axes[0].set_ylabel("Expected uplift a payer", fontsize=9.5)
-    fig.savefig(OUT / "propensity-deciles.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "propensity-deciles.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 
@@ -166,7 +166,7 @@ def rules():
     ax.set_xlabel("Expected revenue added a targeted payer, four weeks")
     ax.grid(axis="x", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
-    fig.savefig(OUT / "propensity-rules.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "propensity-rules.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 
@@ -191,7 +191,7 @@ def refits():
     ax.set_xlabel("Size of quarter two's random sample used to train")
     ax.grid(axis="y", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
-    fig.savefig(OUT / "uplift-refits.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "uplift-refits.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 

@@ -33,6 +33,12 @@ Weber. Readers who want to run or change the code should start with
   has told, and say what happened instead of how he felt about it.
 - **Every external claim needs a checked source**, and every Gem Garden
   number comes from a script in this repository.
+- **Check the PDF that ships.** `scripts/check_pdf.py` runs after every
+  render and stops the build if a page can't be printed. Never turn it off
+  or loosen it to get a build through. GitHub's TeX is newer than most local
+  ones, so a PDF built locally doesn't show that the release is good. Run the
+  check on the release's own PDF before anyone calls it ready to print, and
+  add a test to it whenever a new kind of print problem turns up.
 - All art, sound, and level design is original. No example should make a
   real company look bad.
 

@@ -11,6 +11,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+plt.rcParams["font.family"] = "DejaVu Sans"      # every figure, whatever fonts this machine has
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets"
 RES = ROOT / "out" / "ch06"
@@ -29,7 +31,7 @@ def style():
 
 
 def save(fig, name):
-    fig.savefig(OUT / f"{name}.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / f"{name}.png", dpi=300, facecolor="white")
     fig.savefig(OUT / f"{name}.svg", facecolor="white")
     plt.close(fig)
 

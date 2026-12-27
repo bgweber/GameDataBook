@@ -38,7 +38,7 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10.0, "axes.edge
 
 def save(fig, name):
     fig.text(0.99, 0.005, NOTE, ha="right", va="bottom", fontsize=8.6, color=INK2, style="italic")
-    fig.savefig(OUT / f"{name}.png", dpi=200)
+    fig.savefig(OUT / f"{name}.png", dpi=300)
     fig.savefig(OUT / f"{name}.svg")
     plt.close(fig)
 

@@ -91,7 +91,7 @@ def systems():
     arrow(ax, (-0.15, 5.275), (0.3, 5.275), dashed=True)
     ax.text(6.7, -0.95, "Dashed: experiments, models, and live ops settings go back to the game server",
             ha="center", va="top", fontsize=8.2, color=INK2)
-    fig.savefig(OUT / "book-systems.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "book-systems.png", dpi=300, facecolor="white")
     fig.savefig(OUT / "book-systems.svg", facecolor="white")
     plt.close(fig)
 

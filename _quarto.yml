@@ -9,9 +9,12 @@ project:
     # Listed here so it's copied to the site even though no page shows it.
     - images/cover-front.jpg
 
-  # Turns the EPUB into a native ebook: part pages, contents, copyright page.
+  # polish_epub.py turns the EPUB into a native ebook: part pages, contents,
+  # copyright page. check_pdf.py stops the build if a page of the PDF can't be
+  # printed, such as a figure that runs off the page.
   post-render:
     - scripts/polish_epub.py
+    - scripts/check_pdf.py
 
 # Code cells are executed once locally and the results are committed in
 # _freeze/. CI reuses those results instead of running the code again.

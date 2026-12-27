@@ -68,7 +68,7 @@ def canvas(w, h):
 def save(fig, name, note=True):
     if note:
         fig.text(0.99, 0.005, NOTE, ha="right", va="bottom", fontsize=8.6, color=INK2, style="italic")
-    fig.savefig(OUT / f"{name}.png", dpi=200)
+    fig.savefig(OUT / f"{name}.png", dpi=300)
     fig.savefig(OUT / f"{name}.svg")
     plt.close(fig)
 

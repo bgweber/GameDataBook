@@ -31,7 +31,7 @@ attempts = 1.15 + 0.09 * (levels - 1) + rng.normal(0, 0.18, levels.size)
 attempts[11] = 6.4                      # level 12, before the change
 after = 2.3                             # level 12 with two more moves
 
-fig, ax = plt.subplots(figsize=(6.6, 3.3), dpi=200)
+fig, ax = plt.subplots(figsize=(6.6, 3.3), dpi=300)
 cols = [ORANGE if lv == 12 else BLUE for lv in levels]
 ax.bar(levels, attempts, color=cols, width=0.72)
 ax.plot([11.64, 12.36], [after, after], color=INK, lw=2.2)
@@ -54,7 +54,7 @@ camp_a = 4.6 * (1 - np.exp(-d / 70)) + 0.0011 * d       # pays back
 camp_b = 2.5 * (1 - np.exp(-d / 60))                    # never does
 pay_a = int(d[np.argmax(camp_a >= cpi)])
 
-fig, ax = plt.subplots(figsize=(6.6, 3.5), dpi=200)
+fig, ax = plt.subplots(figsize=(6.6, 3.5), dpi=300)
 ax.axhline(cpi, color=INK2, lw=1.4, ls="--")
 ax.text(362, cpi + 0.08, f"Cost per install (CPI): ${cpi:.2f}", color=INK, fontsize=10, va="bottom", ha="right")
 ax.plot(d, camp_a, color=BLUE, lw=2.2)

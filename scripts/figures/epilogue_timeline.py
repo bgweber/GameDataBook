@@ -71,7 +71,7 @@ def y(year):
 
 def main(out=Path("assets")):
     W, H = 6.6, 9.6
-    fig = plt.figure(figsize=(W, H), dpi=200)
+    fig = plt.figure(figsize=(W, H), dpi=300)
     ax = fig.add_axes([0.02, 0.04, 0.96, 0.89])
     ax.set_xlim(0, 10)
     ax.set_ylim(Y1, Y0 - 0.3)
@@ -137,7 +137,7 @@ def main(out=Path("assets")):
              fontsize=8.6, color=INK2, va="top", linespacing=1.3)
     out.mkdir(exist_ok=True)
     for ext in ("png", "svg"):
-        fig.savefig(out / f"epilogue-timeline.{ext}", dpi=200)
+        fig.savefig(out / f"epilogue-timeline.{ext}", dpi=300)
     plt.close(fig)
 
 

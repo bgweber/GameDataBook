@@ -28,7 +28,7 @@ W = 6.6
 
 
 def save(fig, name):
-    fig.savefig(ASSETS / f"{name}.png", dpi=200, bbox_inches="tight")
+    fig.savefig(ASSETS / f"{name}.png", dpi=300, bbox_inches="tight")
     fig.savefig(ASSETS / f"{name}.svg", bbox_inches="tight")
     plt.close(fig)
 

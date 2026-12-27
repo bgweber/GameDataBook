@@ -95,7 +95,7 @@ def main():
                 ha="left", va="top", fontsize=8.6, color=INK, linespacing=1.25)
     fig.subplots_adjust(left=0.01, right=0.99, top=0.995, bottom=0.005, wspace=0.05, hspace=0.02)
     OUT.mkdir(exist_ok=True)
-    fig.savefig(OUT / "epilogue-levels.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "epilogue-levels.png", dpi=300, facecolor="white")
     plt.close(fig)
     print("Figure in assets/: epilogue-levels")
 

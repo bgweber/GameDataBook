@@ -44,7 +44,7 @@ methods = [  # (name, x: 0 qualitative .. 1 quantitative, y: 0 attitudinal .. 1 
     ("In-game surveys", 0.80, 0.20, False),
     ("Reviews and\nsupport tickets", 0.64, 0.36, False),
 ]
-fig, ax = plt.subplots(figsize=(6.6, 5.2), dpi=200)
+fig, ax = plt.subplots(figsize=(6.6, 5.2), dpi=300)
 ax.set_xlim(0, 1); ax.set_ylim(0, 1)
 ax.axhline(0.5, color=GRID, lw=1.2); ax.axvline(0.5, color=GRID, lw=1.2)
 for name, x, y, tel in methods:
@@ -90,7 +90,7 @@ dens, xe, ye = np.histogram2d(deaths[:, 1], deaths[:, 0], bins=[H, W], range=[[0
 from scipy.ndimage import gaussian_filter
 dens = gaussian_filter(dens, 1.6)
 dens = np.ma.masked_where(walls | (dens < dens.max() * 0.012), dens)
-fig, ax = plt.subplots(figsize=(6.6, 3.6), dpi=200)
+fig, ax = plt.subplots(figsize=(6.6, 3.6), dpi=300)
 floor = np.where(walls, 1.0, 0.0)
 ax.imshow(floor, cmap=matplotlib.colors.ListedColormap(["#ffffff", "#cfd5dd"]), origin="lower", interpolation="nearest")
 cmap = matplotlib.colors.LinearSegmentedColormap.from_list("heat", ["#fde3cf", ORANGE, "#b2310b"])
@@ -152,7 +152,7 @@ for c in order:
     M.append(list(z[m].mean(0)) + list(sz[m & answered].mean(0)))
     rows.append(f"{lab[c]}\n{m.mean():.0%} of players")
 M = np.array(M)
-fig, ax = plt.subplots(figsize=(6.6, 4.0), dpi=200)
+fig, ax = plt.subplots(figsize=(6.6, 4.0), dpi=300)
 div = LinearSegmentedColormap.from_list("div", [BLUE, "#eef0f2", ORANGE])
 ax.imshow(M, cmap=div, vmin=-2, vmax=2, aspect="auto")
 for i in range(M.shape[0]):

@@ -108,7 +108,7 @@ def plot(d: pd.DataFrame) -> None:
     labels = {"refill": ("Refill order reversed", ORANGE),
               "propeller": ("Butterfly ties: no random draw", BLUE),
               "rainbow": ("Rainbow ties: highest color", AQUA)}
-    fig, (a, b) = plt.subplots(1, 2, figsize=(6.6, 3.5), dpi=200,
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.6, 3.5), dpi=300,
                                gridspec_kw={"width_ratios": [1.1, 1], "wspace": 0.5})
     max_k = 25
     ks = np.arange(0, max_k + 1)

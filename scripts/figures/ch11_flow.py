@@ -132,5 +132,5 @@ ax.text(xs + 0.12, 4.0, "Scores the server reads, as a table", rotation=90, ha="
         va="center", fontsize=FS - 0.4, color=ORANGE, style="italic")
 
 OUT.mkdir(exist_ok=True)
-fig.savefig(OUT / "scale-event-flow.png", dpi=200, facecolor="white")
+fig.savefig(OUT / "scale-event-flow.png", dpi=300, facecolor="white")
 fig.savefig(OUT / "scale-event-flow.svg", facecolor="white")

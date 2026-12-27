@@ -85,7 +85,7 @@ def two_tower():
         "Player vector against decoration vector.\nVectors are precomputed and looked up.", AQUA)
     arrow(ax, (lx + bw / 2, 1.55), (w / 2 - 0.8, 1.05))
     arrow(ax, (rx + bw / 2, 1.55), (w / 2 + 0.8, 1.05))
-    fig.savefig(OUT / "recs-two-tower.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "recs-two-tower.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 
@@ -101,7 +101,7 @@ def retrieval_ranking():
     box(ax, xs[3], y, bw, bh, "For you", f"The top {S['slots']} that\nthe player doesn't\nown yet", AQUA)
     for i in range(3):
         arrow(ax, (xs[i] + bw, y + bh / 2), (xs[i + 1], y + bh / 2))
-    fig.savefig(OUT / "recs-retrieval-ranking.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "recs-retrieval-ranking.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 
@@ -138,7 +138,7 @@ def offline_online():
     for a in axes:
         a.grid(axis="y", color=GRID, lw=0.8)
         a.set_axisbelow(True)
-    fig.savefig(OUT / "recs-offline-online.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "recs-offline-online.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 
