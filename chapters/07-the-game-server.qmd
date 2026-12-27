@@ -190,7 +190,7 @@ We kept Gem Garden's server small on purpose. It's a Python web service with its
 | Scores | Serves precomputed model results by player | Analytics fills it |
 | Identity | Keeps account links and takes deletion requests | Engineering |
 
-: The parts of Gem Garden's server, and which team changes each one. {#tbl-server-parts}
+: The parts of Gem Garden's server, and which team changes each one. {#tbl-server-parts tbl-colwidths="[12,67,21]"}
 
 The most important column in this table is "who changes it". Even though one person is writing every part of the code for this book, the analytics code only reaches the server through events, config, and the scores table.
 

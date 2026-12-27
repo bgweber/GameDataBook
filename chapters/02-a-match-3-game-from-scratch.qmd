@@ -86,6 +86,10 @@ Every level has goals, and the player wins by meeting all of them within the mov
 
 Most of the difficulty comes from the obstacles and other pieces. We chose each one to add a different kind of difficulty, so that the models in later chapters have different causes to tell apart:
 
+```{=latex}
+\enlargethispage{\baselineskip}\begingroup\renewcommand{\arraystretch}{0.92}
+```
+
 | Piece | How it clears | The difficulty it adds |
 |---|---|---|
 | Moss | Clear the gem on top of it, one layer at a time | Covering the board |
@@ -101,6 +105,10 @@ Most of the difficulty comes from the obstacles and other pieces. We chose each 
 | Hummingbird | A match beside it or a blast; it hops every move | Luck |
 
 : Gem Garden's board pieces. Obstacles block falling gems, so clearing them makes room. {#tbl-board-pieces tbl-colwidths="[18,50,32]"}
+
+```{=latex}
+\endgroup
+```
 
 Candy Crush's designers describe introducing their blockers on a "complexity staircase," with simple blockers for new players and harder ones for players further in, and new levels that mix recent blockers with established ones.[^c02-davies] Gem Garden's 50 levels follow the same idea on a smaller scale (@fig-level-progression). Levels 1 to 11 introduce ten of the eleven pieces, one at a time and starting with logs, and the flower arrives at level 19. Later levels mix one to seven of the pieces. Every tenth level, and the last six, are super hard, with five colors instead of four.
 
