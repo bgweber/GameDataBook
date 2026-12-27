@@ -54,29 +54,27 @@
 \newdimen\bookroom
 \newcount\bookpage
 % longtable forgets the space that a figure at the top of its page takes, so
-% whatever follows the table could run off the page. This puts the space back
-% when the table ends on the page where it started. etoolbox's \patchcmd can't
-% change newer versions of longtable, which are written in expl3 syntax, so
-% this splits each macro at the place to change and puts it back together. If
-% that place is ever gone, the build stops with an error instead of printing a
-% figure that runs off the page.
+% whatever follows the table could run off the page. This notes the space when
+% a table starts, and puts it back after the table if it ends on the same page.
+% The start has to be noted inside longtable's own \LT@start. etoolbox's
+% \patchcmd can't change it in newer versions, which are written in expl3
+% syntax, so this splits the macro at the place to change and puts it back
+% together. If that place is ever gone, the build stops with an error instead
+% of printing a figure that runs off the page. The end uses LaTeX's hook for
+% code after an environment, because the footnote packages wrap \endlongtable.
 \makeatletter
 \long\def\Book@findstart#1{\in@{\global\@colroom\@colht}{#1}}
-\long\def\Book@findend#1{\in@{\global\@mparbottom\z@}{#1}}
 \long\def\Book@patchstart#1\global\@colroom\@colht#2\Book@stop{%
   \def\LT@start{#1\global\bookroom\@colroom\global\bookpage\c@page
     \global\@colroom\@colht#2}}
-\long\def\Book@patchend#1\global\@mparbottom\z@#2\Book@stop{%
-  \def\endlongtable{#1\ifnum\c@page=\bookpage\global\@colroom\bookroom\fi
-    \global\@mparbottom\z@#2}}
 \newcommand\Book@badpatch{\PackageError{book}{longtable has changed, so the
   fix for figures that run off the page did not apply}{See
   \string\Book@fixlongtable\space in styles/preamble.tex.}}
 \newcommand\Book@fixlongtable{%
   \expandafter\Book@findstart\expandafter{\LT@start}%
-  \ifin@\expandafter\Book@patchstart\LT@start\Book@stop\else\Book@badpatch\fi
-  \expandafter\Book@findend\expandafter{\endlongtable}%
-  \ifin@\expandafter\Book@patchend\endlongtable\Book@stop\else\Book@badpatch\fi}
+  \ifin@\expandafter\Book@patchstart\LT@start\Book@stop\else\Book@badpatch\fi}
+\AddToHook{env/longtable/after}{%
+  \ifnum\c@page=\bookpage\global\@colroom\bookroom\fi\global\bookpage=-1\relax}
 \makeatother
 % Keep cross-reference words whole (e.g. "Chapter 2" not "Chap-ter 2").
 \hyphenation{Chapter Chapters Appendix Figure Table}
