@@ -8,13 +8,17 @@ project:
     # The preview image for shared links (open-graph and twitter-card below).
     # Listed here so it's copied to the site even though no page shows it.
     - images/cover-front.jpg
+    # Google Search Console ownership check; keep it to stay verified.
+    - google58a75ab2ceb25d26.html
 
   # polish_epub.py turns the EPUB into a native ebook: part pages, contents,
   # copyright page. check_pdf.py stops the build if a page of the PDF can't be
-  # printed, such as a figure that runs off the page.
+  # printed, such as a figure that runs off the page. search_pages.py gives each
+  # page of the web edition its own title and description for search engines.
   post-render:
     - scripts/polish_epub.py
     - scripts/check_pdf.py
+    - scripts/search_pages.py
 
 # Code cells are executed once locally and the results are committed in
 # _freeze/. CI reuses those results instead of running the code again.
@@ -90,9 +94,18 @@ book:
   appendices:
     - appendices/a-glossary.qmd
     - appendices/b-further-reading.qmd
+  sidebar:
+    style: docked
+    tools:
+      - icon: cart
+        href: https://www.amazon.com/dp/B0HY226YGN
+        text: "Buy the paperback on Amazon"
+      - icon: download
+        href: https://github.com/bgweber/GameDataBook/releases/latest
+        text: "Download the free EPUB"
   page-footer:
     center: |
-      Free online edition · [Source on GitHub](https://github.com/bgweber/GameDataBook)<br>
+      Free online edition · [Paperback on Amazon](https://www.amazon.com/dp/B0HY226YGN) · [Free EPUB](https://github.com/bgweber/GameDataBook/releases/latest) · [Source on GitHub](https://github.com/bgweber/GameDataBook)<br>
       Text and figures [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · Code [MIT](https://github.com/bgweber/GameDataBook/blob/main/LICENSE-CODE)
 
 lang: en
@@ -116,8 +129,6 @@ format:
     toc-depth: 2
     number-sections: true
     number-depth: 1
-    # Google Search Console verification tag, in every page's <head>.
-    include-in-header: styles/gsc-verification.html
 
   # --- 7" x 10" black-and-white print interior (Amazon KDP) ------------
   pdf:

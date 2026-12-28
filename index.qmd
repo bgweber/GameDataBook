@@ -8,6 +8,17 @@ runs every game, simulation, and model they describe. The repository is
 part of the book. It holds the game's code, the simulator's code, the
 course examples, and details beyond the appendices, such as the event
 dictionary and every chapter's commands with the results to expect.
+
+::: {.callout-tip}
+## Read it free
+
+You can read the whole book here at no cost, or
+[download the free EPUB](https://github.com/bgweber/GameDataBook/releases/latest) for your e-reader. The
+[**paperback**](https://www.amazon.com/dp/B0HY226YGN) is available on Amazon.
+
+Finding the book, game, or simulator useful? [Leaving a quick rating or review on
+Amazon](https://www.amazon.com/review/create-review?asin=B0HY226YGN) (no purchase required) helps other people discover it.
+:::
 :::
 
 ::: {.content-visible unless-format="html:js"}

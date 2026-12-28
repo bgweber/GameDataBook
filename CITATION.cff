@@ -12,6 +12,15 @@ repository-code: "https://github.com/bgweber/GameDataBook"
 license:
   - CC-BY-NC-SA-4.0
   - MIT
+preferred-citation:
+  type: book
+  title: "Making Games with Data: Simulation, Analytics, Experimentation, and Personalization"
+  authors:
+    - family-names: Weber
+      given-names: Ben G
+  year: 2026
+  isbn: "9798157829315"
+  url: "https://bgweber.github.io/GameDataBook/"
 keywords:
   - data science
   - game analytics
