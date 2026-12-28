@@ -16,9 +16,11 @@ result in the book can be checked against it, and every assumption behind
 it is a setting you can change.
 
 **Read it:** [free online edition](https://bgweber.github.io/GameDataBook/) ·
-[free EPUB](https://github.com/bgweber/GameDataBook/releases/latest)
+[free EPUB](https://github.com/bgweber/GameDataBook/releases/latest) ·
+[paperback on Amazon](https://www.amazon.com/dp/B0HY226YGN)
 
-A print version will be available on Amazon soon.
+Finding the book, game, or simulator useful? [Leaving a quick rating or review on
+Amazon](https://www.amazon.com/review/create-review?asin=B0HY226YGN) (no purchase required) helps other people discover it.
 
 **Play the game:** [Gem Garden in your browser](https://bgweber.github.io/GameDataBook/play/),
 with nothing to install.
