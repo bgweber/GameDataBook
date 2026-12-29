@@ -1,9 +1,13 @@
 # CLAUDE.md: working rules for this book
 
-Rules for a coding agent helping to write or edit *Making Games with Data:
-Simulation, Analytics, Experimentation, and Personalization*, by Ben G
-Weber. Readers who want to run or change the code should start with
-`AGENTS.md` instead.
+Are you helping a reader run the exercises or change the code? Follow
+`AGENTS.md`, imported here, and skip the rest of this file:
+
+@AGENTS.md
+
+Everything below is for helping to write or edit the text of *Making Games
+with Data: Simulation, Analytics, Experimentation, and Personalization*, by
+Ben G Weber.
 
 ## The project
 

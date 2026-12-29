@@ -172,8 +172,23 @@ image pins the package versions the book's numbers come from
 results to expect.
 
 See [`engine/README.md`](engine/README.md) and
-[`web/README.md`](web/README.md) for working on the code. Working with a
-coding agent? Point it at [`AGENTS.md`](AGENTS.md) first.
+[`web/README.md`](web/README.md) for working on the code.
+
+## Working with an AI agent
+
+You can work through the book with a coding agent, such as Claude Code,
+Codex, Cursor, or Gemini CLI. Open it in this folder and start with a
+question:
+
+- "Read AGENTS.md. I'm on Chapter 8. What do I run, and what should I look
+  for?"
+- "Here's what `try 14` printed. Did it work, and does it match the book?"
+- "I want level 12 to be harder. What do I change, and what will it break?"
+
+**[AGENTS.md](AGENTS.md)** tells the agent how to guide you through each
+chapter's exercise. It covers how to tell that a run worked, which results
+are easy to misread, and what to change next. The simulator knows the truth
+about every player, so your agent's analysis can be checked too.
 
 ## Teaching with the book
 
